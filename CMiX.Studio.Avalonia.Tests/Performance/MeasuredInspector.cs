@@ -36,7 +36,7 @@ internal sealed class MeasuredInspector(MeasuredScreen screen)
     {
         var node = screen.NodeOf(item);
         screen.Tree.Selection.SelectedNode = node;
-        screen.Tree.Inspect(node);
+        screen.Tree.Inspector.Inspect(node);
         screen.UndoManager.Clear();
         Settle();
         AssertShows(item);

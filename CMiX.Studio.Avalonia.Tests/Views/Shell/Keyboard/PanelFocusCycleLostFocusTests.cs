@@ -47,7 +47,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
             fill: composition => ((CMiX.Core.Compositing.Layer)composition.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity)));
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
         screen.Tree.Selection.SelectedNode = screen.LayerNode(1);
-        screen.Tree.Inspect(screen.LayerNode(1));
+        screen.Tree.Inspector.Inspect(screen.LayerNode(1));
         screen.Window.Settle();
         RowOf(screen.LayerNode(1)).Focus();
         screen.Window.Settle();

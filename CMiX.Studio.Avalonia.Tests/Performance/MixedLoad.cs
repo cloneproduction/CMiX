@@ -73,7 +73,7 @@ internal sealed class MixedLoad : IDisposable
         var sync = MeasuredSync.StartOnQueue(screen.Provider, store, TimeSpan.FromHours(1));
         var load = new MixedLoad(screen, sync, MeasuredOtherStudio.Join(store), modulators, errors);
         screen.OpenEveryEntry();
-        screen.Tree.Inspect(screen.NodeOf(load.ModulatedFilter));
+        screen.Tree.Inspector.Inspect(screen.NodeOf(load.ModulatedFilter));
         load.Settle();
         return load;
     }
@@ -210,9 +210,9 @@ internal sealed class MixedLoad : IDisposable
     private void CheckTheInspector()
     {
         var shown = Inspector.FindControl<ContentControl>("editor")!.Content;
-        if (!ReferenceEquals(shown, Screen.Tree.InspectedNode?.InspectorContent))
+        if (!ReferenceEquals(shown, Screen.Tree.Inspector.InspectedNode?.InspectorContent))
             Error("The inspector does not show the inspected item");
-        if (Screen.Tree.InspectedNode is { } node && !IsInTheTree(node))
+        if (Screen.Tree.Inspector.InspectedNode is { } node && !IsInTheTree(node))
             Error($"The inspector shows a removed {node.Item?.GetType().Name}");
     }
 

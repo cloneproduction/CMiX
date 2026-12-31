@@ -20,7 +20,7 @@ public sealed partial class ProjectTree
             return;
 
         ListEdit.DuplicateItem(place);
-        Inspect(Selection.SelectedNode);
+        Inspector.Inspect(Selection.SelectedNode);
     }
 
     private bool CanMoveItemUp() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemUp(place);
@@ -45,7 +45,7 @@ public sealed partial class ProjectTree
             return;
 
         Selection.Select(groupNode, SelectionOrigin.Program);
-        Inspect(groupNode);
+        Inspector.Inspect(groupNode);
     }
 
     private bool CanGroupItems() => !IsDragging && GroupItemsRules.RefusalOf(Selection.SelectedNodes, Selection.SelectedNode) is null;
@@ -162,7 +162,7 @@ public sealed partial class ProjectTree
     private bool CanRevealSelected() => CanRunTreeKey() && Selection.SelectedNode is not null;
 
     [RelayCommand(CanExecute = nameof(CanInspectCursor))]
-    private void InspectCursor() => Inspect(Selection.CursorNode);
+    private void InspectCursor() => Inspector.Inspect(Selection.CursorNode);
 
     private bool CanInspectCursor() => Selection.CursorNode is not null && CanRunTreeKey();
 

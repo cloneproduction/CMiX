@@ -345,7 +345,7 @@ public class MixedLoadMeasureTests
             var step = screen.UndoManager.LastStep;
             load.Frame(new FrameAction("add a filter with the Add menu", () => screen.Input.PressKey(Key.Enter, PhysicalKey.Enter)));
             add.AssertMenuIsClosed();
-            if (screen.Tree.InspectedNode?.Item is not Blur blur || !load.IsInTheProject(blur))
+            if (screen.Tree.Inspector.InspectedNode?.Item is not Blur blur || !load.IsInTheProject(blur))
                 load.Error($"The Add menu did not add the filter to the project. The other Studio removed the target: {removed == RemovedOwner.OfTheAddMenu}");
             if (!ReferenceEquals(step, screen.UndoManager.LastStep))
                 load.Frame(new FrameAction("undo the add", UndoOwnStep));
@@ -423,7 +423,7 @@ public class MixedLoadMeasureTests
 
         private void UndoOwnStep() => screen.ViewModel.UndoCommand.Execute(null);
 
-        private FrameAction InspectTheModulators() => new(InspectName, () => screen.Tree.Inspect(screen.NodeOf(load.ModulatedFilter)));
+        private FrameAction InspectTheModulators() => new(InspectName, () => screen.Tree.Inspector.Inspect(screen.NodeOf(load.ModulatedFilter)));
 
         private Point PointInViewOf(Control part)
         {

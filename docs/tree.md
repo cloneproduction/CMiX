@@ -87,7 +87,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
  |  ProjectTree  (state hub)    | --------------------------> |  PanelProjectTree (screen hub) |
  |  Tree                        | <-------------------------- |  Views/Tree                    |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,              |
- |  six partial files           |      one set per view)      |  behaviors in Views/Tree/Input |
+ |  five partial files          |      one set per view)      |  behaviors in Views/Tree/Input |
  +------------------------------+                             +-------------------------------+
             |  owns                                                       |  owns
             v                                                             v
@@ -115,22 +115,22 @@ An entry has small types: `EntryCounts` (the kind counts, the hidden count and t
 - `FileDrop`: the rules of the files from disk (`TreeFileDropRules`). The behavior, `TreeFileDropInput`, is in `Views/Tree/Input`.
 - `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Shell/Menus`: the Add panel.
 
-The hub, `ProjectTree`, in six partial files:
+The hub, `ProjectTree`, in five partial files:
 
 | File | Holds |
 |---|---|
 | `ProjectTree.cs` | The constructor, the root entry, the parts, `Roots`, `Shortcuts`, `Interface`, the hook queries, `Dispose`. |
 | `ProjectTree.Commands.cs` | Every command as a `[RelayCommand]` method with its `Can...` method, `CanRunTreeKey`, `RefreshCommands`, `FocusTree`, `SearchFocusRequested`. |
-| `ProjectTree.Cursor.cs` | `InspectedNode`, `VisibleNodes`, `ShownEntries`, and the order when an entry leaves the tree: the selected entries, the inspector, the cursor, the selected entry. |
+| `ProjectTree.Cursor.cs` | `VisibleNodes`, `ShownEntries`, and the order when an entry leaves the tree: the selected entries, the inspector, the cursor, the selected entry. |
 | `ProjectTree.Search.cs` | `SearchText`, `IsSearchActive`, `SearchMatches`, the calls into `TreeSearch`. |
 | `ProjectTree.Drag.cs` | `IsDragging`, `BeginDrag`, `EndDrag`, `CanDrag`, `CanDrop`, `Drop`, `DropBlock`. |
-| `ProjectTree.Inspector.cs` | What the inspector shows for the place of the inspected item: `InspectedOutput` (its Output setting) and `IsInspectedItemWorn` (its Worn by section). |
 
 The parts of the hub, by what the user does:
 
 | Group | Part | One job |
 |---|---|---|
 | Navigate | `TreeSelection` | The selected entries (`SelectedNode`, `SelectedNodes`), the origin, the clicks that select, and the cursor (`CursorNode`, `TargetNode`). The selection raises first, then the cursor goes to the selected entry. The hub holds it as `Selection`. |
+| Navigate | `TreeInspector` | The entry that the inspector shows (`InspectedNode`, `Inspect`), its Output setting (`InspectedOutput`) and its Worn by section (`IsInspectedItemWorn`, `WornByIsExpanded`). When the entry leaves the tree, the selected entry takes its place. It is the data of `PanelInspector`. The hub holds it as `Inspector`. |
 | Navigate | `TreeWalk` | Walks the entries: all entries, visible entries, parents, depth, find. |
 | Navigate | `TreeOpenState` | Expands a branch, opens or closes a level, collapses all, collapses others, opens the parents of an entry. |
 | Navigate | `TreeSearch` | The matches in tree order, the search marks of the entries, the move to the next or previous match. |

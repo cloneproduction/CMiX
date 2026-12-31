@@ -46,7 +46,7 @@ public class TreeMoveMeasureTests
             screen.OpenEveryEntry();
             var moves = Math.Min(MovesDown, layers.Count - 1);
             var layer = layers[0];
-            screen.Tree.Inspect(screen.NodeOf(composition));
+            screen.Tree.Inspector.Inspect(screen.NodeOf(composition));
             new MeasuredTreeAdd(screen).Select(layer);
             screen.UndoManager.Clear();
 

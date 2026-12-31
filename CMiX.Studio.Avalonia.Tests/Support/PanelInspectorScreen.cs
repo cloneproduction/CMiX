@@ -89,7 +89,7 @@ internal sealed class PanelInspectorScreen
     public void Select(TreeNode node)
     {
         Tree.Selection.SelectedNode = node;
-        Tree.Inspect(node);
+        Tree.Inspector.Inspect(node);
         TestServiceProviderFactory.Pump();
     }
 }

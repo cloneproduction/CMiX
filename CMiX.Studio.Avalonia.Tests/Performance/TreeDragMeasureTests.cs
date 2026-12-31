@@ -92,7 +92,7 @@ public class TreeDragMeasureTests
         public void Run()
         {
             // The inspector shows an item that does not move.
-            screen.Tree.Inspect(screen.NodeOf(layers[0]));
+            screen.Tree.Inspector.Inspect(screen.NodeOf(layers[0]));
 
             SetOpenEntries();
             screen.Settle();

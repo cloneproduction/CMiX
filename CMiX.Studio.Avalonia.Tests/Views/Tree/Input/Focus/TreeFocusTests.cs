@@ -130,7 +130,7 @@ public class TreeFocusTests : IDisposable
         window.Click(Named(EntryOf(Entity), "band"), MouseButton.Middle);
 
         Assert.Same(Entity, Tree.Selection.SelectedNode);
-        Assert.Same(Entity, Tree.InspectedNode);
+        Assert.Same(Entity, Tree.Inspector.InspectedNode);
         Assert.Same(Entity, Tree.Selection.CursorNode);
     }
 

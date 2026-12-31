@@ -76,7 +76,7 @@ public class PanelInspectorCardsTests : IDisposable
     // The change of the inspected item, and the jobs down to the input: the layout is done, and the frame can draw.
     private static void InspectForOneFrame(PanelInspectorScreen screen, TreeNode node)
     {
-        screen.Tree.Inspect(node);
+        screen.Tree.Inspector.Inspect(node);
         RunFirstFrame();
     }
 
@@ -181,7 +181,7 @@ public class PanelInspectorCardsTests : IDisposable
 
         for (var call = 1; call <= 2; call++)
         {
-            screen.Tree.Inspect(NodeAt(screen, 2));
+            screen.Tree.Inspector.Inspect(NodeAt(screen, 2));
             if (frameBetween)
                 RunFirstFrame();
             InspectForOneFrame(screen, NodeAt(screen, call % 2));

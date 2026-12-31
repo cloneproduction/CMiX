@@ -57,7 +57,7 @@ public class PanelFocusCyclePointerTests : IDisposable
         screen = TreeMainScreen.Show(windows, layers, panel: PanelChoice.Tree);
         TestServiceProviderFactory.ShowChoice(screen.Window, choice, PanelSidePosition.Right);
         screen.Tree.Selection.SelectedNode = screen.LayerNode(1);
-        screen.Tree.Inspect(screen.LayerNode(1));
+        screen.Tree.Inspector.Inspect(screen.LayerNode(1));
         screen.Window.Settle();
         left = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Left);
         right = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Right);

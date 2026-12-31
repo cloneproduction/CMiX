@@ -232,7 +232,7 @@ public class ExpanderLookTests : IDisposable
         var nodesWithSections = 0;
         foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())
         {
-            viewModel.ProjectTree.Inspect(node);
+            viewModel.ProjectTree.Inspector.Inspect(node);
             TestServiceProviderFactory.Pump();
 
             var sections = inspector.GetVisualDescendants().OfType<Expander>()

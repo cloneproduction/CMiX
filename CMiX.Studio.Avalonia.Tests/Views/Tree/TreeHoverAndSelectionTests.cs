@@ -152,7 +152,7 @@ public class TreeHoverAndSelectionTests : IDisposable
     [AvaloniaFact]
     public void Entry_TheInspectedEntry_HasTheInspectedTint()
     {
-        scene.Tree.Inspect(Entity);
+        scene.Tree.Inspector.Inspect(Entity);
         window.Settle();
         var entry = EntryOf(Entity);
         var toggle = entry.Toggles.GetVisualDescendants().OfType<ToggleButton>().First(button => button.IsEffectivelyVisible);
@@ -170,7 +170,7 @@ public class TreeHoverAndSelectionTests : IDisposable
     public void Entry_ASelectedInspectedEntry_HasTheInspectedTintAndWhiteText()
     {
         Select(Entity);
-        scene.Tree.Inspect(Entity);
+        scene.Tree.Inspector.Inspect(Entity);
         window.Settle();
         var entry = EntryOf(Entity);
 

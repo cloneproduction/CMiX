@@ -297,7 +297,7 @@ public class PseudoLanguageTests : IDisposable
     // The presets of the inspected Blur, with the warning of a name that is not allowed.
     private void ShowThePresetsWithAWarning(MainWindow window, Main viewModel)
     {
-        viewModel.ProjectTree.Inspect(viewModel.ProjectTree.VisibleNodes().First(node => node.Item is Blur));
+        viewModel.ProjectTree.Inspector.Inspect(viewModel.ProjectTree.VisibleNodes().First(node => node.Item is Blur));
         TestServiceProviderFactory.Pump();
         var selector = window.GetVisualDescendants().OfType<SelectorPreset>().First(preset => preset.IsEffectivelyVisible);
         selector.Toggle.Open();
@@ -351,7 +351,7 @@ public class PseudoLanguageTests : IDisposable
         TestServiceProviderFactory.ShowChoice(window, PanelChoice.Inspector, PanelSidePosition.Right);
         foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())
         {
-            viewModel.ProjectTree.Inspect(node);
+            viewModel.ProjectTree.Inspector.Inspect(node);
             Read(window);
         }
 

@@ -56,7 +56,7 @@ public class TreeMeasureTests
 
         public void Run()
         {
-            screen.Tree.Inspect(screen.NodeOf(composition));
+            screen.Tree.Inspector.Inspect(screen.NodeOf(composition));
             screen.CloseEveryLayer();
             screen.Settle();
             MeasureOpenEveryEntry();
@@ -208,7 +208,7 @@ public class TreeMeasureTests
                 {
                     Assert.Same(clicked, screen.Tree.Selection.SelectedNode);
                     Assert.Equal([clicked], screen.Tree.Selection.SelectedNodes);
-                    Assert.Same(screen.NodeOf(composition), screen.Tree.InspectedNode);
+                    Assert.Same(screen.NodeOf(composition), screen.Tree.Inspector.InspectedNode);
                 })]);
         }
 

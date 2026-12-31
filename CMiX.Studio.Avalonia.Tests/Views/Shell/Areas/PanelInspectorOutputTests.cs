@@ -156,7 +156,7 @@ public class PanelInspectorOutputTests : IDisposable
         TestServiceProviderFactory.Pump();
         var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
         screen.Select(GroupNodeOf(screen, gradient));
-        var old = screen.Tree.InspectedOutput!;
+        var old = screen.Tree.Inspector.InspectedOutput!;
         var refreshes = 0;
         old.PropertyChanged += (_, _) => refreshes++;
 
@@ -164,7 +164,7 @@ public class PanelInspectorOutputTests : IDisposable
         group.SelectedOutput.Value = 2;
         TestServiceProviderFactory.Pump();
 
-        Assert.NotSame(old, screen.Tree.InspectedOutput);
+        Assert.NotSame(old, screen.Tree.Inspector.InspectedOutput);
         Assert.Equal(0, refreshes);
     }
 
@@ -177,21 +177,21 @@ public class PanelInspectorOutputTests : IDisposable
         var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
         var textures = ((Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager;
         screen.Select(RootNodeOf(screen, worn));
-        Assert.False(screen.Tree.IsInspectedItemWorn);
+        Assert.False(screen.Tree.Inspector.IsInspectedItemWorn);
 
         textures.AddExistingItem(worn);
         TestServiceProviderFactory.Pump();
-        Assert.True(screen.Tree.IsInspectedItemWorn);
+        Assert.True(screen.Tree.Inspector.IsInspectedItemWorn);
         Assert.True(WornByOf(screen)!.IsVisible);
 
         textures.RemoveItem(worn);
         TestServiceProviderFactory.Pump();
-        Assert.False(screen.Tree.IsInspectedItemWorn);
+        Assert.False(screen.Tree.Inspector.IsInspectedItemWorn);
         Assert.False(WornByOf(screen)?.IsVisible ?? false);
 
         textures.AddExistingItem(worn);
         TestServiceProviderFactory.Pump();
-        Assert.True(screen.Tree.IsInspectedItemWorn);
+        Assert.True(screen.Tree.Inspector.IsInspectedItemWorn);
         Assert.True(WornByOf(screen)!.IsVisible);
     }
 
@@ -207,9 +207,9 @@ public class PanelInspectorOutputTests : IDisposable
         var wornBy = WornByOf(screen)!;
 
         wornBy.IsExpanded = false;
-        Assert.False(screen.Tree.WornByIsExpanded);
+        Assert.False(screen.Tree.Inspector.WornByIsExpanded);
 
-        screen.Tree.WornByIsExpanded = true;
+        screen.Tree.Inspector.WornByIsExpanded = true;
         TestServiceProviderFactory.Pump();
         Assert.True(wornBy.IsExpanded);
     }

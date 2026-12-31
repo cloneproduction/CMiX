@@ -45,10 +45,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly TreeOpenState openState;
     private readonly Log log;
     private readonly StackRules stackRules;
-    private readonly ControlRepository repository;
-    private readonly OutputRules outputRules;
     private readonly LanguageWatcher languageWatcher;
-    private readonly UndoManager undo;
 
     public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
@@ -56,10 +53,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         LanguageWatcher languageWatcher, UndoManager undo)
     {
         this.transactions = transactions;
-        this.repository = repository;
-        this.outputRules = outputRules;
         this.languageWatcher = languageWatcher;
-        this.undo = undo;
         this.log = log;
         this.stackRules = stackRules;
         this.visibility = visibility;
@@ -77,11 +71,10 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         openState = new TreeOpenState(Views);
         Selection = new TreeSelection(transactions, () => root);
         Selection.AfterPropertyChanged += OnSelectionChanged;
+        Inspector = new TreeInspector(Selection, repository, outputRules, project.OutputMappingManager, undo);
         // The rows under the root are the items of the root stack: no Project row.
         root = new TreeNode(this, null, null, null, "Project", TreeGroup.GroupsOf(project));
-        repository.ListsChanged += OnListsChanged;
         languageWatcher.Changed += OnLanguageChanged;
-        undo.Changed += OnUndoChanged;
     }
 
     // These keys change only the open state: no undo step and no wire message.
@@ -104,6 +97,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     public TreeViewSet Views { get; }
 
     public TreeSelection Selection { get; }
+
+    public TreeInspector Inspector { get; }
 
     public ShortcutMap Shortcuts { get; }
 
@@ -139,7 +134,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
                 Selection.Select(row, SelectionOrigin.Program);
                 // The search can move the cursor to a match during the add.
                 Selection.CursorNode = row;
-                Inspect(row);
+                Inspector.Inspect(row);
                 ClearSearchThatHides(row);
                 return row;
             }
@@ -161,7 +156,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         if (!ReferenceEquals(LastStep, add.Step))
             return false;
 
-        var shown = inspectedNode;
+        var shown = Inspector.InspectedNode;
         transactions.Undo();
         var target = add.Target is null ? null : TreeWalk.NearestInTree(add.Target);
         if (ReferenceEquals(target, root))
@@ -171,8 +166,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         using (transactions.Suspend())
             Selection.Select(target, SelectionOrigin.Program);
         Selection.CursorNode = target;
-        if (!ReferenceEquals(shown, inspectedNode))
-            Inspect(target);
+        if (!ReferenceEquals(shown, Inspector.InspectedNode))
+            Inspector.Inspect(target);
         return true;
     }
 
@@ -228,10 +223,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public void Dispose()
     {
-        repository.ListsChanged -= OnListsChanged;
         languageWatcher.Changed -= OnLanguageChanged;
-        undo.Changed -= OnUndoChanged;
-        InspectedOutput?.Dispose();
+        Inspector.Dispose();
         root.Dispose();
     }
 }

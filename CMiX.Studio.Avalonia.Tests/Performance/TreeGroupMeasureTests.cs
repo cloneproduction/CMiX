@@ -51,7 +51,7 @@ public class TreeGroupMeasureTests
                     _ =>
                     {
                         // The undo of a group opens its layers.
-                        screen.Tree.Inspect(screen.NodeOf(composition));
+                        screen.Tree.Inspector.Inspect(screen.NodeOf(composition));
                         screen.CloseEveryLayer();
                         Select(grouped);
                     },
@@ -62,7 +62,7 @@ public class TreeGroupMeasureTests
                         Assert.Equal([layers[0], group, .. layers.Skip(1).Except(grouped)], stack.ManagerData.Items);
                         Assert.Equal(grouped, group.LayerManager.ManagerData.Items);
                         Assert.Same(screen.NodeOf(group), screen.Tree.Selection.SelectedNode);
-                        Assert.Same(screen.NodeOf(group), screen.Tree.InspectedNode);
+                        Assert.Same(screen.NodeOf(group), screen.Tree.Inspector.InspectedNode);
                         screen.AssertShowsTheProject();
                     }),
                 .. ActionMeasure.InTwoParts(screen.Project.Name, $"Undo the group of {grouped.Count} layers",

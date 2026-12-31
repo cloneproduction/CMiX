@@ -510,7 +510,7 @@ public class PanelTreeEntriesTests : IDisposable
     {
         var inspected = scene.LayerNodeOfA(0);
 
-        scene.Tree.Inspect(inspected);
+        scene.Tree.Inspector.Inspect(inspected);
         window.Settle();
 
         Assert.Contains("inspected", EntryOf(inspected).Classes);

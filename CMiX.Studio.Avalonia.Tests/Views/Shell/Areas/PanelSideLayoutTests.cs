@@ -351,7 +351,7 @@ public class PanelSideLayoutTests : IDisposable
 
         var inspector = Assert.Single(screen.Inspectors);
         var settings = Assert.Single(screen.Settings);
-        Assert.Same(screen.ViewModel.ProjectTree, inspector.DataContext);
+        Assert.Same(screen.ViewModel.ProjectTree.Inspector, inspector.DataContext);
         Assert.Same(screen.ViewModel, settings.DataContext);
         Assert.True(screen.Left.IsVisualAncestorOf(inspector));
         Assert.True(screen.Right.IsVisualAncestorOf(settings));

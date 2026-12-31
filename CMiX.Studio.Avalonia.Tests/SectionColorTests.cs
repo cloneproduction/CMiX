@@ -122,7 +122,7 @@ public class SectionColorTests : IDisposable
         var inspector = window.GetVisualDescendants().OfType<PanelInspector>().Single();
         foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())
         {
-            viewModel.ProjectTree.Inspect(node);
+            viewModel.ProjectTree.Inspector.Inspect(node);
             TestServiceProviderFactory.Pump();
             Record(inspector, colors);
         }

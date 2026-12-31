@@ -368,7 +368,7 @@ public class PanelInspectorSelectionTests : IDisposable
         TestServiceProviderFactory.Pump();
 
         Assert.Same(camera, screen.Tree.Selection.SelectedNode);
-        Assert.Null(screen.Tree.InspectedNode);
+        Assert.Null(screen.Tree.Inspector.InspectedNode);
     }
 
     // Every panel of an editor is open when the item is new.

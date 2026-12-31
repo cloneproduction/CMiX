@@ -59,13 +59,13 @@ public sealed partial class ProjectTree
             try
             {
                 // Read before the drop: the drop removes the source node, and NodeRemoved moves the inspector.
-                var inspected = ReferenceEquals(inspectedNode, source);
+                var inspected = ReferenceEquals(Inspector.InspectedNode, source);
                 move = drop.Move(root, source, target, position);
                 if (move.MovedNode is { } moved)
                 {
                     Selection.Select(moved, SelectionOrigin.Program);
                     if (inspected)
-                        Inspect(moved);
+                        Inspector.Inspect(moved);
                 }
             }
             catch
@@ -88,7 +88,7 @@ public sealed partial class ProjectTree
             try
             {
                 // Read before the drop: the drop removes the source nodes, and NodeRemoved moves the inspector.
-                var inspected = nodes.FirstOrDefault(source => ReferenceEquals(inspectedNode, source))?.Item;
+                var inspected = nodes.FirstOrDefault(source => ReferenceEquals(Inspector.InspectedNode, source))?.Item;
                 move = drop.MoveBlock(root, nodes, target, position);
                 if (move.Refusal is not null && move.MovedNodes.Count > 0)
                 {
@@ -98,7 +98,7 @@ public sealed partial class ProjectTree
                 {
                     Selection.SelectBlock(MovedNodeOf(move, pressedItem) ?? move.MovedNodes[^1], move.MovedNodes);
                     if (inspected is not null && MovedNodeOf(move, inspected) is { } moved)
-                        Inspect(moved);
+                        Inspector.Inspect(moved);
                 }
             }
             catch
@@ -116,7 +116,7 @@ public sealed partial class ProjectTree
     private void TakeBack(Transaction transaction)
     {
         transaction.Revert();
-        ShowSelectedAfterUndo();
+        Inspector.ShowSelectedAfterUndo();
     }
 
     public void LogDropError(TreeNode source, Exception exception) => drop.LogError(source, exception);

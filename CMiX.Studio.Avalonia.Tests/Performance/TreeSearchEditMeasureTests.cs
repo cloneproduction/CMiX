@@ -73,7 +73,7 @@ public class TreeSearchEditMeasureTests
         // The project as it was at the start. The filter is selected and has the cursor and the focus.
         private void Ready()
         {
-            screen.Tree.Inspect(screen.NodeOf(screen.Compositions[0]));
+            screen.Tree.Inspector.Inspect(screen.NodeOf(screen.Compositions[0]));
             screen.UndoEverything();
             screen.Tree.SearchText = search;
             // A change of the search text gives the cursor to the first match.
@@ -99,7 +99,7 @@ public class TreeSearchEditMeasureTests
                     var item = Assert.IsType<Wave>(Assert.Single(filters.ManagerData.Items.Except(before)));
                     Assert.Equal(before.ToList().IndexOf(wave) + 1, filters.ManagerData.Items.IndexOf(item));
                     Assert.Same(screen.NodeOf(item), screen.Tree.Selection.SelectedNode);
-                    Assert.Same(screen.NodeOf(item), screen.Tree.InspectedNode);
+                    Assert.Same(screen.NodeOf(item), screen.Tree.Inspector.InspectedNode);
                     AssertShows(screen.Project.Layers + 1);
                 });
 

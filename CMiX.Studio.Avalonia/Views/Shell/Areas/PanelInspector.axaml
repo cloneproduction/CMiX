@@ -15,11 +15,11 @@
     xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:StudioTree="clr-namespace:CMiX.Studio.Avalonia.Tree"
-    x:DataType="StudioTree:ProjectTree"
+    x:DataType="StudioTree:TreeInspector"
     d:DesignWidth="400"
     d:DesignHeight="600">
 
-    <!-- The editor of the entry that is selected in the project tree. The DataContext is the ProjectTree.
+    <!-- The editor of the entry that is selected in the project tree. The DataContext is the TreeInspector.
          The editors are the views of the other tabs, so an item looks the same here and there. -->
 
     <UserControl.Styles>

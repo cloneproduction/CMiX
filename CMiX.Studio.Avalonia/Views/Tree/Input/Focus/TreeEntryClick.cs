@@ -65,7 +65,7 @@ internal sealed class TreeEntryClick : TreeBehavior
             return;
 
         clicked.Selection.SelectByClick(node);
-        clicked.Inspect(node);
+        clicked.Inspector.Inspect(node);
         e.Handled = true;
     }
 

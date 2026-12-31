@@ -71,7 +71,7 @@ public class TreeKeysTests : IDisposable
             parent.IsExpanded = true;
         Layer.IsExpanded = start != Start.ClosedLayer;
         Tree.Selection.SelectedNode = Composition;
-        Tree.Inspect(null);
+        Tree.Inspector.Inspect(null);
         Tree.Selection.CursorNode = start == Start.FirstChild ? FirstChild : Layer;
         window.Settle();
     }
@@ -119,7 +119,7 @@ public class TreeKeysTests : IDisposable
 
         Assert.Same(NodeOf(cursor), Tree.Selection.CursorNode);
         Assert.Same(NodeOf(selected), Tree.Selection.SelectedNode);
-        Assert.Same(NodeOf(inspected), Tree.InspectedNode);
+        Assert.Same(NodeOf(inspected), Tree.Inspector.InspectedNode);
         Assert.Equal(layerOpen, Layer.IsExpanded);
         Assert.All(TreeWalk.ParentsOf(Layer), parent => Assert.True(parent.IsExpanded));
     }

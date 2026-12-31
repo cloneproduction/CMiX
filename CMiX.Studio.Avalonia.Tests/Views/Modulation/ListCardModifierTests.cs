@@ -857,7 +857,7 @@ public class ListCardModifierTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(2, modifiers.ManagerData.Items.Count);
-        Assert.Same(screen.LayerNode, screen.Tree.InspectedNode);
+        Assert.Same(screen.LayerNode, screen.Tree.Inspector.InspectedNode);
     }
 
     // The modifiers of the layer in the inspector of the main window. The title of the card at the index has a click.

@@ -27,7 +27,7 @@ internal sealed class MeasuredTreeDuplicate(MeasuredScreen screen)
                     Assert.Equal(before, list.ManagerData.Items.Where(other => !ReferenceEquals(other, copy)));
                     assertIsCopy(item, copy);
                     Assert.Same(screen.NodeOf(copy), screen.Tree.Selection.SelectedNode);
-                    Assert.Same(screen.NodeOf(copy), screen.Tree.InspectedNode);
+                    Assert.Same(screen.NodeOf(copy), screen.Tree.Inspector.InspectedNode);
                     screen.AssertShowsTheProject();
                 }),
             .. ActionMeasure.InTwoParts(screen.Project.Name, $"Undo the duplicate of {name}",
@@ -44,7 +44,7 @@ internal sealed class MeasuredTreeDuplicate(MeasuredScreen screen)
     // The clear removes the copy of the call before from the redo history, so its end is not a part of the next duplicate.
     private void Ready(IControl item)
     {
-        screen.Tree.Inspect(screen.NodeOf(screen.Compositions[0]));
+        screen.Tree.Inspector.Inspect(screen.NodeOf(screen.Compositions[0]));
         screen.CloseEveryLayer();
         new MeasuredTreeAdd(screen).Select(item);
         screen.UndoManager.Clear();

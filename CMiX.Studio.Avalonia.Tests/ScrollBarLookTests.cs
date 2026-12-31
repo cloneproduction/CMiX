@@ -41,13 +41,13 @@ public class ScrollBarLookTests : IDisposable
 
         UserControl panel = name switch
         {
-            "Inspector" => new PanelInspector { DataContext = viewModel.ProjectTree },
+            "Inspector" => new PanelInspector { DataContext = viewModel.ProjectTree.Inspector },
             "Settings" => new TabSettings { DataContext = viewModel },
             "Entities" => new PanelMainTabs { DataContext = viewModel },
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
         if (panel is PanelInspector)
-            viewModel.ProjectTree.Inspect(viewModel.ProjectTree.CompositionNodes()[0].Children[0]);
+            viewModel.ProjectTree.Inspector.Inspect(viewModel.ProjectTree.CompositionNodes()[0].Children[0]);
 
         var window = new Window { Content = panel, Width = 300, Height = 60 };
         window.Show();

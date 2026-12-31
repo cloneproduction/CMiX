@@ -8,7 +8,7 @@ using Avalonia.Threading;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Areas;
 
-// The editor of the node the project tree sends to the inspector (ProjectTree.InspectedNode). The DataContext is the ProjectTree.
+// The editor of the node the project tree sends to the inspector (TreeInspector.InspectedNode). The DataContext is the TreeInspector.
 public partial class PanelInspector : UserControl
 {
     public PanelInspector()

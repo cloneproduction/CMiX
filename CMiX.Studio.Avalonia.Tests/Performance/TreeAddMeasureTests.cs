@@ -100,7 +100,7 @@ public class TreeAddMeasureTests
         // The project as it was at the start, with the open entries of this measure. The inspector shows the composition, which is always there.
         private void Reset()
         {
-            screen.Tree.Inspect(screen.NodeOf(screen.Compositions[0]));
+            screen.Tree.Inspector.Inspect(screen.NodeOf(screen.Compositions[0]));
             screen.UndoEverything();
             if (tree == OpenTree)
                 screen.OpenEveryEntry();
@@ -179,7 +179,7 @@ public class TreeAddMeasureTests
                     Reset();
                     Assert.Equal(count, modulators.ManagerData.Items.Count);
                     add.Select(Wave);
-                    screen.Tree.Inspect(screen.NodeOf(Wave));
+                    screen.Tree.Inspector.Inspect(screen.NodeOf(Wave));
                     screen.Settle();
                     add.OpenModulatorPanel(modulators, typeof(LFOModulator));
                 },
@@ -204,7 +204,7 @@ public class TreeAddMeasureTests
                     _ =>
                     {
                         Reset();
-                        screen.Tree.Inspect(screen.NodeOf(item));
+                        screen.Tree.Inspector.Inspect(screen.NodeOf(item));
                         add.Select(item);
                     },
                     () =>
@@ -238,7 +238,7 @@ public class TreeAddMeasureTests
 
             var node = screen.NodeOf(item);
             Assert.Same(node, screen.Tree.Selection.SelectedNode);
-            Assert.Same(node, screen.Tree.InspectedNode);
+            Assert.Same(node, screen.Tree.Inspector.InspectedNode);
             Assert.NotNull(screen.View.Entries.EntryOf(node));
             screen.AssertShowsTheProject();
         }

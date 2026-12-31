@@ -258,7 +258,7 @@ public class ValueMeasureTests
 
         private void Inspect(IControl item)
         {
-            screen.Tree.Inspect(screen.NodeOf(item));
+            screen.Tree.Inspector.Inspect(screen.NodeOf(item));
             TestServiceProviderFactory.Pump();
         }
 

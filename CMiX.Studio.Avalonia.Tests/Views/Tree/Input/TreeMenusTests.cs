@@ -332,19 +332,19 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         var stack = screen.Composition.LayerManager.ManagerData.Items;
-        screen.Tree.Inspect(screen.LayerNode(0));
+        screen.Tree.Inspector.Inspect(screen.LayerNode(0));
 
         screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
         Settle(screen.Window);
         Assert.Equal(4, stack.Count);
-        Assert.Same(stack[1], screen.Tree.InspectedNode!.Item);
+        Assert.Same(stack[1], screen.Tree.Inspector.InspectedNode!.Item);
 
         screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(3))));
         PrefabEntries(screen).Single(item => Equals(item.Header, "Duplicate")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
         Settle(screen.Window);
         Assert.Equal(5, stack.Count);
-        Assert.Same(stack[4], screen.Tree.InspectedNode!.Item);
+        Assert.Same(stack[4], screen.Tree.Inspector.InspectedNode!.Item);
         Assert.Same(stack[4], screen.Tree.Selection.SelectedNode!.Item);
     }
 
@@ -904,12 +904,12 @@ public class TreeMenusTests : IDisposable
         Assert.False(screen.View.ViewSettings!.ShowsModifiers);
         var row = screen.LayerNode(0);
         var shown = screen.LayerNode(1);
-        screen.Tree.Inspect(shown);
+        screen.Tree.Inspector.Inspect(shown);
         OpenAddAt(screen, row);
         screen.Undo.Clear();
 
         TypeAndEnter(screen, "alpha modifier", modifiers);
-        Assert.Same(shown, screen.Tree.InspectedNode);
+        Assert.Same(shown, screen.Tree.Inspector.InspectedNode);
 
         Assert.Single(screen.Layer(0).ModifierManager.ManagerData.Items);
         Assert.Same(row, screen.Tree.Selection.SelectedNode);
@@ -1347,10 +1347,10 @@ public class TreeMenusTests : IDisposable
         var blur = RowOf(screen, screen.Layer(0).TextureModifierManager.ManagerData.Items[0]);
 
         ControlZ(screen);
-        Assert.Same(blur, screen.Tree.InspectedNode);
+        Assert.Same(blur, screen.Tree.Inspector.InspectedNode);
 
         ControlZ(screen);
-        Assert.Same(screen.LayerNode(0), screen.Tree.InspectedNode);
+        Assert.Same(screen.LayerNode(0), screen.Tree.Inspector.InspectedNode);
     }
 
     [AvaloniaFact]
@@ -1358,14 +1358,14 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         var shown = screen.LayerNode(1);
-        screen.Tree.Inspect(shown);
+        screen.Tree.Inspector.Inspect(shown);
         OpenAddAt(screen, screen.LayerNode(0));
         TypeAndEnter(screen, "alpha modifier", RawInputModifiers.Control);
 
         ControlZ(screen);
 
         Assert.Empty(screen.Layer(0).ModifierManager.ManagerData.Items);
-        Assert.Same(shown, screen.Tree.InspectedNode);
+        Assert.Same(shown, screen.Tree.Inspector.InspectedNode);
     }
 
     [AvaloniaFact]

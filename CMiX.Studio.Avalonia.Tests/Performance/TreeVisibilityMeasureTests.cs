@@ -52,7 +52,7 @@ public class TreeVisibilityMeasureTests
 
         public void Run()
         {
-            screen.Tree.Inspect(screen.NodeOf(screen.Compositions[0]));
+            screen.Tree.Inspector.Inspect(screen.NodeOf(screen.Compositions[0]));
             screen.CloseEveryLayer();
             new MeasuredTreeAdd(screen).Select(screen.Compositions[0]);
             MeasureClicks();

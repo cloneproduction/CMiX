@@ -60,14 +60,14 @@ public class ProjectTreeTests
         var first = LayerNode(scene, 0);
         var second = LayerNode(scene, 1);
 
-        scene.Tree.Inspect(first);
-        scene.Tree.Inspect(second);
+        scene.Tree.Inspector.Inspect(first);
+        scene.Tree.Inspector.Inspect(second);
 
         Assert.False(first.IsInspected);
         Assert.True(second.IsInspected);
         Assert.Single(scene.All(), node => node.IsInspected);
 
-        scene.Tree.Inspect(null);
+        scene.Tree.Inspector.Inspect(null);
 
         Assert.DoesNotContain(scene.All(), node => node.IsInspected);
     }

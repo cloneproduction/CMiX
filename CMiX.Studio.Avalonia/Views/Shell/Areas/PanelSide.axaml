@@ -190,7 +190,7 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:InspectorPanelChoice}">
-                    <Areas:PanelInspector DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                    <Areas:PanelInspector DataContext="{Binding Context.ProjectTree.Inspector, ElementName=panelSide}" />
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:SettingsPanelChoice}">
