@@ -1,6 +1,6 @@
 ---
 title: Show in the Studio that the engine sends no beat
-status: in-progress
+status: done
 created: 2026-12-31
 summary: When vvvv stands still, the beat pads turn orange, the line of each modulator graph goes dim, and the footer says which engine is frozen. Nothing in the layout moves.
 ---
@@ -104,11 +104,11 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
 > The steps 1 and 2 change CMiX.Foundation and CMiX.Core. vvvv builds this code again while it runs, and on 2026-12-30 the engine then stood still.
 > Ask the owner to close vvvv before step 1.
 
-- [ ] **Step 0. Commit the plan and the mockup.** Complexity 1.
+- [x] **Step 0. Commit the plan and the mockup.** Complexity 1. Done: `bcc996e61`.
   Files: this plan, `docs/ui-kit/mockups/engine-stopped.html`, the file of the task `vjbv`.
   Commit: `Adds the plan and the mockup of a stopped engine`
 
-- [ ] **Step 1. The reader says that the beat is lost.** Complexity 2.
+- [x] **Step 1. The reader says that the beat is lost.** Complexity 2. Done: `37a7cc849`.
   Files: `EngineMessages.cs`, `EngineMessageReader.cs`, `MasterBeatReader.cs`, `EngineMessagesTests.cs`, `MasterBeatReaderTests.cs`.
 
   ```csharp
@@ -126,7 +126,7 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
   Tests: the cases 1 to 5, 9 and 10. Each stop runs two times.
   Commit: `Says when the beat of the engine is lost`
 
-- [ ] **Step 2. The beat clock of the Studio holds the state.** Complexity 3.
+- [x] **Step 2. The beat clock of the Studio holds the state.** Complexity 3. Done: `7bcca4855`.
   Files: `IAnimatedDouble.cs`, `AnimatedDouble.cs`, `BeatAnimations.cs`, `FakeAnimatedDouble.cs`, `BeatAnimationsEngineTests.cs`.
 
   ```csharp
@@ -144,7 +144,28 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
   and it then proves that a tick with a playing engine reads one time.
   Commit: `Gives the lost beat of the engine to the beats of the Studio`
 
-- [ ] **Step 3. The two graphs can dim their playhead.** Complexity 3.
+- [x] **Step 3a. The playhead and the bars get their own classes.** Complexity 2. Added during the execution. Done: `b365ee0a5`.
+  Why: step 3 makes `EditorCurve` (861 lines, ceiling 875) and `EditorSteps` (498 lines, ceiling 500) larger than `ClassSizeTests` permits.
+  The test says: move a job into its own class. The ceilings stay as they are. No pixel changes.
+  Files: `EditorCurve.cs`, `CurvePlayhead.cs` (new), `EditorSteps.cs`, `StepsBars.cs` (new).
+  Names: `CurvePlayhead` (candidates: `CurvePlayheadDrawing`, `GraphPlayhead`) and `StepsBars` (candidates: `StepsBarDrawing`, `GraphBars`), as `GraphBands`.
+
+  ```csharp
+  // EditorCurve.Render, before
+  DrawPlayhead(context, box, thickness);
+  // after
+  CurvePlayhead.Draw(this, context, box, thickness);
+
+  // EditorSteps.Render, before
+  DrawBars(context, box, thickness);
+  // after
+  StepsBars.Draw(this, context, box, thickness);
+  ```
+
+  Commit: `Moves the drawing of the playhead and of the bars into their own classes`
+
+- [x] **Step 3. The two graphs can dim their playhead.** Complexity 3. Done: `348a4e97f`.
+  Deviation: `CurvePlayhead` and `StepsBars` of step 3a hold the opacity. The bar at rest is under the light bar only while it is dimmed, so today's pixels stay.
   Files: `EditorCurve.cs`, `EditorSteps.cs`, `EditorCurveValue.axaml` and `.cs`, `EditorStepsValue.axaml` and `.cs`, `EditorCurveTests.cs`, `EditorStepsTests.cs`.
 
   ```csharp
@@ -161,7 +182,7 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
   Tests: the opacity on and off, two times, and a pixel of the light bar between the two colours.
   Commit: `Lets a graph dim its playhead`
 
-- [ ] **Step 4. The LFO, the Curve and the Step dim their line.** Complexity 2.
+- [x] **Step 4. The LFO, the Curve and the Step dim their line.** Complexity 2. Done: `fe95141c4`.
   Files: `LFOModulator.axaml`, `CurveModulator.axaml`, `StepModulator.axaml` and their three view tests.
 
   ```xml
@@ -173,7 +194,7 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
   Owner: stop vvvv with an LFO open. The line goes dim and moves on.
   Commit: `Dims the line of a modulator while the engine sends no beat`
 
-- [ ] **Step 5. The beat pads turn orange.** Complexity 2.
+- [x] **Step 5. The beat pads turn orange.** Complexity 2. Done: `883339dab`.
   Files: `MasterBeatTempo.cs`, `PanelBeatPhase.axaml`, `PanelTempo.axaml`, `MasterBeatTempoTests.cs`, `PanelTempoTests.cs`, `docs/sync.md`.
 
   ```xml
@@ -187,9 +208,10 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
   a `MasterBeatTempo` by hand and get the new parameter. The flash is orange for a lost clock signal or for a lost beat. The status row stays as it is, for a lost clock signal only.
   Tests: the brush of the lit pad and of the flash, on and off two times, also in Pause. The height of the strip does not change.
   Owner: the pads with vvvv stopped, then back.
+  Deviation: the flash had its white brush on the element, so a style could never turn it orange, also not for a lost clock signal. The brush is now in a style, and both cases work.
   Commit: `Shows a lost beat of the engine on the beat pads`
 
-- [ ] **Step 6. The tooltip says why.** Complexity 2.
+- [x] **Step 6. The tooltip says why.** Complexity 2. Done: `5569774bb`.
   Files: `MasterBeatTempo.cs`, `PanelTempo.axaml`, `Texts.zh-Hans.resx`, `Texts.tr.resx`, `TipContent.cs` and `ToolTip.axaml` (comments), `docs/popups.md`, `PanelTempoTests.cs`.
 
   ```xml
@@ -207,9 +229,10 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
   The old text goes away. The comments and `popups.md` say today that the orange line is only for a disabled control. They then say: why the control is disabled, or what is wrong now.
   Tests: the title and the orange line, on and off two times, and after a change of the language.
   Owner: the pointer over the pads, with and without the engine.
+  Deviation: two more test files changed, `TextBindingTests.cs` (the list of the text bindings) and `PseudoLanguageTests.cs`.
   Commit: `Says in the tooltip of Resync that no beat comes`
 
-- [ ] **Step 7. The footer names a frozen engine.** Complexity 2.
+- [x] **Step 7. The footer names a frozen engine.** Complexity 2. Done: `d01bb3ad7`.
   Files: `EngineRow.cs`, `NetworkStatus.cs`, `Texts.zh-Hans.resx`, `Texts.tr.resx`, `NetworkStatusTests.cs`, `docs/sync.md`.
 
   ```csharp
@@ -225,9 +248,12 @@ No `.vl` file uses one of the changed types: `git grep` over `*.vl` finds none o
 
   Tests: one test per row of "The lines of the footer", two rounds each. The tests of today for a lost engine stay as they are.
   Owner: stop vvvv and wait 10 s with the Network panel closed. The footer says which engine is frozen.
+  Not covered: a frozen engine that restarts before its old peer key ends gets a new line in the list. The Log then gets no `is back` line. Read in the code of `EngineList`, not tested.
   Commit: `Logs an engine that is frozen`
 
-- [ ] **End.** One time: the suites Foundation, Core, UI and Studio, then `build/structure-signs.ps1`. Then the task `vjbv` is complete.
+- [x] **End.** One time: the suites Foundation, Core, UI and Studio, then `build/structure-signs.ps1`. Then the task `vjbv` is complete.
+  Done on a clean copy of `d01bb3ad7`: Foundation 213, Core 5886, UI 3418 and Studio 5702 passed, 0 failed, 35 skipped (Core 3, Studio 32).
+  Structure signs: one warning, for `Views/Assets/Mesh` and `Views/Entities`. No file of this plan is there.
 
 Each step runs the lines of `build/select-tier1-tests.ps1` for its files, and the tests named above.
 
