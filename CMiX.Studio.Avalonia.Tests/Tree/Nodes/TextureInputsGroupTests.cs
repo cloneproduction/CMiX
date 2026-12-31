@@ -43,7 +43,7 @@ public class TextureInputsGroupTests
     private static TreeNode FilterNode(Scene scene) => scene.Rows<FiltersGroup>(0)[0];
 
     private static TreeAdd TextureEntry(Scene scene) =>
-        scene.Tree.GetAddGroups(FilterNode(scene)).SelectMany(group => group.Leaves).Single(item => item.Id == TreeAddIds.ForType(typeof(CheckerBoard)));
+        scene.Tree.Adds.GetAddGroups(FilterNode(scene)).SelectMany(group => group.Leaves).Single(item => item.Id == TreeAddIds.ForType(typeof(CheckerBoard)));
 
     private static TreeNode[] InputRows(TreeNode node) => node.Rows<TextureInputsGroup>();
 

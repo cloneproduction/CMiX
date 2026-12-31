@@ -189,7 +189,7 @@ public class ProjectTreeGroupsTests
 
     // The enabled entries of the Add panel of a node, without the composition that every node enables.
     private static List<TreeAdd> OwnAddsOf(ProjectTree tree, TreeNode node) =>
-        tree.GetAddGroups(node).SelectMany(group => group.Leaves).Where(add => add.Enabled && add.Id != TreeAddIds.Composition).ToList();
+        tree.Adds.GetAddGroups(node).SelectMany(group => group.Leaves).Where(add => add.Enabled && add.Id != TreeAddIds.Composition).ToList();
 
     private static IEnumerable<string> Sorted(IEnumerable<string> labels) => labels.OrderBy(label => label, StringComparer.Ordinal);
 
@@ -229,7 +229,7 @@ public class ProjectTreeGroupsTests
             ((CMiX.Core.Modulation.IModulatable)node.Item!).ModulatorManager.AddItem(typeof(LFOModulator));
 
             Assert.DoesNotContain(node.Children, child => child.Category == TreeCategory.Modulator || child.Item is IModulator);
-            Assert.DoesNotContain(scene.Tree.GetAddGroups(node), group => group.Category == TreeCategory.Modulator);
+            Assert.DoesNotContain(scene.Tree.Adds.GetAddGroups(node), group => group.Category == TreeCategory.Modulator);
         }
     }
 
@@ -240,7 +240,7 @@ public class ProjectTreeGroupsTests
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
         var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
-        var modifier = scene.Tree.GetAddGroups(entityNode).Single(group => group.Header == "Modifier").Items
+        var modifier = scene.Tree.Adds.GetAddGroups(entityNode).Single(group => group.Header == "Modifier").Items
             .Single(add => add.Enabled && add.Header == AddableTypes.LabelOf(typeof(ScaleModifier)));
         modifier.Execute!();
         Assert.IsType<ScaleModifier>(Assert.Single(((Entity)entityNode.Item!).ModifierManager.ManagerData.Items));

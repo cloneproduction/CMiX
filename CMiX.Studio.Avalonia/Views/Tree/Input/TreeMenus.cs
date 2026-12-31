@@ -98,7 +98,7 @@ internal sealed class TreeMenus : TreeBehavior
         var anchor = PopupAnchor.Point(ShortcutPoint(entry), null, Host);
         addTree = target;
         addTarget = target.Selection.TargetNode;
-        PanelAdd.Open(anchor, target.GetAddGroups(addTarget), new PanelAddOptions(PanelAdd.Title) { StaysOpenWithControl = true, Add = AddItem });
+        PanelAdd.Open(anchor, target.Adds.GetAddGroups(addTarget), new PanelAddOptions(PanelAdd.Title) { StaysOpenWithControl = true, Add = AddItem });
         StopFollowingAdd();
         if (PanelAdd.IsOpen)
             FollowAdd();
@@ -164,7 +164,7 @@ internal sealed class TreeMenus : TreeBehavior
             return null;
 
         var target = addTarget is null ? null : TreeWalk.NearestInTree(addTarget);
-        var places = active.PlacesOf(add, target);
+        var places = active.Adds.PlacesOf(add, target);
         return PlaceOf(places) is { } place ? TreeAddLine.Of(place, category) : null;
     }
 
@@ -180,28 +180,28 @@ internal sealed class TreeMenus : TreeBehavior
         if (addTarget is not null)
             addTarget = TreeWalk.NearestInTree(addTarget);
 
-        var add = active.GetAddGroups(addTarget).SelectMany(group => group.Leaves).FirstOrDefault(add => add.Id == picked.Id);
+        var add = active.Adds.GetAddGroups(addTarget).SelectMany(group => group.Leaves).FirstOrDefault(add => add.Id == picked.Id);
         var target = addTarget;
-        var stepBefore = active.LastStep;
-        if (add is not null && PlaceOf(add.Places) is { } place && active.AddItemAndSelect(add, place, Context.Entries.IsHiddenByToggle) is { } row)
+        var stepBefore = active.Adds.LastStep;
+        if (add is not null && PlaceOf(add.Places) is { } place && active.Adds.AddItemAndSelect(add, place, Context.Entries.IsHiddenByToggle) is { } row)
             addTarget = row;
 
-        if (active.LastStep is { } step && !ReferenceEquals(step, stepBefore))
+        if (active.Adds.LastStep is { } step && !ReferenceEquals(step, stepBefore))
             addSteps.Push(new TreeAddStep(step, target));
 
         if (PanelAdd.IsOpen)
-            PanelAdd.ShowGroups(active.GetAddGroups(addTarget));
+            PanelAdd.ShowGroups(active.Adds.GetAddGroups(addTarget));
     }
 
     // Takes back only the adds of the open menu, and only while the last one is the last undo step. It never undoes other work.
     private void TakeBackAdd()
     {
-        if (tree is not { } active || !ReferenceEquals(active, addTree) || !addSteps.TryPeek(out var last) || !active.TakeBackAdd(last))
+        if (tree is not { } active || !ReferenceEquals(active, addTree) || !addSteps.TryPeek(out var last) || !active.Adds.TakeBackAdd(last))
             return;
 
         addSteps.Pop();
         addTarget = active.Selection.TargetNode;
-        PanelAdd.ShowGroups(active.GetAddGroups(addTarget));
+        PanelAdd.ShowGroups(active.Adds.GetAddGroups(addTarget));
     }
 
     // A target entry that is not shown opens no menu.

@@ -215,7 +215,7 @@ public class PanelAddTypesTests : IDisposable
     public void Type_ASearch_GivesTheOrderOfTheAddMenuOfTheTree(string search)
     {
         var tree = TreeFixtures.CreateScene().Tree;
-        var ofTheTree = PanelAdd.ItemsOf(tree.GetAddGroups(tree.Selection.TargetNode)).Where(item => ((TreeAdd)item.Value!).Category == TreeCategory.Texture).ToList();
+        var ofTheTree = PanelAdd.ItemsOf(tree.Adds.GetAddGroups(tree.Selection.TargetNode)).Where(item => ((TreeAdd)item.Value!).Category == TreeCategory.Texture).ToList();
         var other = windows.Add(new Window { Content = new ListGroupedSearch { Groups = [new PickerGroup(string.Empty, ofTheTree)] }, Width = 400, Height = 400 });
         other.Show();
         var panel = ShowInWindow(typeof(ITextureSource));

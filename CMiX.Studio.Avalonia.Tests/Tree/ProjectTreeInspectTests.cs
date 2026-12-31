@@ -22,8 +22,8 @@ public class ProjectTreeInspectTests
     // Adds the type at its default place from the row, as the Add menu does.
     private static TreeNode Add(ProjectTree tree, TreeNode row, Type type)
     {
-        var add = tree.GetAddGroups(row).SelectMany(group => group.Leaves).First(add => add.Type == type);
-        return tree.AddItemAndSelect(add, add.Places.Default!, _ => false)!;
+        var add = tree.Adds.GetAddGroups(row).SelectMany(group => group.Leaves).First(add => add.Type == type);
+        return tree.Adds.AddItemAndSelect(add, add.Places.Default!, _ => false)!;
     }
 
     [Fact]

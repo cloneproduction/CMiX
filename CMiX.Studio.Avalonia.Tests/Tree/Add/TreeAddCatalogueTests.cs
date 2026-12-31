@@ -41,7 +41,7 @@ public class TreeAddCatalogueTests
     private TreeAdd EntryOf(Type type)
     {
         var id = TreeKinds.Of(type)?.AddId ?? TreeAddIds.ForType(type);
-        return scene.Tree.GetAddGroups(scene.Tree.Selection.TargetNode).SelectMany(group => group.Leaves).Single(entry => entry.Id == id);
+        return scene.Tree.Adds.GetAddGroups(scene.Tree.Selection.TargetNode).SelectMany(group => group.Leaves).Single(entry => entry.Id == id);
     }
 
     // Adds from the selected row, and gives the row that is selected after the add.

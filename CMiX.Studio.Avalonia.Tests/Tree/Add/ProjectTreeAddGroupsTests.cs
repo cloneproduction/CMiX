@@ -25,7 +25,7 @@ using Project = CMiX.Core.Compositing.Project;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Add;
 
-// ProjectTree.GetAddGroups gives the Add panel what it shows. Every node gets the same groups in the same order. An entry that the node
+// TreeAddEdit.GetAddGroups gives the Add panel what it shows. Every node gets the same groups in the same order. An entry that the node
 // no row from the node up to the root takes is there, not enabled.
 public class ProjectTreeAddGroupsTests
 {
@@ -63,7 +63,7 @@ public class ProjectTreeAddGroupsTests
         var scene = SceneWithContent();
 
         foreach (var node in scene.All().Cast<TreeNode?>().Append(null))
-            Assert.Equal(AllGroups, Headers(scene.Tree.GetAddGroups(node)));
+            Assert.Equal(AllGroups, Headers(scene.Tree.Adds.GetAddGroups(node)));
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class ProjectTreeAddGroupsTests
 
     // The items inside an existing entry are not the same at every node, so the entry stands for them.
     private static List<string> AddIdsAt(Scene scene, TreeNode? node) =>
-        scene.Tree.GetAddGroups(node)
+        scene.Tree.Adds.GetAddGroups(node)
             .SelectMany(group => group.Header == "Content" ? group.Items : group.Leaves)
             .Select(item => item.Id)
             .ToList();
@@ -88,11 +88,11 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_InChinese_HasTheSameIdsInTheSameOrder()
     {
         var scene = SceneWithContent();
-        var english = scene.Tree.GetAddGroups(scene.LayerNode);
+        var english = scene.Tree.Adds.GetAddGroups(scene.LayerNode);
 
         LanguageScope.RunInChinese(() =>
         {
-            var chinese = scene.Tree.GetAddGroups(scene.LayerNode);
+            var chinese = scene.Tree.Adds.GetAddGroups(scene.LayerNode);
 
             Assert.Equal(["可合成项", "内容", "纹理", "滤镜", "修改器"], Headers(chinese));
             Assert.Equal(["组", "场景"], GroupOf(chinese, "可合成项").Items.Select(item => item.Header));
@@ -108,7 +108,7 @@ public class ProjectTreeAddGroupsTests
 
         LanguageScope.RunInChinese(() =>
         {
-            var leaves = scene.Tree.GetAddGroups(scene.LayerNodeOfA(1)).SelectMany(group => group.Leaves).ToList();
+            var leaves = scene.Tree.Adds.GetAddGroups(scene.LayerNodeOfA(1)).SelectMany(group => group.Leaves).ToList();
 
             Assert.Single(leaves, item => item.Header == "Light");
             Assert.Single(leaves, item => item.Header == "灯光");
@@ -137,7 +137,7 @@ public class ProjectTreeAddGroupsTests
         var scene = CreateScene();
         var filters = AddableTypes.ForInterface(typeof(ITextureFilter));
 
-        var filter = GroupOf(scene.Tree.GetAddGroups(scene.LayerNode), "Filter");
+        var filter = GroupOf(scene.Tree.Adds.GetAddGroups(scene.LayerNode), "Filter");
 
         Assert.Equal(Enum.GetNames<FilterCategory>(), filter.Items.Select(item => item.Header));
         Assert.All(filter.Items, item => Assert.Null(item.Execute));
@@ -155,7 +155,7 @@ public class ProjectTreeAddGroupsTests
         var scene = CreateScene();
         var sources = AddableTypes.ForInterface(typeof(ITextureSource));
 
-        var texture = GroupOf(scene.Tree.GetAddGroups(scene.LayerNode), "Texture");
+        var texture = GroupOf(scene.Tree.Adds.GetAddGroups(scene.LayerNode), "Texture");
 
         Assert.Equal(Enum.GetNames<SourceCategory>(), texture.Items.Select(item => item.Header));
         Assert.All(texture.Items, item => Assert.Null(item.Execute));
@@ -172,7 +172,7 @@ public class ProjectTreeAddGroupsTests
         var scene = CreateScene();
         scene.Layer.CameraManager.AddItem(typeof(Camera));
 
-        var filter = GroupOf(scene.Tree.GetAddGroups(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]), "Filter");
+        var filter = GroupOf(scene.Tree.Adds.GetAddGroups(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]), "Filter");
 
         Assert.All(filter.Items, item => Assert.True(item.Enabled));
         Assert.All(filter.Leaves, item => Assert.Same(scene.Layer.TextureModifierManager, item.Places.Default!.Place.List));
@@ -185,7 +185,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = CreateScene();
 
-        var groups = scene.Tree.GetAddGroups(null);
+        var groups = scene.Tree.Adds.GetAddGroups(null);
 
         Assert.Equal(new[] { "Group", "Scene" }, Enabled(groups, "Composable"));
         Assert.Equal(AllContent, Enabled(groups, "Content"));
@@ -199,7 +199,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = CreateScene();
 
-        var groups = scene.Tree.GetAddGroups(scene.CompositionNode);
+        var groups = scene.Tree.Adds.GetAddGroups(scene.CompositionNode);
 
         Assert.Equal(new[] { "Group", "Scene" }, Enabled(groups, "Composable"));
         Assert.Equal(AllContent, Enabled(groups, "Content"));
@@ -213,7 +213,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = CreateScene();
 
-        var groups = scene.Tree.GetAddGroups(scene.LayerNode);
+        var groups = scene.Tree.Adds.GetAddGroups(scene.LayerNode);
 
         Assert.Equal(new[] { "Group", "Scene" }, Enabled(groups, "Composable"));
         Assert.Equal(AllContent, Enabled(groups, "Content"));
@@ -232,7 +232,7 @@ public class ProjectTreeAddGroupsTests
         scene.Layer.ModelEntityManager.AddItem(type);
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
-        var groups = scene.Tree.GetAddGroups(entity);
+        var groups = scene.Tree.Adds.GetAddGroups(entity);
 
         Assert.All(GroupOf(groups, "Texture").Leaves, item => Assert.Same(textures ? entity : scene.CompositionNode, item.Places.Default!.Owner));
         Assert.Equal(modifiers, EnabledCount(groups, "Modifier") > 0);
@@ -249,7 +249,7 @@ public class ProjectTreeAddGroupsTests
 
         foreach (var node in new[] { Scene.Rows<CamerasGroup>(scene.LayerNode)[0], Scene.Rows<LightsGroup>(scene.LayerNode)[0] })
         {
-            var groups = scene.Tree.GetAddGroups(node);
+            var groups = scene.Tree.Adds.GetAddGroups(node);
 
             Assert.True(EnabledCount(groups, "Modifier") > 0);
             Assert.Equal(AddableTypes.ForInterface(typeof(ITextureSource)).Count, EnabledCount(groups, "Texture"));
@@ -264,7 +264,7 @@ public class ProjectTreeAddGroupsTests
         var scene = SceneWithContent();
         var filter = Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
 
-        var groups = scene.Tree.GetAddGroups(filter);
+        var groups = scene.Tree.Adds.GetAddGroups(filter);
 
         Assert.DoesNotContain(groups, group => group.Category == TreeCategory.Modulator || group.Header == "Modulator");
     }
@@ -275,7 +275,7 @@ public class ProjectTreeAddGroupsTests
         var scene = SceneWithContent();
 
         foreach (var node in scene.All().Cast<TreeNode?>().Append(null))
-            foreach (var item in scene.Tree.GetAddGroups(node).SelectMany(group => group.Leaves))
+            foreach (var item in scene.Tree.Adds.GetAddGroups(node).SelectMany(group => group.Leaves))
                 Assert.Equal(item.Enabled, item.Execute is not null);
     }
 
@@ -287,7 +287,7 @@ public class ProjectTreeAddGroupsTests
         var filter = Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
 
         foreach (var node in new[] { entity, filter })
-            Assert.All(GroupOf(scene.Tree.GetAddGroups(node), "Composable").Items,
+            Assert.All(GroupOf(scene.Tree.Adds.GetAddGroups(node), "Composable").Items,
                 item => Assert.Equal(new ListPlace(scene.A.LayerManager, 0), item.Places.Default!.Place));
     }
 
@@ -296,7 +296,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = CreateScene();
 
-        var groups = scene.Tree.GetAddGroups(scene.LayerNode);
+        var groups = scene.Tree.Adds.GetAddGroups(scene.LayerNode);
 
         Assert.DoesNotContain(groups.SelectMany(group => group.Leaves), item => item.Header.StartsWith("Add ", StringComparison.Ordinal));
         Assert.Equal(
@@ -314,7 +314,7 @@ public class ProjectTreeAddGroupsTests
     public void Execute_TheEntriesOfALayerNode_AddWhatTheyName()
     {
         var scene = CreateScene();
-        var content = GroupOf(scene.Tree.GetAddGroups(scene.LayerNode), "Content");
+        var content = GroupOf(scene.Tree.Adds.GetAddGroups(scene.LayerNode), "Content");
 
         content.Items.Single(item => item.Header == "Camera").Execute!();
         content.Items.Single(item => item.Header == "Entity").Execute!();
@@ -329,7 +329,7 @@ public class ProjectTreeAddGroupsTests
         var scene = CreateScene();
         var layers = scene.A.LayerManager.ManagerData.Items.Count;
         var compositions = scene.Project.CompositionManager.ManagerData.Items.Count;
-        var groups = scene.Tree.GetAddGroups(scene.CompositionNode);
+        var groups = scene.Tree.Adds.GetAddGroups(scene.CompositionNode);
 
         GroupOf(groups, "Composable").Items[0].Execute!();
         GroupOf(groups, "Composable").Items[1].Execute!();
@@ -396,7 +396,7 @@ public class ProjectTreeAddGroupsTests
     }
 
     private static TreeAdd ExistingEntry(ProjectTree tree, TreeNode? node, string id) =>
-        GroupOf(tree.GetAddGroups(node), "Content").Items.Single(item => item.Id == id);
+        GroupOf(tree.Adds.GetAddGroups(node), "Content").Items.Single(item => item.Id == id);
 
     private static TreeAdd ExistingCameraEntry(ProjectTree tree, TreeNode node, Camera camera) =>
         ExistingEntry(tree, node, TreeAddIds.ExistingCamera).Group!.Items.Single(item => item.Id == TreeAddIds.ForExistingItem(camera));
@@ -405,7 +405,7 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_ExistingCameraInChinese_TranslatesOnlyItsDefaultName()
     {
         var (scene, _, _, camera) = CameraOnPlanet();
-        string HeaderOfCamera() => scene.Tree.GetAddGroups(scene.LayerNodeOfA(1))
+        string HeaderOfCamera() => scene.Tree.Adds.GetAddGroups(scene.LayerNodeOfA(1))
             .SelectMany(group => group.Items).Single(item => item.Id == TreeAddIds.ExistingCamera)
             .Group!.Items.Single(item => item.Id == TreeAddIds.ForExistingItem(camera)).Header;
 
@@ -597,7 +597,7 @@ public class ProjectTreeAddGroupsTests
 
     // The entry of the Add panel of a node, by id.
     private static TreeAdd EntryOf(ProjectTree tree, TreeNode? node, string id) =>
-        tree.GetAddGroups(node).SelectMany(group => group.Leaves).Single(item => item.Id == id);
+        tree.Adds.GetAddGroups(node).SelectMany(group => group.Leaves).Single(item => item.Id == id);
 
     [Fact]
     public void Add_WithALayerSelected_AddsACameraOrALight()

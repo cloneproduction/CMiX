@@ -80,7 +80,7 @@ internal static class ShownTexts
             .Concat(OfTheTables(provider.GetRequiredService<ShortcutTable>()))
             .Concat(OfTheViewModels(provider.GetRequiredService<MasterBeatTempo>()))
             .Concat(OfTheControls())
-            .Concat(provider.GetRequiredService<ProjectTree>().GetAddGroups(null).SelectMany(OfAnAddGroup))
+            .Concat(provider.GetRequiredService<ProjectTree>().Adds.GetAddGroups(null).SelectMany(OfAnAddGroup))
             .Where(text => text.OnScreen.Any(char.IsLetter) || HoldsTwoValues(text.OnScreen))
             .Distinct()
             .ToList();

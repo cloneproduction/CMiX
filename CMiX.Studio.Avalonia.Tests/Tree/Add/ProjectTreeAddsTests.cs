@@ -23,7 +23,7 @@ using Project = CMiX.Core.Compositing.Project;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Add;
 
-// ProjectTree.GetAddGroups feeds the Add panel of the tree.
+// TreeAddEdit.GetAddGroups feeds the Add panel of the tree.
 public class ProjectTreeAddsTests : IDisposable
 {
     private readonly List<Window> windows = [];
@@ -89,7 +89,7 @@ public class ProjectTreeAddsTests : IDisposable
     {
         var screen = Show();
         var node = screen.LayerNode;
-        var model = screen.Tree.GetAddGroups(node).SelectMany(group => group.Header == "Content" ? group.Items : group.Leaves).Where(add => add.Enabled).Select(add => add.Id).ToHashSet();
+        var model = screen.Tree.Adds.GetAddGroups(node).SelectMany(group => group.Header == "Content" ? group.Items : group.Leaves).Where(add => add.Enabled).Select(add => add.Id).ToHashSet();
 
         screen.Tree.Selection.SelectedNode = node;
         screen.OpenAdd();
@@ -107,7 +107,7 @@ public class ProjectTreeAddsTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.DoesNotContain(screen.View.Menu!.Items.OfType<MenuItem>(), item => Equals(item.Header, "Add"));
-        var entries = screen.Tree.GetAddGroups(null).Single(group => group.Header == "Composable").Items.Where(item => item.Enabled).Select(item => item.Header);
+        var entries = screen.Tree.Adds.GetAddGroups(null).Single(group => group.Header == "Composable").Items.Where(item => item.Enabled).Select(item => item.Header);
         Assert.Equal(["Group", "Scene"], entries);
     }
 

@@ -85,7 +85,7 @@ public class PanelAddTests : IDisposable
     private static void OpenUnderCursor(Shown setup, string? title = null, TreeNode? node = null)
     {
         var middle = setup.Anchor.TranslatePoint(new Point(40, 12), setup.Window)!.Value;
-        setup.Panel.Open(PopupAnchor.Point(middle, null, setup.Anchor), setup.Scene.Tree.GetAddGroups(node ?? setup.Scene.LayerNode), new PanelAddOptions(title));
+        setup.Panel.Open(PopupAnchor.Point(middle, null, setup.Anchor), setup.Scene.Tree.Adds.GetAddGroups(node ?? setup.Scene.LayerNode), new PanelAddOptions(title));
         Dispatcher.UIThread.RunJobs();
         setup.Window.UpdateLayout();
     }
