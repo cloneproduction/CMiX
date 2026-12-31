@@ -792,6 +792,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Despill" xml:space="preserve">
     <value>Renk Taşmasını Gider</value>
   </data>
+  <data name="Diagonals" xml:space="preserve">
+    <value>Köşegenler</value>
+  </data>
   <data name="Diamond" xml:space="preserve">
     <value>Baklava</value>
   </data>
@@ -863,6 +866,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Duplicate" xml:space="preserve">
     <value>Çoğalt</value>
+  </data>
+  <data name="Dynamic Symmetry" xml:space="preserve">
+    <value>Dinamik Simetri</value>
   </data>
   <data name="E-6 in C-41" xml:space="preserve">
     <value>Çapraz Banyo (E-6, C-41)</value>
@@ -1191,6 +1197,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Glyphs" xml:space="preserve">
     <value>Glifler</value>
   </data>
+  <data name="Golden Ratio" xml:space="preserve">
+    <value>Altın Oran</value>
+  </data>
   <data name="GPU device reset. The preview restarts automatically." xml:space="preserve">
     <value>GPU aygıtı sıfırlandı. Önizleme kendiliğinden yeniden başlar.</value>
   </data>
@@ -1236,6 +1245,12 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Grid Angle" xml:space="preserve">
     <value>Izgara Açısı</value>
   </data>
+  <data name="Grid Cells" xml:space="preserve">
+    <value>Izgara Hücreleri</value>
+  </data>
+  <data name="Grid Gap" xml:space="preserve">
+    <value>Izgara Boşluğu</value>
+  </data>
   <data name="Grid Modifier" xml:space="preserve">
     <value>Izgara Değiştiricisi</value>
   </data>
@@ -1247,6 +1262,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Groups" xml:space="preserve">
     <value>Gruplar</value>
+  </data>
+  <data name="Guides" xml:space="preserve">
+    <value>Kılavuzlar</value>
   </data>
   <data name="Half as fast" xml:space="preserve">
     <value>Yarı hızda</value>
@@ -1376,6 +1394,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="In sync" xml:space="preserve">
     <value>Eşitlendi</value>
+  </data>
+  <data name="Inner Squares" xml:space="preserve">
+    <value>İç Kareler</value>
   </data>
   <data name="Input port" xml:space="preserve">
     <value>Giriş bağlantı noktası</value>
@@ -1568,6 +1589,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Language" xml:space="preserve">
     <value>Dil (Language)</value>
+  </data>
+  <data name="Large" xml:space="preserve">
+    <value>Büyük</value>
   </data>
   <data name="Last Session" xml:space="preserve">
     <value>Son Oturum</value>
@@ -2427,6 +2451,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Radial Coefficients" xml:space="preserve">
     <value>Radyal Katsayılar</value>
   </data>
+  <data name="Radial Parts" xml:space="preserve">
+    <value>Işınsal Parçalar</value>
+  </data>
   <data name="Radius" xml:space="preserve">
     <value>Yarıçap</value>
   </data>
@@ -2844,6 +2871,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Show All Entries" xml:space="preserve">
     <value>Tüm Öğeleri Göster</value>
   </data>
+  <data name="Show Guides" xml:space="preserve">
+    <value>Kılavuzları Göster</value>
+  </data>
   <data name="Show Helper" xml:space="preserve">
     <value>Yardımcıyı Göster</value>
   </data>
@@ -2915,6 +2945,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Slowest Frame" xml:space="preserve">
     <value>En Yavaş Kare</value>
+  </data>
+  <data name="Small" xml:space="preserve">
+    <value>Küçük</value>
   </data>
   <data name="Smooth" xml:space="preserve">
     <value>Yumuşak</value>
@@ -3197,6 +3230,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Thickness" xml:space="preserve">
     <value>Kalınlık</value>
+  </data>
+  <data name="Thirds" xml:space="preserve">
+    <value>Üçte Bir</value>
   </data>
   <data name="Threshold" xml:space="preserve">
     <value>Eşik</value>

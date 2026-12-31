@@ -1,12 +1,19 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Themes;
+using Material.Icons;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Parts;
@@ -97,6 +104,45 @@ public class AppIconTests
         TestWindow.Show(border, 100, 100);
 
         Assert.Same(brush, icon.Foreground);
+    }
+
+    // The same path as a kind and as a path, in the same entry.
+    [AvaloniaFact]
+    public void IconKey_OfAPath_HasTheBoxAndTheColorOfAKind()
+    {
+        Icons.Register("GridAsAPath", MaterialIconDataProvider.GetData(MaterialIconKind.Grid));
+        Icons.Register("GridAsAKind", MaterialIconKind.Grid);
+        var list = new ListBox
+        {
+            SelectionMode = SelectionMode.Multiple,
+            ItemsSource = new[] { "GridAsAKind", "GridAsAPath" },
+            ItemTemplate = new FuncDataTemplate<string>((key, _) => new ContentIconName { IconKey = key, Text = "Grid" }),
+        };
+        TestWindow.Show(list, 200, 200);
+        var entries = list.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+
+        foreach (var isSelected in new[] { false, true })
+        {
+            foreach (var entry in entries)
+                entry.IsSelected = isSelected;
+            Dispatcher.UIThread.RunJobs();
+
+            var (kind, path) = (Drawn(entries[0]), Drawn(entries[1]));
+            Assert.Equal(kind.Box, path.Box);
+            Assert.Equal(kind.Ink.X, path.Ink.X, 3);
+            Assert.Equal(kind.Ink.Y, path.Ink.Y, 3);
+            Assert.Equal(kind.Ink.Width, path.Ink.Width, 3);
+            Assert.Equal(kind.Ink.Height, path.Ink.Height, 3);
+            Assert.Equal(kind.Color, path.Color);
+        }
+    }
+
+    private static (Rect Box, Rect Ink, Color Color) Drawn(ListBoxItem entry)
+    {
+        var icon = entry.GetVisualDescendants().OfType<AppIcon>().Single();
+        var shape = icon.GetVisualDescendants().OfType<Shape>().Single();
+        var ink = shape.RenderedGeometry!.Bounds.TransformToAABB(shape.TransformToVisual(entry)!.Value);
+        return (new Rect(icon.TranslatePoint(default, entry)!.Value, icon.Bounds.Size), ink, ((ISolidColorBrush)shape.Fill!).Color);
     }
 
     [AvaloniaFact]

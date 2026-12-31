@@ -3,18 +3,20 @@
 
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
-// The bar of the Preview panel: the sources, the name of the item, the pin, the zoom and the View popup. Its data context is the PanelSide.
+// The bar of the Preview panel: the sources, the name of the item, the pin, the zoom and the View popup with the channels and the guides. Its data context is the PanelSide.
 public partial class ToolbarPreview : UserControl
 {
     public ToolbarPreview()
     {
         InitializeComponent();
+        guideList.AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
     }
 
     public bool IsViewOpen => viewToggle.IsChecked == true;
@@ -24,6 +26,13 @@ public partial class ToolbarPreview : UserControl
     public void CloseView() => viewToggle.IsChecked = false;
 
     private void OnPreviewToggleClick(object? sender, RoutedEventArgs e) => (DataContext as PanelSide)?.ShowPreview();
+
+    // In a list of Avalonia, a right press on an entry clears the other entries.
+    private void BlockOtherThanLeftPress(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            e.Handled = true;
+    }
 
     private void OnFitToggleClick(object? sender, RoutedEventArgs e)
     {

@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Text;
+using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Themes;
 using Xunit;
@@ -48,6 +50,30 @@ public class StudioIconsTests
     public void Register_EveryValueOfStepDirection_HasARegisteredIcon()
     {
         AssertEveryValueHasAnIcon<StepDirection>();
+    }
+
+    [AvaloniaFact]
+    public void Register_EveryValueOfPreviewGuide_HasARegisteredIcon()
+    {
+        AssertEveryValueHasAnIcon<PreviewGuide>();
+    }
+
+    // The middle of a line is filled, and the opening beside it is not.
+    [AvaloniaTheory]
+    [InlineData(PreviewGuide.GoldenRatio, 10, 6, 6, 6)]
+    [InlineData(PreviewGuide.InnerSquares, 10, 12, 6, 12)]
+    [InlineData(PreviewGuide.Diagonals, 12, 12, 12, 7)]
+    [InlineData(PreviewGuide.DynamicSymmetry, 3, 12, 12, 8)]
+    [InlineData(PreviewGuide.Radial, 12, 7, 17, 12)]
+    public void Register_AGuideWithAPath_FillsItsLinesAndNotItsOpenings(PreviewGuide guide, double lineX, double lineY, double openX, double openY)
+    {
+        StudioIcons.Register();
+
+        var geometry = Icons.GeometryOf(Icons.KeyOfValue(guide));
+
+        Assert.True(geometry.FillContains(new Point(lineX, lineY)));
+        Assert.False(geometry.FillContains(new Point(openX, openY)));
+        Assert.True(new Rect(1.9, 1.9, 20.2, 20.2).Contains(geometry.Bounds), $"{guide} is outside the live area: {geometry.Bounds}.");
     }
 
     private static void AssertEveryValueHasAnIcon<T>() where T : struct, Enum

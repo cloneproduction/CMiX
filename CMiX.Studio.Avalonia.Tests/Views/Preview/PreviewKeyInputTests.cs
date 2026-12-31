@@ -352,6 +352,67 @@ public sealed class PreviewKeyInputTests : IDisposable
         Assert.False(ViewPopupOf(right).IsOpen);
     }
 
+    private const RawInputModifiers ShiftAlt = RawInputModifiers.Shift | RawInputModifiers.Alt;
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Press_ShiftAltZTwoTimes_HidesAndShowsTheGuidesAndKeepsTheView(bool isViewOpen)
+    {
+        Show(PanelChoice.Preview);
+        right.PreviewViewSettings.Guides.Add(PreviewGuide.Thirds);
+        if (isViewOpen)
+            PressZ();
+
+        foreach (var hides in new[] { true, false, true, false })
+        {
+            Press(PhysicalKey.Z, ShiftAlt);
+            Assert.Equal(hides, right.PreviewViewSettings.HidesGuides);
+            Assert.False(left.PreviewViewSettings.HidesGuides);
+            Assert.Equal(isViewOpen, ViewPopupOf(right).IsOpen);
+        }
+
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides);
+    }
+
+    [AvaloniaFact]
+    public void Press_ShiftAltZWithNoGuide_StillHides()
+    {
+        Show(PanelChoice.Tree);
+
+        Press(PhysicalKey.Z, ShiftAlt);
+        Assert.True(right.PreviewViewSettings.HidesGuides);
+
+        screen.Window.Hover(left);
+        Press(PhysicalKey.Z, ShiftAlt);
+        Assert.True(right.PreviewViewSettings.HidesGuides);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(PhysicalKey.A, PreviewChannel.Alpha)]
+    [InlineData(PhysicalKey.R, PreviewChannel.Red)]
+    [InlineData(PhysicalKey.Escape, PreviewChannel.All)]
+    public void Press_AKeyOfTheViewAfterAClickOnAGuide_WorksAndKeepsTheGuide(PhysicalKey key, PreviewChannel channel)
+    {
+        Show(PanelChoice.Tree);
+        PressZ();
+        var guides = ViewPopupOf(right).Child!.GetVisualDescendants().OfType<ListBox>().Single(list => list.Name == "guideList");
+        PopupMouse.ClickEntry(guides.ContainerFromIndex((int)PreviewGuide.Thirds)!);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides);
+
+        // A list with the focus moves its selection with an arrow, and Ctrl+A selects each entry.
+        Press(PhysicalKey.ArrowDown);
+        Press(PhysicalKey.A, RawInputModifiers.Control);
+        Press(PhysicalKey.Z, ShiftAlt);
+        Assert.True(right.PreviewViewSettings.HidesGuides);
+        Assert.True(ViewPopupOf(right).IsOpen);
+
+        Press(key);
+        Assert.Equal(channel, right.PreviewViewSettings.Channel);
+        Assert.False(ViewPopupOf(right).IsOpen);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides);
+    }
+
     [AvaloniaFact]
     public void Press_ALetterWithTheViewClosed_ChangesNothing()
     {

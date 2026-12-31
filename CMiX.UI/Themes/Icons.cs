@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Avalonia.Media;
 using CMiX.UI.Controls.Curves;
 using Material.Icons;
@@ -100,11 +99,18 @@ public static class Icons
 
     public static IReadOnlyDictionary<string, string> Geometries => _geometries;
 
-    private static readonly Lazy<IReadOnlyDictionary<string, Geometry>> _parsedGeometries =
-        new Lazy<IReadOnlyDictionary<string, Geometry>>(() => _geometries.ToDictionary(pair => pair.Key, pair => Geometry.Parse(pair.Value)));
+    private static readonly Dictionary<string, Geometry> _parsedGeometries = new Dictionary<string, Geometry>();
 
     // The geometry of a key, parsed on first use and once. An unknown key throws.
-    public static Geometry GeometryOf(string key) => _parsedGeometries.Value[key];
+    public static Geometry GeometryOf(string key)
+    {
+        if (_parsedGeometries.TryGetValue(key, out var parsed))
+            return parsed;
+
+        var geometry = Geometry.Parse(_geometries[key]);
+        _parsedGeometries.Add(key, geometry);
+        return geometry;
+    }
 
     public static bool Contains(string key) => _kinds.ContainsKey(key) || _geometries.ContainsKey(key);
 
@@ -123,6 +129,23 @@ public static class Icons
         }
 
         _kinds.Add(key, kind);
+    }
+
+    // The path is in a box of GeometryBox and has the even odd fill rule. The same path again does nothing. A different path throws.
+    public static void Register(string key, string path)
+    {
+        if (_kinds.TryGetValue(key, out var kind))
+            throw new InvalidOperationException($"The icon key '{key}' is already registered as {kind}.");
+
+        if (_geometries.TryGetValue(key, out var existing))
+        {
+            if (existing != path)
+                throw new InvalidOperationException($"The icon key '{key}' is already registered as another path.");
+
+            return;
+        }
+
+        _geometries.Add(key, path);
     }
 
     // A value, for example an enum value, to the key of its icon.

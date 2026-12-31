@@ -45,6 +45,32 @@ public class IconsTests
         Assert.Null(failure);
     }
 
+    private const string BoxPath = "M4,4H20V20H4Z";
+
+    [AvaloniaFact]
+    public void Register_APathAfterTheFirstUseOfAnother_GivesItsGeometry()
+    {
+        Assert.NotNull(Icons.GeometryOf("Disclosure"));
+
+        Icons.Register("PathAfterUse", BoxPath);
+        Icons.Register("PathAfterUse", BoxPath);
+
+        Assert.True(Icons.Contains("PathAfterUse"));
+        Assert.Equal(new Avalonia.Rect(4, 4, 16, 16), Icons.GeometryOf("PathAfterUse").Bounds);
+        Assert.Same(Icons.GeometryOf("PathAfterUse"), Icons.GeometryOf("PathAfterUse"));
+    }
+
+    [AvaloniaFact]
+    public void Register_AnotherPathOrAKind_Throws()
+    {
+        Icons.Register("PathTaken", BoxPath);
+
+        Assert.Throws<InvalidOperationException>(() => Icons.Register("PathTaken", "M4,4H8V8H4Z"));
+        Assert.Throws<InvalidOperationException>(() => Icons.Register("PathTaken", Material.Icons.MaterialIconKind.Check));
+        Assert.Throws<InvalidOperationException>(() => Icons.Register("Add", BoxPath));
+        Assert.Equal(BoxPath, Icons.Geometries["PathTaken"]);
+    }
+
     private enum Align { Left, Center, Right, Justify, Twice, Other, UnknownKey, NotRegistered }
     private enum Corner { First, Second, Third }
 

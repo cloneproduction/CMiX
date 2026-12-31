@@ -35,6 +35,7 @@ public class StaticStateTests
         ("ValueDragSource", "BeginDragHandler", "the application connects the drag of a value once"),
         ("Icons", "_kinds", "the application registers its icon keys once"),
         ("Icons", "_valueKeys", "the application registers its icon keys once"),
+        ("Icons", "_geometries", "the application registers its icon keys once"),
         ("Icons", "_parsedGeometries", "the drawings of the icon keys, read once"),
         ("ModulatorCategoryAttribute", "Cache", "the category of a type never changes"),
         ("FilterCategoryAttribute", "Cache", "the category of a type never changes"),
@@ -52,7 +53,6 @@ public class StaticStateTests
         ("ControlModelJsonConverter", "TypeMap"),
         ("ControlModelJsonConverter", "LegacyTypeNames"),
         ("FactoryPresets", "Lists"),
-        ("Icons", "_geometries"),
         ("ValueExpression", "LogicFunctions"),
     ];
 

@@ -355,6 +355,12 @@ internal static class ShownTexts
             yield return new ShownText(channel.ToString(), Table, nameof(PreviewChannel));
         }
 
+        foreach (var guide in Enum.GetValues<PreviewGuide>())
+            yield return new ShownText(TextOf(guide), Table, nameof(PreviewGuide));
+
+        foreach (var gap in Enum.GetValues<PreviewGridGap>())
+            yield return new ShownText(TextOf(gap), Table, nameof(PreviewGridGap));
+
         var connect = new SyncPhaseToConnectTextConverter();
         foreach (var phase in Enum.GetValues<SyncPhase>())
         {

@@ -125,18 +125,90 @@
                 ToolTip.Tip="{ui:Text View}">
                 <ui:AppIcon IconKey="View" />
                 <ui:ToggleButtonPopup.PopupContent>
-                    <ui:ListBoxCaptioned
-                        x:Name="channelList"
-                        Caption="Channels"
-                        ItemsSource="{Views:EnumValues {x:Type preview:PreviewChannel}}"
-                        SelectedItem="{Binding PreviewViewSettings.Channel, Mode=TwoWay}">
-                        <ui:ListBoxCaptioned.Styles>
-                            <!-- The button shows a letter, and its tooltip the name of the channel. -->
-                            <Style x:DataType="preview:PreviewChannel" Selector="ListBoxItem">
-                                <Setter Property="ToolTip.Tip" Value="{ui:Text {Binding StringFormat='{}{0}'}}" />
-                            </Style>
-                        </ui:ListBoxCaptioned.Styles>
-                    </ui:ListBoxCaptioned>
+                    <ui:StackPanelSections>
+                        <ui:ListBoxCaptioned
+                            x:Name="channelList"
+                            Caption="Channels"
+                            ItemsSource="{Views:EnumValues {x:Type preview:PreviewChannel}}"
+                            SelectedItem="{Binding PreviewViewSettings.Channel, Mode=TwoWay}">
+                            <ui:ListBoxCaptioned.Styles>
+                                <!-- The button shows a letter, and its tooltip the name of the channel. -->
+                                <Style x:DataType="preview:PreviewChannel" Selector="ListBoxItem">
+                                    <Setter Property="ToolTip.Tip" Value="{ui:Text {Binding StringFormat='{}{0}'}}" />
+                                </Style>
+                            </ui:ListBoxCaptioned.Styles>
+                        </ui:ListBoxCaptioned>
+                        <Separator />
+                        <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
+                            <DockPanel HorizontalSpacing="{DynamicResource SpacingContent}">
+                                <ToggleButton
+                                    x:Name="guidesEye"
+                                    DockPanel.Dock="Right"
+                                    Focusable="False"
+                                    IsChecked="{Binding PreviewViewSettings.HidesGuides, Mode=TwoWay}"
+                                    Theme="{DynamicResource ToggleButtonVisibility}" />
+                                <ui:TextBlockShadowed
+                                    FontWeight="Medium"
+                                    Foreground="{DynamicResource TextMutedBrush}"
+                                    Text="{ui:Text Guides}" />
+                            </DockPanel>
+                        </Border>
+                        <!-- No entry takes the focus, so an arrow key never changes the guides. -->
+                        <ListBox
+                            x:Name="guideList"
+                            Classes.hidden="{Binding PreviewViewSettings.HidesGuides}"
+                            Focusable="False"
+                            ItemsSource="{Views:EnumValues {x:Type preview:PreviewGuide}}"
+                            SelectedItems="{Binding PreviewViewSettings.Guides, Mode=OneWay}"
+                            SelectionMode="Multiple,Toggle">
+                            <ListBox.Styles>
+                                <Style Selector="ListBox.hidden">
+                                    <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+                                </Style>
+                                <Style Selector="ListBoxItem">
+                                    <Setter Property="Focusable" Value="False" />
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.Template>
+                                <ControlTemplate>
+                                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </ControlTemplate>
+                            </ListBox.Template>
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid
+                                        ColumnSpacing="{DynamicResource SpacingItem}"
+                                        Columns="2"
+                                        RowSpacing="{DynamicResource SpacingItem}" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="preview:PreviewGuide">
+                                    <ui:ContentIconName
+                                        IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
+                                        Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <ui:ListBoxCaptioned
+                            x:Name="gridCellsList"
+                            Caption="Grid Cells"
+                            IsVisible="{Binding PreviewViewSettings.HasGrid}"
+                            ItemsSource="{x:Static preview:PreviewViewSettings.GridCellsChoices}"
+                            SelectedItem="{Binding PreviewViewSettings.GridCells, Mode=TwoWay}" />
+                        <ui:ListBoxCaptioned
+                            x:Name="gridGapList"
+                            Caption="Grid Gap"
+                            IsVisible="{Binding PreviewViewSettings.HasGrid}"
+                            ItemsSource="{Views:EnumValues {x:Type preview:PreviewGridGap}}"
+                            SelectedItem="{Binding PreviewViewSettings.GridGap, Mode=TwoWay}" />
+                        <ui:ListBoxCaptioned
+                            x:Name="radialPartsList"
+                            Caption="Radial Parts"
+                            IsVisible="{Binding PreviewViewSettings.HasRadial}"
+                            ItemsSource="{x:Static preview:PreviewViewSettings.RadialPartsChoices}"
+                            SelectedItem="{Binding PreviewViewSettings.RadialParts, Mode=TwoWay}" />
+                    </ui:StackPanelSections>
                 </ui:ToggleButtonPopup.PopupContent>
             </ui:ToggleButtonPopup>
         </StackPanel>

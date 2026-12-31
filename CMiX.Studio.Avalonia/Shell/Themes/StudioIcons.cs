@@ -6,6 +6,7 @@ using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Text;
+using CMiX.Studio.Avalonia.Preview;
 using CMiX.UI.Themes;
 using Material.Icons;
 
@@ -105,5 +106,25 @@ public static class StudioIcons
             [StepDirection.PingPong] = MaterialIconKind.SwapHorizontal,
             [StepDirection.Random] = MaterialIconKind.Shuffle,
         });
+
+        Icons.RegisterValues(new Dictionary<PreviewGuide, MaterialIconKind>
+        {
+            [PreviewGuide.Center] = MaterialIconKind.GridLarge,
+            [PreviewGuide.Thirds] = MaterialIconKind.Grid,
+            [PreviewGuide.Grid] = MaterialIconKind.ViewComfy,
+        });
+        RegisterPath(PreviewGuide.GoldenRatio, "M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4A2,2 0 0,1 2,20V4A2,2 0 0,1 4,2M4,4V9H9V4ZM11,4V9H13V4ZM15,4V9H20V4ZM4,11V13H9V11ZM11,11V13H13V11ZM15,11V13H20V11ZM4,15V20H9V15ZM11,15V20H13V15ZM15,15V20H20V15Z");
+        RegisterPath(PreviewGuide.InnerSquares, "M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H9V6ZM11,6V18H13V6ZM15,6V18H20V6Z");
+        RegisterPath(PreviewGuide.Diagonals, "M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4A2,2 0 0,1 2,20V4A2,2 0 0,1 4,2M5.41,4H18.59L12,10.59ZM20,5.41V18.59L13.41,12ZM18.59,20H5.41L12,13.41ZM4,18.59V5.41L10.59,12Z");
+        RegisterPath(PreviewGuide.DynamicSymmetry, "M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M5.67,6H18.75L14.04,12.28ZM20,7.67V16.75L15.64,13.48ZM18.33,18H5.25L9.96,11.72ZM4,16.33V7.25L8.36,10.52Z");
+        RegisterPath(PreviewGuide.Radial, "M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M13,10.27L13,4.06A8,8 0 0,1 18.37,7.17ZM14,12L19.37,8.9A8,8 0 0,1 19.37,15.1ZM13,13.73L18.37,16.83A8,8 0 0,1 13,19.94ZM11,13.73L11,19.94A8,8 0 0,1 5.63,16.83ZM10,12L4.63,15.1A8,8 0 0,1 4.63,8.9ZM11,10.27L5.63,7.17A8,8 0 0,1 11,4.06Z");
+    }
+
+    // The guides that no MaterialIconKind shows.
+    private static void RegisterPath(PreviewGuide guide, string path)
+    {
+        var key = $"{nameof(PreviewGuide)}.{guide}";
+        Icons.Register(key, path);
+        Icons.RegisterValue(guide, key);
     }
 }

@@ -46,6 +46,23 @@ public class PreviewViewSettingsTests
     }
 
     [Fact]
+    public void HasGridAndHasRadial_WhileHidden_FollowTheirGuide()
+    {
+        settings.Guides.Add(PreviewGuide.Grid);
+        settings.HidesGuides = true;
+        Assert.True(settings.HasGrid);
+        Assert.False(settings.HasRadial);
+
+        settings.Guides.Add(PreviewGuide.Radial);
+        settings.Guides.Remove(PreviewGuide.Grid);
+        Assert.False(settings.HasGrid);
+        Assert.True(settings.HasRadial);
+
+        settings.Guides.Clear();
+        Assert.False(settings.HasRadial);
+    }
+
+    [Fact]
     public void Guides_AddAndRemove_RaiseOneChangeEach()
     {
         var changes = new List<string?>();

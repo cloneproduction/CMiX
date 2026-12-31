@@ -248,14 +248,15 @@ public class ToolbarPreviewTests : IDisposable
         return popup;
     }
 
-    private static List<ListBoxItem> ChannelsOf(Popup popup) => popup.Child!.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+    private static List<ListBoxItem> ChannelsOf(Popup popup) =>
+        Part<ListBoxCaptioned>(popup.Child!, "channelList").GetVisualDescendants().OfType<ListBoxItem>().ToList();
 
     private static string? TextOf(ListBoxItem item) => item.GetVisualDescendants().OfType<TextBlock>().Single().Text;
 
     private static PreviewViewSettings SettingsOf(ToolbarPreview bar) => ((PanelSide)bar.DataContext!).PreviewViewSettings;
 
     [AvaloniaFact]
-    public void View_Opened_ShowsOnlyTheChannelsUnderItsTitle()
+    public void View_Opened_ShowsTheChannelsUnderItsTitle()
     {
         var (window, bar, _) = ShowBar();
         var toggle = ViewToggle(bar);
@@ -266,7 +267,7 @@ public class ToolbarPreviewTests : IDisposable
 
         Assert.Equal("View", PopupTitle.GetText(toggle));
         Assert.True(popup.Child!.GetVisualDescendants().OfType<PopupTip>().Single().IsVisible);
-        Assert.Equal("Channels", popup.Child!.GetVisualDescendants().OfType<ListBoxCaptioned>().Single().Caption);
+        Assert.Equal("Channels", popup.Child!.GetVisualDescendants().OfType<ListBoxCaptioned>().First().Caption);
         var channels = ChannelsOf(popup);
         Assert.Equal(["All", "R", "G", "B", "A"], channels.Select(TextOf));
         Assert.Equal(["All", "Red", "Green", "Blue", "Alpha"], channels.Select(ToolTip.GetTip));
@@ -345,7 +346,7 @@ public class ToolbarPreviewTests : IDisposable
             var (window, bar, _) = ShowBar();
             var popup = OpenView(window, bar);
 
-            var row = popup.Child!.GetVisualDescendants().OfType<ListBoxCaptioned>().Single();
+            var row = Part<ListBoxCaptioned>(popup.Child!, "channelList");
             foreach (var text in row.GetVisualDescendants().OfType<TextBlock>())
             {
                 var needed = text.TextLayout.WidthIncludingTrailingWhitespace;

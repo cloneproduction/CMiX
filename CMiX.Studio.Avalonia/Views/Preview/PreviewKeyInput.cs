@@ -42,6 +42,7 @@ internal sealed class PreviewKeyInput
         (ShortcutCommands.PreviewShowOutput8, panel => ShowOutput(panel, 8)),
         (ShortcutCommands.PreviewShowOutput9, panel => ShowOutput(panel, 9)),
         (ShortcutCommands.PreviewOpenView, panel => ToolbarOf(panel)?.OpenView()),
+        (ShortcutCommands.PreviewShowGuides, ShowOrHideGuides),
     ];
 
     // The letters of the open View popup. They are fixed, so the Keymap page does not show them.
@@ -90,8 +91,15 @@ internal sealed class PreviewKeyInput
 
     // A letter shows its channel and closes the popup. The letter of the channel that shows gives all the channels.
     // The shortcut gives the popup no focus, so Escape does not reach the popup and closes it here.
-    private static void RunInView(PanelSide panel, ToolbarPreview toolbar, KeyEventArgs e)
+    private void RunInView(PanelSide panel, ToolbarPreview toolbar, KeyEventArgs e)
     {
+        if (shortcuts[ShortcutCommands.PreviewShowGuides]?.Matches(e) == true)
+        {
+            ShowOrHideGuides(panel);
+            e.Handled = true;
+            return;
+        }
+
         if (e.KeyModifiers != KeyModifiers.None)
             return;
 
@@ -132,6 +140,9 @@ internal sealed class PreviewKeyInput
     private static ToolbarPreview? ToolbarOf(PanelSide panel) => panel.GetVisualDescendants().OfType<ToolbarPreview>().FirstOrDefault();
 
     private static PreviewZoom ZoomOf(PanelSide panel) => panel.PreviewViewSettings.Zoom;
+
+    private static void ShowOrHideGuides(PanelSide panel) =>
+        panel.PreviewViewSettings.HidesGuides = !panel.PreviewViewSettings.HidesGuides;
 
     private static void ZoomBy(PanelSide panel, double factor)
     {

@@ -792,6 +792,9 @@
   <data name="Despill" xml:space="preserve">
     <value>溢色抑制</value>
   </data>
+  <data name="Diagonals" xml:space="preserve">
+    <value>对角线</value>
+  </data>
   <data name="Diamond" xml:space="preserve">
     <value>菱形</value>
   </data>
@@ -863,6 +866,9 @@
   </data>
   <data name="Duplicate" xml:space="preserve">
     <value>复制副本</value>
+  </data>
+  <data name="Dynamic Symmetry" xml:space="preserve">
+    <value>动态对称</value>
   </data>
   <data name="E-6 in C-41" xml:space="preserve">
     <value>正片负冲</value>
@@ -1191,6 +1197,9 @@
   <data name="Glyphs" xml:space="preserve">
     <value>字形</value>
   </data>
+  <data name="Golden Ratio" xml:space="preserve">
+    <value>黄金比例</value>
+  </data>
   <data name="GPU device reset. The preview restarts automatically." xml:space="preserve">
     <value>GPU 设备已重置。预览将自动重新启动。</value>
   </data>
@@ -1236,6 +1245,12 @@
   <data name="Grid Angle" xml:space="preserve">
     <value>网格角度</value>
   </data>
+  <data name="Grid Cells" xml:space="preserve">
+    <value>网格数</value>
+  </data>
+  <data name="Grid Gap" xml:space="preserve">
+    <value>网格间距</value>
+  </data>
   <data name="Grid Modifier" xml:space="preserve">
     <value>网格修改器</value>
   </data>
@@ -1247,6 +1262,9 @@
   </data>
   <data name="Groups" xml:space="preserve">
     <value>组</value>
+  </data>
+  <data name="Guides" xml:space="preserve">
+    <value>参考线</value>
   </data>
   <data name="Half as fast" xml:space="preserve">
     <value>半速</value>
@@ -1376,6 +1394,9 @@
   </data>
   <data name="In sync" xml:space="preserve">
     <value>已同步</value>
+  </data>
+  <data name="Inner Squares" xml:space="preserve">
+    <value>内方形</value>
   </data>
   <data name="Input port" xml:space="preserve">
     <value>输入端口</value>
@@ -1568,6 +1589,9 @@
   </data>
   <data name="Language" xml:space="preserve">
     <value>语言 (Language)</value>
+  </data>
+  <data name="Large" xml:space="preserve">
+    <value>大</value>
   </data>
   <data name="Last Session" xml:space="preserve">
     <value>上次会话</value>
@@ -2427,6 +2451,9 @@
   <data name="Radial Coefficients" xml:space="preserve">
     <value>径向系数</value>
   </data>
+  <data name="Radial Parts" xml:space="preserve">
+    <value>放射份数</value>
+  </data>
   <data name="Radius" xml:space="preserve">
     <value>半径</value>
   </data>
@@ -2844,6 +2871,9 @@
   <data name="Show All Entries" xml:space="preserve">
     <value>显示所有条目</value>
   </data>
+  <data name="Show Guides" xml:space="preserve">
+    <value>显示参考线</value>
+  </data>
   <data name="Show Helper" xml:space="preserve">
     <value>显示辅助对象</value>
   </data>
@@ -2915,6 +2945,9 @@
   </data>
   <data name="Slowest Frame" xml:space="preserve">
     <value>最慢帧</value>
+  </data>
+  <data name="Small" xml:space="preserve">
+    <value>小</value>
   </data>
   <data name="Smooth" xml:space="preserve">
     <value>平滑</value>
@@ -3197,6 +3230,9 @@
   </data>
   <data name="Thickness" xml:space="preserve">
     <value>厚度</value>
+  </data>
+  <data name="Thirds" xml:space="preserve">
+    <value>三分法</value>
   </data>
   <data name="Threshold" xml:space="preserve">
     <value>阈值</value>
