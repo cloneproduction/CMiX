@@ -70,7 +70,7 @@ public T? ValueOf<T>(Guid modulatorID, string outputName) where T : struct
 Tests: a whole number, an on or off, and a wrong kind, each read two times. The tests of today keep their cases with the new name.
 Commit: `Reads whole numbers and booleans from the outputs of the modulators`
 
-### Step 2. The loop becomes a shared part. Complexity 3
+### Step 2. The loop becomes a shared part. Complexity 3 (done)
 Files: `ModulatorOutputFollower.cs` (new), `DragValueModulatable.axaml.cs`, a new test class. The look does not change.
 
 ```csharp
