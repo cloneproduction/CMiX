@@ -13,7 +13,8 @@
     xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Logs"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Windows"
-    x:CompileBindings="False"
+    xmlns:ShellWindows="clr-namespace:CMiX.Studio.Avalonia.Shell.Windows"
+    x:DataType="ShellWindows:Main"
     x:Name="mainWindow"
 
     Title="CMiX"

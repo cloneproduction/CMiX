@@ -14,7 +14,8 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    x:CompileBindings="False"
+    xmlns:StudioTree="clr-namespace:CMiX.Studio.Avalonia.Tree"
+    x:DataType="StudioTree:ProjectTree"
     d:DesignWidth="400"
     d:DesignHeight="600">
 
