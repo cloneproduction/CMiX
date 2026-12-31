@@ -1,6 +1,6 @@
 ---
 title: Show the value of the engine in sliders, whole numbers and toggles
-status: in-progress
+status: done
 created: 2026-12-31
 summary: A modulated slider, whole number, toggle or held button shows the value that the engine plays, as the number field does today. The project does not change.
 ---
