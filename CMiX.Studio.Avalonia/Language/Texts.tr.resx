@@ -2841,6 +2841,36 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Show key hints" xml:space="preserve">
     <value>Tuş ipuçlarını göster</value>
   </data>
+  <data name="Show Output 1" xml:space="preserve">
+    <value>Çıkış 1'i Göster</value>
+  </data>
+  <data name="Show Output 2" xml:space="preserve">
+    <value>Çıkış 2'yi Göster</value>
+  </data>
+  <data name="Show Output 3" xml:space="preserve">
+    <value>Çıkış 3'ü Göster</value>
+  </data>
+  <data name="Show Output 4" xml:space="preserve">
+    <value>Çıkış 4'ü Göster</value>
+  </data>
+  <data name="Show Output 5" xml:space="preserve">
+    <value>Çıkış 5'i Göster</value>
+  </data>
+  <data name="Show Output 6" xml:space="preserve">
+    <value>Çıkış 6'yı Göster</value>
+  </data>
+  <data name="Show Output 7" xml:space="preserve">
+    <value>Çıkış 7'yi Göster</value>
+  </data>
+  <data name="Show Output 8" xml:space="preserve">
+    <value>Çıkış 8'i Göster</value>
+  </data>
+  <data name="Show Output 9" xml:space="preserve">
+    <value>Çıkış 9'u Göster</value>
+  </data>
+  <data name="Show Preview" xml:space="preserve">
+    <value>Önizlemeyi Göster</value>
+  </data>
   <data name="Show the log" xml:space="preserve">
     <value>Günlüğü göster</value>
   </data>
@@ -3507,8 +3537,29 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Zoom" xml:space="preserve">
     <value>Yakınlaştırma</value>
   </data>
+  <data name="Zoom In" xml:space="preserve">
+    <value>Yakınlaştır</value>
+  </data>
   <data name="Zoom Modifier" xml:space="preserve">
     <value>Yakınlaştırma Değiştiricisi</value>
+  </data>
+  <data name="Zoom Out" xml:space="preserve">
+    <value>Uzaklaştır</value>
+  </data>
+  <data name="Zoom to 100%" xml:space="preserve">
+    <value>Yakınlaştırmayı %100 Yap</value>
+  </data>
+  <data name="Zoom to 200%" xml:space="preserve">
+    <value>Yakınlaştırmayı %200 Yap</value>
+  </data>
+  <data name="Zoom to 25%" xml:space="preserve">
+    <value>Yakınlaştırmayı %25 Yap</value>
+  </data>
+  <data name="Zoom to 400%" xml:space="preserve">
+    <value>Yakınlaştırmayı %400 Yap</value>
+  </data>
+  <data name="Zoom to 50%" xml:space="preserve">
+    <value>Yakınlaştırmayı %50 Yap</value>
   </data>
   <data name="^ needs whole numbers that are not negative." xml:space="preserve">
     <value>^ için negatif olmayan tam sayılar gerekir.</value>

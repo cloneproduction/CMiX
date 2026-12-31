@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Avalonia.Input;
-using CMiX.UI.Controls.Curves;
 using CMiX.UI.Converters;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -23,54 +22,6 @@ public sealed class ShortcutMap : ObservableObject
 
     public static string DefaultPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CMiX", FileName);
-
-    // An empty gesture: the name has no default gesture. A digit key is written D1. The file also accepts "Ctrl+1".
-    private readonly (string Name, string Gesture)[] defaults =
-    [
-        (ShortcutCommands.EditUndo, "Ctrl+Z"),
-        (ShortcutCommands.EditRedo, "Ctrl+Shift+Z"),
-        (ShortcutCommands.EditRedoAlt, "Ctrl+Y"),
-        (ShortcutCommands.FileNew, "Ctrl+N"),
-        (ShortcutCommands.FileOpen, "Ctrl+O"),
-        (ShortcutCommands.FileSave, "Ctrl+S"),
-        (ShortcutCommands.FileSaveAs, "Ctrl+Shift+S"),
-        (ShortcutCommands.WindowMaximizeArea, "Ctrl+Space"),
-        (ShortcutCommands.TreeFocus, ""),
-        (ShortcutCommands.TreeInspect, "Space"),
-        (ShortcutCommands.TreeMenu, "W"),
-        (ShortcutCommands.TreeExpand, "E"),
-        (ShortcutCommands.TreeCollapseOthers, "Alt+E"),
-        (ShortcutCommands.TreeExpandBranch, "Shift+E"),
-        (ShortcutCommands.TreeCloseLevel, "Q"),
-        (ShortcutCommands.TreeOpenLevel, "Shift+Q"),
-        (ShortcutCommands.TreeCollapseAll, "Shift+Alt+E"),
-        (ShortcutCommands.TreeSearch, "Ctrl+F"),
-        (ShortcutCommands.TreeClearSearch, "Alt+F"),
-        (ShortcutCommands.TreeOpen, "Enter"),
-        (ShortcutCommands.TreeReveal, "F"),
-        (ShortcutCommands.TreeHide, "H"),
-        (ShortcutCommands.TreeShowAll, "Alt+H"),
-        (ShortcutCommands.TreeGrab, "G"),
-        (ShortcutCommands.TreeGroup, "Ctrl+G"),
-        (ShortcutCommands.ListAdd, "Shift+A"),
-        (ShortcutCommands.ListRename, "Ctrl+R"),
-        (ShortcutCommands.ListRemove, "Delete"),
-        (ShortcutCommands.ListDuplicate, "Shift+D"),
-        (ShortcutCommands.ListMoveUp, "Alt+Up"),
-        (ShortcutCommands.ListMoveDown, "Alt+Down"),
-        (ShortcutCommands.ListMoveToTop, "Ctrl+Alt+Up"),
-        (ShortcutCommands.ListMoveToBottom, "Ctrl+Alt+Down"),
-        (ShortcutCommands.ListRemoveEverywhere, ""),
-        (ShortcutCommands.ListSavePreset, ""),
-    ];
-
-    // The defaults of earlier versions. A file that still holds one of them gets the default of now, because the file holds every
-    // default since its first save, not only the gestures that the user chose.
-    private static readonly (string Name, string Gesture)[] retiredDefaults =
-    [
-        (ShortcutCommands.ListDuplicate, "Ctrl+D"),
-        (ShortcutCommands.ListRename, "F2"),
-    ];
 
     // The names of earlier versions. Load gives the gesture of an old name to its new name.
     private static readonly (string Old, string New)[] renamedNames =
@@ -93,11 +44,9 @@ public sealed class ShortcutMap : ObservableObject
     public ShortcutMap(string filePath)
     {
         FilePath = filePath;
-        Names = defaults.Select(entry => entry.Name)
-            .Concat(CurveGestureDefaults.All.Select(entry => CurveNameOf(entry)))
-            .ToList();
+        Names = ShortcutDefaults.Names;
         foreach (var name in Names)
-            gestures[name] = DefaultOf(name);
+            gestures[name] = ShortcutDefaults.Of(name);
     }
 
     public string FilePath { get; }
@@ -114,9 +63,10 @@ public sealed class ShortcutMap : ObservableObject
 
     internal const string TreeScope = "Tree";
     internal const string ListScope = "List";
+    internal const string PreviewScope = "Preview";
     internal const string CurveScope = "Curve";
 
-    // The names whose gesture another name also has, in the same scope or in a global scope.
+    // The names whose gesture another name also has, in the same scope or in a name that runs everywhere.
     public IReadOnlyCollection<string> Conflicts => ConflictsOf(gestures);
 
     public static bool IsGlobalScope(string scope) => globalScopes.Contains(scope, StringComparer.Ordinal);
@@ -146,13 +96,17 @@ public sealed class ShortcutMap : ObservableObject
             .ToList();
     }
 
-    // True when the two names are in one scope, one of them is in a global scope, or one is in Tree and the other in List.
+    // True when the two names are in one scope, one of them runs everywhere, or one is in Tree and the other in List.
     public static bool CanConflict(string name, string other)
     {
         var scope = ScopeOf(name);
         var otherScope = ScopeOf(other);
-        return scope == otherScope || IsGlobalScope(scope) || IsGlobalScope(otherScope) || AreTreeAndList(scope, otherScope);
+        return scope == otherScope || RunsEverywhere(name) || RunsEverywhere(other) || AreTreeAndList(scope, otherScope);
     }
+
+    // These two keys of the tree also work while another panel is active.
+    private static bool RunsEverywhere(string name) =>
+        IsGlobalScope(ScopeOf(name)) || name is ShortcutCommands.TreeFocus or ShortcutCommands.TreeClearSearch;
 
     // The List keys also work in the tree.
     private static bool AreTreeAndList(string scope, string otherScope) =>
@@ -174,12 +128,12 @@ public sealed class ShortcutMap : ObservableObject
         RaiseChanged();
     }
 
-    public void Reset(string name) => Set(name, DefaultOf(name));
+    public void Reset(string name) => Set(name, ShortcutDefaults.Of(name));
 
     public void ResetAll()
     {
         foreach (var name in Names)
-            gestures[name] = DefaultOf(name);
+            gestures[name] = ShortcutDefaults.Of(name);
 
         RaiseChanged();
     }
@@ -206,7 +160,7 @@ public sealed class ShortcutMap : ObservableObject
 
         var settings = JsonSettingsFile.Load<ShortcutFile>(FilePath);
         foreach (var name in Names)
-            gestures[name] = DefaultOf(name);
+            gestures[name] = ShortcutDefaults.Of(name);
 
         var entries = settings.Shortcuts ?? [];
         foreach (var (entryName, text) in entries)
@@ -215,7 +169,7 @@ public sealed class ShortcutMap : ObservableObject
             if (name != entryName && entries.ContainsKey(name))
                 continue;
 
-            if (gestures.ContainsKey(name) && !IsRetiredDefault(name, text) && TryParse(text, out var gesture))
+            if (gestures.ContainsKey(name) && TryParse(text, out var gesture) && !ShortcutDefaults.IsRetired(name, gesture))
                 gestures[name] = gesture;
         }
 
@@ -241,26 +195,6 @@ public sealed class ShortcutMap : ObservableObject
 
         JsonSettingsFile.Save(FilePath, settings);
     }
-
-    private KeyGesture? DefaultOf(string name)
-    {
-        foreach (var (entry, gesture) in defaults)
-            if (entry == name)
-                return gesture.Length == 0 ? null : KeyGestureToTextConverter.Parse(gesture);
-
-        foreach (var entry in CurveGestureDefaults.All)
-            if (CurveNameOf(entry) == name)
-                return entry.Gesture;
-
-        return null;
-    }
-
-    // The keys of the curve editor come from EditorCurve, so the editor and the map have one default.
-    private static string CurveNameOf(CurveGestureDefault entry) => CurveScope + "." + entry.Name;
-
-    private static bool IsRetiredDefault(string name, string? text) =>
-        text is not null && TryParse(text, out var gesture) && gesture is not null
-        && retiredDefaults.Any(retired => retired.Name == name && KeyGestureToTextConverter.Parse(retired.Gesture).Equals(gesture));
 
     private static bool TryParse(string? text, out KeyGesture? gesture)
     {

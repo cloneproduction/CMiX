@@ -31,7 +31,7 @@ public class ShortcutTableTests : IDisposable
     {
         var (map, settings) = Create();
 
-        Assert.Equal(["Edit", "File", "Window", "Tree", "List", "Curve"], settings.Scopes.Select(scope => scope.Name));
+        Assert.Equal(["Edit", "File", "Window", "Tree", "List", "Preview", "Curve"], settings.Scopes.Select(scope => scope.Name));
         Assert.Equal(map.Names, settings.Scopes.SelectMany(scope => scope.Entries).Select(entry => entry.Name));
         Assert.Equal("Redo (Alternative)", Entry(settings, "Edit.RedoAlt").Label);
         Assert.Equal("New Project", Entry(settings, "File.New").Label);

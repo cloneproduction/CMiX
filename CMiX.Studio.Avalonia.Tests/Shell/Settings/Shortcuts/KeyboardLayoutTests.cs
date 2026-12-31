@@ -130,13 +130,14 @@ public class KeyboardLayoutTests : IDisposable
         Assert.All([Key.LeftAlt, Key.RightAlt], key => Assert.Equal(KeyModifiers.Alt, modifiers[key]));
     }
 
+    // The drawing has no number pad, so a gesture of that pad shows in the lists only.
     [Fact]
-    public void Keys_OfEveryDefaultGesture_AreOnTheDrawing()
+    public void Keys_OfEveryDefaultGestureOutsideTheNumberPad_AreOnTheDrawing()
     {
         var map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
         var drawn = Keys.Select(key => key.Key).ToHashSet();
 
-        var missing = map.Gestures.Where(entry => entry.Value is { } gesture && !drawn.Contains(gesture.Key))
+        var missing = map.Gestures.Where(entry => entry.Value is { Key: not (>= Key.NumPad0 and <= Key.NumPad9) } gesture && !drawn.Contains(gesture.Key))
             .Select(entry => $"{entry.Key}: {entry.Value}")
             .ToList();
 

@@ -37,6 +37,7 @@ public sealed class ShortcutKeyboard : ObservableObject
         Places =
         [
             new ShortcutPlace("Project Tree", [ColumnOf(scopes, "Project Tree", ShortcutMap.TreeScope, ShortcutMap.ListScope), everywhere]),
+            new ShortcutPlace("Preview", [ColumnOf(scopes, "Preview", ShortcutMap.PreviewScope), everywhere]),
             new ShortcutPlace("Curve Editor", [ColumnOf(scopes, "Curve Editor", ShortcutMap.CurveScope), everywhere]),
         ];
         place = Places[0];

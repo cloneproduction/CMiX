@@ -2841,6 +2841,36 @@
   <data name="Show key hints" xml:space="preserve">
     <value>显示按键提示</value>
   </data>
+  <data name="Show Output 1" xml:space="preserve">
+    <value>显示输出 1</value>
+  </data>
+  <data name="Show Output 2" xml:space="preserve">
+    <value>显示输出 2</value>
+  </data>
+  <data name="Show Output 3" xml:space="preserve">
+    <value>显示输出 3</value>
+  </data>
+  <data name="Show Output 4" xml:space="preserve">
+    <value>显示输出 4</value>
+  </data>
+  <data name="Show Output 5" xml:space="preserve">
+    <value>显示输出 5</value>
+  </data>
+  <data name="Show Output 6" xml:space="preserve">
+    <value>显示输出 6</value>
+  </data>
+  <data name="Show Output 7" xml:space="preserve">
+    <value>显示输出 7</value>
+  </data>
+  <data name="Show Output 8" xml:space="preserve">
+    <value>显示输出 8</value>
+  </data>
+  <data name="Show Output 9" xml:space="preserve">
+    <value>显示输出 9</value>
+  </data>
+  <data name="Show Preview" xml:space="preserve">
+    <value>显示预览</value>
+  </data>
   <data name="Show the log" xml:space="preserve">
     <value>显示日志</value>
   </data>
@@ -3507,8 +3537,29 @@
   <data name="Zoom" xml:space="preserve">
     <value>变焦</value>
   </data>
+  <data name="Zoom In" xml:space="preserve">
+    <value>放大</value>
+  </data>
   <data name="Zoom Modifier" xml:space="preserve">
     <value>变焦修改器</value>
+  </data>
+  <data name="Zoom Out" xml:space="preserve">
+    <value>缩小</value>
+  </data>
+  <data name="Zoom to 100%" xml:space="preserve">
+    <value>缩放至 100%</value>
+  </data>
+  <data name="Zoom to 200%" xml:space="preserve">
+    <value>缩放至 200%</value>
+  </data>
+  <data name="Zoom to 25%" xml:space="preserve">
+    <value>缩放至 25%</value>
+  </data>
+  <data name="Zoom to 400%" xml:space="preserve">
+    <value>缩放至 400%</value>
+  </data>
+  <data name="Zoom to 50%" xml:space="preserve">
+    <value>缩放至 50%</value>
   </data>
   <data name="^ needs whole numbers that are not negative." xml:space="preserve">
     <value>^ 需要非负整数。</value>

@@ -73,6 +73,7 @@ public class SettingsShortcutTests : IDisposable
 
     [AvaloniaTheory]
     [InlineData("Project Tree", new[] { "Project Tree", "Tree", "Entries", "Global", "Edit", "File", "Window" })]
+    [InlineData("Preview", new[] { "Preview", "Preview", "Global", "Edit", "File", "Window" })]
     [InlineData("Curve Editor", new[] { "Curve Editor", "Curve", "Global", "Edit", "File", "Window" })]
     public void Pick_APlace_ShowsItsScopesAndTheGlobalScopes(string name, string[] cards)
     {

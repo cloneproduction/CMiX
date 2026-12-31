@@ -277,6 +277,20 @@ public class ShortcutKeyboardTests : IDisposable
     }
 
     [Fact]
+    public void Place_ThePreview_ShowsItsShortcuts()
+    {
+        keyboard.Place = PlaceOf("Preview");
+
+        Assert.Equal("Fit", KeyOf(Key.F).Label);
+        Assert.Equal("Zoom In", KeyOf(Key.OemPlus).Label);
+        Assert.Equal("Show Preview", KeyOf(Key.D0).Label);
+        Assert.Equal("Show Output 9", KeyOf(Key.D9).Label);
+
+        keyboard.HeldModifiers = KeyModifiers.Shift;
+        Assert.Equal("Fill", KeyOf(Key.F).Label);
+    }
+
+    [Fact]
     public void Place_Null_KeepsThePlace()
     {
         keyboard.Place = PlaceOf("Curve Editor");
@@ -322,9 +336,10 @@ public class ShortcutKeyboardTests : IDisposable
     [Fact]
     public void Places_OfTheKeyboard_HaveTheirScopesAndTheGlobalScopes()
     {
-        Assert.Equal(["Project Tree", "Curve Editor"], keyboard.Places.Select(place => place.Name));
+        Assert.Equal(["Project Tree", "Preview", "Curve Editor"], keyboard.Places.Select(place => place.Name));
         Assert.Same(keyboard.Places[0], keyboard.Place);
         Assert.Equal(["Project Tree: Tree+List", "Global: Edit+File+Window"], ColumnsOf("Project Tree"));
+        Assert.Equal(["Preview: Preview", "Global: Edit+File+Window"], ColumnsOf("Preview"));
         Assert.Equal(["Curve Editor: Curve", "Global: Edit+File+Window"], ColumnsOf("Curve Editor"));
 
         IEnumerable<string> ColumnsOf(string name) =>

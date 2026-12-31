@@ -29,6 +29,8 @@ public class ShortcutMapTests : IDisposable
                 "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab", "Tree.Group",
                 "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
                 "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset",
+                "Preview.Fit", "Preview.Fill", "Preview.ZoomIn", "Preview.ZoomOut", "Preview.Zoom100", "Preview.Zoom50", "Preview.Zoom25", "Preview.Zoom200", "Preview.Zoom400",
+                "Preview.ShowPreview", "Preview.ShowOutput1", "Preview.ShowOutput2", "Preview.ShowOutput3", "Preview.ShowOutput4", "Preview.ShowOutput5", "Preview.ShowOutput6", "Preview.ShowOutput7", "Preview.ShowOutput8", "Preview.ShowOutput9",
                 "Curve.Remove", "Curve.NudgeLeft", "Curve.NudgeRight", "Curve.NudgeUp", "Curve.NudgeDown", "Curve.Copy", "Curve.Paste",
                 "Curve.GridFiner", "Curve.GridCoarser" ],
             map.Names);
@@ -387,6 +389,77 @@ public class ShortcutMapTests : IDisposable
         Assert.True(ShortcutMap.CanConflict("List.Rename", "Tree.Reveal"));
         Assert.True(ShortcutMap.CanConflict("Tree.Reveal", "List.Rename"));
         Assert.Equal(["List.Rename", "Tree.Reveal"], map.Conflicts);
+    }
+
+    [Theory]
+    [InlineData("Preview.Fit", Key.F, KeyModifiers.None)]
+    [InlineData("Preview.Fill", Key.F, KeyModifiers.Shift)]
+    [InlineData("Preview.ZoomIn", Key.OemPlus, KeyModifiers.None)]
+    [InlineData("Preview.ZoomOut", Key.OemMinus, KeyModifiers.None)]
+    [InlineData("Preview.Zoom100", Key.NumPad1, KeyModifiers.None)]
+    [InlineData("Preview.Zoom50", Key.NumPad2, KeyModifiers.None)]
+    [InlineData("Preview.Zoom25", Key.NumPad4, KeyModifiers.None)]
+    [InlineData("Preview.Zoom200", Key.NumPad2, KeyModifiers.Control)]
+    [InlineData("Preview.Zoom400", Key.NumPad4, KeyModifiers.Control)]
+    [InlineData("Preview.ShowPreview", Key.D0, KeyModifiers.None)]
+    [InlineData("Preview.ShowOutput1", Key.D1, KeyModifiers.None)]
+    [InlineData("Preview.ShowOutput9", Key.D9, KeyModifiers.None)]
+    public void Load_AFileWithNoPreviewName_GivesTheDefaultsOfThePreview(string name, Key key, KeyModifiers modifiers)
+    {
+        WriteFile("{ \"Shortcuts\": { \"List.Rename\": \"Ctrl+Shift+R\" } }");
+        var map = new ShortcutMap(FilePath);
+
+        map.Load();
+
+        Assert.Equal(new KeyGesture(key, modifiers), map[name]);
+        Assert.Empty(map.Conflicts);
+    }
+
+    [Fact]
+    public void Save_TheDefaults_WritesTextThatGivesEachDefaultBack()
+    {
+        var defaults = new ShortcutMap(FilePath);
+        defaults.Save();
+        var copy = new ShortcutMap(FilePath);
+        foreach (var name in copy.Names)
+            copy.Set(name, new KeyGesture(Key.F12));
+
+        copy.Load();
+
+        Assert.All(defaults.Names, name => Assert.Equal(defaults[name], copy[name]));
+    }
+
+    [Theory]
+    [InlineData("Preview.ZoomIn", Key.Add)]
+    [InlineData("Preview.ZoomOut", Key.Subtract)]
+    public void Matches_TheZoomKeyOfTheNumpad_IsTrue(string name, Key key)
+    {
+        Assert.True(new ShortcutMap(FilePath)[name]!.Matches(new KeyEventArgs { Key = key }));
+    }
+
+    // These two keys of the tree also run while another panel is active.
+    [Theory]
+    [InlineData("Tree.Focus", "Preview.Fit")]
+    [InlineData("Tree.ClearSearch", "Preview.Fill")]
+    [InlineData("Tree.Focus", "Curve.GridFiner")]
+    public void Conflicts_ATreeKeyThatRunsEverywhereOnAKeyOfAnotherArea_ListsBoth(string treeName, string name)
+    {
+        var map = new ShortcutMap(FilePath);
+
+        map.Set(treeName, map[name]);
+
+        Assert.Contains(treeName, map.Conflicts);
+        Assert.Contains(name, map.Conflicts);
+        Assert.Contains(name, map.ConflictPartnersOf(treeName));
+        Assert.Contains(treeName, map.ConflictPartnersOf(name));
+    }
+
+    [Fact]
+    public void Conflicts_APreviewNameAndAnotherTreeName_MayShareAGesture()
+    {
+        Assert.False(ShortcutMap.IsGlobalScope("Preview"));
+        Assert.False(ShortcutMap.CanConflict("Preview.Fit", "Tree.Reveal"));
+        Assert.False(ShortcutMap.CanConflict("Preview.Fit", "Curve.Remove"));
     }
 
     [Fact]
