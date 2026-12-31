@@ -123,6 +123,46 @@ public sealed class EngineMessagesTests : IAsyncLifetime
         Assert.Null(_engineMessages.Fresh(Name));
     }
 
+    [Fact]
+    public void AgeOf_BeforeAttach_IsNull()
+    {
+        _peer.Start(OptionsOf(Prefix));
+        Receive(Prefix);
+
+        Assert.Null(_engineMessages.AgeOf(Name));
+    }
+
+    [Fact]
+    public void AgeOf_AMessageThatGetsOld_GrowsUntilTheNextMessage()
+    {
+        AttachAndStart();
+        Assert.Null(_engineMessages.AgeOf(Name));
+
+        for (var round = 1; round <= 2; round++)
+        {
+            Receive(Prefix);
+            Assert.Equal(TimeSpan.Zero, _engineMessages.AgeOf(Name));
+
+            _time.Now += 10 * _time.TimestampFrequency;
+            Assert.Equal(TimeSpan.FromSeconds(10), _engineMessages.AgeOf(Name));
+        }
+    }
+
+    [Fact]
+    public void AgeOf_AfterANewStart_IsNull()
+    {
+        _engineMessages.Attach(_peer);
+
+        for (var database = 1; database <= 2; database++)
+        {
+            _peer.Start(OptionsOf(Prefix) with { Database = database });
+            Assert.Null(_engineMessages.AgeOf(Name));
+
+            Receive(Prefix);
+            Assert.NotNull(_engineMessages.AgeOf(Name));
+        }
+    }
+
     private void AttachAndStart()
     {
         _engineMessages.Attach(_peer);

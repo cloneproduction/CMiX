@@ -8,6 +8,8 @@ namespace CMiX.Core.Tempo;
 // Reads the beats that the engine has played.
 public sealed class MasterBeatReader
 {
+    private static readonly TimeSpan LostAfter = TimeSpan.FromSeconds(1);
+
     private readonly EngineMessageReader _messages;
     private readonly MasterBeat _masterBeat;
 
@@ -26,6 +28,9 @@ public sealed class MasterBeatReader
 
         return message.Value + BeatsIn(message.AgeMilliseconds);
     }
+
+    // True when a beat came before, and none came for 1 s. False before the first beat.
+    public bool IsLost() => _messages.AgeOf("beat") >= LostAfter;
 
     // The age of the message in beats. In Pause the engine holds, so the age does not count.
     private double BeatsIn(double ageMilliseconds)

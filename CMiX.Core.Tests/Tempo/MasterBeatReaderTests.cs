@@ -146,6 +146,104 @@ public sealed class MasterBeatReaderTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public void IsLost_BeforeTheFirstBeat_IsFalse()
+    {
+        Assert.False(_reader.IsLost());
+
+        Wait(10_000);
+        Assert.False(_reader.IsLost());
+    }
+
+    [Fact]
+    public void IsLost_WhileTheBeatsCome_IsFalse()
+    {
+        for (var frame = 1; frame <= 200; frame++)
+        {
+            Receive(frame);
+            Assert.False(_reader.IsLost());
+            Wait(16);
+            Assert.False(_reader.IsLost());
+        }
+    }
+
+    [Fact]
+    public void IsLost_AStopShorterThanOneSecond_IsFalse()
+    {
+        foreach (var beats in new[] { 4.5, 1260.25 })
+        {
+            Receive(beats);
+            Wait(999);
+            Assert.False(_reader.IsLost());
+        }
+    }
+
+    [Fact]
+    public void IsLost_AStopOfOneSecondOrMore_IsTrue()
+    {
+        foreach (var beats in new[] { 4.5, 1260.25 })
+        {
+            Receive(beats);
+            Assert.False(_reader.IsLost());
+
+            Wait(1000);
+            Assert.True(_reader.IsLost());
+
+            Wait(60_000);
+            Assert.True(_reader.IsLost());
+        }
+    }
+
+    [Fact]
+    public void IsLost_AfterTheBeatComesBack_IsFalse()
+    {
+        Receive(4.5);
+
+        foreach (var beats in new[] { 8.5, 1260.25 })
+        {
+            Wait(1000);
+            Assert.True(_reader.IsLost());
+
+            Receive(beats);
+            Assert.False(_reader.IsLost());
+        }
+    }
+
+    [Fact]
+    public void IsLost_AfterAStartOnAnotherRedis_IsFalse()
+    {
+        for (var database = 1; database <= 2; database++)
+        {
+            Receive(4.5);
+            Wait(1000);
+            Assert.True(_reader.IsLost());
+
+            _peer.Start(SyncWaits.Options("A") with { KeyPrefix = Prefix, Database = database });
+            Assert.False(_reader.IsLost());
+
+            Wait(1000);
+            Assert.False(_reader.IsLost());
+        }
+    }
+
+    [Fact]
+    public void IsLost_WhileBadNumbersCome_IsFalse()
+    {
+        foreach (var bad in new[] { double.NaN, -0.5 })
+        {
+            for (var frame = 1; frame <= 4; frame++)
+            {
+                Receive(bad);
+                Wait(500);
+                Assert.Null(_reader.Beats());
+                Assert.False(_reader.IsLost());
+            }
+
+            Wait(500);
+            Assert.True(_reader.IsLost());
+        }
+    }
+
     private void Wait(int milliseconds) => _time.Now += milliseconds * _time.TimestampFrequency / 1000;
 
     private void Receive(double beats) => Receive(PayloadOf(beats));

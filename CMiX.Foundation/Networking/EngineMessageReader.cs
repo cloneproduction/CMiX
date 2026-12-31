@@ -32,6 +32,9 @@ public sealed class EngineMessageReader
         return new EngineValue<T>(value, _time.GetElapsedTime(message.ReceivedAt).TotalMilliseconds);
     }
 
+    // The age of the newest message of a name, also of a bad one. Null when none came since the start.
+    public TimeSpan? AgeOf(string name) => _messages.AgeOf($"{EngineMessages.NamedPrefix}{name}");
+
     // Decodes a message only once for each type, also a bad one.
     private object ValueOf<T>(string name, LatestMessage message)
     {

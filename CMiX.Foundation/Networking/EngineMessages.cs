@@ -54,6 +54,20 @@ public sealed class EngineMessages
         return message;
     }
 
+    // The age of the newest message of a channel. Null when none came since the start.
+    public TimeSpan? AgeOf(string name)
+    {
+        var keyPrefix = _keyPrefix;
+        if (keyPrefix is null)
+            return null;
+
+        var message = _messages.Latest($"{keyPrefix}:{name}");
+        if (message is null)
+            return null;
+
+        return _time.GetElapsedTime(message.ReceivedAt);
+    }
+
     // The peer raises the change inside its Start, under its lock.
     private void OnPeerPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
