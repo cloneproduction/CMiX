@@ -9,6 +9,7 @@
 
     <Modulation:FrameModulatable>
         <ui:ButtonMomentary
+            x:Name="button"
             Content="{ui:Text {Binding Caption, ElementName=buttonMomentaryModulatable}}"
             Value="{Binding Value, Mode=TwoWay}"
             IsHitTestVisible="{Binding !IsModulated}"

@@ -9,6 +9,7 @@
 
     <Modulation:FrameModulatable>
         <ui:ToggleButtonCMiX
+            x:Name="toggle"
             Content="{ui:Text {Binding Caption, ElementName=toggleButtonModulatable}}"
             IsChecked="{Binding Value, Mode=TwoWay}"
             IsHitTestVisible="{Binding !IsModulated}"

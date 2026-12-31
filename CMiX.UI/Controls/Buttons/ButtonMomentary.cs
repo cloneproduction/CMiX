@@ -30,6 +30,15 @@ public class ButtonMomentary : Button
         set => SetValue(ResetCommandProperty, value);
     }
 
+    // The state that the button shows in place of Value. When it is null, the button shows Value.
+    public static readonly StyledProperty<bool?> ShownValueProperty =
+        AvaloniaProperty.Register<ButtonMomentary, bool?>(nameof(ShownValue), defaultBindingMode: BindingMode.OneWay);
+    public bool? ShownValue
+    {
+        get => GetValue(ShownValueProperty);
+        set => SetValue(ShownValueProperty, value);
+    }
+
     public ButtonMomentary()
     {
         ContextMenuGuard.Install(this);
@@ -43,7 +52,7 @@ public class ButtonMomentary : Button
         if (change.Property == IsPressedProperty)
             SetCurrentValue(ValueProperty, change.GetNewValue<bool>());
 
-        if (change.Property == ValueProperty)
-            PseudoClasses.Set(":held", change.GetNewValue<bool>());
+        if (change.Property == ValueProperty || change.Property == ShownValueProperty)
+            PseudoClasses.Set(":held", ShownValue ?? Value);
     }
 }

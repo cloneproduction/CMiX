@@ -7,29 +7,35 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using CMiX.Core.Factories;
+using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using PlayerTransport = CMiX.Studio.Avalonia.Views.Texturing.PlayerTransport;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Editors;
 
 public class ButtonMomentaryModulatableTests : IDisposable
 {
     private readonly TestWindows windows = new();
-    private readonly VideoPlayer player =
-        (VideoPlayer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
+    private readonly ModulatorOutputScreen screen = new();
+    private readonly VideoPlayer player;
     private readonly ButtonMomentaryModulatable editor = new() { Caption = "Run" };
     private readonly Window window;
 
     public ButtonMomentaryModulatableTests()
     {
+        player = screen.Create<VideoPlayer>();
         editor.DataContext = player.DoSeek;
         var parent = new StackPanel { Children = { editor } };
         UserControlModulatable.SetModulatorManager(parent, player.ModulatorManager);
@@ -38,7 +44,11 @@ public class ButtonMomentaryModulatableTests : IDisposable
         window.Settle();
     }
 
-    public void Dispose() => windows.Dispose();
+    public void Dispose()
+    {
+        windows.Dispose();
+        screen.Dispose();
+    }
 
     private ButtonMomentary Inner => editor.GetVisualDescendants().OfType<ButtonMomentary>().Single();
 
@@ -138,5 +148,194 @@ public class ButtonMomentaryModulatableTests : IDisposable
             });
             Assert.Equal("Run", Inner.Content);
         }
+    }
+
+    // The button shows the state of the engine.
+
+    [AvaloniaFact]
+    public void Frame_AModulatedValueWithAFreshOutput_ShowsTheOutput()
+    {
+        var modulator = Bind(player);
+        var transport = new PlayerTransport { DataContext = player };
+        screen.ShowWithContext(transport);
+        var shown = transport.GetVisualDescendants().OfType<ButtonMomentaryModulatable>().Single();
+
+        foreach (var state in new[] { true, false, true })
+        {
+            screen.Receive(modulator, state);
+            screen.RunFrames();
+
+            AssertShows(shown, state);
+            Assert.False(player.DoSeek.Value);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Frame_AfterTheOutputStopsAndComesBack_ShowsTheStoredValueThenTheOutput(bool stored)
+    {
+        player.DoSeek.Value = stored;
+        var modulator = Bind(player);
+        var shown = ShowWithContext(player);
+
+        for (var round = 0; round < 2; round++)
+        {
+            screen.Receive(modulator, !stored);
+            screen.RunFrames();
+            AssertShows(shown, !stored);
+
+            screen.PassOneSecond();
+            screen.RunFrames();
+            AssertShows(shown, stored);
+            Assert.Equal(stored, player.DoSeek.Value);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Frame_AValueWithNoModulator_ReadsNothing(bool stored)
+    {
+        player.DoSeek.Value = stored;
+        var shown = ShowWithContext(player);
+
+        screen.RunFrames();
+
+        Assert.Equal(0, screen.ReadCount);
+        AssertShows(shown, stored);
+        Assert.Equal(stored, player.DoSeek.Value);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SetModulator_ToNone_ShowsTheStoredValueAndIsEditable(bool stored)
+    {
+        player.DoSeek.Value = stored;
+        var shown = ShowWithContext(player);
+
+        for (var round = 0; round < 2; round++)
+        {
+            var modulator = Bind(player);
+            screen.Receive(modulator, !stored);
+            screen.RunFrames();
+            AssertShows(shown, !stored);
+            Assert.False(InnerOf(shown).IsHitTestVisible);
+
+            player.DoSeek.SetModulatorCommand.Execute(null);
+            AssertShows(shown, stored);
+            var reads = screen.ReadCount;
+            screen.RunFrames();
+
+            AssertShows(shown, stored);
+            Assert.True(InnerOf(shown).IsHitTestVisible);
+            Assert.Equal(stored, player.DoSeek.Value);
+            Assert.Equal(reads, screen.ReadCount);
+        }
+    }
+
+    [AvaloniaFact]
+    public void DataContext_AnotherValue_ShowsTheOutputOfThatValue()
+    {
+        var other = screen.Create<VideoPlayer>();
+        player.DoSeek.Value = false;
+        other.DoSeek.Value = true;
+        var modulator = Bind(player);
+        var otherModulator = Bind(other);
+        var shown = ShowWithContext(player);
+        screen.Receive(modulator, true);
+        screen.Receive(otherModulator, false);
+        screen.RunFrames();
+        AssertShows(shown, true);
+
+        shown.DataContext = other.DoSeek;
+        Assert.Null(InnerOf(shown).ShownValue);
+        screen.RunFrames();
+
+        AssertShows(shown, false);
+        Assert.False(player.DoSeek.Value);
+        Assert.True(other.DoSeek.Value);
+    }
+
+    [AvaloniaFact]
+    public void Content_TheButtonLeavesTheWindowAndComesBack_ReadsNothingThenShowsTheOutput()
+    {
+        var modulator = Bind(player);
+        var shown = ShowWithContext(player);
+
+        for (var round = 0; round < 2; round++)
+        {
+            screen.Receive(modulator, true);
+            screen.RunFrames();
+            AssertShows(shown, true);
+
+            screen.Window.Content = null;
+            Assert.Null(InnerOf(shown).ShownValue);
+            var reads = screen.ReadCount;
+            screen.RunFrames();
+            Assert.Equal(reads, screen.ReadCount);
+
+            screen.Window.Content = shown;
+            screen.Receive(modulator, true);
+            screen.RunFrames();
+            AssertShows(shown, true);
+            Assert.False(player.DoSeek.Value);
+        }
+    }
+
+    // The last lines change two values, because a momentary value makes no undo step, so the test shows that each check can fail.
+    [AvaloniaFact]
+    public async Task Frame_AFreshOutput_LeavesTheProjectUnchanged()
+    {
+        var source = screen.AddToTheProject<VideoPlayer>(MaskTexturesOf);
+        var modulator = Bind(source);
+        var shown = ShowWithContext(source);
+        var recorder = await screen.RecordMessages();
+        var undo = screen.Provider.GetRequiredService<UndoManager>();
+        undo.Clear();
+        var unsaved = screen.Provider.GetRequiredService<UnsavedChanges>();
+        unsaved.MarkSaved();
+
+        screen.Receive(modulator, true);
+        screen.RunFrames();
+        AssertShows(shown, true);
+        screen.SendHeldValues();
+
+        Assert.False(source.DoSeek.Value);
+        Assert.Equal(0, undo.StepCount);
+        Assert.Empty(recorder.Outgoing);
+        Assert.False(unsaved.HasChanges);
+
+        source.DoSeek.Value = true;
+        screen.SendHeldValues();
+        Assert.NotEmpty(recorder.Outgoing);
+        source.Playing.Value = !source.Playing.Value;
+        Assert.Equal(1, undo.StepCount);
+        Assert.True(unsaved.HasChanges);
+    }
+
+    private static PrefabManager MaskTexturesOf(Layer layer)
+    {
+        layer.ModelEntityManager.AddItem(typeof(Entity));
+        return ((Entity)layer.ModelEntityManager.SelectedItem).Texture.MaskTexture.TextureManager;
+    }
+
+    private static LFOModulator Bind(VideoPlayer source) =>
+        ModulatorOutputScreen.Bind(source.ModulatorManager, source.DoSeek);
+
+    private ButtonMomentaryModulatable ShowWithContext(VideoPlayer source)
+    {
+        var shown = new ButtonMomentaryModulatable { DataContext = source.DoSeek };
+        screen.ShowWithContext(shown);
+        return shown;
+    }
+
+    private static ButtonMomentary InnerOf(ButtonMomentaryModulatable shown) =>
+        shown.GetVisualDescendants().OfType<ButtonMomentary>().Single();
+
+    private static void AssertShows(ButtonMomentaryModulatable shown, bool state)
+    {
+        Assert.Equal(state, InnerOf(shown).Classes.Contains(":held"));
     }
 }

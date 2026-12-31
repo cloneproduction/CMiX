@@ -3,10 +3,12 @@
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;
 
+// While the value has a modulator and the control is in the window, the toggle shows the state that the engine plays.
 public partial class ToggleButtonModulatable : UserControlModulatable
 {
     public ToggleButtonModulatable()
     {
         InitializeComponent();
+        new ModulatorOutputFollower<bool>(this, played => toggle.ShownValue = played);
     }
 }

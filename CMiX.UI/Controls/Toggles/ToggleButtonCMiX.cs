@@ -4,7 +4,9 @@
 using System;
 using System.Windows.Input;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
 
@@ -19,6 +21,15 @@ public class ToggleButtonCMiX : ToggleButton, IValueText
     {
         get => GetValue(ResetCommandProperty);
         set => SetValue(ResetCommandProperty, value);
+    }
+
+    // The state that the toggle shows in place of IsChecked. When it is null, the toggle shows IsChecked.
+    public static readonly StyledProperty<bool?> ShownValueProperty =
+        AvaloniaProperty.Register<ToggleButtonCMiX, bool?>(nameof(ShownValue), defaultBindingMode: BindingMode.OneWay);
+    public bool? ShownValue
+    {
+        get => GetValue(ShownValueProperty);
+        set => SetValue(ShownValueProperty, value);
     }
 
     protected override Type StyleKeyOverride => typeof(ToggleButton);
@@ -39,5 +50,21 @@ public class ToggleButtonCMiX : ToggleButton, IValueText
     {
         ContextMenuGuard.Install(this);
         ValueMenu.Follow(this, ResetCommandProperty);
+    }
+
+    // The base class shows each new IsChecked, so the shown state is set again after it.
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsCheckedProperty || change.Property == ShownValueProperty)
+            ShowState();
+    }
+
+    private void ShowState()
+    {
+        var shown = ShownValue ?? IsChecked;
+        PseudoClasses.Set(":checked", shown == true);
+        PseudoClasses.Set(":unchecked", shown == false);
+        PseudoClasses.Set(":indeterminate", shown is null);
     }
 }

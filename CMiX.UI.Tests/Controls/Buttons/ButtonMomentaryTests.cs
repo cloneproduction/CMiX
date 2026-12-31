@@ -54,6 +54,105 @@ public class ButtonMomentaryTests
         Assert.Equal(Tokens.Get<ISolidColorBrush>("SurfaceRaisedBrush").Color, Current());
     }
 
+    // ShownValue changes only the look. The value stays.
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ShownValue_SetThenNull_ChangesTheLookAndNotTheValue(bool stored)
+    {
+        var button = new ButtonMomentary { Value = stored };
+        TestWindow.Show(button, 300, 100);
+        var writes = 0;
+        button.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == ButtonMomentary.ValueProperty)
+                writes++;
+        };
+
+        for (var round = 0; round < 2; round++)
+        {
+            foreach (var shown in new[] { true, false })
+            {
+                button.ShownValue = shown;
+                AssertShows(button, shown);
+                Assert.Equal(stored, button.Value);
+            }
+
+            button.ShownValue = null;
+            button.ShownValue = null;
+            AssertShows(button, stored);
+            Assert.Equal(stored, button.Value);
+        }
+
+        Assert.Equal(0, writes);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Value_ChangedWhileAShownValueIsSet_ShowsTheShownValueUntilItIsNull(bool shown)
+    {
+        var button = new ButtonMomentary();
+        TestWindow.Show(button, 300, 100);
+
+        for (var round = 0; round < 2; round++)
+        {
+            button.Value = shown;
+            button.ShownValue = shown;
+
+            button.Value = !shown;
+            AssertShows(button, shown);
+            Assert.Equal(!shown, button.Value);
+
+            button.ShownValue = null;
+            AssertShows(button, !shown);
+            Assert.Equal(!shown, button.Value);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Press_WithAShownValue_WritesTheValueAndKeepsTheShownValue(bool shown)
+    {
+        var button = new ButtonMomentary { ShownValue = shown };
+        var window = TestWindow.Show(button, 300, 100);
+
+        PointerInput.Press(window, button, MouseButton.Left);
+        Assert.True(button.Value);
+        Assert.Equal(shown, button.Classes.Contains(":held"));
+
+        PointerInput.Release(window, button, MouseButton.Left);
+        Assert.False(button.Value);
+        Assert.Equal(shown, button.Classes.Contains(":held"));
+    }
+
+    [AvaloniaFact]
+    public void Reset_WithAShownValue_ResetsTheValueAndKeepsTheShownValue()
+    {
+        var button = new ButtonMomentary { Value = true, ShownValue = true };
+        button.ResetCommand = new RelayCommand(() => button.Value = false);
+        TestWindow.Show(button, 300, 100);
+
+        MenuEntries.Click(ContextMenuRequest.Open(button)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
+
+        Assert.False(button.Value);
+        AssertShows(button, true);
+    }
+
+    private static void AssertShows(ButtonMomentary button, bool isHeld)
+    {
+        Dispatcher.UIThread.RunJobs();
+        var border = button.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
+        var brush = "SurfaceRaisedBrush";
+        if (isHeld)
+            brush = "AccentBrush";
+
+        Assert.Equal(isHeld, button.Classes.Contains(":held"));
+        Assert.Equal(Tokens.Get<ISolidColorBrush>(brush).Color, ((ISolidColorBrush)border.Background!).Color);
+    }
+
     [AvaloniaFact]
     public void Button_WithoutResetCommand_HasNoMenu()
     {

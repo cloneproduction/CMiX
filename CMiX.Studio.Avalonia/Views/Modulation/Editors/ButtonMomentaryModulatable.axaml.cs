@@ -3,10 +3,12 @@
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;
 
+// While the value has a modulator and the control is in the window, the button shows the state that the engine plays.
 public partial class ButtonMomentaryModulatable : UserControlModulatable
 {
     public ButtonMomentaryModulatable()
     {
         InitializeComponent();
+        new ModulatorOutputFollower<bool>(this, played => button.ShownValue = played);
     }
 }

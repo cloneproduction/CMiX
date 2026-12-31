@@ -3,11 +3,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
@@ -105,6 +107,125 @@ public class ToggleButtonCMiXTests
 
         Assert.Equal(0, left, 3);
         Assert.Equal(toggle.Bounds.Width, right, 3);
+    }
+
+    // ShownValue changes only the look. The stored state stays.
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void ShownValue_SetThenNull_ChangesTheLookAndNotTheStoredState(bool? stored)
+    {
+        var toggle = new ToggleButtonCMiX { IsThreeState = true, IsChecked = stored };
+        TestWindow.Show(toggle, 300, 100);
+        var writes = 0;
+        toggle.IsCheckedChanged += (_, _) => writes++;
+
+        for (var round = 0; round < 2; round++)
+        {
+            foreach (var shown in new[] { true, false })
+            {
+                toggle.ShownValue = shown;
+                AssertShows(toggle, shown);
+                Assert.Equal(stored, toggle.IsChecked);
+            }
+
+            toggle.ShownValue = null;
+            toggle.ShownValue = null;
+            AssertShows(toggle, stored);
+            Assert.Equal(stored, toggle.IsChecked);
+        }
+
+        Assert.Equal(0, writes);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IsChecked_ChangedWhileAShownValueIsSet_ShowsTheShownValueUntilItIsNull(bool shown)
+    {
+        var toggle = new ToggleButtonCMiX { IsChecked = shown };
+        TestWindow.Show(toggle, 300, 100);
+
+        for (var round = 0; round < 2; round++)
+        {
+            toggle.IsChecked = shown;
+            toggle.ShownValue = shown;
+
+            toggle.IsChecked = !shown;
+            AssertShows(toggle, shown);
+            Assert.Equal(!shown, toggle.IsChecked);
+
+            toggle.ShownValue = null;
+            AssertShows(toggle, !shown);
+            Assert.Equal(!shown, toggle.IsChecked);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ShownValue_WithIconKeyChecked_ChangesTheIcon()
+    {
+        var toggle = new ToggleButtonCMiX { Content = "Play", Width = 200, IsChecked = false };
+        ContentIconLead.SetIconKey(toggle, "Play");
+        ContentIconLead.SetIconKeyChecked(toggle, "Pause");
+        TestWindow.Show(toggle, 300, 100);
+
+        for (var round = 0; round < 2; round++)
+        {
+            toggle.ShownValue = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Pause", Icon(toggle).IconKey);
+
+            toggle.ShownValue = null;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Play", Icon(toggle).IconKey);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Input_WithAShownValue_TogglesTheStoredState(bool shown)
+    {
+        var toggle = new ToggleButtonCMiX { IsChecked = false, ShownValue = shown };
+        var window = TestWindow.Show(toggle, 300, 100);
+
+        PointerInput.Click(window, toggle, MouseButton.Left);
+        Assert.True(toggle.IsChecked);
+        AssertShows(toggle, shown);
+
+        KeyInput.Press(toggle, Key.Enter);
+        Assert.False(toggle.IsChecked);
+        AssertShows(toggle, shown);
+    }
+
+    [AvaloniaFact]
+    public void CopyValueText_WithAShownValue_IsTheStoredState()
+    {
+        var toggle = new ToggleButtonCMiX { IsChecked = false, ShownValue = true };
+
+        Assert.Equal("False", ((IValueText)toggle).CopyValueText());
+    }
+
+    [AvaloniaFact]
+    public void Reset_WithAShownValue_ResetsTheStoredStateAndKeepsTheShownValue()
+    {
+        var toggle = new ToggleButtonCMiX { IsChecked = true, ShownValue = true };
+        toggle.ResetCommand = new RelayCommand(() => toggle.IsChecked = false);
+        TestWindow.Show(toggle, 300, 100);
+
+        MenuEntries.Click(ContextMenuRequest.Open(toggle)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
+
+        Assert.False(toggle.IsChecked);
+        AssertShows(toggle, true);
+    }
+
+    private static void AssertShows(ToggleButtonCMiX toggle, bool? state)
+    {
+        Assert.Equal(state == true, toggle.Classes.Contains(":checked"));
+        Assert.Equal(state == false, toggle.Classes.Contains(":unchecked"));
+        Assert.Equal(state is null, toggle.Classes.Contains(":indeterminate"));
     }
 
     private static AppIcon Icon(Control button) =>
