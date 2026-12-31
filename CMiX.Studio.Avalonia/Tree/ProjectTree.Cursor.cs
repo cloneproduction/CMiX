@@ -107,6 +107,9 @@ public sealed partial class ProjectTree
         return selectedNode;
     }
 
+    // Null with no search. The selected row can be in another layer than the removed row.
+    private TreeNode? NearestMatchBeside(TreeNode removed) => searchActive ? TreeSearch.NearestMatch(removed) : null;
+
     private TreeNode? ParentRowOf(TreeNode node) => IsTop(node.Parent) ? null : node.Parent;
 
     private bool IsTop(TreeNode? node) => node is null || ReferenceEquals(node, root) || ReferenceEquals(node.Parent, root);
@@ -122,7 +125,7 @@ public sealed partial class ProjectTree
         }
 
         if (CursorNode is not null && CursorNode.IsOrIsUnder(node))
-            CursorNode = SelectedRowBeside(node);
+            CursorNode = NearestMatchBeside(node) ?? SelectedRowBeside(node);
 
         if (selectedNode is null || !selectedNode.IsOrIsUnder(node))
             return;

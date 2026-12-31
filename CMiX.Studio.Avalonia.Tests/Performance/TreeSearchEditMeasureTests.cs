@@ -76,7 +76,7 @@ public class TreeSearchEditMeasureTests
             screen.Tree.Inspect(screen.NodeOf(screen.Compositions[0]));
             screen.UndoEverything();
             screen.Tree.SearchText = search;
-            // A change of the matches gives the cursor to the first match.
+            // A change of the search text gives the cursor to the first match.
             screen.Tree.SelectByClick(Node);
             add.Select(wave);
             screen.UndoManager.Clear();

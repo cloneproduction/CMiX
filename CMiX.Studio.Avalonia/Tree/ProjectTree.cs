@@ -145,7 +145,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
             if (!isHidden(row))
             {
                 Select(row, SelectionOrigin.Program);
-                // The search can move the cursor to its first match during the add.
+                // The search can move the cursor to a match during the add.
                 CursorNode = row;
                 Inspect(row);
                 ClearSearchThatHides(row);
@@ -207,14 +207,14 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     void ITreeNodeOwner.ListChanged()
     {
         RefreshCommands();
-        RefreshSearch();
+        RefreshSearchAfterEdit();
     }
 
     bool ITreeNodeOwner.IsLoading => project.IsLoading;
 
     VisibilityProcessor ITreeNodeOwner.Visibility => visibility;
 
-    void ITreeNodeOwner.RefreshSearch() => RefreshSearch();
+    void ITreeNodeOwner.RefreshSearch() => RefreshSearchAfterEdit();
 
     public bool IsPathTarget(TreeNode node) => fileDrop.IsTarget(node);
 

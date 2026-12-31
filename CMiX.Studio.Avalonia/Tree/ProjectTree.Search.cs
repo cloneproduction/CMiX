@@ -22,7 +22,7 @@ public sealed partial class ProjectTree
         set
         {
             if (SetProperty(ref searchText, value ?? string.Empty))
-                RefreshSearch();
+                ShowSearchOfText();
         }
     }
 
@@ -85,7 +85,35 @@ public sealed partial class ProjectTree
     }
 
     // A search that found nothing is still active, so its end must run.
-    internal void RefreshSearch()
+    private void ShowSearchOfText()
+    {
+        var wasActive = searchActive;
+        var matchesChanged = RefreshSearch();
+        if (matchesChanged && searchActive)
+            MoveCursorTo(search.Matches.FirstOrDefault());
+        if (wasActive && !searchActive)
+            KeepTargetsInView();
+    }
+
+    // A list or a name changed.
+    private void RefreshSearchAfterEdit()
+    {
+        RefreshSearch();
+        if (searchActive)
+            KeepCursorShown();
+    }
+
+    // The cursor stays on an entry that the search shows. Else it goes to the nearest match. With no match it stays.
+    private void KeepCursorShown()
+    {
+        if (CursorNode is null)
+            MoveCursorTo(search.Matches.FirstOrDefault());
+        else if (!TreeSearchFilter.Matches.Shows(CursorNode))
+            MoveCursorTo(TreeSearch.NearestMatch(CursorNode));
+    }
+
+    // Returns true when the matches changed.
+    private bool RefreshSearch()
     {
         var text = searchText.Trim();
         var wasActive = searchActive;
@@ -98,13 +126,9 @@ public sealed partial class ProjectTree
         }
 
         if (!searchActive && !wasActive)
-            return;
+            return false;
 
-        var matchesChanged = RefreshMatches(text);
-        if (matchesChanged && searchActive)
-            MoveCursorTo(search.Matches.FirstOrDefault());
-        if (wasActive && !searchActive)
-            KeepTargetsInView();
+        return RefreshMatches(text);
     }
 
     // Returns true when the matches changed.
@@ -136,7 +160,7 @@ public sealed partial class ProjectTree
         if (CursorNode is { IsSearchMatch: true } cursor)
             MoveCursorTo(cursor);
         else
-            MoveCursorTo(search.Matches.FirstOrDefault());
+            KeepCursorShown();
     }
 
     // The own open state shows again: the parents of the selected entry and of the cursor entry open, and the view shows the cursor entry.

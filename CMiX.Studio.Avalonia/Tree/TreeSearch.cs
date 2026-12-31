@@ -60,6 +60,25 @@ public sealed class TreeSearch
         return hasMatch;
     }
 
+    // The nearest match that is not the entry or under it. A match under the same parent comes before a match under a higher parent.
+    public static TreeNode? NearestMatch(TreeNode node)
+    {
+        for (var parent = node.Parent; parent is not null; parent = parent.Parent)
+        {
+            var entries = TreeWalk.AllEntries(parent.Children);
+            var place = TreeWalk.IndexOf(entries, node);
+            var nearest = entries.Index()
+                .Where(entry => entry.Item.IsSearchMatch && !entry.Item.IsOrIsUnder(node))
+                .OrderBy(entry => Math.Abs(entry.Index - place))
+                .Select(entry => entry.Item)
+                .FirstOrDefault();
+            if (nearest is not null)
+                return nearest;
+        }
+
+        return null;
+    }
+
     public TreeNode? MoveToMatch(TreeNode? cursor, int step)
     {
         var count = matches.Count;
