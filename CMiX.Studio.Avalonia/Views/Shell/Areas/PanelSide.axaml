@@ -216,7 +216,9 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
-                    <ViewsPreview:PanelPreview DataContext="{Binding ShownPreviewReceiver, ElementName=panelSide}" />
+                    <ViewsPreview:PanelPreview
+                        DataContext="{Binding ShownPreviewReceiver, ElementName=panelSide}"
+                        ViewSettings="{Binding PreviewViewSettings, ElementName=panelSide}" />
                 </DataTemplate>
 
             </ContentControl.DataTemplates>

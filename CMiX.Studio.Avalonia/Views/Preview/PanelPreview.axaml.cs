@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Rendering.Composition;
+using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
@@ -13,6 +15,17 @@ namespace CMiX.Studio.Avalonia.Views.Preview;
 // While the panel is in the visual tree, it ticks the receiver on each animation frame.
 public partial class PanelPreview : UserControl
 {
+    public static readonly StyledProperty<PreviewViewSettings?> ViewSettingsProperty =
+        AvaloniaProperty.Register<PanelPreview, PreviewViewSettings?>(nameof(ViewSettings));
+
+    // The zoom of the area that shows the view. Each area keeps its own. Null shows no image.
+    public PreviewViewSettings? ViewSettings
+    {
+        get => GetValue(ViewSettingsProperty);
+        set => SetValue(ViewSettingsProperty, value);
+    }
+
+    private PreviewZoom? listenedZoom;
     private PreviewReceiver? receiver;
     private TopLevel? top;
     private CompositionSurfaceVisual? visual;
@@ -27,13 +40,22 @@ public partial class PanelPreview : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        ListenToZoom();
         Start();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         Stop();
+        StopListeningToZoom();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ViewSettingsProperty && this.IsAttachedToVisualTree())
+            ListenToZoom();
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -41,6 +63,30 @@ public partial class PanelPreview : UserControl
         base.OnDataContextChanged(e);
         Stop();
         Start();
+    }
+
+    private void ListenToZoom()
+    {
+        StopListeningToZoom();
+        listenedZoom = ViewSettings?.Zoom;
+        if (listenedZoom != null)
+            listenedZoom.PropertyChanged += OnZoomChanged;
+
+        PlaceImage();
+    }
+
+    private void StopListeningToZoom()
+    {
+        if (listenedZoom != null)
+            listenedZoom.PropertyChanged -= OnZoomChanged;
+
+        listenedZoom = null;
+    }
+
+    private void OnZoomChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PreviewZoom.ImageRect))
+            PlaceImage();
     }
 
     // Attaches to the receiver and starts the frame loop. Does nothing when the panel is not in a window.
@@ -62,6 +108,7 @@ public partial class PanelPreview : UserControl
         receiver.Attach(compositor);
         visual = compositor.CreateSurfaceVisual();
         ElementComposition.SetElementChildVisual(imageHost, visual);
+        PlaceImage();
 
         var current = ++loop;
         top.RequestAnimationFrame(_ => OnFrame(current));
@@ -74,6 +121,7 @@ public partial class PanelPreview : UserControl
         if (receiver == null)
             return;
 
+        UpdateZoom(default);
         ElementComposition.SetElementChildVisual(imageHost, null);
         visual = null;
         shownSurface = null;
@@ -97,7 +145,7 @@ public partial class PanelPreview : UserControl
         top.RequestAnimationFrame(_ => OnFrame(current));
     }
 
-    // Shows the surface of the receiver, fit into the image host with the aspect of the image, centered.
+    // Shows the surface of the receiver at the place that the zoom gives.
     private void Show(PreviewReceiver source)
     {
         if (visual == null)
@@ -109,16 +157,30 @@ public partial class PanelPreview : UserControl
             visual.Surface = shownSurface;
         }
 
-        var bounds = imageHost.Bounds.Size;
-        if (source.ImageWidth == 0 || source.ImageHeight == 0)
-        {
-            visual.Size = default;
-            return;
-        }
+        UpdateZoom(new PixelSize(source.ImageWidth, source.ImageHeight));
+    }
 
-        var scale = Math.Min(bounds.Width / source.ImageWidth, bounds.Height / source.ImageHeight);
-        var size = new Vector(source.ImageWidth * scale, source.ImageHeight * scale);
-        visual.Size = size;
-        visual.Offset = new Vector3D((bounds.Width - size.X) / 2, (bounds.Height - size.Y) / 2, 0);
+    private void UpdateZoom(PixelSize image)
+    {
+        if (top != null)
+            listenedZoom?.Update(imageHost.Bounds.Size, image, top.RenderScaling);
+    }
+
+    // Gives the image and the checkerboard behind it the place of the zoom.
+    private void PlaceImage()
+    {
+        var place = listenedZoom?.ImageRect ?? default;
+
+        checkerboard.IsVisible = place != default;
+        checkerboard.Width = place.Width;
+        checkerboard.Height = place.Height;
+        Canvas.SetLeft(checkerboard, place.X);
+        Canvas.SetTop(checkerboard, place.Y);
+
+        if (visual == null)
+            return;
+
+        visual.Size = new Vector(place.Width, place.Height);
+        visual.Offset = new Vector3D(place.X, place.Y, 0);
     }
 }

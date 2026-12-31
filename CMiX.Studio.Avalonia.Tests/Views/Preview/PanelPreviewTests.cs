@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -40,6 +42,17 @@ public class PanelPreviewTests : IDisposable
         {
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    // Avalonia limits the rate of the animation frames, so a new state can need some time.
+    private static void RunFramesUntil(Func<bool> condition)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!condition() && clock.Elapsed < TimeSpan.FromSeconds(5))
+        {
+            RunFrames();
+            Thread.Sleep(5);
         }
     }
 
@@ -172,4 +185,183 @@ public class PanelPreviewTests : IDisposable
         Assert.Equal(0, first.AttachedCount);
         Assert.Equal(1, second.AttachedCount);
     }
+
+    // Shows an image of 200 x 100 with no GPU: the receiver keeps the image when it finds no interop.
+    private Window ShowImage(PanelPreview panel, FakePreviewImage image, PreviewReceiver receiver)
+    {
+        panel.DataContext = receiver;
+        var window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
+        window.Show();
+        image.Import(1, 200, 100);
+        RunFramesUntil(() => Checkerboard(panel).Bounds.Width > 0);
+        return window;
+    }
+
+    private static Border Checkerboard(PanelPreview panel) => panel.FindControl<Border>("checkerboard")!;
+
+    [AvaloniaFact]
+    public void Show_AnImage_PutsTheCheckerboardBehindIt()
+    {
+        var image = new FakePreviewImage { ReadInteropResult = false };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
+        var settings = new PreviewViewSettings();
+        var panel = new PanelPreview { ViewSettings = settings };
+
+        ShowImage(panel, image, receiver);
+
+        Assert.Equal(new Rect(0, 50, 400, 200), settings.Zoom.ImageRect);
+        Assert.True(Checkerboard(panel).IsVisible);
+        Assert.Equal(settings.Zoom.ImageRect, Checkerboard(panel).Bounds);
+        Assert.False(Checkerboard(panel).IsHitTestVisible);
+    }
+
+    [AvaloniaFact]
+    public void Sender_Lost_HidesTheCheckerboard()
+    {
+        var image = new FakePreviewImage { ReadInteropResult = false };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+        var panel = new PanelPreview { ViewSettings = new PreviewViewSettings() };
+        using (SpoutTestMap.Create(senderName, FormatUnorm))
+        {
+            ShowImage(panel, image, receiver);
+            Assert.True(Checkerboard(panel).IsVisible);
+        }
+
+        RunFramesUntil(() => receiver.Problem == PreviewProblem.NoSender && !Checkerboard(panel).IsVisible);
+
+        Assert.Equal(PreviewProblem.NoSender, receiver.Problem);
+        Assert.False(Checkerboard(panel).IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Show_NoImage_ShowsNoCheckerboard()
+    {
+        using var receiver = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);
+        var panel = new PanelPreview { DataContext = receiver, ViewSettings = new PreviewViewSettings() };
+        windows.Add(new Window { Content = panel, Width = 400, Height = 300 }).Show();
+        RunFrames();
+
+        Assert.False(Checkerboard(panel).IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Fill_AnImageLargerThanThePanel_IsCutByTheHosts()
+    {
+        var image = new FakePreviewImage { ReadInteropResult = false };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
+        var settings = new PreviewViewSettings();
+        var panel = new PanelPreview { ViewSettings = settings };
+        ShowImage(panel, image, receiver);
+
+        settings.Zoom.Fill();
+        RunFrames();
+
+        var checkerboardHost = (Canvas)Checkerboard(panel).Parent!;
+        Assert.Equal(new Rect(-100, 0, 600, 300), Checkerboard(panel).Bounds);
+        Assert.Equal(new Size(400, 300), checkerboardHost.Bounds.Size);
+        Assert.True(checkerboardHost.ClipToBounds);
+        Assert.True(panel.FindControl<Panel>("imageHost")!.ClipToBounds);
+    }
+
+    [AvaloniaFact]
+    public void Size_Changed_MovesTheCheckerboardWithTheImage()
+    {
+        var image = new FakePreviewImage { ReadInteropResult = false };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
+        var panel = new PanelPreview { ViewSettings = new PreviewViewSettings() };
+        var window = ShowImage(panel, image, receiver);
+
+        window.Width = 200;
+        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 200);
+        Assert.Equal(new Rect(0, 100, 200, 100), Checkerboard(panel).Bounds);
+
+        image.Import(1, 100, 300);
+        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 100);
+        Assert.Equal(new Rect(50, 0, 100, 300), Checkerboard(panel).Bounds);
+    }
+
+    [AvaloniaFact]
+    public void Scaling_Changed_KeepsTheScaleInPixelsOfTheScreen()
+    {
+        var image = new FakePreviewImage { ReadInteropResult = false };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
+        var settings = new PreviewViewSettings();
+        var panel = new PanelPreview { ViewSettings = settings };
+        var window = ShowImage(panel, image, receiver);
+        settings.Zoom.SetScale(1);
+
+        TestWindows.SetScale(window, 2);
+        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 100);
+
+        Assert.Equal(1, settings.Zoom.Scale);
+        Assert.Equal(new Size(100, 50), Checkerboard(panel).Bounds.Size);
+    }
+
+    [AvaloniaFact]
+    public void Remove_ThenAddThePanel_FollowsTheZoomAgain()
+    {
+        var image = new FakePreviewImage { ReadInteropResult = false };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
+        var settings = new PreviewViewSettings();
+        var panel = new PanelPreview { ViewSettings = settings };
+        var window = ShowImage(panel, image, receiver);
+
+        window.Content = null;
+        RunFrames();
+        settings.Zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
+        Assert.False(Checkerboard(panel).IsVisible);
+
+        window.Content = panel;
+        image.Import(1, 200, 100);
+        RunFramesUntil(() => receiver.AttachedCount == 1 && receiver.Problem == PreviewProblem.NoGpuPreview);
+        settings.Zoom.Fill();
+        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 600);
+        Assert.Equal(new Rect(-100, 0, 600, 300), Checkerboard(panel).Bounds);
+    }
+
+    [AvaloniaFact]
+    public void ViewSettings_Replaced_LeavesTheOldZoom()
+    {
+        var image = new FakePreviewImage { ReadInteropResult = false };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
+        var first = new PreviewViewSettings();
+        var second = new PreviewViewSettings();
+        var panel = new PanelPreview { ViewSettings = first };
+        ShowImage(panel, image, receiver);
+
+        panel.ViewSettings = second;
+        RunFramesUntil(() => second.Zoom.Scale > 0);
+        first.Zoom.Fill();
+        RunFrames();
+
+        Assert.Equal(new Rect(0, 50, 400, 200), second.Zoom.ImageRect);
+        Assert.Equal(second.Zoom.ImageRect, Checkerboard(panel).Bounds);
+    }
+
+    [AvaloniaFact]
+    public void Source_Changed_KeepsTheZoomOfTheSide()
+    {
+        var screen = TreeMainScreen.Show(windows, layers: 1);
+        var right = ShowPreview(screen);
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Left);
+        var left = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Left);
+        var settings = right.PreviewViewSettings;
+        var receiver = right.ShownPreviewReceiver;
+
+        right.Source = screen.ViewModel.PreviewSources.Outputs.First(output => output.IsUsed).Text;
+        TestServiceProviderFactory.Pump();
+
+        Assert.NotSame(receiver, right.ShownPreviewReceiver);
+        Assert.Same(settings, PreviewIn(right).ViewSettings);
+        Assert.NotNull(PreviewIn(left).ViewSettings);
+        Assert.NotSame(settings.Zoom, PreviewIn(left).ViewSettings!.Zoom);
+    }
+
+    private static PanelPreview PreviewIn(PanelSide side) => side.GetVisualDescendants().OfType<PanelPreview>().Single();
 }

@@ -129,6 +129,9 @@ public partial class PanelSide : UserControl
         private set => SetAndRaise(ShownPreviewReceiverProperty, ref shownPreviewReceiver, value);
     }
 
+    // The zoom of the Preview panel. It stays when the source changes.
+    public PreviewViewSettings PreviewViewSettings { get; } = new();
+
     private PreviewSource? shownPreviewSource;
     private PreviewReceiver? shownPreviewReceiver;
     private PreviewSources? listenedSources;

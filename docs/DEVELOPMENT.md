@@ -782,6 +782,8 @@ inspector. A number whose output no visible root item uses (`OutputRules.UsedOut
 the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
 
+The image fits the panel, and a checkerboard shows behind its transparent parts. Each side panel has its own zoom (`PreviewZoom` in `PreviewViewSettings`), which stays when the source changes and is not saved.
+
 ### The path
 
 1. The engine sends the final image with the vvvv `SpoutSender`. The name of the sender is `CMiX Preview`. Each used output has its own sender, `CMiX Output 1`, `CMiX Output 2`.
@@ -814,7 +816,7 @@ The engine keeps one filter object for each key of `FilterKeys`. A key holds the
 
 `Project.PreviewItem` is in the project file and on the wire. `ProjectStateHash.ComputeWithoutSelection` leaves out `PreviewItem` and the `SelectedIndex` of each list. `UnsavedChanges` and `AutoSave` use it, so a click on a row of the tree does not make the Studio ask to save. The file still holds both. The sync keeps `ProjectStateHash.Compute` with both (`ProjectSyncTarget.AreSame`): the selection travels to the engine (`MessageSelectItem`).
 
-In `CMiX_ENGINE.Definitions.vl`, `StackProcessor` gives the texture of `PreviewTarget` to `CMiXCompositionOutput`. There it goes to `ChangeFormat` with `R8G8B8A8_UNorm_SRgb`, scaled down to the preview size, then to `SpoutSender` with the name `CMiX Preview`. In `StackProcessor`, a ForEach over `FinalOutputs` sends the texture of `GetFinalOutputTarget` through `ChangeFormat` to a `SpoutSender` with the name `CMiX Output` and the number of the output.
+In `CMiX_ENGINE.Definitions.vl`, `StackProcessor` gives the texture of `PreviewTarget` to `CMiXCompositionOutput`. There it goes to `ChangeFormat` with `R8G8B8A8_UNorm_SRgb`, then to `SpoutSender` with the name `CMiX Preview`. No node there makes the image smaller. In `StackProcessor`, a ForEach over `FinalOutputs` sends the texture of `GetFinalOutputTarget` through `ChangeFormat` to a `SpoutSender` with the name `CMiX Output` and the number of the output.
 
 ### The messages
 

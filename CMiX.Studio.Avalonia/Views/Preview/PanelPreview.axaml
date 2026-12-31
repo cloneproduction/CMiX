@@ -6,9 +6,16 @@
     xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
     x:DataType="preview:PreviewReceiver">
 
-    <!-- The image that the engine sends. The message shows while the receiver has a problem. -->
+    <!-- The image that the engine sends, over a checkerboard of the same size. The message shows while the receiver has a problem. -->
     <Panel>
-        <Panel x:Name="imageHost" />
+        <Canvas ClipToBounds="True">
+            <Border
+                x:Name="checkerboard"
+                Background="{DynamicResource CheckerboardBrush}"
+                IsHitTestVisible="False"
+                IsVisible="False" />
+        </Canvas>
+        <Panel x:Name="imageHost" ClipToBounds="True" />
         <ui:TextBlockShadowed
             x:Name="message"
             HorizontalAlignment="Center"
