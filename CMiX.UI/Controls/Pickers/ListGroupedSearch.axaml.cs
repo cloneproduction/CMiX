@@ -121,10 +121,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // Gives the line that shows when a search of Groups finds no entry, from the search text. The line is No match when it gives null.
     public Func<string, string?>? NoMatchText { get; set; }
 
-    private Func<PickerItem, Control?>? trailingContent;
+    private Func<PickerItem, Button?>? trailingContent;
 
-    // Gives the control at the end of each entry, one per item, or null for no control. It shows while the pointer is over the entry.
-    public Func<PickerItem, Control?>? TrailingContent
+    // Gives the button at the end of each entry, one per item, or null for no button. It shows while the pointer is over the entry.
+    public Func<PickerItem, Button?>? TrailingContent
     {
         get => trailingContent;
         set

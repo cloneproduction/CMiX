@@ -232,18 +232,8 @@ public class TextExtensionTests
         AssertCollected(MakeView());
     }
 
-    // The last frame can hold a closed view, so each try draws a new frame.
-    private static void AssertCollected(WeakReference view)
-    {
-        for (var i = 0; i < 5; i++)
-        {
-            TestWindow.Render();
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-        }
-
-        Assert.False(view.IsAlive, "The table of the application still holds the view.");
-    }
+    private static void AssertCollected(WeakReference view) =>
+        TestWindow.AssertCollected(view, "The table of the application still holds the view.");
 
     // The view lives only in this frame, so nothing on the stack of the test keeps it.
     [MethodImpl(MethodImplOptions.NoInlining)]

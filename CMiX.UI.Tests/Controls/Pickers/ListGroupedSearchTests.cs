@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -1124,5 +1125,29 @@ public class ListGroupedSearchTests
         list.SelectedValue = null;
         Dispatcher.UIThread.RunJobs();
         Assert.Empty(SelectedTexts(list));
+    }
+
+    // The selectors of an entry look at each ContentControl above it, as the one that holds the button of the Add menu.
+    [AvaloniaFact]
+    public void Remove_FromAContentControlThatStays_LetsTheListGo()
+    {
+        var holder = new ContentControl();
+        TestWindow.Show(holder, 400, 600);
+
+        TestWindow.AssertCollected(ShowAndRemove(holder), "The content control still holds the removed list.");
+        GC.KeepAlive(holder);
+    }
+
+    // The list lives only in this frame, so nothing on the stack of the test keeps it.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndRemove(ContentControl holder)
+    {
+        var list = NewList();
+        holder.Content = list;
+        TestWindow.Render();
+        Assert.NotEmpty(list.EntryVisuals);
+        holder.Content = null;
+        Dispatcher.UIThread.RunJobs();
+        return new WeakReference(list);
     }
 }

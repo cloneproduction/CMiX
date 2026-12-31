@@ -124,7 +124,7 @@ public partial class SelectorPreset : UserControl
     }
 
     // The button at the end of the entry of a user preset: a click removes the preset. A factory preset gets no button.
-    private Control? RemoveButtonOf(PickerItem item)
+    private Button? RemoveButtonOf(PickerItem item)
     {
         if (shaderPreset is null || item.Value is not Preset preset || !shaderPreset.CanRemove(preset))
             return null;

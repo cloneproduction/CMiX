@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Xunit;
 
 namespace CMiX.UI.Tests.Support;
 
@@ -37,6 +38,19 @@ internal static class TestWindow
             visual.Clip = null;
         Dispatcher.UIThread.RunJobs();
         return window;
+    }
+
+    // The last frame can hold a closed view, so each try draws a new frame.
+    public static void AssertCollected(WeakReference view, string message)
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            Render();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        Assert.False(view.IsAlive, message);
     }
 
     // The hit test uses the last rendered frame, so a test renders one after a change of the layout.
