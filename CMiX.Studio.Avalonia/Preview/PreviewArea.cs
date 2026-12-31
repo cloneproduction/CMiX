@@ -41,6 +41,10 @@ public sealed partial class PreviewArea : ObservableObject
     [ObservableProperty]
     private PreviewChannel channel;
 
+    // The View popup of the bar is open. It is not saved.
+    [ObservableProperty]
+    private bool isViewOpen;
+
     // An output of the Source that no visible root item uses gives Preview and keeps the Source, so the output shows again when it comes back.
     public bool ShowsPreview => shownSource.IsPreview;
 
@@ -74,6 +78,15 @@ public sealed partial class PreviewArea : ObservableObject
     public void ShowPreview() => Source = null;
 
     public void ShowOutput(int output) => ShownOutput = Sources.Outputs.FirstOrDefault(source => source.Output == output);
+
+    // The channel that shows gives all the channels.
+    public void ShowOrHideChannel(PreviewChannel channel)
+    {
+        if (Channel == channel)
+            Channel = PreviewChannel.All;
+        else
+            Channel = channel;
+    }
 
     // The panel calls these when it enters and leaves the window. PreviewSources lives longer than the area.
     public void Attach()

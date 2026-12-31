@@ -336,7 +336,7 @@ public class ToolbarPreviewTests : IDisposable
             var popup = OpenView(window, bar);
             window.Click(new Point(20, 380));
             Assert.False(popup.IsOpen);
-            Assert.False(bar.IsViewOpen);
+            Assert.False(AreaOf(bar).IsViewOpen);
         }
     }
 
@@ -350,7 +350,7 @@ public class ToolbarPreviewTests : IDisposable
         {
             window.MouseWheel(window.CenterOf(ViewToggle(bar)), new Vector(0, step));
             window.Settle();
-            Assert.False(bar.IsViewOpen);
+            Assert.False(AreaOf(bar).IsViewOpen);
         }
     }
 

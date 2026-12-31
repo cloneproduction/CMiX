@@ -139,6 +139,23 @@ public class PreviewAreaTests
     }
 
     [AvaloniaFact]
+    public void ShowOrHideChannel_TwoTimes_ShowsTheChannelThenAll()
+    {
+        foreach (var channel in new[] { PreviewChannel.Red, PreviewChannel.Alpha })
+        {
+            area.ShowOrHideChannel(channel);
+            Assert.Equal(channel, area.Channel);
+
+            area.ShowOrHideChannel(channel);
+            Assert.Equal(PreviewChannel.All, area.Channel);
+        }
+
+        area.ShowOrHideChannel(PreviewChannel.Red);
+        area.ShowOrHideChannel(PreviewChannel.Green);
+        Assert.Equal(PreviewChannel.Green, area.Channel);
+    }
+
+    [AvaloniaFact]
     public void Channel_ChangedWhileDetached_ChangesTheReceiverAtOnce()
     {
         area.Attach();

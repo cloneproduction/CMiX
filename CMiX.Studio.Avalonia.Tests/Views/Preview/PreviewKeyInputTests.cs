@@ -272,8 +272,6 @@ public sealed class PreviewKeyInputTests : IDisposable
         screen.Window.MouseUp(start, MouseButton.Middle);
     }
 
-    private static ToolbarPreview ToolbarOf(PanelSide panel) => panel.GetVisualDescendants().OfType<ToolbarPreview>().Single();
-
     private static Popup ViewPopupOf(PanelSide panel) =>
         panel.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(part => part.Name == "viewToggle").GetLogicalDescendants().OfType<Popup>().Single();
 
@@ -337,6 +335,33 @@ public sealed class PreviewKeyInputTests : IDisposable
         }
 
         PressZ();
+    }
+
+    [AvaloniaFact]
+    public void Press_ZAfterAPressOutsideAndAfterEscape_OpensTheViewAgain()
+    {
+        Show(PanelChoice.Tree);
+        var view = right.GetVisualDescendants().OfType<PanelPreview>().Single();
+        var outside = view.TranslatePoint(new Point(10, view.Bounds.Height - 10), screen.Window)!.Value;
+
+        for (var round = 0; round < 2; round++)
+        {
+            PressZ();
+            Assert.True(right.PreviewArea!.IsViewOpen);
+            screen.Window.Click(outside);
+            AssertClosed();
+
+            PressZ();
+            Assert.True(right.PreviewArea!.IsViewOpen);
+            Press(PhysicalKey.Escape);
+            AssertClosed();
+        }
+
+        void AssertClosed()
+        {
+            Assert.False(ViewPopupOf(right).IsOpen);
+            Assert.False(right.PreviewArea!.IsViewOpen);
+        }
     }
 
     [AvaloniaFact]
@@ -481,7 +506,7 @@ public sealed class PreviewKeyInputTests : IDisposable
     public void Press_ALetterWithTheViewOfAnotherPanelOpen_ChangesNoChannel()
     {
         Show(PanelChoice.Preview);
-        ToolbarOf(left).OpenView();
+        left.PreviewArea!.IsViewOpen = true;
         screen.Window.Settle();
         Assert.Same(right, screen.Window.PanelFocus!.Active);
 
@@ -496,23 +521,35 @@ public sealed class PreviewKeyInputTests : IDisposable
     public void View_OfAPanelThatChangesOrLeaves_Closes()
     {
         Show(PanelChoice.Tree);
-        PressZ();
-        var popup = ViewPopupOf(right);
-        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Log, PanelSidePosition.Right);
-        screen.Window.Settle();
-        Assert.False(popup.IsOpen);
-        Assert.False(KeyHintPointer.Of(screen.Window)!.IsHeld);
+        Popup popup;
 
-        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Right);
-        screen.Window.Settle();
-        Assert.False(ViewPopupOf(right).IsOpen);
-        screen.Window.Hover(right);
+        for (var round = 0; round < 2; round++)
+        {
+            PressZ();
+            popup = ViewPopupOf(right);
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Log, PanelSidePosition.Right);
+            screen.Window.Settle();
+            AssertClosed();
+
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Right);
+            screen.Window.Settle();
+            popup = ViewPopupOf(right);
+            AssertClosed();
+            screen.Window.Hover(right);
+        }
+
         PressZ();
         popup = ViewPopupOf(right);
         screen.Window.Content = null;
         screen.Window.Settle();
-        Assert.False(popup.IsOpen);
-        Assert.False(KeyHintPointer.Of(screen.Window)!.IsHeld);
+        AssertClosed();
+
+        void AssertClosed()
+        {
+            Assert.False(popup.IsOpen);
+            Assert.False(right.PreviewArea!.IsViewOpen);
+            Assert.False(KeyHintPointer.Of(screen.Window)!.IsHeld);
+        }
     }
 
     [AvaloniaFact]

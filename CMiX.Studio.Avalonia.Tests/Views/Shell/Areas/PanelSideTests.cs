@@ -852,7 +852,7 @@ public class PanelSideTests : IDisposable
         for (var round = 0; round < 2; round++)
         {
             if (isViewOpen)
-                panel.GetVisualDescendants().OfType<ToolbarPreview>().Single().OpenView();
+                panel.PreviewArea!.IsViewOpen = true;
             TestServiceProviderFactory.Pump();
 
             window.Content = null;

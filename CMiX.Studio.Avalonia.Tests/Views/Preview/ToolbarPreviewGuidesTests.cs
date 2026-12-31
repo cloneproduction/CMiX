@@ -13,7 +13,6 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
@@ -59,7 +58,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
 
     private static void Close(PanelSide panel)
     {
-        panel.GetVisualDescendants().OfType<ToolbarPreview>().Single().CloseView();
+        panel.PreviewArea!.IsViewOpen = false;
         ((Window)TopLevel.GetTopLevel(panel)!).Settle();
         Assert.False(ViewToggleOf(panel).GetLogicalDescendants().OfType<Popup>().Single().IsOpen);
     }

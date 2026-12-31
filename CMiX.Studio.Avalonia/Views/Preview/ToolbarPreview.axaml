@@ -120,6 +120,7 @@
                 ui:PopupTitle.Text="{ui:Text View}"
                 ui:PopupWidth.MatchesButton="False"
                 Focusable="False"
+                IsChecked="{Binding IsViewOpen, Mode=TwoWay}"
                 Theme="{DynamicResource ToggleButtonIconBoxed}"
                 ToolTip.Tip="{ui:Text View}">
                 <ui:AppIcon IconKey="View" />

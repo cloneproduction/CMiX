@@ -16,12 +16,6 @@ public partial class ToolbarPreview : UserControl
         guideList.AddHandler(PointerPressedEvent, BlockOtherThanTogglePress, RoutingStrategies.Tunnel);
     }
 
-    public bool IsViewOpen => viewToggle.IsChecked == true;
-
-    public void OpenView() => viewToggle.Open();
-
-    public void CloseView() => viewToggle.IsChecked = false;
-
     // In a list of Avalonia, a right press or a Shift press on an entry clears the other entries.
     private void BlockOtherThanTogglePress(object? sender, PointerPressedEventArgs e)
     {
