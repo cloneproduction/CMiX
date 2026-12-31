@@ -79,7 +79,7 @@
                 Margin="{DynamicResource TreeMargin}"
                 Background="Transparent"
                 Indent="{DynamicResource TreeIndent}"
-                IsSearchActive="{Binding IsSearchActive}"
+                IsSearchActive="{Binding Search.IsSearchActive}"
                 KeyboardNavigation.TabNavigation="Once"
                 Roots="{Binding Roots}"
                 EntryGap="{DynamicResource TreeEntryGap}"
@@ -92,7 +92,7 @@
                 x:Name="noMatchLine"
                 FontSize="{DynamicResource FontSizeMD}"
                 Foreground="{DynamicResource TextQuietBrush}"
-                IsVisible="{Binding HasNoSearchMatch}"
+                IsVisible="{Binding Search.HasNoSearchMatch}"
                 Padding="{DynamicResource PaddingTight}"
                 Text="{ui:Text 'No match'}" />
 

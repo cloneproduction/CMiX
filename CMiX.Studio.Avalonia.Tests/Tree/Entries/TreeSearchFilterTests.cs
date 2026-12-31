@@ -43,7 +43,7 @@ public class TreeSearchFilterTests
         var scene = WithARenamedEcho();
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
 
-        scene.Tree.SearchText = "Trail";
+        scene.Tree.Search.SearchText = "Trail";
         screen.Settle();
 
         var shown = ShownNodes(screen.View);
@@ -59,7 +59,7 @@ public class TreeSearchFilterTests
         var scene = WithARenamedEcho();
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
 
-        scene.Tree.SearchText = "NothingHoldsThis";
+        scene.Tree.Search.SearchText = "NothingHoldsThis";
         screen.Settle();
 
         Assert.True(NoMatchLine(screen.View).IsEffectivelyVisible);
@@ -73,7 +73,7 @@ public class TreeSearchFilterTests
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
         Assert.False(NoMatchLine(screen.View).IsEffectivelyVisible);
 
-        scene.Tree.SearchText = "Trail";
+        scene.Tree.Search.SearchText = "Trail";
         screen.Settle();
 
         Assert.False(NoMatchLine(screen.View).IsEffectivelyVisible);
@@ -88,7 +88,7 @@ public class TreeSearchFilterTests
         scene.Tree.CollapseAll();
         screen.Settle();
 
-        scene.Tree.SearchText = "Trail";
+        scene.Tree.Search.SearchText = "Trail";
         screen.Settle();
 
         var parents = screen.View.Entries.LiveEntries.Where(entry => entry.Node!.HasSearchMatchBelow).ToArray();
@@ -103,10 +103,10 @@ public class TreeSearchFilterTests
     {
         var scene = WithARenamedEcho();
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
-        scene.Tree.SearchText = "Trail";
+        scene.Tree.Search.SearchText = "Trail";
         screen.Settle();
 
-        scene.Tree.SearchText = "";
+        scene.Tree.Search.SearchText = "";
         screen.Settle();
 
         var own = TreeSnapshot.Of(scene.Tree.Roots).VisibleEntries();
@@ -196,7 +196,7 @@ public class TreeSearchFilterTests
     public void MatchesOf_FiltersOff_HidesAFilterThatMatches()
     {
         var scene = WithARenamedEcho();
-        scene.Tree.SearchText = "Trail";
+        scene.Tree.Search.SearchText = "Trail";
 
         var shown = ModelsShownBy(scene, TreeSearchFilter.MatchesOf(new TreeViewSettings { ShowsFilters = false }));
 
@@ -209,7 +209,7 @@ public class TreeSearchFilterTests
     {
         var scene = WithARenamedEcho();
 
-        scene.Tree.SearchText = "NoSuchName";
+        scene.Tree.Search.SearchText = "NoSuchName";
 
         Assert.Empty(TreeSnapshot.Of(scene.Tree.Roots, TreeSearchFilter.Matches).Roots);
     }

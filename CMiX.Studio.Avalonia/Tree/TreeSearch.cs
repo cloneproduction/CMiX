@@ -4,24 +4,124 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree;
 
-// The search marks the entries and never changes IsExpanded: the filter of the view shows the parents of the matches open.
-public sealed class TreeSearch
+// The text of the search and its matches. The search marks the entries and never changes IsExpanded: the filter of the view shows the
+// parents of the matches open.
+public sealed class TreeSearch : ObservableObject
 {
-    private IReadOnlyList<TreeNode> matches = [];
+    private readonly Func<IReadOnlyList<TreeNode>> roots;
+    private readonly Func<bool> isDragging;
 
-    public IReadOnlyList<TreeNode> Matches => matches;
+    private string searchText = string.Empty;
 
-    public bool Refresh(string text, IEnumerable<TreeNode> roots)
+    // The root is made after the search, so the roots are read later.
+    public TreeSearch(Func<IReadOnlyList<TreeNode>> roots, Func<bool> isDragging)
     {
-        var found = text.Length == 0 ? ClearLooks(roots) : ShowLooks(text, roots);
-        if (found.SequenceEqual(matches))
+        this.roots = roots;
+        this.isDragging = isDragging;
+    }
+
+    // Runs when the search starts or ends, after its property changes and before the matches change.
+    internal event Action? ActiveChanged;
+
+    // A new text of an active search changed the matches.
+    internal event Action? MatchesOfTextChanged;
+
+    // Runs after the matches are cleared.
+    internal event Action? SearchEnded;
+
+    public string SearchText
+    {
+        get => searchText;
+        set
+        {
+            if (SetProperty(ref searchText, value ?? string.Empty))
+                ShowSearchOfText();
+        }
+    }
+
+    public bool IsSearchActive { get; private set; }
+
+    public IReadOnlyList<TreeNode> SearchMatches { get; private set; } = [];
+
+    public int SearchMatchCount => SearchMatches.Count;
+
+    public bool HasNoSearchMatch => IsSearchActive && SearchMatches.Count == 0;
+
+    public void ClearSearchText()
+    {
+        if (!IsSearchActive || isDragging())
+            return;
+
+        SearchText = string.Empty;
+    }
+
+    internal void ClearSearchThatHides(TreeNode row)
+    {
+        if (!TreeSearchFilter.Matches.Shows(row))
+            ClearSearchText();
+    }
+
+    // Returns true when the matches changed.
+    internal bool Refresh()
+    {
+        var text = searchText.Trim();
+        var wasActive = IsSearchActive;
+        IsSearchActive = text.Length > 0;
+        if (IsSearchActive != wasActive)
+        {
+            OnPropertyChanged(nameof(IsSearchActive));
+            OnPropertyChanged(nameof(HasNoSearchMatch));
+            ActiveChanged?.Invoke();
+        }
+
+        if (!IsSearchActive && !wasActive)
             return false;
 
-        matches = found;
+        return RefreshMatches(text);
+    }
+
+    // The names of the entries are in a new language. Returns true when the matches of an active search changed.
+    internal bool RefreshNames()
+    {
+        foreach (var node in TreeWalk.AllEntries(roots()))
+            node.ForgetSearchNames();
+
+        return IsSearchActive && RefreshMatches(searchText.Trim());
+    }
+
+    // A search that found nothing is still active, so its end must run.
+    private void ShowSearchOfText()
+    {
+        var wasActive = IsSearchActive;
+        var matchesChanged = Refresh();
+        if (matchesChanged && IsSearchActive)
+            MatchesOfTextChanged?.Invoke();
+        if (wasActive && !IsSearchActive)
+            SearchEnded?.Invoke();
+    }
+
+    // Returns true when the matches changed.
+    private bool RefreshMatches(string text)
+    {
+        var found = text.Length == 0 ? ClearLooks(roots()) : ShowLooks(text, roots());
+        if (found.SequenceEqual(SearchMatches))
+            return false;
+
+        var countBefore = SearchMatches.Count;
+        SearchMatches = found;
+        OnPropertyChanged(nameof(SearchMatches));
+        if (SearchMatches.Count != countBefore)
+        {
+            OnPropertyChanged(nameof(SearchMatchCount));
+            OnPropertyChanged(nameof(HasNoSearchMatch));
+        }
+
         return true;
     }
 
@@ -81,12 +181,12 @@ public sealed class TreeSearch
 
     public TreeNode? MoveToMatch(TreeNode? cursor, int step)
     {
-        var count = matches.Count;
+        var count = SearchMatches.Count;
         if (count == 0 || step == 0)
             return null;
 
-        var index = cursor is null ? -1 : TreeWalk.IndexOf(matches, cursor);
+        var index = cursor is null ? -1 : TreeWalk.IndexOf(SearchMatches, cursor);
         var next = index < 0 ? (step > 0 ? 0 : count - 1) : ((index + step) % count + count) % count;
-        return matches[next];
+        return SearchMatches[next];
     }
 }

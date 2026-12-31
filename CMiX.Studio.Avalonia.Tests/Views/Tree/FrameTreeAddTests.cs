@@ -284,7 +284,7 @@ public class FrameTreeAddTests : IDisposable
     public void Show_AListThatTheSearchHides_IsUnderTheOwner()
     {
         Show();
-        screen.Tree.SearchText = "Sphere";
+        screen.Tree.Search.SearchText = "Sphere";
         Settle(screen.Window);
         OpenAt("Planet");
         Type("mosaic");

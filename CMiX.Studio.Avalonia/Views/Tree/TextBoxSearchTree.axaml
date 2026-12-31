@@ -17,6 +17,6 @@
         Width="{DynamicResource TreeSearchWidth}"
         IsReadOnly="{Binding IsDragging}"
         ShowsClear="True"
-        Text="{Binding SearchText, Mode=TwoWay}" />
+        Text="{Binding Search.SearchText, Mode=TwoWay}" />
 
 </UserControl>

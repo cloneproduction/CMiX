@@ -48,8 +48,8 @@ public class ProjectTreeSearchTests
 
     private static TreeNode[] MatchesOf(Scene scene, string text)
     {
-        scene.Tree.SearchText = text;
-        return scene.Tree.SearchMatches.ToArray();
+        scene.Tree.Search.SearchText = text;
+        return scene.Tree.Search.SearchMatches.ToArray();
     }
 
     // Runs the checks with the words of the language that the watcher of the Studio gives.
@@ -106,11 +106,11 @@ public class ProjectTreeSearchTests
             {
                 Assert.Equal([echo], MatchesOf(scene, "残影.001"));
                 Rename(echo.Item!, "Echo.002");
-                Assert.Empty(scene.Tree.SearchMatches);
+                Assert.Empty(scene.Tree.Search.SearchMatches);
                 Rename(echo.Item!, "Echo.001");
-                Assert.Equal([echo], scene.Tree.SearchMatches);
+                Assert.Equal([echo], scene.Tree.Search.SearchMatches);
             },
-            () => Assert.Empty(scene.Tree.SearchMatches));
+            () => Assert.Empty(scene.Tree.Search.SearchMatches));
     }
 
     [AvaloniaFact]
@@ -120,19 +120,19 @@ public class ProjectTreeSearchTests
         Rename(trail.Item!, "残影 2");
         scene.Tree.Selection.SelectedNode = trail;
         var countChanges = 0;
-        scene.Tree.PropertyChanged += (_, e) => countChanges += e.PropertyName == nameof(ProjectTree.SearchMatchCount) ? 1 : 0;
+        scene.Tree.Search.PropertyChanged += (_, e) => countChanges += e.PropertyName == nameof(TreeSearch.SearchMatchCount) ? 1 : 0;
         Assert.Equal([trail], MatchesOf(scene, "残影"));
 
         ChangeTwoTimes(scene,
             () =>
             {
-                Assert.Equal([echo, trail], scene.Tree.SearchMatches);
+                Assert.Equal([echo, trail], scene.Tree.Search.SearchMatches);
                 Assert.Same(trail, scene.Tree.Selection.CursorNode);
                 scene.Tree.Selection.CursorNode = echo;
             },
             () =>
             {
-                Assert.Equal([trail], scene.Tree.SearchMatches);
+                Assert.Equal([trail], scene.Tree.Search.SearchMatches);
                 Assert.Same(trail, scene.Tree.Selection.CursorNode);
             });
 
@@ -147,7 +147,7 @@ public class ProjectTreeSearchTests
         Assert.Empty(MatchesOf(scene, "残影"));
         scene.Tree.Dispose();
 
-        ChangeTwoTimes(scene, () => Assert.Empty(scene.Tree.SearchMatches), () => Assert.Empty(scene.Tree.SearchMatches));
+        ChangeTwoTimes(scene, () => Assert.Empty(scene.Tree.Search.SearchMatches), () => Assert.Empty(scene.Tree.Search.SearchMatches));
     }
 
     [Fact]
@@ -158,8 +158,8 @@ public class ProjectTreeSearchTests
         var entity = scene.Layer.ModelEntityManager.ManagerData.Items[0];
         Rename(entity, "Ghost");
 
-        scene.Tree.SearchText = "Ghost";
-        var found = scene.Tree.SearchMatches.ToArray();
+        scene.Tree.Search.SearchText = "Ghost";
+        var found = scene.Tree.Search.SearchMatches.ToArray();
 
         Assert.Equal([NodeOf(scene, entity)], found);
         Assert.Same(scene.LayerNode, found[0].Parent);
@@ -171,11 +171,11 @@ public class ProjectTreeSearchTests
     {
         var (scene, _) = WithARenamedEcho();
 
-        scene.Tree.SearchText = "Echo";
-        scene.Tree.SearchText = "";
+        scene.Tree.Search.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "";
 
-        Assert.Empty(scene.Tree.SearchMatches);
-        Assert.Equal(0, scene.Tree.SearchMatchCount);
+        Assert.Empty(scene.Tree.Search.SearchMatches);
+        Assert.Equal(0, scene.Tree.Search.SearchMatchCount);
         Assert.All(scene.All(), node => Assert.False(node.IsSearchMatch));
     }
 
@@ -184,9 +184,9 @@ public class ProjectTreeSearchTests
     {
         var (scene, _) = WithARenamedEcho();
 
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         Assert.Contains(scene.All(), node => node.HasSearchMatchBelow);
-        scene.Tree.SearchText = "";
+        scene.Tree.Search.SearchText = "";
 
         Assert.All(scene.All(), node => Assert.False(node.HasSearchMatchBelow));
     }
@@ -196,11 +196,11 @@ public class ProjectTreeSearchTests
     {
         var (scene, _) = WithARenamedEcho();
 
-        scene.Tree.SearchText = "NoSuchName";
-        Assert.Empty(scene.Tree.SearchMatches);
+        scene.Tree.Search.SearchText = "NoSuchName";
+        Assert.Empty(scene.Tree.Search.SearchMatches);
         Assert.All(scene.All(), node => Assert.False(node.IsSearchMatch || node.HasSearchMatchBelow));
 
-        scene.Tree.SearchText = "";
+        scene.Tree.Search.SearchText = "";
 
         Assert.All(scene.All(), node => Assert.False(node.IsSearchMatch || node.HasSearchMatchBelow));
     }
@@ -211,9 +211,9 @@ public class ProjectTreeSearchTests
         var scene = CreateScene([2]);
         Rename(scene.LayerOfA(1), "Kick");
 
-        scene.Tree.SearchText = "Kick";
+        scene.Tree.Search.SearchText = "Kick";
 
-        Assert.Equal([scene.LayerNodeOfA(1)], scene.Tree.SearchMatches);
+        Assert.Equal([scene.LayerNodeOfA(1)], scene.Tree.Search.SearchMatches);
         Assert.True(scene.LayerNodeOfA(1).IsSearchMatch);
     }
 
@@ -222,9 +222,9 @@ public class ProjectTreeSearchTests
     {
         var (scene, echo) = WithARenamedEcho();
 
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
 
-        Assert.Equal([NodeOf(scene, echo)], scene.Tree.SearchMatches);
+        Assert.Equal([NodeOf(scene, echo)], scene.Tree.Search.SearchMatches);
     }
 
     [Fact]
@@ -232,9 +232,9 @@ public class ProjectTreeSearchTests
     {
         var (scene, echo) = WithARenamedEcho();
 
-        scene.Tree.SearchText = "  eCHo ";
+        scene.Tree.Search.SearchText = "  eCHo ";
 
-        Assert.Equal([NodeOf(scene, echo)], scene.Tree.SearchMatches);
+        Assert.Equal([NodeOf(scene, echo)], scene.Tree.Search.SearchMatches);
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public class ProjectTreeSearchTests
         var (scene, echo) = WithARenamedEcho();
         var match = NodeOf(scene, echo);
 
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
 
         Assert.All(scene.All().Where(node => !ReferenceEquals(node, match)), node => Assert.False(node.IsSearchMatch));
         Assert.True(match.IsSearchMatch);
@@ -256,7 +256,7 @@ public class ProjectTreeSearchTests
         var match = NodeOf(scene, echo);
         var parents = TreeWalk.ParentsOf(match).ToList();
 
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
 
         Assert.Contains(parents, parent => scene.Tree.Roots.Contains(parent));
         Assert.All(parents, parent => Assert.True(parent.HasSearchMatchBelow));
@@ -269,7 +269,7 @@ public class ProjectTreeSearchTests
         var (scene, echo) = WithARenamedEcho();
         var parents = TreeWalk.ParentsOf(NodeOf(scene, echo)).ToList();
 
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
 
         Assert.All(parents, parent => Assert.True(parent.IsSearchParent));
         Assert.All(scene.All().Where(node => !parents.Contains(node)), node => Assert.False(node.IsSearchParent));
@@ -282,7 +282,7 @@ public class ProjectTreeSearchTests
         Rename(scene.LayerOfA(0), "Kick");
         Rename(scene.A, "Kick set");
 
-        scene.Tree.SearchText = "Kick";
+        scene.Tree.Search.SearchText = "Kick";
 
         Assert.True(scene.NodeA.HasSearchMatchBelow);
         Assert.False(scene.NodeA.IsSearchParent);
@@ -292,9 +292,9 @@ public class ProjectTreeSearchTests
     public void IsSearchParent_TheEndOfTheSearch_IsFalseEverywhere()
     {
         var (scene, _) = WithARenamedEcho();
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
 
-        scene.Tree.SearchText = "";
+        scene.Tree.Search.SearchText = "";
 
         Assert.All(scene.All(), node => Assert.False(node.IsSearchParent));
     }
@@ -310,8 +310,8 @@ public class ProjectTreeSearchTests
                 changes++;
         };
 
-        scene.Tree.SearchText = "Echo";
-        scene.Tree.SearchText = "";
+        scene.Tree.Search.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "";
 
         Assert.Equal(2, changes);
     }
@@ -321,7 +321,7 @@ public class ProjectTreeSearchTests
     {
         var (scene, echo) = WithARenamedEcho();
 
-        scene.Tree.SearchText = " RAI ";
+        scene.Tree.Search.SearchText = " RAI ";
 
         Assert.Equal("RAI", NodeOf(scene, echo).SearchHighlight);
         Assert.All(scene.All().Where(node => !node.IsSearchMatch), node => Assert.Null(node.SearchHighlight));
@@ -331,9 +331,9 @@ public class ProjectTreeSearchTests
     public void SearchHighlight_TheEndOfTheSearch_IsNull()
     {
         var (scene, _) = WithARenamedEcho();
-        scene.Tree.SearchText = "rai";
+        scene.Tree.Search.SearchText = "rai";
 
-        scene.Tree.SearchText = "";
+        scene.Tree.Search.SearchText = "";
 
         Assert.All(scene.All(), node => Assert.Null(node.SearchHighlight));
     }
@@ -349,25 +349,25 @@ public class ProjectTreeSearchTests
         var first = NodeOf(scene, scene.LayerOfA(0).TextureModifierManager.ManagerData.Items[0]);
         var second = NodeOf(scene, scene.LayerOfA(1).TextureModifierManager.ManagerData.Items[0]);
 
-        scene.Tree.SearchText = "echo";
+        scene.Tree.Search.SearchText = "echo";
 
-        Assert.Equal(2, scene.Tree.SearchMatchCount);
-        Assert.Equal([first, second], scene.Tree.SearchMatches);
+        Assert.Equal(2, scene.Tree.Search.SearchMatchCount);
+        Assert.Equal([first, second], scene.Tree.Search.SearchMatches);
     }
 
     [Fact]
     public void Rename_DuringASearch_MakesAnEntryMatchAndStopMatching()
     {
         var scene = CreateScene([2]);
-        scene.Tree.SearchText = "Kick";
-        Assert.Empty(scene.Tree.SearchMatches);
+        scene.Tree.Search.SearchText = "Kick";
+        Assert.Empty(scene.Tree.Search.SearchMatches);
 
         Rename(scene.LayerOfA(0), "Kick drum");
-        Assert.Equal([scene.LayerNodeOfA(0)], scene.Tree.SearchMatches);
+        Assert.Equal([scene.LayerNodeOfA(0)], scene.Tree.Search.SearchMatches);
         Assert.True(scene.LayerNodeOfA(0).IsSearchMatch);
 
         Rename(scene.LayerOfA(0), "Snare");
-        Assert.Empty(scene.Tree.SearchMatches);
+        Assert.Empty(scene.Tree.Search.SearchMatches);
         Assert.False(scene.LayerNodeOfA(0).IsSearchMatch);
     }
 
@@ -375,13 +375,13 @@ public class ProjectTreeSearchTests
     public void AddItem_DuringASearch_CountsANewMatch()
     {
         var scene = CreateScene([1]);
-        scene.Tree.SearchText = "Echo";
-        Assert.Equal(0, scene.Tree.SearchMatchCount);
+        scene.Tree.Search.SearchText = "Echo";
+        Assert.Equal(0, scene.Tree.Search.SearchMatchCount);
 
         scene.Layer.TextureModifierManager.AddItem(typeof(Echo));
 
         var added = NodeOf(scene, scene.Layer.TextureModifierManager.ManagerData.Items[0]);
-        Assert.Equal(1, scene.Tree.SearchMatchCount);
+        Assert.Equal(1, scene.Tree.Search.SearchMatchCount);
         Assert.True(added.IsSearchMatch);
     }
 
@@ -389,13 +389,13 @@ public class ProjectTreeSearchTests
     public void RemoveItem_DuringASearch_TakesTheMatchAway()
     {
         var (scene, echo) = WithARenamedEcho();
-        scene.Tree.SearchText = "Echo";
-        Assert.Equal(1, scene.Tree.SearchMatchCount);
+        scene.Tree.Search.SearchText = "Echo";
+        Assert.Equal(1, scene.Tree.Search.SearchMatchCount);
 
         scene.Layer.TextureModifierManager.RemoveItem(echo);
 
-        Assert.Equal(0, scene.Tree.SearchMatchCount);
-        Assert.Empty(scene.Tree.SearchMatches);
+        Assert.Equal(0, scene.Tree.Search.SearchMatchCount);
+        Assert.Empty(scene.Tree.Search.SearchMatches);
     }
 
     [Fact]
@@ -404,11 +404,11 @@ public class ProjectTreeSearchTests
         var scene = CreateScene([1]);
         var focusRequests = 0;
         scene.Tree.AttachView(new TreeViewHooks { FocusTree = () => focusRequests++ });
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
 
         scene.Tree.LeaveSearch();
 
-        Assert.Equal(string.Empty, scene.Tree.SearchText);
+        Assert.Equal(string.Empty, scene.Tree.Search.SearchText);
         Assert.Equal(0, focusRequests);
     }
 
@@ -430,13 +430,13 @@ public class ProjectTreeSearchTests
         var scene = CreateScene([2]);
         var cancels = 0;
         scene.Tree.AttachView(new TreeViewHooks { CancelDrag = () => cancels++ });
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
 
         scene.Tree.LeaveSearch();
 
         Assert.Equal(1, cancels);
-        Assert.Equal("Echo", scene.Tree.SearchText);
+        Assert.Equal("Echo", scene.Tree.Search.SearchText);
     }
 
     [Fact]
@@ -459,7 +459,7 @@ public class ProjectTreeSearchTests
         });
         var first = NodeOf(scene, scene.LayerOfA(0).TextureModifierManager.ManagerData.Items[0]);
         var second = NodeOf(scene, scene.LayerOfA(1).TextureModifierManager.ManagerData.Items[0]);
-        scene.Tree.SearchText = "echo";
+        scene.Tree.Search.SearchText = "echo";
         scene.Tree.Selection.CursorNode = second;
 
         scene.Tree.MoveCursorToPreviousMatch();

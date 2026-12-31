@@ -35,7 +35,7 @@ internal sealed class TreeHints : TreeBehavior
             if (Context.Focus.IsSearchFocused())
                 return TreeHintMode.Search;
 
-            return tree?.IsSearchActive == true && Context.Owner.IsKeyboardFocusWithin ? TreeHintMode.Filter : TreeHintMode.Idle;
+            return tree?.Search.IsSearchActive == true && Context.Owner.IsKeyboardFocusWithin ? TreeHintMode.Filter : TreeHintMode.Idle;
         }
     }
 
@@ -53,7 +53,7 @@ internal sealed class TreeHints : TreeBehavior
     protected override void OnWatch(ProjectTree watched)
     {
         tree = watched;
-        watched.PropertyChanged += OnTreeChanged;
+        watched.Search.PropertyChanged += OnSearchChanged;
         watched.Shortcuts.PropertyChanged += OnShortcutsChanged;
         Part<TreeGrab>().GrabbingChanged += OnModeSourceChanged;
         AttachWindow(TopLevel.GetTopLevel(Context.Owner));
@@ -71,7 +71,7 @@ internal sealed class TreeHints : TreeBehavior
         if (tree is null)
             return;
 
-        tree.PropertyChanged -= OnTreeChanged;
+        tree.Search.PropertyChanged -= OnSearchChanged;
         tree.Shortcuts.PropertyChanged -= OnShortcutsChanged;
         Part<TreeGrab>().GrabbingChanged -= OnModeSourceChanged;
         tree = null;
@@ -123,9 +123,9 @@ internal sealed class TreeHints : TreeBehavior
         ShowSearchHints();
     }
 
-    private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnSearchChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ProjectTree.IsSearchActive))
+        if (e.PropertyName == nameof(TreeSearch.IsSearchActive))
             Update();
     }
 }

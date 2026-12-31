@@ -113,7 +113,7 @@ internal sealed class TreeEntryDrag : TreeBehavior, IModeTemporary
     private void Begin(PressedEntry press, IPointer captured, TreePoint point)
     {
         pressed = null;
-        if (tree is { IsSearchActive: true })
+        if (tree is { Search.IsSearchActive: true })
             return;
 
         Session.Begin(press.Node, press.Press);

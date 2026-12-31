@@ -75,7 +75,7 @@ public class TreeSearchEditMeasureTests
         {
             screen.Tree.Inspector.Inspect(screen.NodeOf(screen.Compositions[0]));
             screen.UndoEverything();
-            screen.Tree.SearchText = search;
+            screen.Tree.Search.SearchText = search;
             // A change of the search text gives the cursor to the first match.
             screen.Tree.Selection.SelectByClick(Node);
             add.Select(wave);
@@ -152,13 +152,13 @@ public class TreeSearchEditMeasureTests
             Assert.Equal(waves, nodes.Count);
             if (search.Length == 0)
             {
-                Assert.False(screen.Tree.IsSearchActive);
+                Assert.False(screen.Tree.Search.IsSearchActive);
                 screen.AssertShowsTheProject();
                 return;
             }
 
-            Assert.Equal(search, screen.Tree.SearchText);
-            Assert.Equal(nodes, screen.Tree.SearchMatches);
+            Assert.Equal(search, screen.Tree.Search.SearchText);
+            Assert.Equal(nodes, screen.Tree.Search.SearchMatches);
             Assert.Equal(nodes, screen.View.Entries.ShownNodes().Where(node => node.Item is Wave));
         }
     }

@@ -41,7 +41,7 @@ public class TreeEntryControlsTests : IDisposable
 
     private void Search(string text)
     {
-        scene.Tree.SearchText = text;
+        scene.Tree.Search.SearchText = text;
         screen.Settle();
     }
 

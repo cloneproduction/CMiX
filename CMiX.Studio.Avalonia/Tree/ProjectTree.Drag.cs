@@ -31,7 +31,7 @@ public sealed partial class ProjectTree
 
     public TreeDropRules DropRules => dropRules;
 
-    public bool CanDrag(TreeNode node) => !IsSearchActive && dragState.CanDrag(node);
+    public bool CanDrag(TreeNode node) => !Search.IsSearchActive && dragState.CanDrag(node);
 
     public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) => dragState.CanDrop(source, target, position);
 

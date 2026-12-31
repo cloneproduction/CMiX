@@ -249,14 +249,41 @@ public sealed partial class ProjectTree
             SearchFocusRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    public void LeaveSearch()
+    {
+        if (IsDragging)
+            Views.CancelDrag();
+        else if (Search.SearchText.Length > 0)
+            Search.SearchText = string.Empty;
+        else
+            FocusTree();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
+    public void MoveCursorToNextMatch()
+    {
+        if (!IsDragging)
+            SearchCursor.MoveCursorToNextMatch();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
+    public void MoveCursorToPreviousMatch()
+    {
+        if (!IsDragging)
+            SearchCursor.MoveCursorToPreviousMatch();
+    }
+
+    private bool CanRunSearchKey() => !IsDragging;
+
     [RelayCommand(CanExecute = nameof(CanClearSearch))]
     private void ClearSearch()
     {
-        ClearSearchText();
+        Search.ClearSearchText();
         FocusTree();
     }
 
-    private bool CanClearSearch() => IsSearchActive && !IsDragging;
+    private bool CanClearSearch() => Search.IsSearchActive && !IsDragging;
 
     // A key binding checks the command when the key is pressed, so this needs no change event.
     // A text box does not take Ctrl+R or the key down of Shift+D, so a focused text box blocks the keys.

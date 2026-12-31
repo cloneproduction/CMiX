@@ -184,14 +184,14 @@ public class TreeKeysTests : IDisposable
     public void Press_EscapeDuringASearch_ClearsTheSearch()
     {
         Begin(Start.OpenLayer);
-        Tree.SearchText = "Entity";
+        Tree.Search.SearchText = "Entity";
         EntryOf(Layer).Focus();
         window!.Settle();
-        Assert.True(Tree.IsSearchActive);
+        Assert.True(Tree.Search.IsSearchActive);
 
         window!.Press(PhysicalKey.Escape);
 
-        Assert.False(Tree.IsSearchActive);
+        Assert.False(Tree.Search.IsSearchActive);
     }
 
     private sealed record LayersScreen(PanelProjectTree View, ProjectTree Tree, UndoManager Undo, Composition Composition);

@@ -63,16 +63,16 @@ public class ProjectTreeSearchExitTests : IDisposable
         Settle(screen.Window);
         screen.Box.Field.Text = layer.Header;
         Settle(screen.Window);
-        Assert.Equal([layer], screen.Tree.SearchMatches);
-        Assert.True(screen.Tree.IsSearchActive);
+        Assert.Equal([layer], screen.Tree.Search.SearchMatches);
+        Assert.True(screen.Tree.Search.IsSearchActive);
         return layer;
     }
 
     // The search is off: no text, no match entry, no dimmed entry and no dimmed cover.
     private static void AssertNoSearch(Scene screen)
     {
-        Assert.Equal(string.Empty, screen.Tree.SearchText);
-        Assert.False(screen.Tree.IsSearchActive);
+        Assert.Equal(string.Empty, screen.Tree.Search.SearchText);
+        Assert.False(screen.Tree.Search.IsSearchActive);
         foreach (var node in All(screen.Tree.Roots))
             Assert.False(node.IsSearchMatch, $"{node.Header} is a match.");
         Assert.All(screen.View.Entries.RealizedEntries, entry => Assert.DoesNotContain(EntryTree.DimmedClass, entry.Classes));
@@ -121,7 +121,7 @@ public class ProjectTreeSearchExitTests : IDisposable
 
         screen.Window.Click(screen.View.Entries.EntryOf(layer)!);
         Assert.Same(layer, screen.Tree.Selection.CursorNode);
-        Assert.Equal(layer.Header, screen.Tree.SearchText);
+        Assert.Equal(layer.Header, screen.Tree.Search.SearchText);
 
         screen.Window.Press(PhysicalKey.Escape);
 
@@ -149,7 +149,7 @@ public class ProjectTreeSearchExitTests : IDisposable
         Assert.Same(selected, screen.Tree.Selection.SelectedNode);
         AssertFocusOnCursorEntry(screen);
         Assert.Equal(expanded, All(screen.Tree.Roots).Select(node => node.IsExpanded).ToList());
-        Assert.Equal(string.Empty, screen.Tree.SearchText);
+        Assert.Equal(string.Empty, screen.Tree.Search.SearchText);
     }
 
     // ---------------------------------------------------------------- Tree.ClearSearch (Alt+F)
@@ -200,7 +200,7 @@ public class ProjectTreeSearchExitTests : IDisposable
         screen.Window.Press(PhysicalKey.F, RawInputModifiers.Alt);
 
         Assert.True(screen.View.Grab.IsGrabbing);
-        Assert.False(screen.Tree.IsSearchActive);
+        Assert.False(screen.Tree.Search.IsSearchActive);
     }
 
     [AvaloniaFact]
@@ -209,9 +209,9 @@ public class ProjectTreeSearchExitTests : IDisposable
         var screen = Show();
 
         Assert.False(screen.Tree.ClearSearchCommand.CanExecute(null));
-        screen.Tree.SearchText = "   ";
+        screen.Tree.Search.SearchText = "   ";
         Assert.False(screen.Tree.ClearSearchCommand.CanExecute(null));
-        screen.Tree.SearchText = "Layer";
+        screen.Tree.Search.SearchText = "Layer";
         Assert.True(screen.Tree.ClearSearchCommand.CanExecute(null));
     }
 

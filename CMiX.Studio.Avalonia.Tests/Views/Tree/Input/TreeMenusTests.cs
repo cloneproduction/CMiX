@@ -1657,7 +1657,7 @@ public class TreeMenusTests : IDisposable
 
     private static void SearchTree(Scene screen, string text)
     {
-        screen.Tree.SearchText = text;
+        screen.Tree.Search.SearchText = text;
         Settle(screen.Window);
     }
 
@@ -1686,8 +1686,8 @@ public class TreeMenusTests : IDisposable
 
         TypeAndEnter(screen, "mosaic", modifiers);
 
-        Assert.Equal("", screen.Tree.SearchText);
-        Assert.False(screen.Tree.IsSearchActive);
+        Assert.Equal("", screen.Tree.Search.SearchText);
+        Assert.False(screen.Tree.Search.IsSearchActive);
         var row = screen.Tree.Selection.SelectedNode!;
         Assert.IsType<Mosaic>(row.Item);
         Assert.Same(row, screen.Tree.Selection.CursorNode);
@@ -1711,7 +1711,7 @@ public class TreeMenusTests : IDisposable
 
         TypeAndEnter(screen, "blur glow", modifiers);
 
-        Assert.Equal("blur", screen.Tree.SearchText);
+        Assert.Equal("blur", screen.Tree.Search.SearchText);
         var row = screen.Tree.Selection.SelectedNode!;
         Assert.IsType<BlurGlow>(row.Item);
         Assert.Same(row, screen.Tree.Selection.CursorNode);
@@ -1738,7 +1738,7 @@ public class TreeMenusTests : IDisposable
         Assert.IsType<Camera>(row.Item);
         Assert.IsType<Layer>(row.Parent!.Item);
         Assert.Same(row, screen.Tree.Selection.CursorNode);
-        Assert.Equal(expected, screen.Tree.SearchText);
+        Assert.Equal(expected, screen.Tree.Search.SearchText);
         AssertRowInView(screen, row);
     }
 
@@ -1757,7 +1757,7 @@ public class TreeMenusTests : IDisposable
 
         Assert.Single(entity.ModifierManager.ManagerData.Items);
         Assert.False(settings.ShowsModifiers);
-        Assert.Equal("", screen.Tree.SearchText);
+        Assert.Equal("", screen.Tree.Search.SearchText);
         Assert.Same(entity, screen.Tree.Selection.CursorNode!.Item);
         AssertOpenWithAnEmptyField(screen);
     }
@@ -1776,7 +1776,7 @@ public class TreeMenusTests : IDisposable
         ControlZ(screen);
 
         Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
-        Assert.Equal("", screen.Tree.SearchText);
+        Assert.Equal("", screen.Tree.Search.SearchText);
         Assert.Same(blur, screen.Tree.Selection.SelectedNode);
         AssertOpenWithAnEmptyField(screen);
     }
@@ -1793,6 +1793,6 @@ public class TreeMenusTests : IDisposable
         screen.Layer(0).TextureModifierManager.AddItem(typeof(Mosaic));
         Settle(screen.Window);
 
-        Assert.Equal("blur", screen.Tree.SearchText);
+        Assert.Equal("blur", screen.Tree.Search.SearchText);
     }
 }

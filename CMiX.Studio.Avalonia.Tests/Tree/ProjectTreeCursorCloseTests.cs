@@ -92,11 +92,11 @@ public class ProjectTreeCursorCloseTests
         foreach (var node in scene.All())
             node.IsExpanded = false;
         scene.Tree.Selection.SelectedNode = null;
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         var echo = EchoOf(scene, 1);
         scene.Tree.Selection.CursorNode = echo;
 
-        scene.Tree.SearchText = string.Empty;
+        scene.Tree.Search.SearchText = string.Empty;
 
         Assert.Same(echo, scene.Tree.Selection.CursorNode);
         AssertCursorShows(scene);

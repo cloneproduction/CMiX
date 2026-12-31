@@ -39,9 +39,9 @@ internal sealed class TreeKeyInput : TreeBehavior
         if (tree is null || cursor is null || TreeFocus.IsInTextBox(e.Source))
             return;
 
-        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && tree.IsSearchActive && !tree.IsDragging)
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && tree.Search.IsSearchActive && !tree.IsDragging)
         {
-            tree.ClearSearchText();
+            tree.Search.ClearSearchText();
             e.Handled = true;
             return;
         }

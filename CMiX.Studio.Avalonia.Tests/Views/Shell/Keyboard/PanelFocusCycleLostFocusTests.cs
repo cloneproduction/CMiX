@@ -389,7 +389,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
         ((IPrefab)screen.LayerNode(2).Item!).Name.Value = "Trail";
         screen.Window.Settle();
 
-        screen.Tree.SearchText = "Trail";
+        screen.Tree.Search.SearchText = "Trail";
         screen.Window.Settle();
 
         Assert.Same(screen.LayerNode(2), screen.Tree.Selection.CursorNode);

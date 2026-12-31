@@ -37,7 +37,7 @@ public class ProjectTreeSearchEditTests
         var scene = WithFilters([typeof(Echo)], [typeof(Echo), typeof(Blur), typeof(Echo), typeof(Echo)]);
         var first = ItemsOf(scene, 0);
         var second = ItemsOf(scene, 1);
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         scene.Tree.Selection.SelectByClick(NodeOf(scene, second[2]));
 
         RemoveAtCursor(scene);
@@ -57,7 +57,7 @@ public class ProjectTreeSearchEditTests
         var first = ItemsOf(scene, 0);
         var second = ItemsOf(scene, 1);
         scene.Tree.Selection.SelectByClick(NodeOf(scene, first[0]));
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         scene.Tree.Selection.CursorNode = NodeOf(scene, second[0]);
 
         RemoveAtCursor(scene);
@@ -72,7 +72,7 @@ public class ProjectTreeSearchEditTests
     {
         var scene = WithFilters([typeof(Echo)], [typeof(Echo)], [typeof(Blur)], [typeof(Echo)]);
         var nearest = NodeOf(scene, ItemsOf(scene, 1)[0]);
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         scene.Tree.Selection.SelectByClick(NodeOf(scene, ItemsOf(scene, 3)[0]));
 
         RemoveAtCursor(scene);
@@ -85,7 +85,7 @@ public class ProjectTreeSearchEditTests
     {
         var scene = WithFilters([typeof(Echo), typeof(Echo)], [typeof(Echo)]);
         var cursor = NodeOf(scene, ItemsOf(scene, 1)[0]);
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         scene.Tree.Selection.SelectByClick(cursor);
 
         FiltersOf(scene, 0).RemoveItem(ItemsOf(scene, 0)[0]);
@@ -98,12 +98,12 @@ public class ProjectTreeSearchEditTests
     {
         var scene = WithFilters([typeof(Blur)], [typeof(Echo)]);
         var cursor = NodeOf(scene, ItemsOf(scene, 1)[0]);
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         Assert.Same(cursor, scene.Tree.Selection.CursorNode);
 
         ((IPrefab)ItemsOf(scene, 0)[0]).Name.Value = "Echo too";
 
-        Assert.Equal(2, scene.Tree.SearchMatchCount);
+        Assert.Equal(2, scene.Tree.Search.SearchMatchCount);
         Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }
 }

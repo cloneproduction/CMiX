@@ -105,7 +105,7 @@ public class TreeEntryDragTests : IDisposable
     [AvaloniaFact]
     public void Drag_DuringASearch_DoesNotStart()
     {
-        scene.Tree.SearchText = Entity(0).Header;
+        scene.Tree.Search.SearchText = Entity(0).Header;
         TreeDragMouse.Render(window);
 
         Start(Entity(0));

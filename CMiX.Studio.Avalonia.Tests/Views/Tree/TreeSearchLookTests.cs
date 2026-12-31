@@ -56,7 +56,7 @@ public class TreeSearchLookTests : IDisposable
 
     private void Search(string text)
     {
-        scene.Tree.SearchText = text;
+        scene.Tree.Search.SearchText = text;
         window.Settle();
     }
 

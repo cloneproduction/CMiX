@@ -77,12 +77,12 @@ public class ProjectTreeLevelKeysTests
     {
         var scene = Nested();
         CloseAll(scene);
-        scene.Tree.SearchText = "Echo";
+        scene.Tree.Search.SearchText = "Echo";
         var target = scene.LayerNodeOfA(1);
         scene.Tree.Selection.CursorNode = target;
 
         scene.Tree.ExpandBranch();
-        scene.Tree.SearchText = string.Empty;
+        scene.Tree.Search.SearchText = string.Empty;
 
         Assert.All(WithChildren(TreeTestScreen.All([target])), node => Assert.True(node.IsExpanded));
     }

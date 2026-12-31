@@ -124,12 +124,12 @@ public class TreeScreenRequestsTests : IDisposable
     {
         var target = EchoOf(11);
         Tree.Selection.Select(scene.NodeA, SelectionOrigin.Pointer);
-        Tree.SearchText = "Echo";
+        Tree.Search.SearchText = "Echo";
         Settle();
         Tree.Selection.CursorNode = target;
         ScrollTo(0);
 
-        Tree.SearchText = string.Empty;
+        Tree.Search.SearchText = string.Empty;
         Settle();
 
         Assert.InRange(TopOf(target), 0, Scroller.Viewport.Height - 1);

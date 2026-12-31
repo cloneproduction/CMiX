@@ -162,7 +162,7 @@ public class TreeGrabTests : IDisposable
     public void Grab_DuringASearch_DoesNotStart()
     {
         var screen = ShowNewTree();
-        screen.Tree.SearchText = "Layer";
+        screen.Tree.Search.SearchText = "Layer";
         Settle(screen.Window);
 
         screen.Tree.Selection.CursorNode = screen.LayerNode(0);
@@ -182,7 +182,7 @@ public class TreeGrabTests : IDisposable
         Settle(screen.Window);
         Assert.True(screen.Tree.GrabTargetCommand.CanExecute(null));
 
-        screen.Tree.SearchText = "Layer";
+        screen.Tree.Search.SearchText = "Layer";
         Settle(screen.Window);
 
         Assert.False(screen.Tree.GrabTargetCommand.CanExecute(null));

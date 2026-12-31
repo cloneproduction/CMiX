@@ -127,7 +127,7 @@ public class TreeMeasureTests
             var end = Measure("End a search with Escape",
                 _ =>
                 {
-                    Assert.Equal(screen.Project.Layers, screen.Tree.SearchMatches.Count(node => node.Item is Wave));
+                    Assert.Equal(screen.Project.Layers, screen.Tree.Search.SearchMatches.Count(node => node.Item is Wave));
                     Settle();
                 },
                 () =>
@@ -137,7 +137,7 @@ public class TreeMeasureTests
                 },
                 () =>
                 {
-                    Assert.False(screen.Tree.IsSearchActive);
+                    Assert.False(screen.Tree.Search.IsSearchActive);
                     screen.AssertShowsTheProject();
                     screen.Tree.Selection.SelectedNode = screen.NodeOf(composition);
                     screen.CloseEveryLayer();
@@ -153,10 +153,10 @@ public class TreeMeasureTests
 
         private void AssertFinds(string text)
         {
-            Assert.Equal(text, screen.Tree.SearchText);
-            Assert.NotEmpty(screen.Tree.SearchMatches);
-            Assert.All(screen.Tree.SearchMatches, node => Assert.Contains(text, node.ShownName, StringComparison.OrdinalIgnoreCase));
-            Assert.Empty(screen.Tree.SearchMatches.Except(screen.View.Entries.ShownNodes()));
+            Assert.Equal(text, screen.Tree.Search.SearchText);
+            Assert.NotEmpty(screen.Tree.Search.SearchMatches);
+            Assert.All(screen.Tree.Search.SearchMatches, node => Assert.Contains(text, node.ShownName, StringComparison.OrdinalIgnoreCase));
+            Assert.Empty(screen.Tree.Search.SearchMatches.Except(screen.View.Entries.ShownNodes()));
         }
 
         private void MeasureScroll(string name, Action scroll)

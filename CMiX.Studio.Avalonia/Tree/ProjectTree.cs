@@ -23,6 +23,8 @@ using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
+using CMiX.Studio.Avalonia.Tree.Entries;
+using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -41,7 +43,6 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly TreeEdit edit;
     private readonly TreeDragState dragState;
     private readonly TreeDrop drop;
-    private readonly TreeSearch search;
     private readonly TreeOpenState openState;
     private readonly Log log;
     private readonly StackRules stackRules;
@@ -67,11 +68,13 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         edit = new TreeEdit(transactions);
         dragState = new TreeDragState(dropRules);
         drop = new TreeDrop(dropRules, log, stackRules, transactions);
-        search = new TreeSearch();
         openState = new TreeOpenState(Views);
-        Selection = new TreeSelection(transactions, () => root);
+        Selection = new TreeSelection(transactions, GetRoot);
         Selection.AfterPropertyChanged += OnSelectionChanged;
         Inspector = new TreeInspector(Selection, repository, outputRules, project.OutputMappingManager, undo);
+        Search = new TreeSearch(() => Roots, () => IsDragging);
+        Search.ActiveChanged += OnSearchActiveChanged;
+        SearchCursor = new TreeSearchCursor(Selection, Search, openState, Views);
         // The rows under the root are the items of the root stack: no Project row.
         root = new TreeNode(this, null, null, null, "Project", TreeGroup.GroupsOf(project));
         languageWatcher.Changed += OnLanguageChanged;
@@ -100,11 +103,20 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public TreeInspector Inspector { get; }
 
+    public TreeSearch Search { get; }
+
+    public TreeSearchCursor SearchCursor { get; }
+
     public ShortcutMap Shortcuts { get; }
 
     public InterfaceState Interface { get; }
 
     public ObservableCollection<TreeNode> Roots => root.Children;
+
+    public IReadOnlyList<TreeNode> VisibleNodes() => TreeWalk.VisibleEntries(Roots);
+
+    // The entries that the active view shows. With no view, every entry under an open entry.
+    public IReadOnlyList<TreeEntry> ShownEntries() => Views.ShownEntriesOfActiveView() ?? TreeSnapshot.Of(Roots).VisibleEntries();
 
     // No node gives the adds of the root stack.
     public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node ?? root);
@@ -135,13 +147,13 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
                 // The search can move the cursor to a match during the add.
                 Selection.CursorNode = row;
                 Inspector.Inspect(row);
-                ClearSearchThatHides(row);
+                Search.ClearSearchThatHides(row);
                 return row;
             }
 
             Selection.Select(selected, SelectionOrigin.Program);
             Selection.CursorNode = cursor;
-            ClearSearchThatHides(row);
+            Search.ClearSearchThatHides(row);
             return null;
         }
     }
@@ -189,6 +201,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         return added?.Children.FirstOrDefault(row => row.Item?.GetType() == add.Type);
     }
 
+    private TreeNode GetRoot() => root;
+
     private TargetPlace? PlaceOfTarget() => TargetPlace.Of(Selection.TargetNode?.Owner, Selection.TargetNode?.Item);
 
     private void OnSelectionChanged(object? sender, PropertyChangedEventArgs e)
@@ -199,6 +213,21 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
             OpenSelectedCommand.NotifyCanExecuteChanged();
     }
 
+    private void OnSearchActiveChanged() => ClearSearchCommand.NotifyCanExecuteChanged();
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        if (Search.RefreshNames())
+            SearchCursor.KeepCursorOnMatch();
+    }
+
+    // A list or a name changed.
+    private void RefreshSearchAfterEdit()
+    {
+        Search.Refresh();
+        SearchCursor.KeepCursorShown();
+    }
+
     void ITreeNodeOwner.SelectFromModel(TreeNode node) => Selection.SelectFromModel(node);
 
     void ITreeNodeOwner.ListChanged()
@@ -206,6 +235,17 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         RefreshCommands();
         RefreshSearchAfterEdit();
     }
+
+    // The order: the selected rows, the inspector, the cursor, the selected row.
+    void ITreeNodeOwner.NodeRemoved(TreeNode node)
+    {
+        Selection.ForgetSelectedUnder(node);
+        Inspector.LeaveRemoved(node);
+        SearchCursor.LeaveRemoved(node);
+        Selection.LeaveRemoved(node);
+    }
+
+    void ITreeNodeOwner.EntryExpandedChanged(TreeNode node) => SearchCursor.LeaveClosed(node);
 
     bool ITreeNodeOwner.IsLoading => project.IsLoading;
 
