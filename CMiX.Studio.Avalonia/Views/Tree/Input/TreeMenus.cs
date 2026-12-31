@@ -303,6 +303,6 @@ internal sealed class TreeMenus : TreeBehavior
             () => TargetPlace.Reached(node.Owner, node.Item),
             () => node.ShownName,
             gestureOf: command => project.Shortcuts[command],
-            groupItems: project.GroupItemsCommand,
-            duplicateItem: project.DuplicateItemCommand);
+            groupItems: project.ItemCommands.GroupItemsCommand,
+            duplicateItem: project.ItemCommands.DuplicateItemCommand);
 }

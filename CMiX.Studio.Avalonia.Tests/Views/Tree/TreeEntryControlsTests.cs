@@ -27,7 +27,7 @@ public class TreeEntryControlsTests : IDisposable
 
     public TreeEntryControlsTests()
     {
-        scene.Tree.CollapseAll();
+        scene.Tree.OpenCommands.CollapseAll();
         screen = TreeTestScreen.Show(scene.Tree, 400, 600);
     }
 
@@ -64,11 +64,11 @@ public class TreeEntryControlsTests : IDisposable
     [AvaloniaFact]
     public void ShowEntries_ASearchFromAClosedTree_ReusesTheSpareEntries()
     {
-        scene.Tree.CollapseAll();
+        scene.Tree.OpenCommands.CollapseAll();
         screen.Settle();
         Search("Blur");
         Search("");
-        scene.Tree.CollapseAll();
+        scene.Tree.OpenCommands.CollapseAll();
         screen.Settle();
         var before = AllEntryControls();
 

@@ -129,7 +129,7 @@ public class PanelTreeEntriesTogglesTests
         var layer = scene.LayerNodeOfA(0);
         Assert.True(layer.IsExpanded);
 
-        scene.Tree.CloseLevel();
+        scene.Tree.OpenCommands.CloseLevel();
         screen.Settle();
 
         Assert.False(scene.NodeA.IsExpanded);
@@ -147,7 +147,7 @@ public class PanelTreeEntriesTogglesTests
         row.IsExpanded = false;
         screen.Settle();
 
-        scene.Tree.OpenLevel();
+        scene.Tree.OpenCommands.OpenLevel();
         screen.Settle();
 
         Assert.False(row.IsExpanded);

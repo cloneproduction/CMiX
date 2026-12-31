@@ -78,11 +78,11 @@ internal sealed class TreeScreenRequests : TreeBehavior
 
         if (ScrollAnchor.CaptureEntry(target) is { } anchor)
         {
-            ScrollAnchor.KeepStill(anchor, active.CloseOtherEntries);
+            ScrollAnchor.KeepStill(anchor, active.OpenCommands.CloseOtherEntries);
             return;
         }
 
-        active.CloseOtherEntries();
+        active.OpenCommands.CloseOtherEntries();
         Reveal.RevealEntry(target);
     }
 

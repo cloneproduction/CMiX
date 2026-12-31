@@ -309,7 +309,7 @@ public class TreeRenameTests : IDisposable
     [AvaloniaFact]
     public void RenameSelected_TheNewViewIsActive_RenamesTheTargetEntryInPlace()
     {
-        Tree.RenameSelectedCommand.Execute(null);
+        Tree.ItemCommands.RenameSelectedCommand.Execute(null);
         window.Settle();
 
         Assert.True(IsRenaming(EntryOf(Entity)));

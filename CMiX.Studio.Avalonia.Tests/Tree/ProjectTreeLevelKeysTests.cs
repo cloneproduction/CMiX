@@ -65,7 +65,7 @@ public class ProjectTreeLevelKeysTests
         scene.NodeA.Parent!.IsExpanded = true;
         scene.Tree.Selection.CursorNode = scene.NodeA;
 
-        scene.Tree.ExpandBranch();
+        scene.Tree.OpenCommands.ExpandBranch();
 
         Assert.All(WithChildren(TreeTestScreen.All([scene.NodeA])), node => Assert.True(node.IsExpanded));
         Assert.False(scene.NodeB.IsExpanded);
@@ -81,7 +81,7 @@ public class ProjectTreeLevelKeysTests
         var target = scene.LayerNodeOfA(1);
         scene.Tree.Selection.CursorNode = target;
 
-        scene.Tree.ExpandBranch();
+        scene.Tree.OpenCommands.ExpandBranch();
         scene.Tree.Search.SearchText = string.Empty;
 
         Assert.All(WithChildren(TreeTestScreen.All([target])), node => Assert.True(node.IsExpanded));
@@ -96,7 +96,7 @@ public class ProjectTreeLevelKeysTests
         var open = WithChildren(scene.All()).ToList();
         var deepest = open.Max(node => DepthOf(scene, node));
 
-        scene.Tree.CloseLevel();
+        scene.Tree.OpenCommands.CloseLevel();
 
         Assert.All(open, node => Assert.Equal(DepthOf(scene, node) != deepest, node.IsExpanded));
     }
@@ -109,9 +109,9 @@ public class ProjectTreeLevelKeysTests
         scene.Tree.Selection.CursorNode = echo;
         var deepest = WithChildren(scene.All()).Max(node => DepthOf(scene, node));
 
-        scene.Tree.CloseLevel();
+        scene.Tree.OpenCommands.CloseLevel();
         AssertCursorShows(scene.Tree);
-        scene.Tree.CloseLevel();
+        scene.Tree.OpenCommands.CloseLevel();
 
         Assert.All(WithChildren(scene.All()), node => Assert.Equal(DepthOf(scene, node) < deepest - 1, node.IsExpanded));
         AssertCursorShows(scene.Tree);
@@ -127,7 +127,7 @@ public class ProjectTreeLevelKeysTests
         CloseAll(scene);
         var tops = scene.Tree.Roots;
 
-        scene.Tree.OpenLevel();
+        scene.Tree.OpenCommands.OpenLevel();
 
         Assert.All(tops, top => Assert.True(top.IsExpanded));
         Assert.All(WithChildren(scene.All()).Where(node => !tops.Contains(node)), node => Assert.False(node.IsExpanded));
@@ -141,7 +141,7 @@ public class ProjectTreeLevelKeysTests
         deep.IsExpanded = false;
         scene.NodeB.IsExpanded = false;
 
-        scene.Tree.OpenLevel();
+        scene.Tree.OpenCommands.OpenLevel();
 
         Assert.True(scene.NodeB.IsExpanded);
         Assert.False(deep.IsExpanded);
@@ -156,7 +156,7 @@ public class ProjectTreeLevelKeysTests
         scene.Undo.Clear();
         scene.Tree.Selection.CursorNode = EchoOf(scene, 2);
 
-        scene.Tree.CollapseAll();
+        scene.Tree.OpenCommands.CollapseAll();
 
         Assert.All(WithChildren(scene.All()), node => Assert.False(node.IsExpanded));
         Assert.Same(scene.Tree.Roots[0], scene.Tree.Selection.CursorNode);
@@ -169,8 +169,8 @@ public class ProjectTreeLevelKeysTests
         var scene = Nested();
         scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
-        scene.Tree.CollapseAll();
-        scene.Tree.CloseLevel();
+        scene.Tree.OpenCommands.CollapseAll();
+        scene.Tree.OpenCommands.CloseLevel();
 
         Assert.All(WithChildren(scene.All()), node => Assert.True(node.IsExpanded));
         scene.Tree.Drag.EndDrag();

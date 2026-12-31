@@ -198,7 +198,7 @@ public class TreeKeyCommandsTests : IDisposable
 
         Assert.Equal(0, screen.UndoSteps);
 
-        screen.Tree.ShowAll();
+        screen.Tree.HideCommands.ShowAll();
 
         Assert.Equal(0, screen.UndoSteps);
     }
@@ -235,8 +235,8 @@ public class TreeKeyCommandsTests : IDisposable
 
         Assert.Equal(new KeyGesture(Key.H), screen.ViewModel.Shortcuts["Tree.Hide"]);
         Assert.Equal(new KeyGesture(Key.H, KeyModifiers.Alt), screen.ViewModel.Shortcuts["Tree.ShowAll"]);
-        Assert.Same(screen.Tree.ToggleHideTargetCommand, For("Tree.Hide").Command);
-        Assert.Same(screen.Tree.ShowAllCommand, For("Tree.ShowAll").Command);
+        Assert.Same(screen.Tree.HideCommands.ToggleHideTargetCommand, For("Tree.Hide").Command);
+        Assert.Same(screen.Tree.HideCommands.ShowAllCommand, For("Tree.ShowAll").Command);
     }
 
     // ---------------------------------------------------------------- List.MoveToTop and List.MoveToBottom
@@ -258,7 +258,7 @@ public class TreeKeyCommandsTests : IDisposable
         var screen = ShowHide();
         var first = screen.LayerNode(0).Item;
         var moved = FocusLayer(screen, 2);
-        Assert.False(screen.Tree.MoveItemToBottomByKeyCommand.CanExecute(null));
+        Assert.False(screen.Tree.ItemCommands.MoveItemToBottomByKeyCommand.CanExecute(null));
 
         screen.Window.Press(PhysicalKey.ArrowUp, RawInputModifiers.Control | RawInputModifiers.Alt);
 
@@ -266,7 +266,7 @@ public class TreeKeyCommandsTests : IDisposable
         Assert.Same(first, screen.LayerNode(1).Item);
         Assert.Same(moved, screen.Tree.Selection.SelectedNode?.Item);
         Assert.Equal(1, screen.UndoSteps);
-        Assert.False(screen.Tree.MoveItemToTopByKeyCommand.CanExecute(null));
+        Assert.False(screen.Tree.ItemCommands.MoveItemToTopByKeyCommand.CanExecute(null));
 
         screen.Undo.Undo();
 
@@ -279,7 +279,7 @@ public class TreeKeyCommandsTests : IDisposable
         var screen = ShowHide();
         var last = screen.LayerNode(2).Item;
         var moved = FocusLayer(screen, 0);
-        Assert.False(screen.Tree.MoveItemToTopByKeyCommand.CanExecute(null));
+        Assert.False(screen.Tree.ItemCommands.MoveItemToTopByKeyCommand.CanExecute(null));
 
         screen.Window.Press(PhysicalKey.ArrowDown, RawInputModifiers.Control | RawInputModifiers.Alt);
 
@@ -287,7 +287,7 @@ public class TreeKeyCommandsTests : IDisposable
         Assert.Same(last, screen.LayerNode(1).Item);
         Assert.Same(moved, screen.Tree.Selection.SelectedNode?.Item);
         Assert.Equal(1, screen.UndoSteps);
-        Assert.False(screen.Tree.MoveItemToBottomByKeyCommand.CanExecute(null));
+        Assert.False(screen.Tree.ItemCommands.MoveItemToBottomByKeyCommand.CanExecute(null));
 
         screen.Undo.Undo();
 
@@ -301,8 +301,8 @@ public class TreeKeyCommandsTests : IDisposable
 
         KeyBinding For(string name) => screen.Window.KeyBindings.Single(binding => Equals(binding.Gesture, screen.ViewModel.Shortcuts[name]));
 
-        Assert.Same(screen.Tree.MoveItemToTopByKeyCommand, For("List.MoveToTop").Command);
-        Assert.Same(screen.Tree.MoveItemToBottomByKeyCommand, For("List.MoveToBottom").Command);
+        Assert.Same(screen.Tree.ItemCommands.MoveItemToTopByKeyCommand, For("List.MoveToTop").Command);
+        Assert.Same(screen.Tree.ItemCommands.MoveItemToBottomByKeyCommand, For("List.MoveToBottom").Command);
     }
 
     private static void AssertCursorShows(ProjectTree tree) =>
@@ -428,10 +428,10 @@ public class TreeKeyCommandsTests : IDisposable
 
         KeyBinding For(string name) => mainWindow.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts[name]));
 
-        Assert.Same(tree.ExpandBranchCommand, For("Tree.ExpandBranch").Command);
-        Assert.Same(tree.CloseLevelCommand, For("Tree.CloseLevel").Command);
-        Assert.Same(tree.OpenLevelCommand, For("Tree.OpenLevel").Command);
-        Assert.Same(tree.CollapseAllCommand, For("Tree.CollapseAll").Command);
+        Assert.Same(tree.OpenCommands.ExpandBranchCommand, For("Tree.ExpandBranch").Command);
+        Assert.Same(tree.OpenCommands.CloseLevelCommand, For("Tree.CloseLevel").Command);
+        Assert.Same(tree.OpenCommands.OpenLevelCommand, For("Tree.OpenLevel").Command);
+        Assert.Same(tree.OpenCommands.CollapseAllCommand, For("Tree.CollapseAll").Command);
     }
 
     // The pointer on the middle of the tree, or beside it.
@@ -554,7 +554,7 @@ public class TreeKeyCommandsTests : IDisposable
 
         var expand = window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts["Tree.Expand"]));
 
-        Assert.Same(viewModel.ProjectTree.ToggleExpandTargetCommand, expand.Command);
+        Assert.Same(viewModel.ProjectTree.OpenCommands.ToggleExpandTargetCommand, expand.Command);
     }
 
     [AvaloniaFact]
@@ -625,7 +625,7 @@ public class TreeKeyCommandsTests : IDisposable
         viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         PointOnTree(window);
-        viewModel.ProjectTree.RenameSelectedCommand.Execute(null);
+        viewModel.ProjectTree.ItemCommands.RenameSelectedCommand.Execute(null);
         TestServiceProviderFactory.Pump();
         Assert.IsAssignableFrom<TextBox>(window.FocusManager!.GetFocusedElement());
 
@@ -687,7 +687,7 @@ public class TreeKeyCommandsTests : IDisposable
         viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         PointOnTree(window);
-        viewModel.ProjectTree.RenameSelectedCommand.Execute(null);
+        viewModel.ProjectTree.ItemCommands.RenameSelectedCommand.Execute(null);
         TestServiceProviderFactory.Pump();
         Assert.IsAssignableFrom<TextBox>(window.FocusManager!.GetFocusedElement());
 

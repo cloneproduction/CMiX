@@ -132,7 +132,7 @@ public class CommandBindingTests : IDisposable
 
         var binding = window.KeyBindings.Single(candidate => Equals(candidate.Gesture, viewModel.Shortcuts["Tree.Group"]));
 
-        Assert.Same(viewModel.ProjectTree.GroupItemsByKeyCommand, binding.Command);
+        Assert.Same(viewModel.ProjectTree.ItemCommands.GroupItemsByKeyCommand, binding.Command);
     }
 
     [AvaloniaFact]

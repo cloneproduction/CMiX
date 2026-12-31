@@ -85,7 +85,7 @@ public class TreeSearchFilterTests
     {
         var scene = WithARenamedEcho();
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
-        scene.Tree.CollapseAll();
+        scene.Tree.OpenCommands.CollapseAll();
         screen.Settle();
 
         scene.Tree.Search.SearchText = "Trail";

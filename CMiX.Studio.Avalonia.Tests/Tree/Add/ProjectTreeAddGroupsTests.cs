@@ -509,10 +509,10 @@ public class ProjectTreeAddGroupsTests
     // The state of the four keys: duplicate, move up, move down, remove.
     private static bool[] KeysEnabled(ProjectTree tree) =>
     [
-        tree.DuplicateItemByKeyCommand.CanExecute(null),
-        tree.MoveItemUpByKeyCommand.CanExecute(null),
-        tree.MoveItemDownByKeyCommand.CanExecute(null),
-        tree.RemoveItemByKeyCommand.CanExecute(null)
+        tree.ItemCommands.DuplicateItemByKeyCommand.CanExecute(null),
+        tree.ItemCommands.MoveItemUpByKeyCommand.CanExecute(null),
+        tree.ItemCommands.MoveItemDownByKeyCommand.CanExecute(null),
+        tree.ItemCommands.RemoveItemByKeyCommand.CanExecute(null)
     ];
 
     [Fact]
@@ -634,7 +634,7 @@ public class ProjectTreeAddGroupsTests
         var original = scene.LayerOfA(0);
         scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
 
-        scene.Tree.DuplicateItemCommand.Execute(null);
+        scene.Tree.ItemCommands.DuplicateItemCommand.Execute(null);
 
         Assert.Equal(3, scene.A.LayerManager.ManagerData.Items.Count);
         Assert.Same(original, scene.A.LayerManager.ManagerData.Items[0]);
@@ -647,11 +647,11 @@ public class ProjectTreeAddGroupsTests
         var scene = TreeFixtures.CreateScene();
         scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[0];
 
-        scene.Tree.MoveItemDownByKeyCommand.Execute(null);
+        scene.Tree.ItemCommands.MoveItemDownByKeyCommand.Execute(null);
         Assert.Equal(new IControl[] { scene.B, scene.A }, scene.Project.CompositionManager.ManagerData.Items);
         Assert.Same(scene.A, scene.Tree.Selection.SelectedNode!.Item);
 
-        scene.Tree.MoveItemUpByKeyCommand.Execute(null);
+        scene.Tree.ItemCommands.MoveItemUpByKeyCommand.Execute(null);
         Assert.Equal(new IControl[] { scene.A, scene.B }, scene.Project.CompositionManager.ManagerData.Items);
     }
 
@@ -662,7 +662,7 @@ public class ProjectTreeAddGroupsTests
         var second = scene.LayerOfA(1);
         scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
 
-        scene.Tree.RemoveItemByKeyCommand.Execute(null);
+        scene.Tree.ItemCommands.RemoveItemByKeyCommand.Execute(null);
 
         Assert.Equal(new IControl[] { second }, scene.A.LayerManager.ManagerData.Items);
     }
@@ -672,7 +672,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = TreeFixtures.CreateScene();
         var raised = 0;
-        scene.Tree.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
+        scene.Tree.ItemCommands.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
 
         scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[0];
 
@@ -684,14 +684,14 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = CreateFocusedScene();
         scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
-        Assert.True(scene.Tree.MoveItemDownByKeyCommand.CanExecute(null));
+        Assert.True(scene.Tree.ItemCommands.MoveItemDownByKeyCommand.CanExecute(null));
         var raised = 0;
-        scene.Tree.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
+        scene.Tree.ItemCommands.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
 
         // The second layer leaves: the selected layer is now the last one.
         scene.A.LayerManager.RemoveItem(scene.LayerOfA(1));
 
-        Assert.False(scene.Tree.MoveItemDownByKeyCommand.CanExecute(null));
+        Assert.False(scene.Tree.ItemCommands.MoveItemDownByKeyCommand.CanExecute(null));
         Assert.True(raised > 0);
     }
 
@@ -701,7 +701,7 @@ public class ProjectTreeAddGroupsTests
         var scene = CreateFocusedScene();
         scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
         var raised = 0;
-        scene.Tree.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
+        scene.Tree.ItemCommands.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
 
         scene.Tree.Selection.CursorNode = scene.LayerNodeOfA(1);
 

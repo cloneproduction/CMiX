@@ -117,7 +117,7 @@ public class TreeSearchEditMeasureTests
         private ActionMeasure StartOfARename() =>
             Measure("Start the rename of a filter",
                 _ => Ready(),
-                () => screen.Run(screen.Tree.RenameSelectedByKeyCommand),
+                () => screen.Run(screen.Tree.ItemCommands.RenameSelectedByKeyCommand),
                 () => Assert.True(NameBox.IsEditing));
 
         // Enter with a new name in the open name box.

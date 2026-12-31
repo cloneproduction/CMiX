@@ -67,8 +67,8 @@ public class ProjectTreeSelectionTests
         void Log(IRelayCommand command, string name) => command.CanExecuteChanged += (_, _) => events.Add(name);
 
         tree.Selection.PropertyChanged += (_, e) => events.Add(e.PropertyName!);
-        Log(tree.DuplicateItemCommand, "Duplicate");
-        Log(tree.RenameSelectedCommand, "Rename");
+        Log(tree.ItemCommands.DuplicateItemCommand, "Duplicate");
+        Log(tree.ItemCommands.RenameSelectedCommand, "Rename");
         Log(tree.ViewCommands.OpenSelectedCommand, "Open");
         return events;
     }

@@ -86,8 +86,8 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
  +------------------------------+     requests (hook calls)   +-------------------------------+
  |  ProjectTree  (state hub)    | --------------------------> |  PanelProjectTree (screen hub) |
  |  Tree                        | <-------------------------- |  Views/Tree                    |
- |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,              |
- |  two partial files           |      one set per view)      |  behaviors in Views/Tree/Input |
+ |  one class, it makes         |     hooks (TreeViewHooks,   |  one UserControl,              |
+ |  the parts                   |      one set per view)      |  behaviors in Views/Tree/Input |
  +------------------------------+                             +-------------------------------+
             |  owns                                                       |  owns
             v                                                             v
@@ -97,7 +97,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
    Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelTreeEntries, EntryTree entries
 ```
 
-- `ProjectTree` is the state hub. It is the one object that XAML binds. Its surface is in partial files, one for each concern. It holds the bound state, the commands of the items, of the open state and of the hide, and the parts. The parts hold the logic and the other commands. The view uses the commands, the gate `TreeKeyRules.CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no state of its own.
+- `ProjectTree` is the state hub. It is the one object that XAML binds. It holds the root entry and the parts, and it connects the parts. The parts hold the bound state, the logic and the commands. The view uses the commands, the gate `TreeKeyRules.CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no state of its own.
 - `PanelProjectTree` is the screen hub. It builds one `TreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its XAML declares the behaviors that do the work. It holds no logic.
 - The state hub never touches the screen. When it needs the screen (reveal an entry, open a menu, start a rename, start a grab), it calls a hook action of the active view (`TreeViewSet.ActiveView`). `TreeScreenRequests` answers. `TreeSearchCommands.SearchFocusRequested` stays an event, because `TextBoxSearchTree` also answers when no tree view is attached.
 - `TreeViewState` holds what the view knows: the pointer is over the tree, the tree has the focus, a text box has the focus, the panel has the focus. The view pushes these values. Each view gives its own set of hooks. `TreeViewSet` holds them, picks the active view and reads the values. Two views can show one tree.
@@ -111,16 +111,11 @@ An entry has small types: `EntryCounts` (the kind counts, the hidden count and t
 
 ## The folders
 
-- `Tree`: the hub `ProjectTree` and its parts. The rules, the layout math and the drag snapshots have one subfolder for each job. `Nodes` holds `TreeNode`, the lists (`TreeList`, and the kinds of lists of `TreeGroup`) and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Commands` holds the commands of the search and of the view, and the condition of the keys. `Drag` holds one drag, its entries, its look, its note and the steps of a grab. `Drop` holds the drop rules. `Layout`, `Move` and `Entries` are the pure core of the view.
+- `Tree`: the hub `ProjectTree` and its parts. The rules, the layout math and the drag snapshots have one subfolder for each job. `Nodes` holds `TreeNode`, the lists (`TreeList`, and the kinds of lists of `TreeGroup`) and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Commands` holds the commands of the items, of the open state, of the hide, of the search and of the view, and the condition of the keys. `Drag` holds one drag, its entries, its look, its note and the steps of a grab. `Drop` holds the drop rules. `Layout`, `Move` and `Entries` are the pure core of the view.
 - `FileDrop`: the rules of the files from disk (`TreeFileDropRules`). The behavior, `TreeFileDropInput`, is in `Views/Tree/Input`.
 - `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Shell/Menus`: the Add panel.
 
-The hub, `ProjectTree`, in two partial files:
-
-| File | Holds |
-|---|---|
-| `ProjectTree.cs` | The constructor, the root entry, the parts, `Roots`, `Shortcuts`, `Interface`, `VisibleNodes`, `ShownEntries`, the hook queries, the order when an entry leaves the tree (the selected entries, the inspector, the cursor, the selected entry), `Dispose`. |
-| `ProjectTree.Commands.cs` | The commands of the items, of the open state and of the hide, each as a `[RelayCommand]` method with its `Can...` method, and `RefreshCommands`. |
+The hub, `ProjectTree`, holds the constructor, the root entry, the parts, `Roots`, `Shortcuts`, `Interface`, `VisibleNodes`, `ShownEntries`, the hook queries, the file drop, the order when an entry leaves the tree (the selected entries, the inspector, the cursor, the selected entry) and `Dispose`.
 
 The parts of the hub, by what the user does:
 
@@ -134,8 +129,11 @@ The parts of the hub, by what the user does:
 | Navigate | `TreeSearchCursor` | The cursor goes to the first, the next or the previous match, and stays on a shown entry when a list, a name or the language changes, when an entry closes and when an entry leaves the tree. The hub holds it as `SearchCursor`. |
 | Navigate | `TreeViewSet` | The attached views, the active view, the answers of all the hooks. |
 | Navigate | `TreeKeyRules` | `CanRunTreeKey`, the one condition of every tree key. |
+| Navigate | `TreeOpenCommands` | The commands of the open state: open or close the target entry (`ToggleExpandTarget`), expand its branch, open or close a level, collapse all, collapse others (`CloseOtherEntries`). The hub holds it as `OpenCommands`. |
 | Navigate | `TreeSearchCommands` | The commands of the search: focus the field (`FocusSearch`, `SearchFocusRequested`), clear or leave the search, next and previous match, and `FocusTree`. The hub holds it as `SearchCommands`. |
 | Navigate | `TreeViewCommands` | The commands that act in the active view: add, open the menu, grab, reveal the selected entry, inspect the cursor entry, and select the cursor entry (`OpenSelected`). The hub holds it as `ViewCommands`. |
+| Edit | `TreeItemCommands` | The commands of the items: duplicate, group, rename, remove and move. It finds the place of the target entry (`TargetPlace`). The hub holds it as `ItemCommands`. |
+| Edit | `TreeHideCommands` | The commands of the hide: hide or show the target entry (`ToggleHideTarget`), show all. The hub holds it as `HideCommands`. |
 | Edit | `TreeEdit` | Hide, show all. `ListEdit` duplicates, removes and moves one item. |
 | Edit | `ListEdit` | Move up, move down, move to the top, move to the bottom. The entry menu uses the same moves. |
 | Edit | `TreeAddCatalogue` | What the Add panel offers for a target (`GroupsFor`), and the add itself (`AddAt`). |
@@ -222,7 +220,7 @@ The shared rule of an entry header is `EntryPressRules` in CMiX.UI. The keys of 
 
 | To change | Open |
 |---|---|
-| What a key does | `ProjectTree.Commands.cs`, `TreeSearchCommands` or `TreeViewCommands`, then the part that the one-line method calls. Keys with the focus in the entries: `TreeKeyInput`. |
+| What a key does | `TreeItemCommands`, `TreeOpenCommands`, `TreeHideCommands`, `TreeSearchCommands` or `TreeViewCommands`, then the part that the one-line method calls. Keys with the focus in the entries: `TreeKeyInput`. |
 | The search | `TreeSearch`. Nothing else holds search state. Where the cursor goes in a search: `TreeSearchCursor`. |
 | Which entry can drop where | `TreeDropRules`. The words of a refusal: `TreeDropText`. |
 | How an entry looks during a drag | `DragLook` and `TreeDragLook`, then `EntryTree.axaml`. |
@@ -260,14 +258,14 @@ The funnel button at the right end of the bar of a tree area opens the popover S
 
 The keys of the tree are key bindings of `MainWindow`, not of the tree, so a click on another control does not stop them.
 
-- `List.Rename`, `List.Remove`, `List.Duplicate`, `List.MoveUp` and `List.MoveDown` run `RenameSelectedByKeyCommand`, `RemoveItemByKeyCommand`, `DuplicateItemByKeyCommand`, `MoveItemUpByKeyCommand` and `MoveItemDownByKeyCommand` of `ProjectTree`. Each `...ByKey` command has `CanRunTreeKey` in its condition. The menu of a row uses `DuplicateItemCommand`, which has no `CanRunTreeKey`.
+- `List.Rename`, `List.Remove`, `List.Duplicate`, `List.MoveUp` and `List.MoveDown` run `RenameSelectedByKeyCommand`, `RemoveItemByKeyCommand`, `DuplicateItemByKeyCommand`, `MoveItemUpByKeyCommand` and `MoveItemDownByKeyCommand` of `TreeItemCommands`. Each `...ByKey` command has `CanRunTreeKey` in its condition. The menu of a row uses `DuplicateItemCommand`, which has no `CanRunTreeKey`.
 - `Tree.Group` runs `GroupItemsByKeyCommand` on `SelectedNodes`, with `SelectedNode` as the active row. Its condition is only `CanRunTreeKey`, so a refused selection writes the text of `GroupItemsRules.RefusalOf` to the Log. The entry Group of the menu of a row runs `GroupItemsCommand`, which is greyed when `RefusalOf` gives a text. `StackRules.GroupItems` makes the group and moves the items as one undo step, and the new group is selected. At the root the group shows on the output of its first item from the front that shows on an output. In a group it has output 0.
 - `TreeKeyRules.CanRunTreeKey` is the condition of the tree keys of the window: `List.Add`, `Tree.Menu`, `Tree.Expand`, `Tree.CollapseOthers`, `Tree.Search` and the keys of the target entry. It is true when no drag runs (`IsDragging`), no text box has the focus (`IsTextBoxFocused`), and the panel of a tree has the focus (`IsPanelFocused`). The view gives the answers through `TreeViewHooks`. The panel under the pointer gets the focus (`PanelFocusCycle`), so a key acts in the tree that the user points at. With two views, one view whose panel has the focus is enough. During a drag, only `Tree.Expand` runs, with the focus anywhere but in a text box. A key binding checks the command at each key press, so no change event is needed.
 - `List.Add` opens the Add panel in the active view.
 - `Tree.Open` stays in the view, with Enter and the arrow keys (`TreeKeyInput`). They need the focus in the tree.
-- `Tree.CollapseOthers` (Alt+E) runs `CollapseOthersCommand` with the same conditions and a target. The target is `TreeSelection.TargetNode`: the cursor entry, else the selected entry. The edit commands, `List.Add`, `Tree.Menu` and `Tree.Expand` use the same target (`TargetPlace`). The command calls the hook `CollapseOthers` of the active view. The view runs `CloseOtherEntries` itself (`TreeOpenState.CollapseOthers`). It opens the parents of the target (`TreeWalk.ParentsOf`), closes every other open entry that has children, and returns the closed entries. The target keeps its state. `TreeScreenRequests` calls `TreeScrollAnchor.CaptureEntry` for the target. When the entry is fully in view, `KeepStill` keeps it at its place while the entries close. Else `RevealEntry` runs after the close.
+- `Tree.CollapseOthers` (Alt+E) runs `TreeOpenCommands.CollapseOthersCommand` with the same conditions and a target. The target is `TreeSelection.TargetNode`: the cursor entry, else the selected entry. The edit commands, `List.Add`, `Tree.Menu` and `Tree.Expand` use the same target (`TargetPlace`). The command calls the hook `CollapseOthers` of the active view. The view runs `CloseOtherEntries` itself (`TreeOpenState.CollapseOthers`). It opens the parents of the target (`TreeWalk.ParentsOf`), closes every other open entry that has children, and returns the closed entries. The target keeps its state. `TreeScreenRequests` calls `TreeScrollAnchor.CaptureEntry` for the target. When the entry is fully in view, `KeepStill` keeps it at its place while the entries close. Else `RevealEntry` runs after the close.
 - `TreeCursorFocus` keeps the focus on the cursor entry while the focus is in the entries: when the target entry changes, the focus goes to it. A text box keeps the focus. Only an empty tree takes the focus on its scroller. `PanelFocusCycle` gives a lost focus back: `PanelProjectTree` is an `IFocusTarget` and gives the cursor entry, else the first entry, else the scroller. `TreePressFocus` gives the focus back after a press on a toggle, and a press beside the entries focuses the cursor entry.
-- `Tree.Expand` (E) during a drag runs `ProjectTree.ToggleExpandTargetCommand`, as outside a drag. While `TreeDragState.IsDragging` is true, the command calls `TreeViewSet.ToggleDragEntry`, which the view sets to `TreeDragSession.ToggleNearCard`. It opens the closed card next to the landing place at once, or it closes the card of the landing place when this drag opened it. A card open before the drag stays open. A card that the drag opened stays open after the drop and after a cancel.
+- `Tree.Expand` (E) during a drag runs `TreeOpenCommands.ToggleExpandTargetCommand`, as outside a drag. While `TreeDragState.IsDragging` is true, the command calls `TreeViewSet.ToggleDragEntry`, which the view sets to `TreeDragSession.ToggleNearCard`. It opens the closed card next to the landing place at once, or it closes the card of the landing place when this drag opened it. A card open before the drag stays open. A card that the drag opened stays open after the drop and after a cancel.
 
 ## The search of the tree
 

@@ -109,8 +109,8 @@ public class TreeMeasureTests
 
         private void OpenLevel()
         {
-            Assert.True(screen.Tree.OpenLevelCommand.CanExecute(null));
-            screen.Tree.OpenLevelCommand.Execute(null);
+            Assert.True(screen.Tree.OpenCommands.OpenLevelCommand.CanExecute(null));
+            screen.Tree.OpenCommands.OpenLevelCommand.Execute(null);
             TestServiceProviderFactory.Pump();
         }
 

@@ -55,7 +55,7 @@ public class TreeGroupMeasureTests
                         screen.CloseEveryLayer();
                         Select(grouped);
                     },
-                    () => screen.Run(screen.Tree.GroupItemsByKeyCommand),
+                    () => screen.Run(screen.Tree.ItemCommands.GroupItemsByKeyCommand),
                     _ =>
                     {
                         var group = Assert.IsType<Composition>(Assert.Single(stack.ManagerData.Items.Except(layers)));

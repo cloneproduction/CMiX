@@ -181,7 +181,7 @@ public class PanelProjectTreeTests : IDisposable
         TreeTestScreen.Settle(window!);
         FocusView(Pick(first, second, active), scene.NodeA);
 
-        scene.Tree.RenameSelectedCommand.Execute(null);
+        scene.Tree.ItemCommands.RenameSelectedCommand.Execute(null);
         TreeTestScreen.Settle(window!);
 
         Assert.True(NameBoxOf(Pick(first, second, active), scene.NodeA).IsEditing);
@@ -222,7 +222,7 @@ public class PanelProjectTreeTests : IDisposable
         TreeTestScreen.Settle(window!);
         FocusView(second, scene.NodeA);
 
-        scene.Tree.CollapseOthersCommand.Execute(null);
+        scene.Tree.OpenCommands.CollapseOthersCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         for (var i = 0; i < 10; i++)
             TreeTestScreen.Settle(window!);

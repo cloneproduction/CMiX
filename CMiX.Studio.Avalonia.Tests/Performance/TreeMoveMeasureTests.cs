@@ -62,11 +62,11 @@ public class TreeMoveMeasureTests
 
                     screen.Settle();
                 },
-                () => screen.Run(screen.Tree.MoveItemDownByKeyCommand),
+                () => screen.Run(screen.Tree.ItemCommands.MoveItemDownByKeyCommand),
                 number => AssertIsAt(layer, number % moves + 1))]);
 
             while (stack.ManagerData.Items.IndexOf(layer) < moves)
-                screen.Run(screen.Tree.MoveItemDownByKeyCommand);
+                screen.Run(screen.Tree.ItemCommands.MoveItemDownByKeyCommand);
             screen.UndoManager.Clear();
 
             run([Measure("Move a layer to the top",
@@ -76,7 +76,7 @@ public class TreeMoveMeasureTests
                     AssertIsAt(layer, moves);
                     new MeasuredTreeAdd(screen).Select(layer);
                 },
-                () => screen.Run(screen.Tree.MoveItemToTopByKeyCommand),
+                () => screen.Run(screen.Tree.ItemCommands.MoveItemToTopByKeyCommand),
                 _ => AssertIsBack())]);
         }
 

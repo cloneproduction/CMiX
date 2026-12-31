@@ -38,7 +38,7 @@ public class ProjectTreeGroupItemsTests
     }
 
     private static MenuAction GroupEntryOf(ProjectTree tree) =>
-        EntryMenuActions.Of(EntryMenuKind.Composable, new EntryMenuContext(null, null, null) { GroupItems = tree.GroupItemsCommand })
+        EntryMenuActions.Of(EntryMenuKind.Composable, new EntryMenuContext(null, null, null) { GroupItems = tree.ItemCommands.GroupItemsCommand })
             .OfType<MenuAction>()
             .Single(action => action.Id == ShortcutCommands.TreeGroup);
 
@@ -55,7 +55,7 @@ public class ProjectTreeGroupItemsTests
             Assert.True(GroupEntryOf(scene.Tree).CanRun);
             scene.ClearUndo();
 
-            scene.Tree.GroupItemsByKeyCommand.Execute(null);
+            scene.Tree.ItemCommands.GroupItemsByKeyCommand.Execute(null);
 
             var group = Assert.IsType<Composition>(root[1]);
             Assert.Equal(new IControl[] { b, group }, root);
@@ -128,11 +128,11 @@ public class ProjectTreeGroupItemsTests
         var before = Snapshot(scene.Project.CompositionManager.ManagerData.Items);
         scene.ClearUndo();
         Assert.False(GroupEntryOf(scene.Tree).CanRun);
-        Assert.False(scene.Tree.GroupItemsCommand.CanExecute(null));
+        Assert.False(scene.Tree.ItemCommands.GroupItemsCommand.CanExecute(null));
 
         for (var press = 1; press <= 2; press++)
         {
-            scene.Tree.GroupItemsByKeyCommand.Execute(null);
+            scene.Tree.ItemCommands.GroupItemsByKeyCommand.Execute(null);
 
             var entry = Assert.Single(log.All);
             Assert.Equal(LogLevel.Warning, entry.Level);

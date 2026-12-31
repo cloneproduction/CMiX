@@ -114,7 +114,7 @@ public class ProjectTreeCursorCloseTests
         var cursor = EchoOf(scene, 1);
         scene.Tree.Selection.CursorNode = cursor;
 
-        var closed = scene.Tree.CloseOtherEntries();
+        var closed = scene.Tree.OpenCommands.CloseOtherEntries();
 
         Assert.NotEmpty(closed);
         Assert.Same(cursor, scene.Tree.Selection.CursorNode);

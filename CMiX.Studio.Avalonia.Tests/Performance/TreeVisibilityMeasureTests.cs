@@ -116,11 +116,11 @@ public class TreeVisibilityMeasureTests
                         AssertIsHidden(hidden);
                         Settle();
                     },
-                    () => screen.Run(screen.Tree.ShowAllCommand),
+                    () => screen.Run(screen.Tree.HideCommands.ShowAllCommand),
                     _ => AssertIsHidden([])),
                 Measure($"Undo Show All of {hidden.Count} hidden layers", _ => Settle(), screen.Undo, _ => AssertIsHidden(hidden)),
             ]);
-            screen.Run(screen.Tree.ShowAllCommand);
+            screen.Run(screen.Tree.HideCommands.ShowAllCommand);
         }
 
         // The press is on the first eye and each move goes to the next one. After the last eye the drag ends, one undo shows the layers again and a new drag starts.

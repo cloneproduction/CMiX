@@ -47,7 +47,7 @@ public class ProjectTreeInspectTests
         scene.Tree.Selection.AddToSelection(scene.LayerNodeOfA(1));
         scene.Tree.Inspector.Inspect(scene.LayerNodeOfA(0));
 
-        scene.Tree.GroupItemsCommand.Execute(null);
+        scene.Tree.ItemCommands.GroupItemsCommand.Execute(null);
 
         var group = Assert.Single(scene.NodeA.Children);
         Assert.IsType<Composition>(group.Item);
@@ -63,7 +63,7 @@ public class ProjectTreeInspectTests
         scene.Tree.Selection.SelectedNode = row;
         scene.Tree.Inspector.Inspect(row);
 
-        scene.Tree.RemoveItemByKeyCommand.Execute(null);
+        scene.Tree.ItemCommands.RemoveItemByKeyCommand.Execute(null);
 
         Assert.Same(neighbor, scene.Tree.Selection.SelectedNode);
         Assert.Same(neighbor, scene.Tree.Inspector.InspectedNode);
@@ -78,7 +78,7 @@ public class ProjectTreeInspectTests
         scene.Tree.Selection.SelectedNode = entity;
         scene.Tree.Inspector.Inspect(entity);
 
-        scene.Tree.RemoveItemByKeyCommand.Execute(null);
+        scene.Tree.ItemCommands.RemoveItemByKeyCommand.Execute(null);
 
         Assert.Same(scene.LayerNode, scene.Tree.Selection.SelectedNode);
         Assert.Same(scene.LayerNode, scene.Tree.Inspector.InspectedNode);
@@ -111,7 +111,7 @@ public class ProjectTreeInspectTests
         scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
         scene.Tree.Selection.AddToSelection(scene.LayerNodeOfA(1));
         scene.Tree.Inspector.Inspect(scene.LayerNodeOfA(0));
-        scene.Tree.GroupItemsCommand.Execute(null);
+        scene.Tree.ItemCommands.GroupItemsCommand.Execute(null);
 
         scene.Undo.Undo();
 
@@ -140,7 +140,7 @@ public class ProjectTreeInspectTests
     {
         var scene = CreateScene([3]);
         scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(1);
-        scene.Tree.RemoveItemByKeyCommand.Execute(null);
+        scene.Tree.ItemCommands.RemoveItemByKeyCommand.Execute(null);
         scene.Tree.Inspector.Inspect(scene.NodeA);
 
         scene.Undo.Undo();

@@ -19,7 +19,7 @@ internal sealed class MeasuredTreeDuplicate(MeasuredScreen screen)
         [
             .. ActionMeasure.InTwoParts(screen.Project.Name, $"Duplicate {name}",
                 _ => Ready(item),
-                () => MeasuredScreen.Execute(screen.Tree.DuplicateItemByKeyCommand),
+                () => MeasuredScreen.Execute(screen.Tree.ItemCommands.DuplicateItemByKeyCommand),
                 _ =>
                 {
                     var copy = Assert.Single(list.ManagerData.Items.Except(before));

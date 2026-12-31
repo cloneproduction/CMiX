@@ -21,7 +21,6 @@ public class ClassSizeTests
     private static readonly (string Class, int Ceiling)[] Large =
     [
         ("CMiX.UI/Controls/Curves/EditorCurve", 875),
-        ("CMiX.Studio.Avalonia/Tree/ProjectTree", 425),
         ("CMiX.Core/Engine/RenderStepProcessor", 825),
         ("CMiX.UI/Popups/Placement/PopupSession", 675),
         ("CMiX.UI/Controls/Pickers/ListGroupedSearch", 575),
@@ -49,7 +48,6 @@ public class ClassSizeTests
     // The files of these classes count together. A new second file is no split: move a job into its own class.
     private static readonly (string Class, int Files)[] Split =
     [
-        ("CMiX.Studio.Avalonia/Tree/ProjectTree", 2),
         ("CMiX.Studio.Avalonia/Tree/Nodes/TreeNode", 4),
         ("CMiX.Studio.Avalonia/Views/Tree/PanelTreeEntries", 2),
         ("CMiX.Studio.Avalonia/Shell/Networking/EngineList", 2),

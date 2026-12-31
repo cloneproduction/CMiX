@@ -98,7 +98,7 @@ public class TreeScreenRequestsTests : IDisposable
         var before = TopOf(target);
         Assert.InRange(before, 0, Scroller.Viewport.Height - 24);
 
-        Tree.CollapseOthersCommand.Execute(null);
+        Tree.OpenCommands.CollapseOthersCommand.Execute(null);
         Settle();
 
         Assert.False(scene.LayerNodeOfA(2).IsExpanded);
@@ -113,7 +113,7 @@ public class TreeScreenRequestsTests : IDisposable
         ScrollTo(0);
         Assert.True(TopOf(target) > Scroller.Viewport.Height);
 
-        Tree.CollapseOthersCommand.Execute(null);
+        Tree.OpenCommands.CollapseOthersCommand.Execute(null);
         Settle();
 
         Assert.InRange(TopOf(target), 0, Scroller.Viewport.Height - 1);

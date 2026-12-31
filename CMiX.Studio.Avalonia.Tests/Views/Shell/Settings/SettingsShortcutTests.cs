@@ -107,7 +107,7 @@ public class SettingsShortcutTests : IDisposable
         var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
         Assert.Equal(gesture, viewModel.Shortcuts["List.Rename"]);
         // The key of the rename is a binding of the main window (see TreeKeysTests).
-        var rename = window.KeyBindings.Single(binding => ReferenceEquals(binding.Command, viewModel.ProjectTree.RenameSelectedByKeyCommand));
+        var rename = window.KeyBindings.Single(binding => ReferenceEquals(binding.Command, viewModel.ProjectTree.ItemCommands.RenameSelectedByKeyCommand));
         Assert.Equal(gesture, rename.Gesture);
     }
 
