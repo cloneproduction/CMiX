@@ -1,6 +1,7 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -93,7 +94,19 @@ public class UniqueNameTests
         Assert.DoesNotContain(loadedItems, item => ReferenceEquals(item, newEntity));
     }
 
-    // The factory caches the names. A rename must clear that cache, or the next control gets a duplicate.
+    [Fact]
+    public void UniqueName_OfANameOfALoadedItemInNoList_AddsANumber()
+    {
+        var (factory, layers) = Create();
+        var model = (LayerModel)layers.SelectedItem.ToModel();
+        model.Name = new GenericValueModel<string>("Hero.001");
+
+        var loaded = (Layer)factory.Create(model);
+
+        Assert.Equal("Hero.001", loaded.Name.Value);
+        Assert.Equal("Hero.002", factory.UniqueName("Hero.001"));
+    }
+
     [Fact]
     public void Create_AGridPattern_NamesItAfterItsDisplayName()
     {
@@ -104,6 +117,37 @@ public class UniqueNameTests
         Assert.Equal("Grid", grid.Name.Value);
     }
 
+    [Fact]
+    public void NameControl_AfterARemoval_UsesTheFreeNameAgain()
+    {
+        var (_, layers) = Create();
+        var first = (Layer)layers.SelectedItem;
+        layers.AddItem(typeof(Layer));
+        Assert.Equal("Scene", first.Name.Value);
+
+        layers.RemoveItem(first);
+        layers.AddItem(typeof(Layer));
+
+        Assert.Equal("Scene", ((Layer)layers.SelectedItem).Name.Value);
+    }
+
+    [Fact]
+    public void NameControl_OfTwoEqualModifiers_GivesBothTheSameName()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var compositions = provider.GetRequiredService<PrefabManager>();
+        compositions.AddItem(typeof(Composition));
+        var modifiers = ((Composition)compositions.SelectedItem).ModifierManager;
+
+        modifiers.AddItem(typeof(AlphaModifier));
+        modifiers.AddItem(typeof(AlphaModifier));
+
+        var names = modifiers.ManagerData.Items.Select(item => ((IPrefab)item).Name.Value);
+        var expected = TypeDisplayName.DefaultNameOf(typeof(AlphaModifier));
+        Assert.Equal([expected, expected], names);
+    }
+
+    // The factory caches the names. A rename must clear that cache, or the next control gets a duplicate.
     [Fact]
     public void NameControl_StaysUnique_AfterAControlWasRenamed()
     {
