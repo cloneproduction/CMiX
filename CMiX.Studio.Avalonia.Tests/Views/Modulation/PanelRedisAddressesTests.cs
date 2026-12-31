@@ -108,8 +108,8 @@ public class PanelRedisAddressesTests : IDisposable
         var (registry, panel, _) = Show(2);
         var list = panel.GetVisualDescendants().OfType<ListBoxEditable>().Single();
 
-        Assert.Same(registry.AddressManager.MoveItemUpCommand, list.MoveUpCommand);
-        Assert.Same(registry.AddressManager.MoveItemDownCommand, list.MoveDownCommand);
+        Assert.Same(ViewListCommands.Of(registry.AddressManager, ListAction.MoveItemUp), list.MoveUpCommand);
+        Assert.Same(ViewListCommands.Of(registry.AddressManager, ListAction.MoveItemDown), list.MoveDownCommand);
     }
 
     [AvaloniaFact]

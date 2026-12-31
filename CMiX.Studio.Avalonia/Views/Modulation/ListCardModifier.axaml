@@ -42,7 +42,7 @@
                     IsListHidden="{Binding $parent[ItemsControl].DataContext.Hidden.Value}"
                     IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].(ui:ListBoxReorder.Target).DragHandleIsPressed}"
-                    CloseCommand="{Binding $parent[ItemsControl].DataContext.RemoveItemCommand}"
+                    CloseCommand="{Binding $parent[ItemsControl].DataContext, Converter={StaticResource PrefabManagerToListCommand}, ConverterParameter={x:Static StudioPrefabs:ListAction.RemoveItem}}"
                     CloseCommandParameter="{Binding}"
                     PanelBackground="{Binding $parent[Modulation:ListCardModifier].PanelBackground}">
 

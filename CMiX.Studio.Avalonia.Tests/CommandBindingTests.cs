@@ -1,9 +1,6 @@
-using System.Globalization;
 using System.Windows.Input;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data.Converters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -60,13 +57,6 @@ public class CommandBindingTests : IDisposable
 
     private static List<ICommand?> CommandsOf(Control view) =>
         view.GetVisualDescendants().OfType<ICommandSource>().Select(source => source.Command).ToList();
-
-    // The command that the views of the list get from the converter of the application.
-    private static ICommand CommandOf(PrefabManager list, ListAction action)
-    {
-        var converter = (IValueConverter)Application.Current!.FindResource("PrefabManagerToListCommand")!;
-        return Assert.IsAssignableFrom<ICommand>(converter.Convert(list, typeof(ICommand), action, CultureInfo.InvariantCulture));
-    }
 
     [AvaloniaFact]
     public void FlipModifier_ResetOfAnAxis_RestoresOnlyThisAxis()
@@ -166,7 +156,7 @@ public class CommandBindingTests : IDisposable
 
         var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "deleteItemButton");
 
-        Assert.Same(CommandOf(manager, ListAction.ClearSelection), button.Command);
+        Assert.Same(ViewListCommands.Of(manager, ListAction.ClearSelection), button.Command);
     }
 
     [AvaloniaFact]
@@ -178,9 +168,9 @@ public class CommandBindingTests : IDisposable
 
         var commands = CommandsOf(view);
 
-        Assert.Contains(CommandOf(manager, ListAction.RemoveItem), commands);
-        Assert.Contains(CommandOf(manager, ListAction.MoveItemUp), commands);
-        Assert.Contains(CommandOf(manager, ListAction.MoveItemDown), commands);
+        Assert.Contains(ViewListCommands.Of(manager, ListAction.RemoveItem), commands);
+        Assert.Contains(ViewListCommands.Of(manager, ListAction.MoveItemUp), commands);
+        Assert.Contains(ViewListCommands.Of(manager, ListAction.MoveItemDown), commands);
     }
 
     [AvaloniaFact]
@@ -192,7 +182,7 @@ public class CommandBindingTests : IDisposable
 
         var button = view.FindControl<Button>("duplicateButton")!;
 
-        Assert.Same(CommandOf(manager, ListAction.DuplicateItem), button.Command);
+        Assert.Same(ViewListCommands.Of(manager, ListAction.DuplicateItem), button.Command);
     }
 
     [AvaloniaFact]
@@ -207,7 +197,7 @@ public class CommandBindingTests : IDisposable
         var existingItems = view.FindControl<ListPickerSearch>("existingItems")!;
 
         Assert.Same(manager, existingItems.DataContext);
-        Assert.Same(CommandOf(manager, ListAction.AddExistingItem), existingItems.ItemCommand);
+        Assert.Same(ViewListCommands.Of(manager, ListAction.AddExistingItem), existingItems.ItemCommand);
     }
 
     [AvaloniaFact]
@@ -222,8 +212,53 @@ public class CommandBindingTests : IDisposable
         var entries = view.GetVisualDescendants().OfType<Card>().ToList();
 
         Assert.Equal(2, entries.Count);
-        Assert.All(entries, entry => Assert.Same(blur.ModulatorManager.RemoveItemCommand, entry.CloseCommand));
+        Assert.All(entries, entry => Assert.Same(ViewListCommands.Of(blur.ModulatorManager, ListAction.RemoveItem), entry.CloseCommand));
     }
+
+    [AvaloniaFact]
+    public void PanelMainTabs_NewEntityButton_HoldsTheAddItemCommand()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        TestServiceProviderFactory.SelectMainTab(window, "Geometry");
+
+        Assert.Same(ViewListCommands.Of(viewModel.EntityManager, ListAction.AddItem), AddButtonOf(window, typeof(CMiX.Core.Entities.Entity)).Command);
+    }
+
+    [AvaloniaFact]
+    public void PanelMainTabs_NewCameraButton_HoldsTheAddItemCommand()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        TestServiceProviderFactory.SelectMainTab(window, "Camera");
+
+        Assert.Same(ViewListCommands.Of(viewModel.CameraManager, ListAction.AddItem), AddButtonOf(window, typeof(CMiX.Core.Rendering.Cameras.Camera)).Command);
+    }
+
+    [AvaloniaFact]
+    public void PanelMainTabs_NewLightButton_HoldsTheAddItemCommand()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        TestServiceProviderFactory.SelectMainTab(window, "MeshLight");
+
+        Assert.Same(ViewListCommands.Of(viewModel.LightManager, ListAction.AddItem), AddButtonOf(window, typeof(CMiX.Core.Rendering.Lights.LightEntity)).Command);
+    }
+
+    [AvaloniaFact]
+    public void ColorPaletteModifier_NewColorButton_HoldsTheAddItemCommand()
+    {
+        var modifier = (ColorPaletteModifier)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ColorPaletteModifier));
+        var view = new CMiX.Studio.Avalonia.Views.ColorPaletteModifier { DataContext = modifier };
+        Show(view);
+
+        var button = AddButtonOf(view, typeof(CMiX.Core.Colors.Color));
+
+        Assert.Same(ViewListCommands.Of(modifier.ColorManager, ListAction.AddItem), button.Command);
+    }
+
+    private static Button AddButtonOf(Control view, Type type) =>
+        view.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.CommandParameter, type));
 
     [AvaloniaFact]
     public void Scan_TheRepositoryList_HoldsTheRemoveEverywhereCommand()
@@ -234,7 +269,7 @@ public class CommandBindingTests : IDisposable
 
         var list = view.GetVisualDescendants().OfType<ListBoxRepository>().Single();
 
-        Assert.Same(CommandOf(manager, ListAction.RemoveEverywhere), list.RemoveCommand);
+        Assert.Same(ViewListCommands.Of(manager, ListAction.RemoveEverywhere), list.RemoveCommand);
     }
 
     [AvaloniaFact]

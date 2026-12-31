@@ -1,8 +1,4 @@
-﻿using System.Globalization;
-using System.Windows.Input;
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Data.Converters;
+﻿using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -88,10 +84,7 @@ public class TabRepositoryTests : IDisposable
         var repositoryManager = Assert.Single(window.GetVisualDescendants().OfType<ListRepository>());
         var delete = repositoryManager.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "removeButton");
 
-        var converter = (IValueConverter)Application.Current!.FindResource("PrefabManagerToListCommand")!;
-        var removeEverywhere = converter.Convert(viewModel.TextureManager, typeof(ICommand), ListAction.RemoveEverywhere, CultureInfo.InvariantCulture);
-        Assert.NotNull(removeEverywhere);
-        Assert.Same(removeEverywhere, delete.Command);
+        Assert.Same(ViewListCommands.Of(viewModel.TextureManager, ListAction.RemoveEverywhere), delete.Command);
         Assert.Same(texture, delete.CommandParameter);
     }
 }

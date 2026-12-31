@@ -8,6 +8,7 @@
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
@@ -29,7 +30,7 @@
                 ToolTipText="{ui:Text Entities}">
                 <ViewsPrefabs:TabRepository.AddContent>
                     <Button
-                        Command="{Binding AddItemCommand}"
+                        Command="{StudioPrefabs:ListCommand AddItem}"
                         CommandParameter="{x:Type Entities:Entity}"
                         Content="{ui:Text 'New Entity'}" />
                 </ViewsPrefabs:TabRepository.AddContent>
@@ -64,7 +65,7 @@
                 ToolTipText="{ui:Text Cameras}">
                 <ViewsPrefabs:TabRepository.AddContent>
                     <Button
-                        Command="{Binding AddItemCommand}"
+                        Command="{StudioPrefabs:ListCommand AddItem}"
                         CommandParameter="{x:Type Cameras:Camera}"
                         Content="{ui:Text 'New Camera'}" />
                 </ViewsPrefabs:TabRepository.AddContent>
@@ -81,7 +82,7 @@
                 ToolTipText="{ui:Text Lights}">
                 <ViewsPrefabs:TabRepository.AddContent>
                     <Button
-                        Command="{Binding AddItemCommand}"
+                        Command="{StudioPrefabs:ListCommand AddItem}"
                         CommandParameter="{x:Type Lights:LightEntity}"
                         Content="{ui:Text 'New Light'}" />
                 </ViewsPrefabs:TabRepository.AddContent>
