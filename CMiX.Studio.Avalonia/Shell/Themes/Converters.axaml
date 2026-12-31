@@ -26,6 +26,7 @@
     <Areas:KeyToPanelChoiceConverter x:Key="KeyToPanelChoice" />
     <ViewsPreview:PreviewProblemToTextConverter x:Key="PreviewProblemToText" />
     <StudioPrefabs:PrefabManagerToReorderTargetConverter x:Key="PrefabManagerToReorderTarget" />
+    <StudioPrefabs:PrefabManagerToListCommandConverter x:Key="PrefabManagerToListCommand" />
     <ViewsPrefabs:NameToTipContentConverter x:Key="NameToTipContent" />
     <ViewsFilters:ColorCurvesChannelToBrushConverter x:Key="ColorCurvesChannelToBrush" />
     <ViewsFilters:ColorCurvesGhostsConverter x:Key="ColorCurvesGhosts" />
