@@ -6,9 +6,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -21,12 +23,16 @@ public class ContentControlInTurnTests
 
     private static ContentControlInTurn NewControl() => new() { Content = "text", ContentTemplate = BodyTemplate() };
 
-    private static FuncDataTemplate<string> BodyTemplate() => new((_, _) => new Border { Height = BodyHeight });
+    private static FuncDataTemplate<string> BodyTemplate() => new((_, _) => NewBody());
+
+    private static Border NewBody() => new() { Height = BodyHeight };
 
     // The jobs down to the input: the layout is done, and the frame can draw.
     private static void RunFirstFrame() => Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
 
-    private static bool ShowsContent(ContentControlInTurn control) => control.IsEffectivelyVisible && control.Presenter?.Child is { Bounds.Height: BodyHeight };
+    private static Control? BodyIn(ContentControlInTurn control) => control.GetVisualChildren().OfType<Control>().SingleOrDefault();
+
+    private static bool ShowsContent(ContentControlInTurn control) => control.IsEffectivelyVisible && BodyIn(control) is Border { Bounds.Height: BodyHeight };
 
     [AvaloniaFact]
     public void Attach_ToAWindow_ShowsNoContentBeforeTheNextJobAndTheContentAfterIt()
@@ -36,7 +42,7 @@ public class ContentControlInTurnTests
 
         window.Content = control;
         RunFirstFrame();
-        Assert.Null(control.Presenter);
+        Assert.Null(BodyIn(control));
 
         Dispatcher.UIThread.RunJobs();
         Assert.True(ShowsContent(control));
@@ -50,11 +56,11 @@ public class ContentControlInTurnTests
         var window = TestWindow.Show(new Panel());
         var shown = new List<(bool First, bool Second)>();
         // An input comes between two bodies.
-        first.PropertyChanged += (_, e) =>
+        first.ContentTemplate = new FuncDataTemplate<string>((_, _) =>
         {
-            if (e.Property == Visual.IsVisibleProperty && first.IsVisible)
-                Dispatcher.UIThread.Post(() => shown.Add((ShowsContent(first), second.IsVisible)), DispatcherPriority.Input);
-        };
+            Dispatcher.UIThread.Post(() => shown.Add((ShowsContent(first), ShowsContent(second))), DispatcherPriority.Input);
+            return NewBody();
+        });
 
         window.Content = new StackPanel { Children = { first, second } };
         Dispatcher.UIThread.RunJobs();
@@ -75,8 +81,7 @@ public class ContentControlInTurnTests
         window.Content = null;
         Dispatcher.UIThread.RunJobs();
 
-        Assert.False(control.IsVisible);
-        Assert.Null(control.Presenter);
+        Assert.Null(BodyIn(control));
 
         window.Content = control;
         Dispatcher.UIThread.RunJobs();
@@ -99,6 +104,124 @@ public class ContentControlInTurnTests
 
             Assert.True(ShowsContent(control));
         }
+        window.Close();
+    }
+
+    // The type of the item has no data template.
+    private sealed record ItemWithNoView;
+
+    [AvaloniaFact]
+    public void Attach_AnItemWithNoView_LeavesItsPlaceEmptyAndTheOtherBodiesGoOn()
+    {
+        var (first, empty, last) = (NewControl(), new ContentControlInTurn { Content = new ItemWithNoView() }, NewControl());
+        var window = TestWindow.Show(new StackPanel { Children = { first, empty, last } });
+
+        Assert.True(ShowsContent(first));
+        Assert.Null(BodyIn(empty));
+        Assert.Equal(0, empty.Bounds.Height);
+        Assert.True(ShowsContent(last));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Content_AnotherAfterTheBodyIsIn_ShowsOnlyTheNewBodyWithItsData()
+    {
+        var control = NewControl();
+        var window = TestWindow.Show(control);
+
+        foreach (var text in new[] { "second", "third" })
+        {
+            var old = BodyIn(control)!;
+            control.Content = text;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(ShowsContent(control));
+            Assert.Equal(text, BodyIn(control)!.DataContext);
+            Assert.Equal([BodyIn(control)!], control.GetLogicalChildren());
+            Assert.NotSame(old, BodyIn(control));
+            Assert.Null(old.Parent);
+            Assert.Null(old.DataContext);
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Content_NullAfterTheBodyIsIn_LeavesNoBody()
+    {
+        var control = NewControl();
+        var window = TestWindow.Show(control);
+
+        control.Content = null;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(BodyIn(control));
+        Assert.Empty(control.GetLogicalChildren());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Content_AControl_IsItsOwnBodyOneTimeAndKeepsTheDataAround()
+    {
+        var control = new ContentControlInTurn { Content = NewBody(), DataContext = "around" };
+        var window = TestWindow.Show(control);
+
+        for (var call = 0; call < 2; call++)
+        {
+            Assert.True(ShowsContent(control));
+            Assert.Same(control.Content, BodyIn(control));
+            Assert.Equal([BodyIn(control)!], control.GetLogicalChildren());
+            Assert.Equal("around", BodyIn(control)!.DataContext);
+
+            control.Content = NewBody();
+            Dispatcher.UIThread.RunJobs();
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Content_AnotherWhileOutOfTheWindow_ShowsTheNewBodyAtTheNextShow()
+    {
+        var control = NewControl();
+        var window = TestWindow.Show(control);
+
+        window.Content = null;
+        control.Content = "second";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(BodyIn(control));
+
+        window.Content = control;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(ShowsContent(control));
+        Assert.Equal("second", BodyIn(control)!.DataContext);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Padding_AroundTheBody_IsInTheHeightAndMovesTheBody()
+    {
+        var control = NewControl();
+        control.Padding = new Thickness(1, 2, 3, 4);
+        var window = TestWindow.Show(new StackPanel { Children = { control } });
+
+        Assert.Equal(BodyHeight + 6, control.Bounds.Height);
+        Assert.Equal(new Rect(1, 2, control.Bounds.Width - 4, BodyHeight), BodyIn(control)!.Bounds);
+        window.Close();
+    }
+
+    // The section gives the space below its last row, and the body of the card gives none. The corners are the corners of the card.
+    [AvaloniaFact]
+    public void Show_ASectionAtTheBottomOfTheBody_HasOneSpaceBelowItAndTheCornersOfTheCard()
+    {
+        var row = NewBody();
+        var section = new ExpanderIndented { Header = "Section", Content = new StackPanelSections { Children = { row } } };
+        var view = new UserControl { Content = new StackPanelSections { Children = { section } } };
+        var card = new Card { Title = "Card", IsExpanded = true, Content = new ContentControlInTurn { Content = "text", ContentTemplate = new FuncDataTemplate<string>((_, _) => view) } };
+        var window = TestWindow.Show(new StackPanel { Children = { card } }, 300, 600);
+
+        var bottomOfTheRow = row.TranslatePoint(new Point(0, BodyHeight), card)!.Value.Y;
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), card.Bounds.Height - bottomOfTheRow, 3);
+        Assert.Contains(":ends-round", section.Classes);
+        Assert.False(view.ClipToBounds);
         window.Close();
     }
 

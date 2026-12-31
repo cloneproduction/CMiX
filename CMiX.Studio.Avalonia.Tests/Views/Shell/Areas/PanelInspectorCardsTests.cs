@@ -91,6 +91,8 @@ public class PanelInspectorCardsTests : IDisposable
 
     private static ContentControlInTurn? BodyOf(Card card) => card.GetVisualDescendants().OfType<ContentControlInTurn>().FirstOrDefault();
 
+    private static Control? ViewIn(ContentControlInTurn body) => body.GetVisualChildren().OfType<Control>().SingleOrDefault();
+
     private static void ScrollTo(PanelInspectorScreen screen, double place)
     {
         screen.Scroller.Offset = new Vector(0, place);
@@ -141,8 +143,7 @@ public class PanelInspectorCardsTests : IDisposable
 
         screen.Select(NodeAt(screen, 0));
 
-        Assert.All(waiting, body => Assert.False(body!.IsVisible));
-        Assert.All(waiting, body => Assert.Null(body!.Presenter));
+        Assert.All(waiting, body => Assert.Null(ViewIn(body!)));
         Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
     }
 
@@ -239,7 +240,7 @@ public class PanelInspectorCardsTests : IDisposable
         ((Composition)screen.CompositionNode.Item!).LayerManager.RemoveItem(LayerAt(screen, 1));
         TestServiceProviderFactory.Pump();
 
-        Assert.DoesNotContain(Cards(screen), card => card.IsEffectivelyVisible && BodyOf(card) is { IsVisible: false });
+        Assert.DoesNotContain(Cards(screen), card => card.IsEffectivelyVisible && BodyOf(card) is { } body && ViewIn(body) is null);
         screen.Select(NodeAt(screen, 0));
         Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
     }
@@ -322,7 +323,7 @@ public class PanelInspectorCardsTests : IDisposable
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
         Assert.Empty(screen.Window.GetVisualDescendants().OfType<PanelInspector>());
-        Assert.All(bodies, body => Assert.Null(body!.Presenter));
+        Assert.All(bodies, body => Assert.Null(ViewIn(body!)));
         Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
         editor.Content = null;
         Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
