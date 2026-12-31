@@ -40,7 +40,6 @@ public class ClassSizeTests
         ("CMiX.UI/Controls/Curves/CurveEdit", 350),
         ("CMiX.Studio.Avalonia/Views/Tree/Input/TreeMenus", 325),
         ("CMiX.UI/Controls/Number/DragValue", 325),
-        ("CMiX.Studio.Avalonia/Preview/PreviewReceiver", 325),
         ("CMiX.UI/Controls/Collection/Card", 325),
     ];
 
