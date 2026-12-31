@@ -454,4 +454,124 @@ public class PanelInspectorCardsTests : IDisposable
             Assert.Equal(height, scroller.Extent.Height);
         }
     }
+
+    // The filters of the layer of a scroll test: some have a list of modulators in the body.
+    private static void AddManyFilters(Layer layer, string kind)
+    {
+        Type[] types = kind == "many types" ? [typeof(Blur), typeof(Wave), typeof(Mosaic), typeof(ColorCurves), typeof(Kaleidoscope)] : [typeof(Wave)];
+        for (var i = 0; i < 15; i++)
+            layer.TextureModifierManager.AddItem(types[i % types.Length]);
+
+        if (kind == "many types")
+            return;
+
+        for (var i = 1; i < 15; i += 3)
+            for (var j = 0; j < 2; j++)
+                ((IModulatable)FiltersOf(layer)[i]).ModulatorManager.AddItem(typeof(LFOModulator));
+    }
+
+    // A check runs after each layout, before the next body. The text is the highest one in view, before the first body when a header is in view.
+    [AvaloniaTheory]
+    [InlineData("one type", 0.3)]
+    [InlineData("one type", 0.6)]
+    [InlineData("one type", 0.8)]
+    [InlineData("one type", 1)]
+    [InlineData("many types", 0.3)]
+    [InlineData("many types", 0.6)]
+    [InlineData("many types", 0.8)]
+    [InlineData("many types", 1)]
+    public void Scroll_WhileTheBodiesOfFiltersCome_KeepsTheTextInViewInItsPlace(string kind, double part)
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        AddManyFilters(screen.Layer, kind);
+        TestServiceProviderFactory.Pump();
+        screen.Window.Height = 500;
+        InspectForOneFrame(screen, screen.LayerNode);
+        var scroller = screen.Scroller;
+        scroller.Offset = new Vector(0, scroller.Extent.Height * part);
+        RunFirstFrame();
+        if (HighestTextInView(scroller) is null)
+            Dispatcher.UIThread.RunJobs(DispatcherPriority.Background);
+        var before = BodyItems(screen).Count;
+        var text = HighestTextInView(scroller)!;
+        var top = TopInView(scroller, text);
+
+        var moves = new List<double>();
+        void Check() => moves.Add(TopInView(scroller, text) - top);
+        void OnLayoutUpdated(object? sender, EventArgs e) => Dispatcher.UIThread.Post(Check, DispatcherPriority.Input);
+        scroller.LayoutUpdated += OnLayoutUpdated;
+        Dispatcher.UIThread.RunJobs(DispatcherPriority.ContextIdle);
+        scroller.LayoutUpdated -= OnLayoutUpdated;
+        Check();
+
+        var came = BodyItems(screen).Count - before;
+        Assert.True(came > 5, $"Only {came} bodies came.");
+        Assert.True(moves.Count >= came, $"{moves.Count} checks for {came} bodies.");
+        Assert.True(moves.All(move => move == 0), $"The largest move is {moves.MaxBy(Math.Abs)}, the last one {moves[^1]}.");
+
+        // The heights are free now. Only the end of the real content can move the view.
+        TestServiceProviderFactory.Pump();
+        var move = TopInView(scroller, text) - top;
+        var isAtTheEnd = scroller.Offset.Y == scroller.Extent.Height - scroller.Viewport.Height;
+        Assert.True(move == 0 || isAtTheEnd, $"The release moves the view by {move}.");
+        Assert.False(((Control)scroller.Content!).IsSet(Layoutable.MinHeightProperty));
+        Assert.False(screen.Editor.IsSet(Layoutable.MinHeightProperty));
+    }
+
+    // The inspector knows the height of a Wave with modulators. The Waves of this layer have none, so their bodies are lower than their places.
+    // The last header is at the top of the view, and every body is in, but no job of the release ran.
+    private (PanelInspectorScreen Screen, Control Header) ShowTheEndOfALayerWithLowBodies()
+    {
+        var screen = ShowLayers();
+        var layer = LayerAt(screen, 2);
+        for (var i = 0; i < 3; i++)
+            layer.TextureModifierManager.AddItem(typeof(Wave));
+        // Higher than the last card and the sections below the filters.
+        screen.Window.Height = 1200;
+        screen.Select(screen.CompositionNode);
+        InspectForOneFrame(screen, NodeAt(screen, 2));
+        var header = Cards(screen)[^1].HeaderToggle!;
+        screen.Scroller.Offset += new Vector(0, TopInView(screen.Scroller, header));
+        RunFirstFrame();
+        Assert.Equal(0, TopInView(screen.Scroller, header));
+        Assert.Empty(BodyItems(screen));
+
+        Dispatcher.UIThread.RunJobs(DispatcherPriority.ContextIdle);
+        Assert.Equal(3, BodyItems(screen).Count);
+        Assert.Equal(0, TopInView(screen.Scroller, header));
+        Assert.True(((Control)screen.Scroller.Content!).IsSet(Layoutable.MinHeightProperty));
+        return (screen, header);
+    }
+
+    [AvaloniaFact]
+    public void Scroll_AtTheEndOfALayerWithLowBodies_GoesToTheEndWhenEveryBodyIsIn()
+    {
+        var (screen, header) = ShowTheEndOfALayerWithLowBodies();
+
+        TestServiceProviderFactory.Pump();
+
+        Assert.False(((Control)screen.Scroller.Content!).IsSet(Layoutable.MinHeightProperty));
+        Assert.Equal(screen.Scroller.Extent.Height - screen.Scroller.Viewport.Height, screen.Scroller.Offset.Y);
+        Assert.True(TopInView(screen.Scroller, header) > 0);
+    }
+
+    [AvaloniaFact]
+    public void Hide_TheInspectorThatHoldsTheEndOfTheContent_ReleasesTheHeight()
+    {
+        var (screen, _) = ShowTheEndOfALayerWithLowBodies();
+        var content = (Control)screen.Scroller.Content!;
+
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
+
+        Assert.False(content.IsSet(Layoutable.MinHeightProperty));
+    }
+
+    private static TextBlock? HighestTextInView(ScrollViewer scroller) =>
+        scroller.GetVisualDescendants().OfType<TextBlock>()
+            .Where(text => text is { IsEffectivelyVisible: true, Bounds.Height: > 0 } && TopInView(scroller, text) is var top && top >= 0 && top < scroller.Viewport.Height)
+            .MinBy(text => TopInView(scroller, text));
+
+    // From the content and the offset, so a check does no layout and reads a new offset.
+    private static double TopInView(ScrollViewer scroller, Visual part) =>
+        Math.Round(part.TranslatePoint(default, (Visual)scroller.Content!)!.Value.Y - scroller.Offset.Y, 6);
 }

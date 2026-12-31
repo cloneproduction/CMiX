@@ -15,6 +15,7 @@ namespace CMiX.UI.Controls.Collection;
 
 // Shows its content in a job of its own, so a list of cards shows its headers first: near the view after the first layout, else in an idle moment.
 // Until then it has the height that BodyHeights gives. BodyHeights keeps the height of a body only when every body inside it is in.
+// What the user sees keeps its place while a body comes in its turn (BodyScrollPlace).
 // In a card that the user opens, adds or moves, the content shows at once: only the bodies of a new list wait.
 // The control has no template: it makes the body of its content itself and keeps it. Content with no view has no body.
 public class ContentControlInTurn : ContentControl
@@ -208,13 +209,27 @@ public class ContentControlInTurn : ContentControl
     private void ShowWhenNear(object? turnOfJob)
     {
         if (turnOfJob == turn && IsNearTheView)
-            ShowBody();
+            ShowBodyInTurn();
     }
 
     private void ShowWhenIdle(object? turnOfJob)
     {
         if (turnOfJob == turn)
-            ShowBody();
+            ShowBodyInTurn();
+    }
+
+    // The first layout applies a change that waits, so the scroll follows only the change of this body.
+    private void ShowBodyInTurn()
+    {
+        var turnOfJob = turn;
+        UpdateLayout();
+        if (turnOfJob != turn)
+            return;
+
+        var place = BodyScrollPlace.Around(this);
+        ShowBody();
+        UpdateLayout();
+        place?.Restore();
     }
 
     private void ShowBody()

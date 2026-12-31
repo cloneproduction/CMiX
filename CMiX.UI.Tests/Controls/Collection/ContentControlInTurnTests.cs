@@ -700,7 +700,7 @@ public class ContentControlInTurnTests
     [AvaloniaFact]
     public void Place_ThatGrowsIntoTheView_GetsItsBodyBeforeTheIdleBodies()
     {
-        var (above, inView, below) = (ControlOf(new Item(1000)), ControlOf(new Item(1000)), ControlOf(new Item(1000)));
+        var (above, inView, below) = (ControlOf(new Item(1000)), ControlOf(new Item(PlaceOfAnUnknownBody)), ControlOf(new Item(1000)));
         var stack = new StackPanel { Children = { new Border { Height = 5000 } } };
         var scroller = new ScrollViewer { Content = stack };
         var window = TestWindow.Show(scroller);
@@ -710,9 +710,13 @@ public class ContentControlInTurnTests
         stack.Children.InsertRange(0, [above, new Border { Height = 150 }, inView]);
         stack.Children.Add(below);
         RunBodiesInView();
+        Assert.Null(BodyIn(above));
+
+        // The body in view grows, as when the user opens a section, and the places of its type grow with it.
+        BodyIn(inView)!.Height = 1000;
+        RunBodiesInView();
 
         Assert.Equal(400, scroller.Offset.Y);
-        Assert.NotNull(BodyIn(inView));
         Assert.NotNull(BodyIn(above));
         Assert.Null(BodyIn(below));
         window.Close();
@@ -918,6 +922,232 @@ public class ContentControlInTurnTests
 
         Assert.False(items.IsSet(Layoutable.MinHeightProperty));
         Assert.Equal(2, ShownBodies(list).Count);
+        window.Close();
+    }
+
+    // Runs the jobs, and gives the largest move on the screen that a part made after one of them. A check runs after each layout, before the next body.
+    private static double LargestMoveWhileBodiesCome(ScrollViewer scroller, Visual part)
+    {
+        var top = TopInView(scroller, part);
+        var largest = 0d;
+        void Check() => largest = Math.Max(largest, Math.Abs(TopInView(scroller, part) - top));
+        void OnLayoutUpdated(object? sender, EventArgs e) => Dispatcher.UIThread.Post(Check, DispatcherPriority.Input);
+
+        scroller.LayoutUpdated += OnLayoutUpdated;
+        Dispatcher.UIThread.RunJobs();
+        scroller.LayoutUpdated -= OnLayoutUpdated;
+        Check();
+        return largest;
+    }
+
+    // From the content and the offset, so a check does no layout and reads a new offset.
+    private static double TopInView(ScrollViewer scroller, Visual part) =>
+        part.TranslatePoint(default, (Visual)scroller.Content!)!.Value.Y - scroller.Offset.Y;
+
+    // Places with a line of 20 above each one. The scroll is at the line of the index, 10 below the top of the view, and no body is in.
+    private static (Window Window, ScrollViewer Scroller, List<Border> Lines) ShowPlaces(int lineInView, params object[] items)
+    {
+        var lines = items.Select(_ => new Border { Height = 20 }).ToList();
+        var stack = new StackPanel();
+        for (var i = 0; i < items.Length; i++)
+            stack.Children.AddRange([lines[i], ControlOf(items[i])]);
+        var scroller = new ScrollViewer { Content = stack };
+        var window = TestWindow.Show(new Panel());
+        window.Content = scroller;
+        RunFirstFrame();
+        scroller.Offset = new Vector(0, lines[lineInView].Bounds.Y - 10);
+        RunFirstFrame();
+        return (window, scroller, lines);
+    }
+
+    private static object[] ItemsOfOneType() => [.. Enumerable.Range(0, 12).Select(number => new Item(40 + number % 4 * 130))];
+
+    private static object[] ItemsOfManyTypes() =>
+        [.. Enumerable.Range(0, 12).Select(number => (object)((number % 3) switch { 0 => new Item(40), 1 => new OtherItem(450), _ => new ThirdItem(170) }))];
+
+    private static object[] HighItems() => [.. Enumerable.Range(0, 12).Select(number => new Item(2000 + number * 100))];
+
+    // One high body sets the places, and the bodies after it are far lower.
+    private static object[] LowItems() => [.. Enumerable.Range(0, 12).Select(number => new Item(number % 4 == 0 ? 1500 : 20))];
+
+    private static object[] ItemsOf(string kind) => kind switch
+    {
+        "one type" => ItemsOfOneType(),
+        "many types" => ItemsOfManyTypes(),
+        "low" => LowItems(),
+        _ => HighItems()
+    };
+
+    [AvaloniaTheory]
+    [InlineData("one type", 4)]
+    [InlineData("one type", 9)]
+    [InlineData("many types", 4)]
+    [InlineData("many types", 9)]
+    [InlineData("high", 4)]
+    [InlineData("high", 9)]
+    [InlineData("low", 4)]
+    [InlineData("low", 7)]
+    public void Scroll_WhileBodiesCome_KeepsTheLineInViewInItsPlace(string kind, int lineInView)
+    {
+        var (window, scroller, lines) = ShowPlaces(lineInView, ItemsOf(kind));
+
+        Assert.Equal(0, LargestMoveWhileBodiesCome(scroller, lines[lineInView]));
+        Assert.All(((StackPanel)scroller.Content!).Children.OfType<ContentControlInTurn>(), control => Assert.NotNull(BodyIn(control)));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_OfTheUserBetweenTwoBodies_Stays()
+    {
+        const double step = 60;
+        var (window, scroller, lines) = ShowPlaces(9, ItemsOfOneType());
+        RunBodiesInView();
+        var top = TopInView(scroller, lines[9]);
+
+        // The jobs of the first idle body post the scroll, so it comes before the second one.
+        var scrolls = 0;
+        void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            if (scrolls++ == 0)
+                Dispatcher.UIThread.Post(() => scroller.Offset += new Vector(0, -step), DispatcherPriority.Input);
+        }
+        scroller.LayoutUpdated += OnLayoutUpdated;
+        Dispatcher.UIThread.RunJobs();
+        scroller.LayoutUpdated -= OnLayoutUpdated;
+
+        Assert.True(scrolls > 1);
+        Assert.Equal(top + step, TopInView(scroller, lines[9]));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_AtTheTopWhileBodiesCome_StaysAtTheTop()
+    {
+        var (window, scroller, lines) = ShowPlaces(0, ItemsOfManyTypes());
+        Assert.Equal(0, scroller.Offset.Y);
+
+        Assert.Equal(0, LargestMoveWhileBodiesCome(scroller, lines[0]));
+        Assert.Equal(0, scroller.Offset.Y);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_WhileOnlyBodiesBelowTheViewCome_KeepsTheOffset()
+    {
+        var stack = new StackPanel { Children = { new Border { Height = 1000 }, new Border { Height = 1000 } } };
+        stack.Children.AddRange(ItemsOfManyTypes().Select(ControlOf));
+        var scroller = new ScrollViewer { Content = stack };
+        var window = TestWindow.Show(new Panel());
+        window.Content = scroller;
+        RunFirstFrame();
+        scroller.Offset = new Vector(0, 700);
+
+        Assert.Equal(0, LargestMoveWhileBodiesCome(scroller, stack.Children[1]));
+        Assert.Equal(700, scroller.Offset.Y);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_InAnAreaThatIsNotShownWhileBodiesCome_GivesNoError()
+    {
+        var (window, scroller, _) = ShowPlaces(4, ItemsOfOneType());
+        var offset = scroller.Offset.Y;
+
+        scroller.IsVisible = false;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(offset, scroller.Offset.Y);
+        window.Close();
+    }
+
+    // The user opens the card, so its body pushes the cards below it down.
+    [AvaloniaFact]
+    public void Open_ACardAboveTheView_KeepsTheOffset()
+    {
+        var bodies = new MadeBodies(["one", "closed", .. Names(20)]);
+        bodies.Scroller.Offset = new Vector(0, 400);
+        Dispatcher.UIThread.RunJobs();
+        var card = CardIn(bodies.List, "name 8");
+        var top = TopInView(bodies.Scroller, card);
+        var height = CardIn(bodies.List, "closed").Bounds.Height;
+
+        // The card opens with no animation, so its height is right after the layout.
+        foreach (var collapse in CardIn(bodies.List, "closed").GetVisualDescendants().OfType<PanelCollapse>())
+            collapse.Transitions = null;
+        CardIn(bodies.List, "closed").IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(400, bodies.Scroller.Offset.Y);
+        var grown = CardIn(bodies.List, "closed").Bounds.Height - height;
+        Assert.True(grown >= BodyHeight, $"The card is {grown} higher.");
+        Assert.Equal(top + grown, TopInView(bodies.Scroller, card));
+        bodies.Window.Close();
+    }
+
+    // The places are 300 high and the bodies 40, and the view starts at the line of the last body. No idle job of the release ran.
+    private static (Window Window, ScrollViewer Scroller, List<Border> Lines) ShowTheEndWithEveryBodyIn()
+    {
+        var (window, scroller, lines) = ShowPlaces(10, [.. Enumerable.Range(0, 12).Select(_ => new Item(40))]);
+        var top = TopInView(scroller, lines[10]);
+        Dispatcher.UIThread.RunJobs(DispatcherPriority.ContextIdle);
+        Assert.All(((StackPanel)scroller.Content!).Children.OfType<ContentControlInTurn>(), control => Assert.NotNull(BodyIn(control)));
+        Assert.Equal(top, TopInView(scroller, lines[10]));
+        return (window, scroller, lines);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0)]
+    [InlineData(50)]
+    public void Scroll_AtTheEndOfAContentThatGetsShort_StaysUntilEveryBodyIsInThenGoesToTheEnd(double minHeight)
+    {
+        var (window, scroller, _) = ShowTheEndWithEveryBodyIn();
+        var content = (StackPanel)scroller.Content!;
+        Assert.Equal(scroller.Offset.Y + scroller.Viewport.Height, scroller.Extent.Height);
+
+        // A height that another part sets while this one is held is there after the release.
+        content.SetValue(Layoutable.MinHeightProperty, minHeight);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(minHeight, content.MinHeight);
+        Assert.Equal(12 * (20 + 40), scroller.Extent.Height);
+        Assert.Equal(scroller.Extent.Height - scroller.Viewport.Height, scroller.Offset.Y);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Detach_AContentThatHoldsItsHeight_ReleasesIt()
+    {
+        var (window, scroller, _) = ShowTheEndWithEveryBodyIn();
+        var content = (StackPanel)scroller.Content!;
+        Assert.True(content.IsSet(Layoutable.MinHeightProperty));
+
+        window.Content = null;
+        Assert.False(content.IsSet(Layoutable.MinHeightProperty));
+        window.Content = scroller;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(content.IsSet(Layoutable.MinHeightProperty));
+        Assert.Equal(12 * (20 + 40), scroller.Extent.Height);
+        window.Close();
+    }
+
+    // The content has a larger height of its own, so the scroll has its room already.
+    [AvaloniaFact]
+    public void Scroll_InAContentWithALargerMinHeight_KeepsThatHeight()
+    {
+        const double height = 6000;
+        var (window, scroller, lines) = ShowPlaces(10, [.. Enumerable.Range(0, 12).Select(_ => new Item(40))]);
+        var content = (StackPanel)scroller.Content!;
+        content.MinHeight = height;
+        var lowest = height;
+        void OnLayoutUpdated(object? sender, EventArgs e) => lowest = Math.Min(lowest, content.MinHeight);
+
+        scroller.LayoutUpdated += OnLayoutUpdated;
+        Assert.Equal(0, LargestMoveWhileBodiesCome(scroller, lines[10]));
+        scroller.LayoutUpdated -= OnLayoutUpdated;
+
+        Assert.Equal(height, lowest);
+        Assert.Equal(height, content.MinHeight);
         window.Close();
     }
 }

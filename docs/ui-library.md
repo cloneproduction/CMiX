@@ -188,6 +188,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
 - `ContentControlInTurn` holds the body of a card in `ListCardModifier`. A new list shows its headers in the first frame, then the bodies
   near the view, then the others in idle moments, from the top. Each body has a job of its own. Until its body is in, the control has the last height of a body
   of that type (`BodyHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300. The keys and the mouse work between two bodies.
+  While the bodies come, the highest part in view stays in its place: the scroll follows it (`BodyScrollPlace`). At the end of the content, the content keeps the height that the scroll needs until every body is in.
   A closed card builds no body. A card that the user opens, adds or moves shows its body at once.
   Until the bodies are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
   scroll place stays. A test that reads a body runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`).
