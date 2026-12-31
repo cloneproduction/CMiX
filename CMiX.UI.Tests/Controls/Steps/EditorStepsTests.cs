@@ -118,7 +118,7 @@ public class EditorStepsTests
     {
         var shown = Show(Ramp(16));
 
-        Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(shown.Editor.BarBrush(3)));
+        Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 3)));
         Assert.Null(shown.Editor.ColumnBrush(3));
     }
 
@@ -131,9 +131,9 @@ public class EditorStepsTests
 
         Assert.Equal(3, shown.Editor.HoveredIndex);
         Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(shown.Editor.ColumnBrush(3)));
-        Assert.Equal(Tokens.Color("SliderFillHoverBrush"), ColorOf(shown.Editor.BarBrush(3)));
+        Assert.Equal(Tokens.Color("SliderFillHoverBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 3)));
         Assert.Null(shown.Editor.ColumnBrush(4));
-        Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(shown.Editor.BarBrush(4)));
+        Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 4)));
     }
 
     [AvaloniaFact]
@@ -157,7 +157,7 @@ public class EditorStepsTests
         shown.Editor.PressedIndex = 5;
 
         Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), ColorOf(shown.Editor.ColumnBrush(5)));
-        Assert.Equal(Tokens.Color("SliderFillPressedBrush"), ColorOf(shown.Editor.BarBrush(5)));
+        Assert.Equal(Tokens.Color("SliderFillPressedBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 5)));
     }
 
     [AvaloniaFact]
@@ -167,9 +167,9 @@ public class EditorStepsTests
 
         shown.Editor.Playhead = 2.5 / 16;
 
-        Assert.Equal(Tokens.Color("TextMutedBrush"), ColorOf(shown.Editor.BarBrush(2)));
+        Assert.Equal(Tokens.Color("TextMutedBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 2)));
         Assert.Null(shown.Editor.ColumnBrush(2));
-        Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(shown.Editor.BarBrush(3)));
+        Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 3)));
     }
 
     [AvaloniaFact]
@@ -177,7 +177,7 @@ public class EditorStepsTests
     {
         var shown = Show(Ramp(16));
 
-        Assert.All(Enumerable.Range(0, 16), index => Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(shown.Editor.BarBrush(index))));
+        Assert.All(Enumerable.Range(0, 16), index => Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, index))));
     }
 
     // The drawings of one Render of the editor.

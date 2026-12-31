@@ -33,15 +33,13 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     // A drag over the height of the graph changes the bend by this amount.
     private const float BendPerHeight = 2f;
 
-    private const string PointSizeKey = "IndicatorSize";
+    internal const string PointSizeKey = "IndicatorSize";
     private const string ReachSizeKey = "ControlHeightXS";
     private const string LineThicknessKey = "OutlineStrokeThickness";
     private const string GridBrushKey = "SeparatorBrush";
     private const string DiagonalBrushKey = "OutlineWidgetBrush";
     private const string GhostBrushKey = "OutlineHoverBrush";
     private const string GhostOpacityKey = "OpacityDimmed";
-    private const string PlayheadBrushKey = "OutlineActiveBrush";
-    private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
 
     private StreamGeometry? _curveGeometry;
     private Size _curveGeometrySize;
@@ -399,7 +397,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         context.DrawGeometry(null, new Pen(CurveBrush, thickness), CurveGeometry(curve.Points, box));
         if (!IsReadOnly)
             DrawPoints(context, curve, box, thickness);
-        DrawPlayhead(context, box, thickness);
+        CurvePlayhead.Draw(this, context, box, thickness);
     }
 
     internal void DrawBandGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
@@ -440,18 +438,6 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
             return ThemeResource.Find<IBrush>(this, GhostBrushKey);
 
         return new ImmutableSolidColorBrush(brush.Color, brush.Opacity * ThemeResource.Get(this, GhostOpacityKey, 1d));
-    }
-
-    private void DrawPlayhead(DrawingContext context, Rect box, double thickness)
-    {
-        var place = PlayheadPlace();
-        if (place is null)
-            return;
-
-        var at = place.Value;
-        var half = ThemeResource.Get(this, PointSizeKey, 0d) / 2;
-        context.DrawLine(new Pen(ThemeResource.Find<IBrush>(this, PlayheadBrushKey), thickness), new Point(at.X, box.Top), new Point(at.X, box.Bottom));
-        context.DrawEllipse(ThemeResource.Find<IBrush>(this, PlayheadDotBrushKey), null, at, half, half);
     }
 
     // The place of the dot of the playhead on the curve, or null when the graph shows no playhead.

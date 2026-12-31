@@ -40,10 +40,6 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
     private static readonly IReadOnlyList<KeyHint> PaintHints = [ValueKeyHints.Cancel];
 
     private const string LineThicknessKey = "OutlineStrokeThickness";
-    private const string FillBrushKey = "SliderFillBrush";
-    private const string FillHoverBrushKey = "SliderFillHoverBrush";
-    private const string FillPressedBrushKey = "SliderFillPressedBrush";
-    private const string FillLitBrushKey = "TextMutedBrush";
     private const string ColumnHoverBrushKey = "SurfaceInputHoverBrush";
     private const string ColumnPressedBrushKey = "SurfaceInputPressedBrush";
     private const string MiddleLineBrushKey = "OutlineInputBrush";
@@ -354,7 +350,7 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
 
     private Rect GraphBox() => GraphFrame.BoxOf(this);
 
-    private int Count => Steps?.Count ?? 0;
+    internal int Count => Steps?.Count ?? 0;
 
     // The index of the column at a place along X, or -1 outside the graph.
     internal int ColumnAt(double x)
@@ -410,18 +406,6 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
         return null;
     }
 
-    // The brush of the fill of the bar at the index. The bar of the current step is lighter.
-    internal IBrush? BarBrush(int index)
-    {
-        if (index == LitIndex())
-            return ThemeResource.Find<IBrush>(this, FillLitBrushKey);
-        if (index == PressedIndex)
-            return ThemeResource.Find<IBrush>(this, FillPressedBrushKey);
-        if (index == HoveredIndex)
-            return ThemeResource.Find<IBrush>(this, FillHoverBrushKey);
-        return ThemeResource.Find<IBrush>(this, FillBrushKey);
-    }
-
     // The pen of the outline of the column at the index. Only the active bar has an outline.
     internal IPen? ColumnOutlinePen(int index)
     {
@@ -430,7 +414,7 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
         return new Pen(ThemeResource.Find<IBrush>(this, ActiveOutlineBrushKey), ThemeResource.Get(this, LineThicknessKey, 0d));
     }
 
-    private int LitIndex()
+    internal int LitIndex()
     {
         var steps = Steps;
         if (steps is null)
@@ -456,7 +440,7 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
             var middle = new Pen(ThemeResource.Find<IBrush>(this, MiddleLineBrushKey), thickness);
             context.DrawLine(middle, new Point(box.Left, box.Center.Y), new Point(box.Right, box.Center.Y));
         }
-        DrawBars(context, box, thickness);
+        StepsBars.Draw(this, context, box, thickness);
         DrawActiveOutline(context, box, thickness);
     }
 
@@ -469,17 +453,6 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
                 continue;
             var column = ColumnBox(index);
             context.DrawRectangle(brush, null, new RoundedRect(column, GraphFrame.CornersAt(CornerRadius, index, Count, column, box, 0)));
-        }
-    }
-
-    private void DrawBars(DrawingContext context, Rect box, double thickness)
-    {
-        for (var index = 0; index < Count; index++)
-        {
-            var bar = BarBox(index);
-            if (bar.Width <= 0 || bar.Height <= 0)
-                continue;
-            context.DrawRectangle(BarBrush(index), null, new RoundedRect(bar, GraphFrame.CornersAt(CornerRadius, index, Count, bar, box, thickness)));
         }
     }
 
