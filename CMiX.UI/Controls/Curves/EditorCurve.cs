@@ -64,7 +64,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     {
         AffectsMeasure<EditorCurve>(AxisProperty, IsReadOnlyProperty);
         AffectsRender<EditorCurve>(AxisProperty, CurveBrushProperty, BackgroundProperty, CornerRadiusProperty,
-            GridProperty, PlayheadProperty, GhostsProperty, GhostBrushesProperty, IsReadOnlyProperty);
+            GridProperty, PlayheadProperty, IsPlayheadDimmedProperty, GhostsProperty, GhostBrushesProperty, IsReadOnlyProperty);
     }
 
     // The default curve is made per control, so two editors never share one.
@@ -149,6 +149,15 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     {
         get => GetValue(PlayheadProperty);
         set => SetValue(PlayheadProperty, value);
+    }
+
+    // A dimmed playhead is faint and moves on.
+    public static readonly StyledProperty<bool> IsPlayheadDimmedProperty =
+        AvaloniaProperty.Register<EditorCurve, bool>(nameof(IsPlayheadDimmed));
+    public bool IsPlayheadDimmed
+    {
+        get => GetValue(IsPlayheadDimmedProperty);
+        set => SetValue(IsPlayheadDimmedProperty, value);
     }
 
     // A read-only graph draws the curve, the grid and the playhead, and takes no press, no key, no menu and no focus.

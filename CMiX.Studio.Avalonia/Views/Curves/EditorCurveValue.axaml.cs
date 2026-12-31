@@ -99,6 +99,14 @@ public partial class EditorCurveValue : UserControl
         set => SetValue(PlayheadProperty, value);
     }
 
+    public static readonly StyledProperty<bool> IsPlayheadDimmedProperty =
+        EditorCurve.IsPlayheadDimmedProperty.AddOwner<EditorCurveValue>();
+    public bool IsPlayheadDimmed
+    {
+        get => GetValue(IsPlayheadDimmedProperty);
+        set => SetValue(IsPlayheadDimmedProperty, value);
+    }
+
     public static readonly StyledProperty<IBrush?> CurveBrushProperty =
         EditorCurve.CurveBrushProperty.AddOwner<EditorCurveValue>();
     public IBrush? CurveBrush

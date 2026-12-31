@@ -14,6 +14,7 @@
             x:Name="editor"
             ui:ControlTitle.Text="{ui:Text Steps}"
             IsBipolar="{Binding Bipolar.Value, ElementName=editorStepsValue}"
+            IsPlayheadDimmed="{Binding IsPlayheadDimmed, ElementName=editorStepsValue}"
             Playhead="{Binding Playhead, ElementName=editorStepsValue}"
             ResetCommand="{Binding ResetCommand}"
             Steps="{Binding Editor, Mode=OneWay}" />

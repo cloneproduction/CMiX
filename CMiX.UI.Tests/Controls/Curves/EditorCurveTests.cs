@@ -752,4 +752,32 @@ public class EditorCurveTests
         Assert.Same(gray, shown.Editor.GhostBrushAt(1));
         Assert.Same(gray, shown.Editor.GhostBrushAt(2));
     }
+
+    // The opacity of the group that holds the line of the playhead, in one Render of the editor.
+    private static double PlayheadOpacityOf(EditorCurve editor)
+    {
+        var group = new DrawingGroup();
+        using (var context = group.Open())
+            editor.Render(context);
+        var playhead = group.Children.OfType<DrawingGroup>().Single(child =>
+            child.Children.OfType<GeometryDrawing>().Any(drawing => (drawing.Pen?.Brush as ISolidColorBrush)?.Color == Tokens.Color("OutlineActiveBrush")));
+        return playhead.Opacity;
+    }
+
+    [AvaloniaFact]
+    public void IsPlayheadDimmed_OnAndOffTwice_DimsThePlayheadAndBringsItBack()
+    {
+        var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
+        shown.Editor.Playhead = 0.25;
+        Assert.Equal(1, PlayheadOpacityOf(shown.Editor));
+
+        for (var round = 0; round < 2; round++)
+        {
+            shown.Editor.IsPlayheadDimmed = true;
+            Assert.Equal(Tokens.Get<double>("OpacityDimmed"), PlayheadOpacityOf(shown.Editor));
+
+            shown.Editor.IsPlayheadDimmed = false;
+            Assert.Equal(1, PlayheadOpacityOf(shown.Editor));
+        }
+    }
 }

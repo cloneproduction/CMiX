@@ -12,6 +12,7 @@ internal static class CurvePlayhead
 {
     private const string PlayheadBrushKey = "OutlineActiveBrush";
     private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
+    private const string DimmedOpacityKey = "OpacityDimmed";
 
     public static void Draw(EditorCurve editor, DrawingContext context, Rect box, double thickness)
     {
@@ -21,7 +22,17 @@ internal static class CurvePlayhead
 
         var at = place.Value;
         var half = ThemeResource.Get(editor, EditorCurve.PointSizeKey, 0d) / 2;
-        context.DrawLine(new Pen(ThemeResource.Find<IBrush>(editor, PlayheadBrushKey), thickness), new Point(at.X, box.Top), new Point(at.X, box.Bottom));
-        context.DrawEllipse(ThemeResource.Find<IBrush>(editor, PlayheadDotBrushKey), null, at, half, half);
+        using (context.PushOpacity(Opacity(editor)))
+        {
+            context.DrawLine(new Pen(ThemeResource.Find<IBrush>(editor, PlayheadBrushKey), thickness), new Point(at.X, box.Top), new Point(at.X, box.Bottom));
+            context.DrawEllipse(ThemeResource.Find<IBrush>(editor, PlayheadDotBrushKey), null, at, half, half);
+        }
+    }
+
+    private static double Opacity(EditorCurve editor)
+    {
+        if (!editor.IsPlayheadDimmed)
+            return 1;
+        return ThemeResource.Get(editor, DimmedOpacityKey, 1d);
     }
 }

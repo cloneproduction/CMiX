@@ -189,6 +189,41 @@ public class EditorStepsTests
         return group.Children.OfType<GeometryDrawing>().ToArray();
     }
 
+    // The opacity of the light bar when it is above the bar at rest. Null when no light bar is dimmed.
+    private static double? DimmedLightOf(EditorSteps editor)
+    {
+        var group = new DrawingGroup();
+        using (var context = group.Open())
+            editor.Render(context);
+        return group.Children.OfType<DrawingGroup>().SingleOrDefault(child => FilledWith(child, "TextMutedBrush") == 1)?.Opacity;
+    }
+
+    private static int FilledWith(DrawingGroup group, string brushKey) =>
+        group.Children.OfType<GeometryDrawing>().Count(drawing => ColorOf(drawing.Brush) == Tokens.Color(brushKey));
+
+    private static int BarsFilledWith(EditorSteps editor, string brushKey) =>
+        DrawingsOf(editor).Count(drawing => ColorOf(drawing.Brush) == Tokens.Color(brushKey));
+
+    [AvaloniaFact]
+    public void IsPlayheadDimmed_OnAndOffTwice_DimsTheLightBarAboveTheBarAtRest()
+    {
+        var shown = Show(Ramp(16));
+        shown.Editor.Playhead = 2.5 / 16;
+
+        for (var round = 0; round < 2; round++)
+        {
+            shown.Editor.IsPlayheadDimmed = true;
+            Assert.Equal(Tokens.Get<double>("OpacityDimmed"), DimmedLightOf(shown.Editor));
+            Assert.Equal(16, BarsFilledWith(shown.Editor, "SliderFillBrush"));
+            Assert.Equal(0, BarsFilledWith(shown.Editor, "TextMutedBrush"));
+
+            shown.Editor.IsPlayheadDimmed = false;
+            Assert.Null(DimmedLightOf(shown.Editor));
+            Assert.Equal(15, BarsFilledWith(shown.Editor, "SliderFillBrush"));
+            Assert.Equal(1, BarsFilledWith(shown.Editor, "TextMutedBrush"));
+        }
+    }
+
     private static GeometryDrawing[] StrokedWith(GeometryDrawing[] drawings, string brushKey) =>
         drawings.Where(drawing => ColorOf(drawing.Pen?.Brush) == Tokens.Color(brushKey)).ToArray();
 

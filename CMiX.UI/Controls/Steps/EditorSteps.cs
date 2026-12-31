@@ -58,7 +58,7 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
 
     static EditorSteps()
     {
-        AffectsRender<EditorSteps>(StepsProperty, PlayheadProperty, IsBipolarProperty, BackgroundProperty, CornerRadiusProperty);
+        AffectsRender<EditorSteps>(StepsProperty, PlayheadProperty, IsPlayheadDimmedProperty, IsBipolarProperty, BackgroundProperty, CornerRadiusProperty);
     }
 
     // The default steps are made per control, so two editors never share them.
@@ -84,6 +84,15 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPosi
     {
         get => GetValue(PlayheadProperty);
         set => SetValue(PlayheadProperty, value);
+    }
+
+    // A dimmed playhead lights the bar of its step faintly.
+    public static readonly StyledProperty<bool> IsPlayheadDimmedProperty =
+        AvaloniaProperty.Register<EditorSteps, bool>(nameof(IsPlayheadDimmed));
+    public bool IsPlayheadDimmed
+    {
+        get => GetValue(IsPlayheadDimmedProperty);
+        set => SetValue(IsPlayheadDimmedProperty, value);
     }
 
     // A bipolar graph shows the middle line, and each bar grows from it.

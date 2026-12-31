@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
@@ -277,5 +278,55 @@ public class EditorStepsValueTests : IDisposable
         Assert.Equal(otherBefore, modulator.Steps.Value.Values[3]);
         Assert.Equal(0.25f, shown.Editor.Steps!.Values[2], Near);
         Assert.Equal(stepsBefore + 1, undoManager.StepCount);
+    }
+
+    [AvaloniaFact]
+    public void IsPlayheadDimmed_OnAndOffTwice_ReachesTheGraph()
+    {
+        var shown = Show(NewModulator());
+
+        for (var round = 0; round < 2; round++)
+        {
+            shown.View.IsPlayheadDimmed = true;
+            Assert.True(shown.Editor.IsPlayheadDimmed);
+
+            shown.View.IsPlayheadDimmed = false;
+            Assert.False(shown.Editor.IsPlayheadDimmed);
+        }
+    }
+
+    private static Color ColorOf(Shown shown, string brushKey) =>
+        ((ISolidColorBrush)shown.Editor.FindResource(shown.Editor.ActualThemeVariant, brushKey)!).Color;
+
+    // The color of the pixel in the middle of the bar at the index. The frame is BGRA.
+    private static Color BarPixel(Shown shown, int index)
+    {
+        var at = shown.Editor.TranslatePoint(shown.Editor.BarBox(index).Center, shown.Window)!.Value;
+        var frame = InkFrame.Capture(shown.Window);
+        int Channel(int channel) => frame.Channel((int)at.X, (int)at.Y, channel);
+        return Color.FromRgb((byte)Channel(2), (byte)Channel(1), (byte)Channel(0));
+    }
+
+    [AvaloniaFact]
+    public void IsPlayheadDimmed_OnAndOffTwice_DrawsTheLightBarBetweenRestAndLight()
+    {
+        var shown = Show(NewModulator());
+        shown.Editor.Steps!.Load(Enumerable.Repeat(1f, shown.Editor.Steps.Count).ToArray());
+        var rest = ColorOf(shown, "SliderFillBrush");
+        var light = ColorOf(shown, "TextMutedBrush");
+        Assert.Equal(rest, BarPixel(shown, 2));
+        shown.View.Playhead = 2.5 / shown.Editor.Steps.Count;
+
+        for (var round = 0; round < 2; round++)
+        {
+            Assert.Equal(light, BarPixel(shown, 2));
+
+            shown.View.IsPlayheadDimmed = true;
+            Assert.InRange(BarPixel(shown, 2).G, rest.G + 1, light.G - 1);
+
+            shown.View.IsPlayheadDimmed = false;
+        }
+
+        Assert.Equal(light, BarPixel(shown, 2));
     }
 }

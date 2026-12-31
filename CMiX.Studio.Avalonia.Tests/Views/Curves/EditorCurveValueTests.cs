@@ -413,4 +413,25 @@ public class EditorCurveValueTests : IDisposable
 
         Assert.Same(Application.Current!.FindResource("DragValueInlineCaption"), FieldOf(shown, name).Theme);
     }
+
+    [AvaloniaFact]
+    public void IsPlayheadDimmed_OnAndOffTwice_ReachesTheGraphAndDrawsItAgain()
+    {
+        var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+        shown.View.Axis = CurveAxis.Time;
+        shown.View.Playhead = 0.25;
+        var window = new PixelRect(0, 0, (int)shown.Window.Width, (int)shown.Window.Height);
+        var full = InkFrame.Capture(shown.Window);
+
+        for (var round = 0; round < 2; round++)
+        {
+            shown.View.IsPlayheadDimmed = true;
+            Assert.True(shown.Editor.IsPlayheadDimmed);
+            Assert.NotNull(InkFrame.Capture(shown.Window).InkIn(full, window));
+
+            shown.View.IsPlayheadDimmed = false;
+            Assert.False(shown.Editor.IsPlayheadDimmed);
+            Assert.Null(InkFrame.Capture(shown.Window).InkIn(full, window));
+        }
+    }
 }

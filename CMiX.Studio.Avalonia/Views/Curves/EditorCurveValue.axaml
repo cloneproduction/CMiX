@@ -31,6 +31,7 @@
             Curve="{Binding Editor, Mode=OneWay}"
             CurveBrush="{Binding CurveBrush, ElementName=editorCurveValue}"
             GhostBrushes="{Binding GhostBrushes, ElementName=editorCurveValue}"
+            IsPlayheadDimmed="{Binding IsPlayheadDimmed, ElementName=editorCurveValue}"
             Playhead="{Binding Playhead, ElementName=editorCurveValue}"
             ResetCommand="{Binding ResetCommand}"
             RemoveGesture="{Binding $parent[Window].DataContext.Shortcuts[Curve.Remove]}"

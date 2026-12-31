@@ -15,6 +15,7 @@ internal static class StepsBars
     private const string FillHoverBrushKey = "SliderFillHoverBrush";
     private const string FillPressedBrushKey = "SliderFillPressedBrush";
     private const string FillLitBrushKey = "TextMutedBrush";
+    private const string DimmedOpacityKey = "OpacityDimmed";
 
     public static void Draw(EditorSteps editor, DrawingContext context, Rect box, double thickness)
     {
@@ -23,8 +24,20 @@ internal static class StepsBars
             var bar = editor.BarBox(index);
             if (bar.Width <= 0 || bar.Height <= 0)
                 continue;
-            context.DrawRectangle(BarBrush(editor, index), null, new RoundedRect(bar, GraphFrame.CornersAt(editor.CornerRadius, index, editor.Count, bar, box, thickness)));
+            var shape = new RoundedRect(bar, GraphFrame.CornersAt(editor.CornerRadius, index, editor.Count, bar, box, thickness));
+            if (editor.IsPlayheadDimmed && index == editor.LitIndex())
+                DrawDimmedLitBar(editor, context, shape, index);
+            else
+                context.DrawRectangle(BarBrush(editor, index), null, shape);
         }
+    }
+
+    // The bar at rest shows through the faint light bar.
+    private static void DrawDimmedLitBar(EditorSteps editor, DrawingContext context, RoundedRect shape, int index)
+    {
+        context.DrawRectangle(BarBrushAtRest(editor, index), null, shape);
+        using (context.PushOpacity(ThemeResource.Get(editor, DimmedOpacityKey, 1d)))
+            context.DrawRectangle(BarBrush(editor, index), null, shape);
     }
 
     // The brush of the fill of the bar at the index. The bar of the current step is lighter.
@@ -32,6 +45,12 @@ internal static class StepsBars
     {
         if (index == editor.LitIndex())
             return ThemeResource.Find<IBrush>(editor, FillLitBrushKey);
+        return BarBrushAtRest(editor, index);
+    }
+
+    // The brush of the fill of the bar at the index without the light of the playhead.
+    private static IBrush? BarBrushAtRest(EditorSteps editor, int index)
+    {
         if (index == editor.PressedIndex)
             return ThemeResource.Find<IBrush>(editor, FillPressedBrushKey);
         if (index == editor.HoveredIndex)

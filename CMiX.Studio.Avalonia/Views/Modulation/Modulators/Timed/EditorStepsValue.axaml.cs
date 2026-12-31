@@ -70,6 +70,14 @@ public partial class EditorStepsValue : UserControl
         set => SetValue(PlayheadProperty, value);
     }
 
+    public static readonly StyledProperty<bool> IsPlayheadDimmedProperty =
+        EditorSteps.IsPlayheadDimmedProperty.AddOwner<EditorStepsValue>();
+    public bool IsPlayheadDimmed
+    {
+        get => GetValue(IsPlayheadDimmedProperty);
+        set => SetValue(IsPlayheadDimmedProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
