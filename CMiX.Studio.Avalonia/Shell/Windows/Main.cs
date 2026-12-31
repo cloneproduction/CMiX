@@ -90,6 +90,10 @@ public class Main : ObservableObject
 
     // The item that the preview panels show, and their pin.
     public PreviewSelection PreviewSelection { get; }
+
+    // Each Preview panel has its own.
+    public PreviewArea CreatePreviewArea() => new(PreviewSources, PreviewReceivers, PreviewSelection, Shortcuts);
+
     public PrefabManager ColorPaletteManager => _session.ColorPalettes;
     public PrefabManager BeatManager => _session.Beats;
     public PrefabManager LightManager => _session.Lights;
