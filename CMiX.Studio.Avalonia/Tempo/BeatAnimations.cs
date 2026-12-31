@@ -144,7 +144,11 @@ public class BeatAnimations : ObservableObject
 
         for (var i = 0; i < periods.Length; i++)
         {
-            var animatedDouble = new AnimatedDouble(periods[i]) { ResyncMilliseconds = _resyncMilliseconds };
+            var animatedDouble = new AnimatedDouble(periods[i])
+            {
+                ResyncMilliseconds = _resyncMilliseconds,
+                IsEngineBeatLost = IsEngineBeatLost,
+            };
             animatedDouble.Tick(clockMilliseconds, LoopsOf(animatedDouble, beats));
             animatedDouble.ObservationStarted += OnObservationStarted;
             AnimatedDoubles.Add(animatedDouble);
@@ -170,6 +174,21 @@ public class BeatAnimations : ObservableObject
     }
 
     public bool IsRunning => _timer.IsEnabled;
+
+    // The state at the last tick. A change goes to every beat, also to one that nothing observes.
+    private bool _isEngineBeatLost;
+    public bool IsEngineBeatLost
+    {
+        get => _isEngineBeatLost;
+        private set
+        {
+            if (!SetProperty(ref _isEngineBeatLost, value))
+                return;
+
+            foreach (var animatedDouble in AnimatedDoubles)
+                animatedDouble.IsEngineBeatLost = value;
+        }
+    }
 
     // The time that the clock ran, in milliseconds. It holds in Pause and never goes back.
     public double ClockMilliseconds
@@ -216,8 +235,10 @@ public class BeatAnimations : ObservableObject
     public void Tick()
     {
         var clockMilliseconds = ClockMilliseconds;
-        _beats = _engineBeat.Beats() ?? BeatsAt(clockMilliseconds);
+        var engineBeats = _engineBeat.Beats();
+        _beats = engineBeats ?? BeatsAt(clockMilliseconds);
         _beatsAtMilliseconds = clockMilliseconds;
+        IsEngineBeatLost = engineBeats is null && _engineBeat.IsLost();
         var anyObserved = false;
 
         foreach (var animatedDouble in AnimatedDoubles)

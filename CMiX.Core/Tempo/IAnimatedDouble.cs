@@ -21,5 +21,8 @@ public interface IAnimatedDouble
 
     // The time of the clock at the last Resync of the master beat, in milliseconds. 0 before the first Resync.
     double ResyncMilliseconds { get; }
+
+    // True when the beat of the engine came before, and none came for 1 s. The clock of the Studio then moves this beat.
+    bool IsEngineBeatLost { get; }
     event EventHandler PositionChanged;
 }

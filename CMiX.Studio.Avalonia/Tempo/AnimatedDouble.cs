@@ -13,6 +13,7 @@ public class AnimatedDouble : IAnimatedDouble, INotifyPropertyChanged
     private static readonly PropertyChangedEventArgs PhaseChangedArgs = new(nameof(Phase));
     private static readonly PropertyChangedEventArgs ElapsedMillisecondsChangedArgs = new(nameof(ElapsedMilliseconds));
     private static readonly PropertyChangedEventArgs ResyncMillisecondsChangedArgs = new(nameof(ResyncMilliseconds));
+    private static readonly PropertyChangedEventArgs IsEngineBeatLostChangedArgs = new(nameof(IsEngineBeatLost));
 
     public AnimatedDouble(double period)
     {
@@ -32,6 +33,20 @@ public class AnimatedDouble : IAnimatedDouble, INotifyPropertyChanged
 
             _resyncMilliseconds = value;
             _propertyChanged?.Invoke(this, ResyncMillisecondsChangedArgs);
+        }
+    }
+
+    private bool _isEngineBeatLost;
+    public bool IsEngineBeatLost
+    {
+        get => _isEngineBeatLost;
+        set
+        {
+            if (_isEngineBeatLost == value)
+                return;
+
+            _isEngineBeatLost = value;
+            _propertyChanged?.Invoke(this, IsEngineBeatLostChangedArgs);
         }
     }
 

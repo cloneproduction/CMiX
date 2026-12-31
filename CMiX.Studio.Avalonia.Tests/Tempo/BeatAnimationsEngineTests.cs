@@ -216,6 +216,7 @@ public sealed class BeatAnimationsEngineTests : IDisposable
         EventHandler handler = (_, _) => { };
         foreach (var animatedDouble in Animations.AnimatedDoubles)
             animatedDouble.PositionChanged += handler;
+        engine.Receive(1260.3);
         var before = engine.Messages.ReadCount;
 
         Animations.Tick();
@@ -223,6 +224,166 @@ public sealed class BeatAnimationsEngineTests : IDisposable
 
         Animations.Tick();
         Assert.Equal(before + 2, engine.Messages.ReadCount);
+    }
+
+    [AvaloniaFact]
+    public void IsEngineBeatLost_AfterTheEngineStopsForOneSecond_IsTrue()
+    {
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            AssertLostAfterATick(false);
+
+            engine.Advance(999);
+            AssertLostAfterATick(false);
+
+            engine.Advance(1);
+            AssertLostAfterATick(true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void IsEngineBeatLost_WhenTheBeatComesBack_IsFalseAtTheNextTick()
+    {
+        engine.Receive(4.5);
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Advance(1000);
+            AssertLostAfterATick(true);
+
+            engine.Receive(beats);
+            Assert.True(Animations.IsEngineBeatLost);
+            AssertLostAfterATick(false);
+        }
+    }
+
+    [AvaloniaFact]
+    public void IsEngineBeatLost_InPauseWhileTheEngineRuns_IsFalse()
+    {
+        MasterBeat.Pause.Value = true;
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            for (var frame = 1; frame <= 100; frame++)
+            {
+                engine.Receive(beats);
+                engine.Advance(16);
+                AssertLostAfterATick(false);
+            }
+
+            engine.Advance(1000);
+            AssertLostAfterATick(true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void IsEngineBeatLost_InPauseAfterTheEngineStops_IsTrue()
+    {
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            MasterBeat.Pause.Value = true;
+            AssertLostAfterATick(false);
+
+            engine.Advance(1000);
+            AssertLostAfterATick(true);
+
+            MasterBeat.Pause.Value = false;
+            AssertLostAfterATick(true);
+        }
+    }
+
+    // An outage of Redis brings no message and no new start of the messages.
+    [AvaloniaFact]
+    public void IsEngineBeatLost_WhileRedisDoesNotAnswer_StaysTrue()
+    {
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            AssertLostAfterATick(false);
+
+            for (var second = 1; second <= 60; second++)
+            {
+                engine.Advance(1000);
+                AssertLostAfterATick(true);
+            }
+        }
+
+        Assert.Single(engine.Messages.StartedOptions);
+    }
+
+    [AvaloniaFact]
+    public void BPM_ChangedWhileTheBeatIsLost_KeepsTheLostBeat()
+    {
+        foreach (var (bpm, beats) in new[] { (120f, 1260.3), (60f, 7.85) })
+        {
+            engine.Receive(beats);
+            AssertLostAfterATick(false);
+            engine.Advance(1000);
+            AssertLostAfterATick(true);
+
+            var old = MasterBeat.AnimatedDouble;
+            MasterBeat.BPM = bpm;
+            Assert.NotSame(old, MasterBeat.AnimatedDouble);
+            AssertLost(true);
+            AssertLostAfterATick(true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void IsEngineBeatLost_WithOneBeatObserved_GoesToTheBeatsThatNothingObserves()
+    {
+        EventHandler handler = (_, _) => { };
+        MasterBeat.AnimatedDouble.PositionChanged += handler;
+        var unobserved = Animations.AnimatedDoubles.First(beat => !beat.IsObserved);
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            Animations.Tick();
+            Assert.False(unobserved.IsEngineBeatLost);
+
+            engine.Advance(1000);
+            Animations.Tick();
+            Assert.True(unobserved.IsEngineBeatLost);
+            Assert.False(unobserved.IsObserved);
+        }
+    }
+
+    [AvaloniaFact]
+    public void IsEngineBeatLost_OnEachTick_RaisesOnlyItsChanges()
+    {
+        var beat = Animations.AnimatedDoubles[0];
+        var clockChanges = 0;
+        var beatChanges = 0;
+        Animations.PropertyChanged += (_, e) => clockChanges += e.PropertyName == nameof(BeatAnimations.IsEngineBeatLost) ? 1 : 0;
+        beat.PropertyChanged += (_, e) => beatChanges += e.PropertyName == nameof(AnimatedDouble.IsEngineBeatLost) ? 1 : 0;
+
+        for (var stop = 1; stop <= 2; stop++)
+        {
+            engine.Receive(1260.3);
+            Animations.Tick();
+            Animations.Tick();
+            engine.Advance(1000);
+            Animations.Tick();
+            Animations.Tick();
+
+            Assert.Equal(stop * 2 - 1, clockChanges);
+            Assert.Equal(stop * 2 - 1, beatChanges);
+        }
+    }
+
+    private void AssertLostAfterATick(bool isLost)
+    {
+        Animations.Tick();
+        AssertLost(isLost);
+    }
+
+    private void AssertLost(bool isLost)
+    {
+        Assert.Equal(isLost, Animations.IsEngineBeatLost);
+        Assert.All(Animations.AnimatedDoubles, beat => Assert.Equal(isLost, beat.IsEngineBeatLost));
     }
 
     // The fastest loop is 1/128 of a beat. Its count leaves the range of an int before the count of the beat does.
