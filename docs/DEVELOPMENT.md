@@ -727,6 +727,7 @@ The file maps a command name to a gesture:
 | `Preview.Zoom400` | Ctrl+NumPad4 | Zoom to 400% |
 | `Preview.ShowPreview` | 0 | Show the Preview source, as a click on the Preview toggle |
 | `Preview.ShowOutput1` to `Preview.ShowOutput9` | 1 to 9 | Show the output. An output that is not used changes nothing |
+| `Preview.OpenView` | Z | Open the View popup. Then R, G, B or A shows that channel and closes the popup, and the letter of the channel that shows gives All. The letters are fixed |
 | `Curve.Remove` | Delete | Remove the selected points of the curve |
 | `Curve.NudgeLeft` | Left | Move the selected points to the left. Shift gives a bigger step |
 | `Curve.NudgeRight` | Right | Move the selected points to the right. Shift gives a bigger step |
@@ -755,7 +756,7 @@ The panels are the side panels of the window. The keys go to the panel under the
 
 Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition, also `List.Add`: no text box has the focus and the panel of a tree has the focus. The panel of a tree gets the focus when the pointer goes into it, so a shortcut acts in the tree that the user points at. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
 
-The `Preview` keys act on the active panel, and only while it shows the Preview (`PreviewKeyInput`). The main window gives them each key that no key binding took. They do nothing while a text box has the focus, a popup is open or a drag runs.
+The `Preview` keys act on the active panel, and only while it shows the Preview (`PreviewKeyInput`). The main window gives them each key that no key binding took. They do nothing while a text box has the focus, a popup is open or a drag runs. Only the letters of the View popup work while that popup is open.
 
 The Keymap page of Preferences edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red "!" marks a gesture that two commands have and that can conflict, and its tooltip names the other command.
 
@@ -794,7 +795,7 @@ The bar of the panel (`ToolbarPreview`) holds the sources: the Preview toggle, t
 inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
 the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
-At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%.
+At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%. The View button opens a popup with the channels: All, R, G, B and A. The channel is not saved.
 
 The image fits the panel, and a checkerboard shows behind its transparent parts. Each side panel has its own zoom (`PreviewZoom` in `PreviewViewSettings`), which stays when the source changes and is not saved. The wheel zooms at the pointer, the middle drag moves the image, and Ctrl with the middle drag zooms at the point of the press (`PreviewPan`).
 

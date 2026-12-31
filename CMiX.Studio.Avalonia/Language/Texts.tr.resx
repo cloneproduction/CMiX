@@ -127,6 +127,9 @@
   <data name="Address V" xml:space="preserve">
     <value>V Adresleme</value>
   </data>
+  <data name="All" xml:space="preserve">
+    <value>Tümü</value>
+  </data>
   <data name="All Below" xml:space="preserve">
     <value>Alttakilerin Tümü</value>
   </data>
@@ -2136,6 +2139,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Open Project" xml:space="preserve">
     <value>Proje Aç</value>
   </data>
+  <data name="Open View" xml:space="preserve">
+    <value>Görünümü Aç</value>
+  </data>
   <data name="Opened {0}" xml:space="preserve">
     <value>Açıldı: {0}</value>
   </data>
@@ -3431,6 +3437,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Videos" xml:space="preserve">
     <value>Videolar</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Görünüm</value>
   </data>
   <data name="Vignette" xml:space="preserve">
     <value>Vinyet</value>

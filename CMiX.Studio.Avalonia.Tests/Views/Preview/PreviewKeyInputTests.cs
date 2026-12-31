@@ -3,15 +3,18 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.KeyHints;
 using Xunit;
 
@@ -266,6 +269,188 @@ public sealed class PreviewKeyInputTests : IDisposable
         Press(PhysicalKey.Escape);
         Assert.Equal(before, Zoom.ImageRect);
         screen.Window.MouseUp(start, MouseButton.Middle);
+    }
+
+    private static ToolbarPreview ToolbarOf(PanelSide panel) => panel.GetVisualDescendants().OfType<ToolbarPreview>().Single();
+
+    private static Popup ViewPopupOf(PanelSide panel) =>
+        panel.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(part => part.Name == "viewToggle").GetLogicalDescendants().OfType<Popup>().Single();
+
+    private void PressZ()
+    {
+        Press(PhysicalKey.Z);
+        Assert.True(ViewPopupOf(right).IsOpen);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(PhysicalKey.R, PreviewChannel.Red)]
+    [InlineData(PhysicalKey.G, PreviewChannel.Green)]
+    [InlineData(PhysicalKey.B, PreviewChannel.Blue)]
+    [InlineData(PhysicalKey.A, PreviewChannel.Alpha)]
+    public void Press_ZThenALetterTwoTimes_ShowsTheChannelThenAll(PhysicalKey letter, PreviewChannel channel)
+    {
+        Show(PanelChoice.Tree);
+
+        foreach (var expected in new[] { channel, PreviewChannel.All, channel })
+        {
+            PressZ();
+            Press(letter);
+            Assert.Equal(expected, right.PreviewViewSettings.Channel);
+            Assert.False(ViewPopupOf(right).IsOpen);
+        }
+    }
+
+    // The pointer goes over the whole image, far from the button.
+    [AvaloniaFact]
+    public void Press_ALetterAfterAMoveOverTheImage_FindsThePopupOpen()
+    {
+        Show(PanelChoice.Tree);
+        var view = right.GetVisualDescendants().OfType<PanelPreview>().Single();
+        var corner = view.TranslatePoint(new Point(10, view.Bounds.Height - 10), screen.Window)!.Value;
+        screen.Window.Hover(corner);
+        PressZ();
+
+        foreach (var point in new[] { corner + new Vector(40, -20), screen.Window.CenterOf(view), corner })
+        {
+            screen.Window.Hover(point);
+            Assert.True(ViewPopupOf(right).IsOpen);
+        }
+
+        Press(PhysicalKey.A);
+        Assert.Equal(PreviewChannel.Alpha, right.PreviewViewSettings.Channel);
+        Assert.False(ViewPopupOf(right).IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Press_Escape_ClosesTheViewAndKeepsTheChannel()
+    {
+        Show(PanelChoice.Tree);
+        right.PreviewViewSettings.Channel = PreviewChannel.Green;
+
+        for (var round = 0; round < 2; round++)
+        {
+            PressZ();
+            Press(PhysicalKey.Escape);
+            Assert.False(ViewPopupOf(right).IsOpen);
+            Assert.Equal(PreviewChannel.Green, right.PreviewViewSettings.Channel);
+        }
+
+        PressZ();
+    }
+
+    [AvaloniaFact]
+    public void Press_ALetterAfterAClickOnAChannel_StillPicks()
+    {
+        Show(PanelChoice.Tree);
+        PressZ();
+        PopupMouse.ClickEntry(ViewPopupOf(right).Child!.GetVisualDescendants().OfType<ListBoxItem>().ElementAt(1));
+        Assert.Equal(PreviewChannel.Red, right.PreviewViewSettings.Channel);
+        Assert.True(ViewPopupOf(right).IsOpen);
+
+        Press(PhysicalKey.B);
+        Assert.Equal(PreviewChannel.Blue, right.PreviewViewSettings.Channel);
+        Assert.False(ViewPopupOf(right).IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Press_ALetterWithTheViewClosed_ChangesNothing()
+    {
+        Show(PanelChoice.Tree);
+        right.PreviewViewSettings.Channel = PreviewChannel.Green;
+
+        foreach (var letter in new[] { PhysicalKey.R, PhysicalKey.G, PhysicalKey.B, PhysicalKey.A })
+        {
+            Press(letter);
+            Assert.Equal(PreviewChannel.Green, right.PreviewViewSettings.Channel);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.Control)]
+    [InlineData(RawInputModifiers.Shift)]
+    [InlineData(RawInputModifiers.Alt)]
+    public void Press_ALetterWithAModifier_ChangesNoChannel(RawInputModifiers modifiers)
+    {
+        Show(PanelChoice.Tree);
+        PressZ();
+
+        Press(PhysicalKey.B, modifiers);
+
+        Assert.Equal(PreviewChannel.All, right.PreviewViewSettings.Channel);
+        Assert.True(ViewPopupOf(right).IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Press_AnotherKeyWithTheViewOpen_ChangesNothing()
+    {
+        Show(PanelChoice.Tree);
+        Zoom.SetScale(3);
+        PressZ();
+
+        foreach (var key in new[] { PhysicalKey.F, PhysicalKey.Digit2, PhysicalKey.Z })
+            Press(key);
+
+        Assert.Equal(3, Zoom.Scale);
+        Assert.Null(right.Source);
+        Assert.True(ViewPopupOf(right).IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Press_TheViewKeysWithTwoPreviews_ChangeOnlyTheActiveOne()
+    {
+        Show(PanelChoice.Preview);
+
+        foreach (var (active, other) in new[] { (left, right), (right, left) })
+        {
+            left.PreviewViewSettings.Channel = right.PreviewViewSettings.Channel = PreviewChannel.All;
+            screen.Window.Hover(active);
+
+            Press(PhysicalKey.Z);
+            Assert.True(ViewPopupOf(active).IsOpen);
+            Assert.False(ViewPopupOf(other).IsOpen);
+
+            Press(PhysicalKey.R);
+            Assert.Equal(PreviewChannel.Red, active.PreviewViewSettings.Channel);
+            Assert.Equal(PreviewChannel.All, other.PreviewViewSettings.Channel);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Press_ALetterWithTheViewOfAnotherPanelOpen_ChangesNoChannel()
+    {
+        Show(PanelChoice.Preview);
+        ToolbarOf(left).OpenView();
+        screen.Window.Settle();
+        Assert.Same(right, screen.Window.PanelFocus!.Active);
+
+        Press(PhysicalKey.R);
+
+        Assert.Equal(PreviewChannel.All, left.PreviewViewSettings.Channel);
+        Assert.Equal(PreviewChannel.All, right.PreviewViewSettings.Channel);
+        Assert.True(ViewPopupOf(left).IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void View_OfAPanelThatChangesOrLeaves_Closes()
+    {
+        Show(PanelChoice.Tree);
+        PressZ();
+        var popup = ViewPopupOf(right);
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Log, PanelSidePosition.Right);
+        screen.Window.Settle();
+        Assert.False(popup.IsOpen);
+        Assert.False(KeyHintPointer.Of(screen.Window)!.IsHeld);
+
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Right);
+        screen.Window.Settle();
+        Assert.False(ViewPopupOf(right).IsOpen);
+        screen.Window.Hover(right);
+        PressZ();
+        popup = ViewPopupOf(right);
+        screen.Window.Content = null;
+        screen.Window.Settle();
+        Assert.False(popup.IsOpen);
+        Assert.False(KeyHintPointer.Of(screen.Window)!.IsHeld);
     }
 
     [AvaloniaFact]

@@ -21,6 +21,7 @@ using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Presets;
+using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
@@ -345,6 +346,13 @@ internal static class ShownTexts
         {
             foreach (var name in Enum.GetNames(category))
                 yield return new ShownText(name, Table, category.Name);
+        }
+
+        // The button shows the text of the value, and its tooltip the name.
+        foreach (var channel in Enum.GetValues<PreviewChannel>())
+        {
+            yield return new ShownText(TextOf(channel), Table, nameof(PreviewChannel));
+            yield return new ShownText(channel.ToString(), Table, nameof(PreviewChannel));
         }
 
         var connect = new SyncPhaseToConnectTextConverter();

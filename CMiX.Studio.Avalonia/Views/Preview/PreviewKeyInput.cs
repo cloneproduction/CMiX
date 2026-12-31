@@ -6,6 +6,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
@@ -40,6 +41,16 @@ internal sealed class PreviewKeyInput
         (ShortcutCommands.PreviewShowOutput7, panel => ShowOutput(panel, 7)),
         (ShortcutCommands.PreviewShowOutput8, panel => ShowOutput(panel, 8)),
         (ShortcutCommands.PreviewShowOutput9, panel => ShowOutput(panel, 9)),
+        (ShortcutCommands.PreviewOpenView, panel => ToolbarOf(panel)?.OpenView()),
+    ];
+
+    // The letters of the open View popup. They are fixed, so the Keymap page does not show them.
+    private static readonly (Key Key, PreviewChannel Channel)[] channelKeys =
+    [
+        (Key.R, PreviewChannel.Red),
+        (Key.G, PreviewChannel.Green),
+        (Key.B, PreviewChannel.Blue),
+        (Key.A, PreviewChannel.Alpha),
     ];
 
     private readonly PanelFocusCycle panelFocus;
@@ -54,7 +65,16 @@ internal sealed class PreviewKeyInput
     // Runs the action of the gesture and handles the key.
     public void Run(KeyEventArgs e)
     {
-        if (e.Handled || panelFocus.Active is not { Choice: PreviewPanelChoice } panel || AreKeysTaken(panel, e.Source))
+        if (e.Handled || panelFocus.Active is not { Choice: PreviewPanelChoice } panel)
+            return;
+
+        if (ToolbarOf(panel) is { IsViewOpen: true } toolbar)
+        {
+            RunInView(panel, toolbar, e);
+            return;
+        }
+
+        if (AreKeysTaken(panel, e.Source))
             return;
 
         foreach (var (name, run) in actions)
@@ -63,6 +83,37 @@ internal sealed class PreviewKeyInput
                 continue;
 
             run(panel);
+            e.Handled = true;
+            return;
+        }
+    }
+
+    // A letter shows its channel and closes the popup. The letter of the channel that shows gives all the channels.
+    // The shortcut gives the popup no focus, so Escape does not reach the popup and closes it here.
+    private static void RunInView(PanelSide panel, ToolbarPreview toolbar, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.None)
+            return;
+
+        if (e.Key == Key.Escape)
+        {
+            toolbar.CloseView();
+            e.Handled = true;
+            return;
+        }
+
+        foreach (var (key, channel) in channelKeys)
+        {
+            if (key != e.Key)
+                continue;
+
+            var settings = panel.PreviewViewSettings;
+            if (settings.Channel == channel)
+                settings.Channel = PreviewChannel.All;
+            else
+                settings.Channel = channel;
+
+            toolbar.CloseView();
             e.Handled = true;
             return;
         }
@@ -77,6 +128,8 @@ internal sealed class PreviewKeyInput
 
         return focused is Visual visual && TextBoxAncestor.IsInside(visual, window);
     }
+
+    private static ToolbarPreview? ToolbarOf(PanelSide panel) => panel.GetVisualDescendants().OfType<ToolbarPreview>().FirstOrDefault();
 
     private static PreviewZoom ZoomOf(PanelSide panel) => panel.PreviewViewSettings.Zoom;
 

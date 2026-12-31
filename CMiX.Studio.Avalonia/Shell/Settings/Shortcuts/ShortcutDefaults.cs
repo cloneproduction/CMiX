@@ -69,6 +69,7 @@ internal static class ShortcutDefaults
         (ShortcutCommands.PreviewShowOutput7, "D7"),
         (ShortcutCommands.PreviewShowOutput8, "D8"),
         (ShortcutCommands.PreviewShowOutput9, "D9"),
+        (ShortcutCommands.PreviewOpenView, "Z"),
     ];
 
     // The defaults of earlier versions. A file that still holds one of them gets the default of now, because the file holds every

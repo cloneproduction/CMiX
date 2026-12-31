@@ -54,6 +54,7 @@ public static class StudioIcons
         Icons.Register("Info", MaterialIconKind.Information);
         Icons.Register("Preview", MaterialIconKind.Monitor);
         Icons.Register("Fit", MaterialIconKind.FitToScreenOutline);
+        Icons.Register("View", MaterialIconKind.SetCenter);
         Icons.Register("Lock", MaterialIconKind.Lock);
         Icons.Register("ClockLink", MaterialIconKind.LinkVariant);
         Icons.Register("ClockMidi", MaterialIconKind.Midi);

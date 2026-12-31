@@ -30,7 +30,7 @@ public class ShortcutMapTests : IDisposable
                 "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
                 "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset",
                 "Preview.Fit", "Preview.Fill", "Preview.ZoomIn", "Preview.ZoomOut", "Preview.Zoom100", "Preview.Zoom50", "Preview.Zoom25", "Preview.Zoom200", "Preview.Zoom400",
-                "Preview.ShowPreview", "Preview.ShowOutput1", "Preview.ShowOutput2", "Preview.ShowOutput3", "Preview.ShowOutput4", "Preview.ShowOutput5", "Preview.ShowOutput6", "Preview.ShowOutput7", "Preview.ShowOutput8", "Preview.ShowOutput9",
+                "Preview.ShowPreview", "Preview.ShowOutput1", "Preview.ShowOutput2", "Preview.ShowOutput3", "Preview.ShowOutput4", "Preview.ShowOutput5", "Preview.ShowOutput6", "Preview.ShowOutput7", "Preview.ShowOutput8", "Preview.ShowOutput9", "Preview.OpenView",
                 "Curve.Remove", "Curve.NudgeLeft", "Curve.NudgeRight", "Curve.NudgeUp", "Curve.NudgeDown", "Curve.Copy", "Curve.Paste",
                 "Curve.GridFiner", "Curve.GridCoarser" ],
             map.Names);
@@ -404,6 +404,7 @@ public class ShortcutMapTests : IDisposable
     [InlineData("Preview.ShowPreview", Key.D0, KeyModifiers.None)]
     [InlineData("Preview.ShowOutput1", Key.D1, KeyModifiers.None)]
     [InlineData("Preview.ShowOutput9", Key.D9, KeyModifiers.None)]
+    [InlineData("Preview.OpenView", Key.Z, KeyModifiers.None)]
     public void Load_AFileWithNoPreviewName_GivesTheDefaultsOfThePreview(string name, Key key, KeyModifiers modifiers)
     {
         WriteFile("{ \"Shortcuts\": { \"List.Rename\": \"Ctrl+Shift+R\" } }");

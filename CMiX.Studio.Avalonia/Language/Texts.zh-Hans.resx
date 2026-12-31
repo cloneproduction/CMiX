@@ -127,6 +127,9 @@
   <data name="Address V" xml:space="preserve">
     <value>寻址 V</value>
   </data>
+  <data name="All" xml:space="preserve">
+    <value>全部</value>
+  </data>
   <data name="All Below" xml:space="preserve">
     <value>下方所有层</value>
   </data>
@@ -2136,6 +2139,9 @@
   <data name="Open Project" xml:space="preserve">
     <value>打开项目</value>
   </data>
+  <data name="Open View" xml:space="preserve">
+    <value>打开视图</value>
+  </data>
   <data name="Opened {0}" xml:space="preserve">
     <value>已打开 {0}</value>
   </data>
@@ -3431,6 +3437,9 @@
   </data>
   <data name="Videos" xml:space="preserve">
     <value>视频</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>视图</value>
   </data>
   <data name="Vignette" xml:space="preserve">
     <value>晕影</value>

@@ -9,13 +9,19 @@ using CMiX.Studio.Avalonia.Views.Shell.Areas;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
-// The bar of the Preview panel: the sources, the name of the item, the pin and the zoom. Its data context is the PanelSide.
+// The bar of the Preview panel: the sources, the name of the item, the pin, the zoom and the View popup. Its data context is the PanelSide.
 public partial class ToolbarPreview : UserControl
 {
     public ToolbarPreview()
     {
         InitializeComponent();
     }
+
+    public bool IsViewOpen => viewToggle.IsChecked == true;
+
+    public void OpenView() => viewToggle.Open();
+
+    public void CloseView() => viewToggle.IsChecked = false;
 
     private void OnPreviewToggleClick(object? sender, RoutedEventArgs e) => (DataContext as PanelSide)?.ShowPreview();
 

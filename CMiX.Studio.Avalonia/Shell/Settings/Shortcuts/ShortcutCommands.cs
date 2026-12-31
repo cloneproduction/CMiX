@@ -62,6 +62,7 @@ public static class ShortcutCommands
     public const string PreviewShowOutput7 = "Preview.ShowOutput7";
     public const string PreviewShowOutput8 = "Preview.ShowOutput8";
     public const string PreviewShowOutput9 = "Preview.ShowOutput9";
+    public const string PreviewOpenView = "Preview.OpenView";
 
     // The labels that the settings tab shows. A name that is not here shows the part after the dot.
     private static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
@@ -117,6 +118,7 @@ public static class ShortcutCommands
         [PreviewShowOutput7] = "Show Output 7",
         [PreviewShowOutput8] = "Show Output 8",
         [PreviewShowOutput9] = "Show Output 9",
+        [PreviewOpenView] = "Open View",
         ["Curve.Remove"] = "Remove Point",
         ["Curve.NudgeLeft"] = "Nudge Left",
         ["Curve.NudgeRight"] = "Nudge Right",

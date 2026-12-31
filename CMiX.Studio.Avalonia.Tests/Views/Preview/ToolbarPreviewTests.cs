@@ -1,23 +1,30 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
+using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Entries;
+using CMiX.UI.Popups.Frames;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Preview;
 
-// ToolbarPreview: the bar shows only for the choice Preview, its data is the panel around it, and its buttons change the zoom of that panel.
+// ToolbarPreview: the bar shows only for the choice Preview, its data is the panel around it, and its buttons change the zoom and the channel of that panel.
 public class ToolbarPreviewTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -231,8 +238,130 @@ public class ToolbarPreviewTests : IDisposable
         Assert.True(IsFitOn(bar));
     }
 
+    private static ToggleButtonPopup ViewToggle(ToolbarPreview bar) => Part<ToggleButtonPopup>(bar, "viewToggle");
+
+    private static Popup OpenView(Window window, ToolbarPreview bar)
+    {
+        PopupMouse.Click(window, ViewToggle(bar), MouseButton.Left);
+        var popup = ViewToggle(bar).GetLogicalDescendants().OfType<Popup>().Single();
+        Assert.True(popup.IsOpen);
+        return popup;
+    }
+
+    private static List<ListBoxItem> ChannelsOf(Popup popup) => popup.Child!.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+
+    private static string? TextOf(ListBoxItem item) => item.GetVisualDescendants().OfType<TextBlock>().Single().Text;
+
+    private static PreviewViewSettings SettingsOf(ToolbarPreview bar) => ((PanelSide)bar.DataContext!).PreviewViewSettings;
+
     [AvaloniaFact]
-    public void Bar_InTheDefaultWidth_KeepsThePinAndTheZoomButtonsWhole()
+    public void View_Opened_ShowsOnlyTheChannelsUnderItsTitle()
+    {
+        var (window, bar, _) = ShowBar();
+        var toggle = ViewToggle(bar);
+        Assert.Equal("View", Assert.IsType<AppIcon>(toggle.Content).IconKey);
+        Assert.Equal("View", ToolTip.GetTip(toggle));
+
+        var popup = OpenView(window, bar);
+
+        Assert.Equal("View", PopupTitle.GetText(toggle));
+        Assert.True(popup.Child!.GetVisualDescendants().OfType<PopupTip>().Single().IsVisible);
+        Assert.Equal("Channels", popup.Child!.GetVisualDescendants().OfType<ListBoxCaptioned>().Single().Caption);
+        var channels = ChannelsOf(popup);
+        Assert.Equal(["All", "R", "G", "B", "A"], channels.Select(TextOf));
+        Assert.Equal(["All", "Red", "Green", "Blue", "Alpha"], channels.Select(ToolTip.GetTip));
+    }
+
+    [AvaloniaFact]
+    public void Channel_ClickedInThePopup_ShowsAndThePopupStaysOpen()
+    {
+        var (window, bar, _) = ShowBar();
+        var popup = OpenView(window, bar);
+
+        foreach (var channel in new[] { PreviewChannel.Alpha, PreviewChannel.Red, PreviewChannel.Green, PreviewChannel.Blue, PreviewChannel.All })
+        {
+            PopupMouse.ClickEntry(ChannelsOf(popup)[(int)channel]);
+            Assert.Equal(channel, SettingsOf(bar).Channel);
+            Assert.True(popup.IsOpen);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Channel_SetFromTheCode_IsTheSelectedOne()
+    {
+        var (window, bar, _) = ShowBar();
+        SettingsOf(bar).Channel = PreviewChannel.Green;
+        var popup = OpenView(window, bar);
+
+        AssertSelected(PreviewChannel.Green);
+        foreach (var channel in Enum.GetValues<PreviewChannel>())
+        {
+            SettingsOf(bar).Channel = channel;
+            window.Settle();
+            AssertSelected(channel);
+        }
+
+        void AssertSelected(PreviewChannel channel) =>
+            Assert.Equal((int)channel, ChannelsOf(popup).FindIndex(item => item.IsSelected));
+    }
+
+    [AvaloniaFact]
+    public void View_APressOutside_ClosesThePopup()
+    {
+        var (window, bar, _) = ShowBar();
+
+        for (var round = 0; round < 2; round++)
+        {
+            var popup = OpenView(window, bar);
+            window.Click(new Point(20, 380));
+            Assert.False(popup.IsOpen);
+            Assert.False(bar.IsViewOpen);
+        }
+    }
+
+    [AvaloniaFact]
+    public void View_TheWheelOverTheClosedButton_KeepsItClosed()
+    {
+        var (window, bar, _) = ShowBar();
+        window.Hover(ViewToggle(bar));
+
+        foreach (var step in new[] { 1, -1 })
+        {
+            window.MouseWheel(window.CenterOf(ViewToggle(bar)), new Vector(0, step));
+            window.Settle();
+            Assert.False(bar.IsViewOpen);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData("Texts.zh-Hans.resx")]
+    [InlineData("Texts.tr.resx")]
+    public void View_InEachLanguage_ShowsItsTextsWhole(string? wordsFile)
+    {
+        var words = wordsFile is null ? [] : WordsOf(wordsFile);
+        LanguageScope.Run(words, () =>
+        {
+            var (window, bar, _) = ShowBar();
+            var popup = OpenView(window, bar);
+
+            var row = popup.Child!.GetVisualDescendants().OfType<ListBoxCaptioned>().Single();
+            foreach (var text in row.GetVisualDescendants().OfType<TextBlock>())
+            {
+                var needed = text.TextLayout.WidthIncludingTrailingWhitespace;
+                var room = text.FindAncestorOfType<ListBoxItem>()?.Bounds.Width - 2 ?? text.Bounds.Width + 0.5;
+                Assert.False(text.TextLayout.TextLines.Any(line => line.HasCollapsed), $"{text.Text} is cut.");
+                Assert.True(needed <= room, $"{text.Text} needs {needed} of {room}.");
+            }
+        });
+    }
+
+    private static Dictionary<string, string> WordsOf(string file) =>
+        XDocument.Load(Path.Combine(SourceTree.Root(), "CMiX.Studio.Avalonia", "Language", file)).Root!.Elements("data")
+            .ToDictionary(data => data.Attribute("name")!.Value, data => data.Element("value")!.Value);
+
+    [AvaloniaFact]
+    public void Bar_InTheDefaultWidth_KeepsThePinAndTheButtonsWhole()
     {
         var screen = TreeMainScreen.Show(windows, layers: 1);
         screen.Layer(0).Name.Value = "A long name of a layer in the project";
@@ -248,6 +377,7 @@ public class ToolbarPreviewTests : IDisposable
         var header = Part<EntryContent>(side, "headerContent");
         var fit = Part<ToggleButton>(side, "fitToggle");
         var zoomButton = Part<Button>(side, "zoomButton");
+        var view = Part<ToggleButton>(side, "viewToggle");
         var pin = PlaceOf(Part<ToggleButton>(side, "pinToggle"));
         Assert.Equal(442, side.Bounds.Width);
         Assert.True(header.IsVisible);
@@ -255,21 +385,23 @@ public class ToolbarPreviewTests : IDisposable
         Assert.Equal(new Size(16, 16), pin.Size);
         Assert.True(PlaceOf(header).Contains(pin), $"The pin {pin} is cut by the name {PlaceOf(header)}.");
         Assert.True(PlaceOf(Part<ListBox>(side, "outputNumbers")).Right <= PlaceOf(header).Left);
-        AssertZoomButtonsAreWhole();
+        AssertButtonsAreWhole();
         Assert.True(pin.Right <= PlaceOf(fit).Left);
 
         side.Source = screen.ViewModel.PreviewSources.Outputs.First(output => output.IsUsed).Text;
         window.Settle();
         Assert.False(header.IsVisible);
-        AssertZoomButtonsAreWhole();
+        AssertButtonsAreWhole();
 
-        void AssertZoomButtonsAreWhole()
+        void AssertButtonsAreWhole()
         {
             var inside = new Rect(bar.Bounds.Size).Deflate(bar.Padding);
             Assert.Equal(new Size(24, 24), fit.Bounds.Size);
             Assert.Equal(new Size(64, 24), zoomButton.Bounds.Size);
             Assert.Equal(4, PlaceOf(zoomButton).Left - PlaceOf(fit).Right);
-            Assert.Equal(inside.Right, PlaceOf(zoomButton).Right);
+            Assert.Equal(new Size(24, 24), view.Bounds.Size);
+            Assert.Equal(4, PlaceOf(view).Left - PlaceOf(zoomButton).Right);
+            Assert.Equal(inside.Right, PlaceOf(view).Right);
             Assert.True(inside.Contains(PlaceOf(fit)));
         }
     }

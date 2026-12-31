@@ -7,11 +7,12 @@
     xmlns:ViewsPreview="clr-namespace:CMiX.Studio.Avalonia.Views.Preview"
     xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
     xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:DataType="Areas:PanelSide">
 
     <!-- The source of the preview: the Preview toggle, then the numbers of the outputs, as the Output setting of the
          inspector. An output that no visible root item uses is greyed. Then the name of the item and the pin, which show
-         only for the Preview source. The Fit button and the zoom menu are at the right end. -->
+         only for the Preview source. The Fit button, the zoom menu and the View popup are at the right end. -->
     <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
         <!-- A RadioButton: a click picks Preview and never turns it off. The wheel does not step it for the same reason. -->
         <RadioButton
@@ -109,6 +110,35 @@
                     </ui:DockPanelContent>
                 </Border>
             </Button>
+            <!-- The shortcut opens it while the pointer is over the image, so a pointer far away does not close it. -->
+            <ui:ToggleButtonPopup
+                x:Name="viewToggle"
+                Width="{DynamicResource ControlHeightMD}"
+                ui:PopupAnchoring.Alignment="End"
+                ui:PopupClose.ClosesOnClick="False"
+                ui:PopupClose.ClosesOnPointerAway="False"
+                ui:PopupTip.Shows="True"
+                ui:PopupTitle.Text="{ui:Text View}"
+                ui:PopupWidth.MatchesButton="False"
+                Focusable="False"
+                Theme="{DynamicResource ToggleButtonIconBoxed}"
+                ToolTip.Tip="{ui:Text View}">
+                <ui:AppIcon IconKey="View" />
+                <ui:ToggleButtonPopup.PopupContent>
+                    <ui:ListBoxCaptioned
+                        x:Name="channelList"
+                        Caption="Channels"
+                        ItemsSource="{Views:EnumValues {x:Type preview:PreviewChannel}}"
+                        SelectedItem="{Binding PreviewViewSettings.Channel, Mode=TwoWay}">
+                        <ui:ListBoxCaptioned.Styles>
+                            <!-- The button shows a letter, and its tooltip the name of the channel. -->
+                            <Style x:DataType="preview:PreviewChannel" Selector="ListBoxItem">
+                                <Setter Property="ToolTip.Tip" Value="{ui:Text {Binding StringFormat='{}{0}'}}" />
+                            </Style>
+                        </ui:ListBoxCaptioned.Styles>
+                    </ui:ListBoxCaptioned>
+                </ui:ToggleButtonPopup.PopupContent>
+            </ui:ToggleButtonPopup>
         </StackPanel>
         <ui:EntryContent
             x:Name="headerContent"
