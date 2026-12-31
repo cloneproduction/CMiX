@@ -19,14 +19,24 @@ namespace CMiX.Studio.Avalonia.Views.Preview;
 // While the panel is in the visual tree, it ticks the receiver on each animation frame.
 public partial class PanelPreview : UserControl
 {
-    public static readonly StyledProperty<PreviewViewSettings?> ViewSettingsProperty =
-        AvaloniaProperty.Register<PanelPreview, PreviewViewSettings?>(nameof(ViewSettings));
+    public static readonly StyledProperty<PreviewGuides?> GuidesProperty =
+        AvaloniaProperty.Register<PanelPreview, PreviewGuides?>(nameof(Guides));
+
+    public static readonly StyledProperty<PreviewZoom?> ZoomProperty =
+        AvaloniaProperty.Register<PanelPreview, PreviewZoom?>(nameof(Zoom));
+
+    // The guides of the area that shows the view. Null shows no guide.
+    public PreviewGuides? Guides
+    {
+        get => GetValue(GuidesProperty);
+        set => SetValue(GuidesProperty, value);
+    }
 
     // The zoom of the area that shows the view. Each area keeps its own. Null shows no image.
-    public PreviewViewSettings? ViewSettings
+    public PreviewZoom? Zoom
     {
-        get => GetValue(ViewSettingsProperty);
-        set => SetValue(ViewSettingsProperty, value);
+        get => GetValue(ZoomProperty);
+        set => SetValue(ZoomProperty, value);
     }
 
     // One step of the wheel or of a zoom key.
@@ -65,7 +75,7 @@ public partial class PanelPreview : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ViewSettingsProperty && this.IsAttachedToVisualTree())
+        if (change.Property == ZoomProperty &&this.IsAttachedToVisualTree())
             ListenToZoom();
     }
 
@@ -98,7 +108,7 @@ public partial class PanelPreview : UserControl
     private void ListenToZoom()
     {
         StopListeningToZoom();
-        listenedZoom = ViewSettings?.Zoom;
+        listenedZoom = Zoom;
         if (listenedZoom != null)
             listenedZoom.PropertyChanged += OnZoomChanged;
 

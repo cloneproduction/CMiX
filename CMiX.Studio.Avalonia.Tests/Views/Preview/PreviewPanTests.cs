@@ -42,7 +42,7 @@ public sealed class PreviewPanTests : IDisposable
         var senderName = Guid.NewGuid().ToString();
         receiver = new PreviewReceiver(new Log(time), time, image, senderName);
         sender = SpoutTestMap.Create(senderName, FormatUnorm);
-        panel = new PanelPreview { DataContext = receiver, ViewSettings = settings };
+        panel = new PanelPreview { DataContext = receiver, Guides = settings.Guides, Zoom = settings.Zoom };
         window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
     }
 
@@ -366,18 +366,18 @@ public sealed class PreviewPanTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ViewSettings_ReplacedDuringADrag_EndsTheDrag()
+    public void Zoom_ReplacedDuringADrag_EndsTheDrag()
     {
         ShowImage();
         Press(Start);
         MoveTo(Start + Distance);
 
-        var next = new PreviewViewSettings();
-        panel.ViewSettings = next;
-        AnimationFrames.RunUntil(() => next.Zoom.Scale > 0);
+        var next = new PreviewZoom();
+        panel.Zoom = next;
+        AnimationFrames.RunUntil(() => next.Scale > 0);
 
         AssertEnded();
-        Assert.Equal(PreviewZoomMode.Fit, next.Zoom.Mode);
+        Assert.Equal(PreviewZoomMode.Fit, next.Mode);
     }
 
     [AvaloniaFact]

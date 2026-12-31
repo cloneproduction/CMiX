@@ -32,7 +32,7 @@ public sealed class FrameGuidesTests : IDisposable
 
     public FrameGuidesTests()
     {
-        guides = new CountedGuides { ViewSettings = settings };
+        guides = new CountedGuides { Guides = settings.Guides, Zoom = settings.Zoom };
         window = windows.Add(new Window
         {
             Content = guides,
@@ -313,20 +313,68 @@ public sealed class FrameGuidesTests : IDisposable
         }
 
         // A handler that stayed from an earlier attach still draws here.
-        guides.ViewSettings = new PreviewViewSettings();
+        guides.Guides = new PreviewGuides();
+        guides.Zoom = new PreviewZoom();
         Assert.Equal(0, DrawsAfter(() => settings.Guides.GridCells++));
         Assert.Equal(0, DrawsAfter(() => settings.Zoom.Fill()));
     }
 
     [AvaloniaFact]
-    public void ViewSettings_Replaced_ShowsTheGuidesOfTheNewOnes()
+    public void Guides_Replaced_FollowsTheNewOnesAndTheSameZoom()
+    {
+        settings.Guides.Shown.Add(PreviewGuide.Center);
+        Show();
+        var next = new PreviewGuides();
+
+        guides.Guides = next;
+
+        Assert.Equal(0, DrawsAfter(() => settings.Guides.GridCells++));
+        Assert.Equal(1, DrawsAfter(() => next.GridCells++));
+        Assert.Equal(1, DrawsAfter(() => settings.Zoom.SetScale(3)));
+    }
+
+    [AvaloniaFact]
+    public void Zoom_Replaced_FollowsTheNewOneAndTheSameGuides()
+    {
+        settings.Guides.Shown.Add(PreviewGuide.Center);
+        Show();
+        var next = new PreviewZoom();
+        next.Update(PanelSize, ImageSize, 1);
+
+        guides.Zoom = next;
+
+        Assert.Equal(0, DrawsAfter(() => settings.Zoom.SetScale(3)));
+        Assert.Equal(1, DrawsAfter(() => next.SetScale(3)));
+        Assert.Equal(1, DrawsAfter(() => settings.Guides.GridCells++));
+    }
+
+    [AvaloniaFact]
+    public void Draw_WithOnlyTheGuidesOrOnlyTheZoom_DrawsNothing()
+    {
+        settings.Guides.Shown.Add(PreviewGuide.Center);
+        Show();
+
+        guides.Zoom = null;
+        AssertNothingIsDrawn();
+
+        guides.Guides = null;
+        guides.Zoom = settings.Zoom;
+        AssertNothingIsDrawn();
+
+        guides.Guides = settings.Guides;
+        AssertPixel(Light, InkFrame.Capture(window), 200, 100);
+    }
+
+    [AvaloniaFact]
+    public void GuidesAndZoom_Replaced_ShowsTheGuidesOfTheNewOnes()
     {
         settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
         var next = new PreviewViewSettings();
         next.Zoom.Update(PanelSize, ImageSize, 1);
 
-        guides.ViewSettings = next;
+        guides.Guides = next.Guides;
+        guides.Zoom = next.Zoom;
         AssertNothingIsDrawn();
 
         next.Guides.Shown.Add(PreviewGuide.Center);

@@ -168,7 +168,8 @@
                 <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
                     <ViewsPreview:PanelPreview
                         DataContext="{Binding ShownPreviewReceiver, ElementName=panelSide}"
-                        ViewSettings="{Binding PreviewViewSettings, ElementName=panelSide}" />
+                        Guides="{Binding PreviewViewSettings.Guides, ElementName=panelSide}"
+                        Zoom="{Binding PreviewViewSettings.Zoom, ElementName=panelSide}" />
                 </DataTemplate>
 
             </ContentControl.DataTemplates>

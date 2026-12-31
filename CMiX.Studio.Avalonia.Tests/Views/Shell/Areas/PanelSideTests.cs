@@ -591,6 +591,20 @@ public class PanelSideTests : IDisposable
         }
     }
 
+    [AvaloniaFact]
+    public void Choice_Preview_GivesTheGuidesAndTheZoomToItsViews()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var settings = screen.Left.PreviewViewSettings;
+        var view = PreviewOf(screen.Left);
+        var guides = view.GetVisualDescendants().OfType<FrameGuides>().Single();
+
+        Assert.Same(settings.Guides, view.Guides);
+        Assert.Same(settings.Zoom, view.Zoom);
+        Assert.Same(settings.Guides, guides.Guides);
+        Assert.Same(settings.Zoom, guides.Zoom);
+    }
+
     // The new receiver has no image yet, so the zoom shows no scale until an image comes.
     [AvaloniaFact]
     public void Channel_Changed_KeepsTheZoom()
@@ -609,7 +623,7 @@ public class PanelSideTests : IDisposable
             Assert.Equal(0, zoom.Scale);
             GiveImage();
 
-            Assert.Same(zoom, PreviewOf(screen.Left).ViewSettings!.Zoom);
+            Assert.Same(zoom, PreviewOf(screen.Left).Zoom);
             Assert.Equal(PreviewZoomMode.Free, zoom.Mode);
             Assert.Equal(3, zoom.Scale);
             Assert.Equal(place, zoom.ImageRect);

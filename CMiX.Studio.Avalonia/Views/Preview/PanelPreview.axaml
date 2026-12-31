@@ -22,7 +22,8 @@
             x:Name="guides"
             ClipToBounds="True"
             IsHitTestVisible="False"
-            ViewSettings="{Binding $parent[ViewsPreview:PanelPreview].ViewSettings}" />
+            Guides="{Binding $parent[ViewsPreview:PanelPreview].Guides}"
+            Zoom="{Binding $parent[ViewsPreview:PanelPreview].Zoom}" />
         <ui:TextBlockShadowed
             x:Name="message"
             HorizontalAlignment="Center"

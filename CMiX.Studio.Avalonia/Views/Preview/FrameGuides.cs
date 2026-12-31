@@ -26,28 +26,39 @@ public class FrameGuides : Control
     private static readonly IImmutableBrush DarkBrush = new ImmutableSolidColorBrush(Color.FromRgb(0, 0, 0), 0.3);
     private static readonly IImmutableBrush LightBrush = new ImmutableSolidColorBrush(Color.FromRgb(255, 255, 255), 0.6);
 
-    public static readonly StyledProperty<PreviewViewSettings?> ViewSettingsProperty =
-        AvaloniaProperty.Register<FrameGuides, PreviewViewSettings?>(nameof(ViewSettings));
+    public static readonly StyledProperty<PreviewGuides?> GuidesProperty =
+        AvaloniaProperty.Register<FrameGuides, PreviewGuides?>(nameof(Guides));
 
-    private PreviewViewSettings? listenedSettings;
+    public static readonly StyledProperty<PreviewZoom?> ZoomProperty =
+        AvaloniaProperty.Register<FrameGuides, PreviewZoom?>(nameof(Zoom));
+
+    private PreviewGuides? listenedGuides;
+    private PreviewZoom? listenedZoom;
     private TopLevel? top;
 
     static FrameGuides()
     {
-        AffectsRender<FrameGuides>(ViewSettingsProperty);
+        AffectsRender<FrameGuides>(GuidesProperty, ZoomProperty);
     }
 
     // Null draws nothing.
-    public PreviewViewSettings? ViewSettings
+    public PreviewGuides? Guides
     {
-        get => GetValue(ViewSettingsProperty);
-        set => SetValue(ViewSettingsProperty, value);
+        get => GetValue(GuidesProperty);
+        set => SetValue(GuidesProperty, value);
+    }
+
+    // Null draws nothing.
+    public PreviewZoom? Zoom
+    {
+        get => GetValue(ZoomProperty);
+        set => SetValue(ZoomProperty, value);
     }
 
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        if (ViewSettings is not { Guides.IsHidden: false } settings || settings.Zoom.ImageRect == default)
+        if (Guides is not { IsHidden: false } guides || Zoom is not { } zoom || zoom.ImageRect == default)
             return;
 
         var scaling = top?.RenderScaling ?? 1;
@@ -55,10 +66,10 @@ public class FrameGuides : Control
         var dark = new ImmutablePen(DarkBrush, DarkWidth);
         var light = new ImmutablePen(LightBrush, lightPixels / scaling);
 
-        using var clip = context.PushClip(settings.Zoom.ImageRect);
-        foreach (var guide in Enum.GetValues<PreviewGuide>().Where(settings.Guides.Shown.Contains))
+        using var clip = context.PushClip(zoom.ImageRect);
+        foreach (var guide in Enum.GetValues<PreviewGuide>().Where(guides.Shown.Contains))
         {
-            var geometry = CreateGeometry(LinesOf(guide, settings), settings.Zoom, scaling);
+            var geometry = CreateGeometry(LinesOf(guide, guides, zoom.Image), zoom, scaling);
             context.DrawGeometry(null, dark, geometry);
             // Skia draws a line of one pixel piece by piece, and then two lines that cross are lighter there. A fill is not.
             context.DrawGeometry(LightBrush, null, geometry.GetWidenedGeometry(light));
@@ -72,12 +83,14 @@ public class FrameGuides : Control
         if (top != null)
             top.ScalingChanged += OnScalingChanged;
 
-        ListenToSettings();
+        ListenToGuides();
+        ListenToZoom();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        StopListeningToSettings();
+        StopListeningToGuides();
+        StopListeningToZoom();
         if (top != null)
             top.ScalingChanged -= OnScalingChanged;
 
@@ -88,30 +101,45 @@ public class FrameGuides : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ViewSettingsProperty && this.IsAttachedToVisualTree())
-            ListenToSettings();
-    }
-
-    private void ListenToSettings()
-    {
-        StopListeningToSettings();
-        listenedSettings = ViewSettings;
-        if (listenedSettings == null)
+        if (!this.IsAttachedToVisualTree())
             return;
 
-        listenedSettings.Guides.PropertyChanged += OnGuidesChanged;
-        listenedSettings.Zoom.PropertyChanged += OnZoomChanged;
+        if (change.Property == GuidesProperty)
+            ListenToGuides();
+        else if (change.Property == ZoomProperty)
+            ListenToZoom();
     }
 
-    private void StopListeningToSettings()
+    private void ListenToGuides()
     {
-        if (listenedSettings != null)
-        {
-            listenedSettings.Guides.PropertyChanged -= OnGuidesChanged;
-            listenedSettings.Zoom.PropertyChanged -= OnZoomChanged;
-        }
+        StopListeningToGuides();
+        listenedGuides = Guides;
+        if (listenedGuides != null)
+            listenedGuides.PropertyChanged += OnGuidesChanged;
+    }
 
-        listenedSettings = null;
+    private void StopListeningToGuides()
+    {
+        if (listenedGuides != null)
+            listenedGuides.PropertyChanged -= OnGuidesChanged;
+
+        listenedGuides = null;
+    }
+
+    private void ListenToZoom()
+    {
+        StopListeningToZoom();
+        listenedZoom = Zoom;
+        if (listenedZoom != null)
+            listenedZoom.PropertyChanged += OnZoomChanged;
+    }
+
+    private void StopListeningToZoom()
+    {
+        if (listenedZoom != null)
+            listenedZoom.PropertyChanged -= OnZoomChanged;
+
+        listenedZoom = null;
     }
 
     private void OnGuidesChanged(object? sender, PropertyChangedEventArgs e) => InvalidateVisual();
@@ -124,9 +152,8 @@ public class FrameGuides : Control
 
     private void OnScalingChanged(object? sender, EventArgs e) => InvalidateVisual();
 
-    private static PreviewGuideLines LinesOf(PreviewGuide guide, PreviewViewSettings settings)
+    private static PreviewGuideLines LinesOf(PreviewGuide guide, PreviewGuides guides, PixelSize image)
     {
-        var image = settings.Zoom.Image;
         return guide switch
         {
             PreviewGuide.Center => PreviewGuideLines.CreateCenter(image),
@@ -135,8 +162,8 @@ public class FrameGuides : Control
             PreviewGuide.InnerSquares => PreviewGuideLines.CreateInnerSquares(image),
             PreviewGuide.Diagonals => PreviewGuideLines.CreateDiagonals(image),
             PreviewGuide.DynamicSymmetry => PreviewGuideLines.CreateDynamicSymmetry(image),
-            PreviewGuide.Grid => PreviewGuideLines.CreateGrid(image, settings.Guides.GridCells, settings.Guides.GridGap),
-            PreviewGuide.Radial => PreviewGuideLines.CreateRadial(image, settings.Guides.RadialParts),
+            PreviewGuide.Grid => PreviewGuideLines.CreateGrid(image, guides.GridCells, guides.GridGap),
+            PreviewGuide.Radial => PreviewGuideLines.CreateRadial(image, guides.RadialParts),
             _ => throw new ArgumentOutOfRangeException(nameof(guide), guide, null)
         };
     }
