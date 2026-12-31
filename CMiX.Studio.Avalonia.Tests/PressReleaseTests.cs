@@ -74,7 +74,7 @@ public class PressReleaseTests : IDisposable
 
     private static readonly string[] OpenerNames =
     [
-        "TreeAdd", "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ComboBox", "PanelSelector", "ColorPicker",
+        "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ComboBox", "PanelSelector", "ColorPicker",
         "ToggleButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu",
     ];
 
@@ -177,7 +177,6 @@ public class PressReleaseTests : IDisposable
 
     private Shown Show(string opener) => opener switch
     {
-        "TreeAdd" => ShowTreeAdd(),
         "ModulatorDot" => ShowModulatorDot(_ => { }),
         "ModulatorDotAssigned" => ShowModulatorDot(AssignRandomValue),
         "ResolveSync" => ShowResolveSync(),
@@ -200,35 +199,6 @@ public class PressReleaseTests : IDisposable
         window.Settle();
         return window;
     }
-
-    // The + of the tree, with the second composition selected. A pick adds an item to the project.
-    private Shown ShowTreeAdd()
-    {
-        var scene = CreateScene();
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[1];
-        var view = new PanelProjectTree { DataContext = scene.Tree };
-        var window = ShowWindow(view, 400, 900);
-        closes.Add(() => view.MenuAddPanel.Close());
-        view.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
-        window.Settle();
-        var add = view.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
-        var compositions = scene.Project.CompositionManager.ManagerData.Items.Count;
-        var layers = scene.B.LayerManager.ManagerData.Items.Count;
-
-        return new Shown
-        {
-            Window = window,
-            Opener = add,
-            IsOpen = () => view.MenuAddPanel.IsOpen,
-            Entries = () => ComposableEntriesOf(view.MenuAddPanel.List),
-            Picked = () => scene.Project.CompositionManager.ManagerData.Items.Count != compositions
-                || scene.B.LayerManager.ManagerData.Items.Count != layers,
-        };
-    }
-
-    // The entries of the adds under the header Composable.
-    private static IEnumerable<Control> ComposableEntriesOf(ListGroupedSearch list) =>
-        list.Groups!.First().Items.Select(item => list.EntryOf(item)!);
 
     // The dot of the assign button of a Blur, with a Random and an FFT modulator. A pick assigns another output.
     // The menu opens under the dot. With an assigned output, the entry of that output is checked.

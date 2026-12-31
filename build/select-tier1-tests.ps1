@@ -19,7 +19,7 @@ Give the files of the step, or one commit:
 '@
 
 $testsOfRule = @{
-    Code     = 'SizeLiteralTests', 'ColorLiteralTests', 'CaptionBindingTests', 'TestNameTests', 'XmlnsPrefixTests', 'StaticStateTests'
+    Code     = 'SizeLiteralTests', 'ColorLiteralTests', 'CaptionBindingTests', 'TestNameTests', 'XmlnsPrefixTests', 'StaticStateTests', 'ClassSizeTests'
     NewFile  = 'FolderTests', 'OneTypePerFileTests'
     Panel    = 'GapRuleTests', 'StackGapTests', 'StitchedSettingsTests', 'PanelInspectorInsetTests'
     View     = , 'TextLiteralTests'

@@ -33,6 +33,7 @@ Read it before you change code. It holds what changes rarely: the projects, the 
 - A pattern only when it removes more code than it adds. Name it.
 - Tripwires. Stop and ask if the class does two jobs: a class over 200 lines or with more than 5 constructor
   parameters, a method over 30 lines or with more than 3 levels, more than 7 commands on one view model.
+  Split a class by job into classes, never into files: all its files count as one (`ClassSizeTests`, limit 300).
 
 ---
 

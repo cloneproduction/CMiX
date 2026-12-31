@@ -256,7 +256,7 @@ public class PopupWiringGuardTests
         var scan = ButtonAnchorsWithoutOpens();
         var wrong = NotAllowed(scan);
 
-        // The + of the tree opens the Add panel in code.
+        // The + of a filter list opens the Add panel in code.
         Assert.True(scan.Count >= 1, $"The scan found only {scan.Count} button anchors. The scan is broken.");
         Assert.True(wrong.Count == 0,
             "Set ui:PopupPressDrag.Opens=\"True\" on the element of that x:Name in the AXAML of the view, or add the line to the list with its reason:"

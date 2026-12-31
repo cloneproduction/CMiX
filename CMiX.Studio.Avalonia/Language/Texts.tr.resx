@@ -534,9 +534,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Clear search" xml:space="preserve">
     <value>Aramayı temizle</value>
   </data>
-  <data name="Clear solo" xml:space="preserve">
-    <value>Soloyu kaldır</value>
-  </data>
   <data name="Clear the Search" xml:space="preserve">
     <value>Aramayı Temizle</value>
   </data>
@@ -2735,18 +2732,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Select a point that is not an end." xml:space="preserve">
     <value>Uç olmayan bir nokta seçin.</value>
-  </data>
-  <data name="Select an entry that can move down." xml:space="preserve">
-    <value>Aşağı taşınabilen bir öğe seçin.</value>
-  </data>
-  <data name="Select an entry that can move up." xml:space="preserve">
-    <value>Yukarı taşınabilen bir öğe seçin.</value>
-  </data>
-  <data name="Select an entry to duplicate." xml:space="preserve">
-    <value>Çoğaltılacak öğeyi seçin.</value>
-  </data>
-  <data name="Select an entry to remove." xml:space="preserve">
-    <value>Kaldırılacak öğeyi seçin.</value>
   </data>
   <data name="Select an item in the tree" xml:space="preserve">
     <value>Ağaçta bir öğe seçin</value>

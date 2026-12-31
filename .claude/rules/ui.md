@@ -80,7 +80,7 @@ A control never sets the space around itself. Its parent sets it.
 ## Popups
 
 - A popup, a flyout, a menu and a context menu open with `PopupAnchoring` at one `PopupPlace`:
-  - `UnderButton`: a dropdown under its button, as a ComboBox list or the + of the tree. It opens up only when
+  - `UnderButton`: a dropdown under its button, as a ComboBox list. It opens up only when
     there is no room below. With `PopupTip.Shows` it is a popover, as the modulator dot or Resolve Sync: the tip points at the
     button and the popup never covers it.
   - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu or Shift+A.

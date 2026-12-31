@@ -63,7 +63,7 @@ public class ProjectTreeInspectTests
         scene.Tree.SelectedNode = row;
         scene.Tree.Inspect(row);
 
-        scene.Tree.RemoveItemCommand.Execute(null);
+        scene.Tree.RemoveItemByKeyCommand.Execute(null);
 
         Assert.Same(neighbor, scene.Tree.SelectedNode);
         Assert.Same(neighbor, scene.Tree.InspectedNode);
@@ -78,7 +78,7 @@ public class ProjectTreeInspectTests
         scene.Tree.SelectedNode = entity;
         scene.Tree.Inspect(entity);
 
-        scene.Tree.RemoveItemCommand.Execute(null);
+        scene.Tree.RemoveItemByKeyCommand.Execute(null);
 
         Assert.Same(scene.LayerNode, scene.Tree.SelectedNode);
         Assert.Same(scene.LayerNode, scene.Tree.InspectedNode);
@@ -140,7 +140,7 @@ public class ProjectTreeInspectTests
     {
         var scene = CreateScene([3]);
         scene.Tree.SelectedNode = scene.LayerNodeOfA(1);
-        scene.Tree.RemoveItemCommand.Execute(null);
+        scene.Tree.RemoveItemByKeyCommand.Execute(null);
         scene.Tree.Inspect(scene.NodeA);
 
         scene.Undo.Undo();

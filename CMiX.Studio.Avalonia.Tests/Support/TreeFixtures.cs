@@ -110,7 +110,6 @@ internal static class TreeFixtures
             provider.GetRequiredService<PathDropRules>(),
             provider.GetRequiredService<InterfaceState>(),
             provider.GetRequiredService<VisibilityProcessor>(),
-            provider.GetRequiredService<SoloRules>(),
             provider.GetRequiredService<StackRules>(),
             provider.GetRequiredService<ControlRepository>(),
             provider.GetRequiredService<OutputRules>(),

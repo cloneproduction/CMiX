@@ -79,7 +79,7 @@ on a popup, a flyout or a `ToggleButtonPopup`. On a `ContextMenu` it has no effe
 
 | Place | Anchor | Where the card goes | Users |
 |---|---|---|---|
-| `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the + of the tree, the modulator dot, the Shown Rows button of the tree and Resolve Sync (with a tip) |
+| `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the modulator dot, the Shown Rows button of the tree and Resolve Sync (with a tip) |
 | `UnderCursor` | `PopupAnchor.Point` | The anchor entry on the point. A menu: the entry used last (`MenuAnchor`), else the first entry. An Add popup: always the search field. | Context menus, Shift+A, W, the Add popups |
 | `BesideEntry` | `PopupAnchor.Entry` | Beside the card that holds the entry, the first entry (or the search field) at the height of the entry. Left when there is no room on the right. | Submenus |
 | `CenterOfWindow` | `PopupAnchor.Button` | The middle of the card on the middle of the window of the anchor. For a control in a popup, the window is the window that opened the popup. A press outside closes it and does nothing else (`OutsideClick`). With a title, a drag of the title moves it (`PopupMove`). | The About screen, the error dialog of the Log |
@@ -128,14 +128,14 @@ Avalonia asks for the place again when an offset of a tooltip or a popup changes
 
 ## Tooltips
 
-A tooltip is a dark card with a tip that points at the pointer. It shows a title and, for the buttons of the toolbar, the shortcut. A disabled button says why in its tooltip.
+A tooltip is a dark card with a tip that points at the pointer. It shows a title and, for a button with a shortcut, the shortcut. A disabled button says why in its tooltip.
 
 A view sets `ToolTip.Tip` and nothing else. `ToolTipDefaults` gives the control the placement when it gets a tip:
 
 - The tooltip opens 8 pixels from the control and never covers it. It opens at the pointer along the control and its tip points at the pointer. It stays where it opened. Near the edge of the screen it stops 8 pixels from the edge. With no room below, it opens above.
 - A control that has its own `ToolTip.Placement` keeps it. `ToolTipSourceTests` fails when an AXAML file sets the placement or an offset of a tooltip.
 - A plain string shows as a title. A `TipContent` shows a title, a shortcut, a description, and the reason why a control is disabled. A line that is null is not shown. The reason has its own color.
-- `ButtonIcon` builds the `TipContent` from `Tip`, `TipShortcut` and `DisabledReason`. The reason shows while the button is disabled, also when a command disables it, and the tooltip then shows on a disabled button. The toolbar of the tree binds `TipShortcut` to the shortcut map, so a changed shortcut shows in the tip.
+- `ButtonIcon` builds the `TipContent` from `Tip`, `TipShortcut` and `DisabledReason`. The reason shows while the button is disabled, also when a command disables it, and the tooltip then shows on a disabled button.
 
 ## The Add panel
 
@@ -180,7 +180,7 @@ The panel opens in two ways:
 
 An Add popup always opens with its search field under the pointer, never with the entry picked last. A context menu keeps its own rule: the first entry on the first open, then the entry used last.
 
-The toolbar over the tree is hidden (`IsVisible="False"` in `PanelProjectTree.axaml`). It keeps its code, and its tests show it first. Its + opens the panel `UnderButton` with no search field, as the Add menu in the header of the Blender 3D view. The menu of an entry has no Add entry.
+The menu of an entry has no Add entry.
 
 The menu of an entry shows Duplicate, Rename, the moves and Remove with an icon each. The menu of a row of the tree also shows Group (see The keys of the tree in [tree.md](tree.md)), and the menu of a group or a scene says Delete for Remove. An entry that cannot do one of them shows it greyed, and the menu of the empty space of the tree shows all of them greyed. The entries of the entry menu are one table, `EntryMenuActions`. `EntryMenuActions.Of(kind, context)` gives the `MenuAction` list of each `EntryMenuKind` at the opening, for the item, the name box and the card of the `EntryMenuContext`. An entry that does not apply is not in the list, as Save Preset on a card that is not a shader. A new entry is one line in that table. An entry with no target is greyed: that is how the menu of the empty space of the tree (`EntryMenuKind.Group`) is greyed. The id of an entry (`MenuAnchor`) is its command name of `ShortcutCommands`. The label comes from `ShortcutCommands.LabelOf`, in title case, and Preferences shows the same label.
 
@@ -191,8 +191,7 @@ A right click opens the menu of an entry with the entry used last under the poin
 - `TreeMenus` follows the open Add panel. It holds the target, the Shift state and the adds that the undo key can take back (`TreeAddStep`). An add is taken back only while its step is `UndoManager.LastStep`. When a peer removes the target, the nearest parent that is still in the tree is the target.
 - The key `Tree.Menu` (W) is bound in the main window to `ProjectTree.OpenMenuAtTargetCommand`. It runs on the condition of the tree keys (`CanRunTreeKey`). The view opens the menu of the target entry, or the menu of the project when there is no target, `UnderCursor` on the same point as `List.Add`. The entry used last is on the point. The Menu key raises `ContextRequested` with no pointer place, and the menu of the focused entry opens on the middle of the entry. A right click opens the menu with the entry used last on the pointer. It selects the clicked entry when the entry is outside the selection, else it puts the cursor on it. The key `Tree.Expand` (E) runs `ProjectTree.ToggleExpandTargetCommand` on the same condition.
 - `ListGroupedSearch` shows a search field and the groups. A header only names its group, every group is open, and a group with an empty header shows no header. The list knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked entry back. The keys of the search field and the cursor over the entries are in `PickerKeys`, the part that `ListGroupedSearch` and `ListPickerSearch` share.
-- `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. Only `UnderCursor` marks an anchor entry: the search field (`PanelAdd.AnchorEntry`). A pick closes the panel, then runs `PanelAddOptions.Add`. With `StaysOpenWithControl`, a pick with Ctrl runs it and the panel stays open. Only the tree sets that option, and `PanelAdd.ShowGroups` then shows the adds of the new target.
-- `PanelAddOptions.ShowsSearch` (default true) shows the search field. Only the + of the hidden toolbar sets it to false.
+- `PanelAdd.Open(PopupAnchor, groups, PanelAddOptions)` opens the panel `UnderCursor`. The search field goes on the anchor (`PanelAdd.AnchorEntry`). A pick closes the panel, then runs `PanelAddOptions.Add`. With `StaysOpenWithControl`, a pick with Ctrl runs it and the panel stays open. Only the tree sets that option, and `PanelAdd.ShowGroups` then shows the adds of the new target.
 
 A class with the attribute `[HiddenInMenu]` is not in the add menus. A saved project can still hold it, and it still works. To show the class again, remove the attribute.
 

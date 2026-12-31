@@ -534,9 +534,6 @@
   <data name="Clear search" xml:space="preserve">
     <value>清除搜索</value>
   </data>
-  <data name="Clear solo" xml:space="preserve">
-    <value>取消独显</value>
-  </data>
   <data name="Clear the Search" xml:space="preserve">
     <value>清除搜索</value>
   </data>
@@ -2735,18 +2732,6 @@
   </data>
   <data name="Select a point that is not an end." xml:space="preserve">
     <value>请选择非端点的点。</value>
-  </data>
-  <data name="Select an entry that can move down." xml:space="preserve">
-    <value>请选择可以下移的条目。</value>
-  </data>
-  <data name="Select an entry that can move up." xml:space="preserve">
-    <value>请选择可以上移的条目。</value>
-  </data>
-  <data name="Select an entry to duplicate." xml:space="preserve">
-    <value>请选择要复制副本的条目。</value>
-  </data>
-  <data name="Select an entry to remove." xml:space="preserve">
-    <value>请选择要移除的条目。</value>
   </data>
   <data name="Select an item in the tree" xml:space="preserve">
     <value>请在树中选择一个条目</value>

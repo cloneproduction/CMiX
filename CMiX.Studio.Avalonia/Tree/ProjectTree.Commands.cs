@@ -4,20 +4,14 @@
 using System;
 using System.Linq;
 using CMiX.Studio.Avalonia.Prefabs;
-using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Tree;
 
-// The commands of the tree. The keys of the main window have the condition of every tree key (CanRunTreeKey); the toolbar does not.
+// The commands of the tree. The keys of the main window have the condition of every tree key (CanRunTreeKey); the menu of a row does not.
 public sealed partial class ProjectTree
 {
-    [RelayCommand(CanExecute = nameof(CanAddItem))]
-    private void AddItem(TreeAdd? add) => add?.Execute?.Invoke();
-
-    private bool CanAddItem(TreeAdd? add) => add is null || add.Execute is not null;
-
     // The copy is selected.
     [RelayCommand(CanExecute = nameof(HasTargetPlace))]
     private void DuplicateItem()
@@ -29,30 +23,9 @@ public sealed partial class ProjectTree
         Inspect(selectedNode);
     }
 
-    [RelayCommand(CanExecute = nameof(CanMoveItemUp))]
-    private void MoveItemUp()
-    {
-        if (PlaceOfTarget() is { } place)
-            ListEdit.MoveItemUp(place);
-    }
-
     private bool CanMoveItemUp() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemUp(place);
 
-    [RelayCommand(CanExecute = nameof(CanMoveItemDown))]
-    private void MoveItemDown()
-    {
-        if (PlaceOfTarget() is { } place)
-            ListEdit.MoveItemDown(place);
-    }
-
     private bool CanMoveItemDown() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemDown(place);
-
-    [RelayCommand(CanExecute = nameof(HasTargetPlace))]
-    private void RemoveItem()
-    {
-        if (PlaceOfTarget() is { } place)
-            ListEdit.RemoveItem(place);
-    }
 
     private bool HasTargetPlace() => PlaceOfTarget() is not null;
 
@@ -90,13 +63,6 @@ public sealed partial class ProjectTree
         GroupItems();
     }
 
-    [RelayCommand]
-    private void ClearSolo()
-    {
-        using (transactions.Begin())
-            soloRules.ClearAll();
-    }
-
     [RelayCommand(CanExecute = nameof(CanRenameSelected))]
     private void RenameSelected()
     {
@@ -112,7 +78,11 @@ public sealed partial class ProjectTree
     private bool CanRenameSelectedByKey() => CanRunTreeKey() && CanRenameSelected();
 
     [RelayCommand(CanExecute = nameof(CanRemoveItemByKey))]
-    private void RemoveItemByKey() => RemoveItem();
+    private void RemoveItemByKey()
+    {
+        if (PlaceOfTarget() is { } place)
+            ListEdit.RemoveItem(place);
+    }
 
     private bool CanRemoveItemByKey() => CanRunTreeKey() && HasTargetPlace();
 
@@ -122,12 +92,20 @@ public sealed partial class ProjectTree
     private bool CanDuplicateItemByKey() => CanRunTreeKey() && HasTargetPlace();
 
     [RelayCommand(CanExecute = nameof(CanMoveItemUpByKey))]
-    private void MoveItemUpByKey() => MoveItemUp();
+    private void MoveItemUpByKey()
+    {
+        if (PlaceOfTarget() is { } place)
+            ListEdit.MoveItemUp(place);
+    }
 
     private bool CanMoveItemUpByKey() => CanRunTreeKey() && CanMoveItemUp();
 
     [RelayCommand(CanExecute = nameof(CanMoveItemDownByKey))]
-    private void MoveItemDownByKey() => MoveItemDown();
+    private void MoveItemDownByKey()
+    {
+        if (PlaceOfTarget() is { } place)
+            ListEdit.MoveItemDown(place);
+    }
 
     private bool CanMoveItemDownByKey() => CanRunTreeKey() && CanMoveItemDown();
 
@@ -286,11 +264,7 @@ public sealed partial class ProjectTree
 
     private void RefreshCommands()
     {
-        AddItemCommand.NotifyCanExecuteChanged();
         DuplicateItemCommand.NotifyCanExecuteChanged();
-        MoveItemUpCommand.NotifyCanExecuteChanged();
-        MoveItemDownCommand.NotifyCanExecuteChanged();
-        RemoveItemCommand.NotifyCanExecuteChanged();
         RenameSelectedCommand.NotifyCanExecuteChanged();
     }
 

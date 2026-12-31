@@ -49,7 +49,6 @@ public static class CMiXServiceCollectionExtensions
         services.AddSingleton<ControlMessenger>();
         services.AddSingleton<ControlRepository>();
         services.AddSingleton<VisibilityProcessor>();
-        services.AddSingleton<SoloRules>();
         services.AddSingleton<PathDropRules>();
         services.AddSingleton<UpdateOrderProcessor>();
         services.AddSingleton<VisibleItemsProcessor>();

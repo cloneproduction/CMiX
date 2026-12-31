@@ -96,17 +96,9 @@ internal sealed class TreeMenus : TreeBehavior
             entry = Reveal.ShownEntryOf(node);
 
         var anchor = PopupAnchor.Point(ShortcutPoint(entry), null, Host);
-        OpenAdd(target, PopupPlace.UnderCursor, anchor, new PanelAddOptions(PanelAdd.Title));
-    }
-
-    public void OpenAddUnderButton(ProjectTree target, PopupAnchor button) =>
-        OpenAdd(target, PopupPlace.UnderButton, button, new PanelAddOptions(PanelAdd.Title) { ShowsSearch = false });
-
-    private void OpenAdd(ProjectTree target, PopupPlace place, PopupAnchor anchor, PanelAddOptions options)
-    {
         addTree = target;
         addTarget = target.TargetNode;
-        PanelAdd.Open(place, anchor, target.GetAddGroups(addTarget), options with { StaysOpenWithControl = true, Add = AddItem });
+        PanelAdd.Open(anchor, target.GetAddGroups(addTarget), new PanelAddOptions(PanelAdd.Title) { StaysOpenWithControl = true, Add = AddItem });
         StopFollowingAdd();
         if (PanelAdd.IsOpen)
             FollowAdd();

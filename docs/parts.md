@@ -90,6 +90,7 @@ The same code in two places. The third use makes the part shared (skill `cmix-re
 
 | Since | The code | The places | Uses |
 |---|---|---|---|
+| 2026-12-31 | The name of a class from its file: the text before the first dot | `OneTypePerFileTests`, `ClassSizeTests` | 2 |
 
 ## Refused
 

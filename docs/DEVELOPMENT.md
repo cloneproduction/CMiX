@@ -761,7 +761,7 @@ The footer of the main window shows the key hints of the control under the point
 
 While a text box has the focus, the text box gets the keys first. In the tree, the shortcuts do nothing while a name is edited.
 
-In the tree, the arrow keys, Page Up, Page Down, Home and End move the keyboard focus from entry to entry. Left collapses an entry or goes to its parent. Right expands an entry or goes to its first child. The entry with the focus has a thin white frame. The keyboard focus does not select the entry: it writes no undo step and sends nothing to the peers. Enter or a click selects the entry. The target entry is the entry of the arrow keys, else the selected entry. The tree shortcuts and the toolbar buttons act on the target entry.
+In the tree, the arrow keys, Page Up, Page Down, Home and End move the keyboard focus from entry to entry. Left collapses an entry or goes to its parent. Right expands an entry or goes to its first child. The entry with the focus has a thin white frame. The keyboard focus does not select the entry: it writes no undo step and sends nothing to the peers. Enter or a click selects the entry. The target entry is the entry of the arrow keys, else the selected entry. The tree shortcuts act on the target entry.
 
 `Tree.CollapseOthers` (Alt+E) keeps the path to the target entry open. Its parents open and every other entry closes. The entry keeps its own state. The entry stays at its place on the screen, or the tree scrolls to it when it was out of view.
 

@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.Studio.Avalonia.Views.Tree.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -22,7 +23,7 @@ using Project = CMiX.Core.Compositing.Project;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Add;
 
-// ProjectTree.GetAddGroups feeds the Add panel of the menu of an entry, of the menu of the space and of the toolbar.
+// ProjectTree.GetAddGroups feeds the Add panel of the tree.
 public class ProjectTreeAddsTests : IDisposable
 {
     private readonly List<Window> windows = [];
@@ -49,13 +50,16 @@ public class ProjectTreeAddsTests : IDisposable
         public Project Project { get; init; } = null!;
         public Composition A { get; init; } = null!;
 
-        public Button AddButton => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
         public PanelAdd Panel => View.MenuAddPanel;
         public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0];
 
         public EntryTree EntryOf(TreeNode node) => View.Entries.EntryOf(node)!;
 
-        public void Click(Control control) => Window.Click(control);
+        public void OpenAdd()
+        {
+            View.Context.Part<TreeMenus>().OpenAddAtTarget(Tree);
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     // One composition with one layer, and one entity in the layer.
@@ -71,7 +75,6 @@ public class ProjectTreeAddsTests : IDisposable
         var tree = TreeFixtures.CreateTree(provider);
         var (window, view) = TreeTestScreen.Show(tree, 400, 900);
         windows.Add(window);
-        view.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
         window.Settle();
         return new Scene { Window = window, View = view, Tree = tree, Project = project, A = a };
     }
@@ -82,14 +85,14 @@ public class ProjectTreeAddsTests : IDisposable
             .ToList();
 
     [AvaloniaFact]
-    public void GetAddGroups_ALayerEntry_ListsTheSameEntriesInTheModelAndTheToolbar()
+    public void GetAddGroups_ALayerEntry_ListsTheSameEntriesInTheModelAndThePanel()
     {
         var screen = Show();
         var node = screen.LayerNode;
         var model = screen.Tree.GetAddGroups(node).SelectMany(group => group.Header == "Content" ? group.Items : group.Leaves).Where(add => add.Enabled).Select(add => add.Id).ToHashSet();
 
         screen.Tree.SelectedNode = node;
-        screen.Click(screen.AddButton);
+        screen.OpenAdd();
 
         Assert.NotEmpty(model);
         Assert.Equal(model, screen.Panel.List.Groups!.SelectMany(group => group.Items).Select(item => ((TreeAdd)item.Value!).Id).ToHashSet());
@@ -109,12 +112,12 @@ public class ProjectTreeAddsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void AddButton_NothingSelected_OpensThePanelAndAddsNothingAtOnce()
+    public void OpenAddAtTarget_NothingSelected_OpensThePanelAndAddsNothing()
     {
         var screen = Show();
         screen.Tree.SelectedNode = null;
 
-        screen.Click(screen.AddButton);
+        screen.OpenAdd();
 
         Assert.Equal(1, screen.Project.CompositionManager.ManagerData.Items.Count);
         Assert.True(screen.Panel.IsOpen);

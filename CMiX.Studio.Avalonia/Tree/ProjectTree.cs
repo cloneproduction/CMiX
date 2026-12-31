@@ -34,7 +34,6 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly PrefabManager compositions;
     private readonly Project project;
     private readonly VisibilityProcessor visibility;
-    private readonly SoloRules soloRules;
     private readonly TreeNode root;
     private readonly TreeAddCatalogue adds;
     private readonly TreeFileDropRules fileDrop;
@@ -49,11 +48,10 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly OutputRules outputRules;
     private readonly LanguageWatcher languageWatcher;
     private readonly UndoManager undo;
-    private bool isAnySoloOn;
 
     public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
-        SoloRules soloRules, StackRules stackRules, ControlRepository repository, OutputRules outputRules,
+        StackRules stackRules, ControlRepository repository, OutputRules outputRules,
         LanguageWatcher languageWatcher, UndoManager undo)
     {
         this.transactions = transactions;
@@ -64,7 +62,6 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         this.log = log;
         this.stackRules = stackRules;
         this.visibility = visibility;
-        this.soloRules = soloRules;
         Shortcuts = shortcuts;
         Interface = interfaceState;
         this.project = project;
@@ -79,20 +76,10 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         openState = new TreeOpenState(Views);
         // The rows under the root are the items of the root stack: no Project row.
         root = new TreeNode(this, null, null, null, "Project", TreeGroup.GroupsOf(project));
-        isAnySoloOn = soloRules.IsAnyOn;
-        visibility.Changed += OnVisibilityChanged;
         repository.ListsChanged += OnListsChanged;
         languageWatcher.Changed += OnLanguageChanged;
         undo.Changed += OnUndoChanged;
     }
-
-    public bool IsAnySolo
-    {
-        get => isAnySoloOn;
-        private set => SetProperty(ref isAnySoloOn, value);
-    }
-
-    private void OnVisibilityChanged() => IsAnySolo = soloRules.IsAnyOn;
 
     // These keys change only the open state: no undo step and no wire message.
 
@@ -226,7 +213,6 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public void Dispose()
     {
-        visibility.Changed -= OnVisibilityChanged;
         repository.ListsChanged -= OnListsChanged;
         languageWatcher.Changed -= OnLanguageChanged;
         undo.Changed -= OnUndoChanged;

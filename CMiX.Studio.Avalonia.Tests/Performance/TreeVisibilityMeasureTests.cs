@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Performance;
 
-// Measures hide and solo in the tree, in the main window: a click on the eye and on the S of a layer, Show All, Clear Solo, and each move of
+// Measures hide and solo in the tree, in the main window: a click on the eye and on the S of a layer, Show All, and each move of
 // a drag over the eyes. A solo is no undo step, so a second click takes it back. Every layer is closed. The inspector shows a composition.
 // A measured part holds the input and the layout that it causes, and no drawing of a frame.
 public class TreeVisibilityMeasureTests
@@ -22,7 +22,6 @@ public class TreeVisibilityMeasureTests
 
     // The small and the medium project have fewer layers.
     private const int HiddenLayers = 100;
-    private const int SoloedLayers = 20;
     private const int DraggedEyes = 20;
 
     [MeasureFact]
@@ -58,7 +57,6 @@ public class TreeVisibilityMeasureTests
             new MeasuredTreeAdd(screen).Select(screen.Compositions[0]);
             MeasureClicks();
             MeasureShowAll();
-            MeasureClearSolo();
             MeasureDragOverEyes();
         }
 
@@ -123,22 +121,6 @@ public class TreeVisibilityMeasureTests
                 Measure($"Undo Show All of {hidden.Count} hidden layers", _ => Settle(), screen.Undo, _ => AssertIsHidden(hidden)),
             ]);
             screen.Run(screen.Tree.ShowAllCommand);
-        }
-
-        private void MeasureClearSolo()
-        {
-            var soloed = layers.Take(SoloedLayers).ToList();
-            run([Measure($"Clear Solo of {soloed.Count} layers",
-                _ =>
-                {
-                    foreach (var layer in soloed)
-                        layer.Solo.Value = true;
-                    TestServiceProviderFactory.Pump();
-                    AssertIsSoloed(soloed);
-                    Settle();
-                },
-                () => screen.Run(screen.Tree.ClearSoloCommand),
-                _ => AssertIsSoloed([]))]);
         }
 
         // The press is on the first eye and each move goes to the next one. After the last eye the drag ends, one undo shows the layers again and a new drag starts.
@@ -230,7 +212,6 @@ public class TreeVisibilityMeasureTests
             foreach (var layer in layers)
                 Assert.Equal(soloed.Count > 0 && !soloed.Contains(layer), visibility.IsMutedBySolo(layer.ID));
             AssertEntriesShow(node => ((Layer)node.Item!).Solo.Value, Solo, soloed.ToHashSet());
-            Assert.Equal(soloed.Count > 0, screen.Tree.IsAnySolo);
         }
 
         private void AssertEntriesShow(Func<TreeNode, bool> isOn, string toggle, IReadOnlySet<Layer> expected)

@@ -170,45 +170,6 @@ public class TreeMenusTests : IDisposable
         Assert.Equal(pointer.Y, field.Y, 1.5);
     }
 
-    // The + of the toolbar opens the panel with no search field, then closes it.
-    private static void OpenAndCloseThePanelOfThePlus(Scene screen)
-    {
-        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
-        Settle(screen.Window);
-        var plus = screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
-        screen.Window.Click(plus);
-        Settle(screen.Window);
-        Assert.False(screen.View.MenuAddPanel.List.ShowsSearch);
-
-        screen.View.MenuAddPanel.Close();
-        Settle(screen.Window);
-        screen.EntryOf(screen.LayerNode(0)).Focus();
-        Settle(screen.Window);
-    }
-
-    // The search field shows and is the first part of the list.
-    private static void AssertSearchFieldAtTheTop(Scene screen)
-    {
-        var list = screen.View.MenuAddPanel.List;
-        var search = list.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
-        Assert.True(screen.View.MenuAddPanel.IsOpen);
-        Assert.True(search.IsEffectivelyVisible);
-        Assert.Equal(list.TranslatePoint(default, screen.Window)!.Value.Y, search.TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
-    }
-
-    [AvaloniaFact]
-    public void ShiftA_AfterThePanelOfThePlus_ShowsTheSearchFieldAtTheTop()
-    {
-        var screen = Show();
-        OpenAndCloseThePanelOfThePlus(screen);
-        PointOnTree(screen);
-
-        PressShiftA(screen);
-        Settle(screen.Window);
-
-        AssertSearchFieldAtTheTop(screen);
-    }
-
     [AvaloniaFact]
     public void ShiftA_AfterAPick_PutsTheSearchFieldOnThePointer()
     {
@@ -640,13 +601,11 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheNewTree_HidesTheToolbarAndShowsTheIdleHintsInTheFooter()
+    public void Show_TheNewTree_ShowsTheIdleHintsInTheFooter()
     {
         var screen = Show();
-        var toolbar = screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single();
         var strip = screen.Window.GetVisualDescendants().OfType<KeyHintStrip>().Single();
 
-        Assert.False(toolbar.IsVisible);
         Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
         Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(screen));
         Assert.False(screen.View.IsVisualAncestorOf(strip));
@@ -845,23 +804,6 @@ public class TreeMenusTests : IDisposable
         Assert.Same(cursor, screen.Tree.SelectedNode);
     }
 
-    // The + has the focus again when the menu closes.
-    [AvaloniaFact]
-    public void Hold_EnterInTheMenuOfThePlus_AddsOneItem()
-    {
-        var screen = Show();
-        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
-        Settle(screen.Window);
-        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
-        Settle(screen.Window);
-        screen.Undo.Clear();
-
-        HoldEnter(screen, RawInputModifiers.None);
-
-        Assert.Equal(1, screen.Undo.StepCount);
-        Assert.False(screen.View.MenuAddPanel.IsOpen);
-    }
-
     // The second add goes next to the first new row, not to the end of the list.
     [AvaloniaFact]
     public void Pick_WithControlTwiceWithNoWait_AddsTheSecondItemNextToTheFirst()
@@ -910,24 +852,6 @@ public class TreeMenusTests : IDisposable
         TypeAndEnter(screen, "camera", RawInputModifiers.Control);
 
         Assert.Contains("Orbit", screen.View.MenuAddPanel.List.VisibleTexts);
-    }
-
-    [AvaloniaFact]
-    public void Pick_WithControlFromThePlus_StaysOpen()
-    {
-        var screen = Show();
-        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
-        Settle(screen.Window);
-        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
-        Settle(screen.Window);
-        var before = screen.Composition.LayerManager.ManagerData.Items.Count;
-
-        screen.Window.Press(PhysicalKey.ArrowDown);
-        screen.Window.Press(PhysicalKey.Enter, RawInputModifiers.Control);
-        Settle(screen.Window);
-
-        Assert.True(screen.View.MenuAddPanel.IsOpen);
-        Assert.Equal(before + 1, screen.Composition.LayerManager.ManagerData.Items.Count);
     }
 
     [AvaloniaFact]
@@ -1129,12 +1053,12 @@ public class TreeMenusTests : IDisposable
 
     private static Type[] RowsOf(Scene screen) => screen.Composition.LayerManager.ManagerData.Items.Select(item => item.GetType()).ToArray();
 
-    private static void OpenAddFromThePlus(Scene screen, TreeNode row)
+    // Another shortcut can open the menu with no Shift down.
+    private static void OpenAddWithNoShift(Scene screen, TreeNode row)
     {
-        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
         screen.Tree.SelectedNode = row;
         Settle(screen.Window);
-        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
+        MenusOf(screen).OpenAddAtTarget(screen.Tree);
         Settle(screen.Window);
         Assert.True(screen.View.MenuAddPanel.IsOpen);
     }
@@ -1275,10 +1199,10 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Shift_AfterTheOpenFromThePlus_CountsAtOnce()
+    public void Shift_AfterAnOpenWithNoShift_CountsAtOnce()
     {
         var screen = Show();
-        OpenAddFromThePlus(screen, screen.LayerNode(0));
+        OpenAddWithNoShift(screen, screen.LayerNode(0));
         Assert.False(MenusOf(screen).ShowsOtherPlace);
 
         PressShift(screen);
@@ -1290,7 +1214,7 @@ public class TreeMenusTests : IDisposable
     public void Shift_InThePopupRootOfTheMenu_GivesTheOtherPlaceThenTheDefault()
     {
         var screen = Show();
-        OpenAddFromThePlus(screen, screen.LayerNode(0));
+        OpenAddWithNoShift(screen, screen.LayerNode(0));
         using var root = TestPopupRoot.Of(screen.Window);
 
         RaiseShift(root, InputElement.KeyDownEvent);
@@ -1309,7 +1233,7 @@ public class TreeMenusTests : IDisposable
 
         for (var time = 1; time <= 2; time++)
         {
-            OpenAddFromThePlus(screen, screen.LayerNode(0));
+            OpenAddWithNoShift(screen, screen.LayerNode(0));
             PressShift(screen);
             Assert.True(MenusOf(screen).ShowsOtherPlace);
 
@@ -1687,27 +1611,6 @@ public class TreeMenusTests : IDisposable
         screen.Window.Press(PhysicalKey.U, RawInputModifiers.Control);
         Settle(screen.Window);
         Assert.Empty(FiltersOf(screen.Layer(0)));
-    }
-
-    // The menu of the + has no search field.
-    [AvaloniaFact]
-    public void ControlZ_InTheMenuOfThePlus_TakesBackOnlyItsAdds()
-    {
-        var screen = Show();
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Ascii));
-        Settle(screen.Window);
-        OpenAddFromThePlus(screen, screen.LayerNode(0));
-        var rows = RowsOf(screen).Length;
-        screen.Window.Press(PhysicalKey.Enter, RawInputModifiers.Control);
-        Settle(screen.Window);
-        Assert.Equal(rows + 1, RowsOf(screen).Length);
-
-        ControlZ(screen);
-        ControlZ(screen);
-
-        Assert.Equal(rows, RowsOf(screen).Length);
-        Assert.Equal([typeof(Ascii)], FiltersOf(screen.Layer(0)));
-        Assert.True(screen.View.MenuAddPanel.IsOpen);
     }
 
     [AvaloniaFact]

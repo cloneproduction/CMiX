@@ -364,20 +364,6 @@ public class FrameTreeAddTests : IDisposable
         Assert.False(Line.IsVisible);
     }
 
-    [AvaloniaFact]
-    public void Show_TheMenuOfThePlus_ShowsTheLine()
-    {
-        Show();
-        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
-        screen.Tree.SelectedNode = Row("Planet");
-        Settle(screen.Window);
-        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
-        Settle(screen.Window);
-
-        Assert.True(Menu.IsOpen);
-        Assert.True(Line.IsVisible);
-    }
-
     // The second add goes above the first one. The line is there at once, before the next layout pass.
     [AvaloniaFact]
     public void Pick_WithControl_ShowsTheNextPlaceFromTheNewRow()
@@ -500,18 +486,16 @@ public class FrameTreeAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_FromThePlusWithTheTargetOutOfView_ScrollsToTheTarget()
+    public void Open_WithTheTargetOutOfView_ScrollsToTheTarget()
     {
         Show();
         AddManyScenes();
-        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
         screen.Tree.SelectedNode = Row("Scene 59");
         Settle(screen.Window);
         screen.View.Scroller.Offset = default;
         Settle(screen.Window);
 
-        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
-        Settle(screen.Window);
+        OpenAt("Scene 59");
 
         var top = Entries.Bounds.Y + TopOf("Scene 59") - OffsetY;
         Assert.InRange(top, 0, screen.View.Scroller.Viewport.Height - Entries.EntryHeight);

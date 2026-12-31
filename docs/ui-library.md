@@ -443,7 +443,7 @@ Icon     Category Muted  the icon of a category in a muted entry
 | `Section` | The body of an expander and the fill of a list inside a panel. Blender says panel_sub_back. |
 | `Fill` | The filled part of a control: the fill of a slider, the accent as the fill of a checked box. |
 | `Hint` | A text that helps and is not content: a shortcut, a key hint, a menu title, the empty line of a list. |
-| `Toolbar` | A strip of controls or hints at the edge of a panel: the toolbar of the tree, the key hint strip. Blender says header. |
+| `Toolbar` | A strip of controls or hints at the edge of a panel, as the key hint strip. Blender says header. |
 | `Popup` | A menu, a flyout, a drop down list, the Add panel. |
 | `Tooltip` | The card of a tooltip. |
 | `Separator` | The line between two areas. |

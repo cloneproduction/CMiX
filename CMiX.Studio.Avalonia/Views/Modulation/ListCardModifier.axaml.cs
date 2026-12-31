@@ -112,6 +112,6 @@ public partial class ListCardModifier : UserControl
             return;
 
         var group = TreeAddCatalogue.GroupOf(AddableTypes.ForInterface(interfaceType), type => manager.AddItemCommand.Execute(type));
-        panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), [group], new PanelAddOptions(UiText.Of(Caption)));
+        panel.Open(PopupAnchor.Button(button), [group], new PanelAddOptions(UiText.Of(Caption)));
     }
 }

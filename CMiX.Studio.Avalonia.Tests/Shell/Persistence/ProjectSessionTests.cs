@@ -145,7 +145,6 @@ public class ProjectSessionTests : IDisposable
             Assert.Equal(1, raised);
             Assert.Equal([false, true, true, true], CompositionsOf(viewModel).Select(composition => visibility.IsHidden(composition.ID)));
             Assert.Equal([false, true, true, true], viewModel.ProjectTree.Roots.Select(root => root.IsMutedBySolo));
-            Assert.True(viewModel.ProjectTree.IsAnySolo);
         }
     }
 

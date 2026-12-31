@@ -159,18 +159,6 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ToolbarProjectTree_ClearSoloButton_HoldsTheClearSoloCommand()
-    {
-        var tree = TreeFixtures.CreateScene().Tree;
-        var view = new CMiX.Studio.Avalonia.Views.Tree.ToolbarProjectTree { DataContext = tree };
-        Show(view);
-
-        var button = view.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "clearSoloButton");
-
-        Assert.Same(tree.ClearSoloCommand, button.Command);
-    }
-
-    [AvaloniaFact]
     public void Scan_TheListPrefabSlot_HoldsTheMoveAndRemoveCommands()
     {
         var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();

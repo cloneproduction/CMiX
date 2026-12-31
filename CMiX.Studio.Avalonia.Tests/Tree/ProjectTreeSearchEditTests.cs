@@ -29,7 +29,7 @@ public class ProjectTreeSearchEditTests
                 FiltersOf(scene, layer).AddItem(filter);
     });
 
-    private static void RemoveAtCursor(Scene scene) => scene.Tree.RemoveItemCommand.Execute(null);
+    private static void RemoveAtCursor(Scene scene) => scene.Tree.RemoveItemByKeyCommand.Execute(null);
 
     [Fact]
     public void RemoveItem_TwiceOnTheSelectedMatch_RemovesTwoFiltersOfTheSameLayer()

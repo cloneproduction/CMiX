@@ -158,7 +158,7 @@ public sealed class PanelAdd
     // The entries are new each time the list shows, so the anchor is marked again then.
     private void MarkAnchor()
     {
-        var anchor = hasAnchorEntry ? AnchorEntry : null;
+        var anchor = AnchorEntry;
         foreach (var entry in list.EntryVisuals)
             MenuAnchor.SetIsAnchor(entry, entry == anchor);
 
@@ -166,18 +166,15 @@ public sealed class PanelAdd
             MenuAnchor.SetIsAnchor(search, search == anchor);
     }
 
-    // Opens the panel at a place of PopupAnchoring. The place and the anchor hold while the panel is open.
-    // Only UnderCursor has an anchor entry: under a button, no entry goes on the button.
-    public void Open(PopupPlace place, PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, PanelAddOptions openOptions)
+    // Opens the panel UnderCursor: the search field goes on the anchor. The anchor holds while the panel is open.
+    public void Open(PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, PanelAddOptions openOptions)
     {
         if (anchor.Target is not { } target || !Prepare(target, groups, openOptions.Title))
             return;
 
         options = openOptions;
-        list.ShowsSearch = options.ShowsSearch;
         list.StaysOpenWithControl = options.StaysOpenWithControl;
-        hasAnchorEntry = place == PopupPlace.UnderCursor;
-        anchoring = PopupAnchoring.Use(flyout, place, anchor);
+        anchoring = PopupAnchoring.Use(flyout, PopupPlace.UnderCursor, anchor);
 
         ShowAt(target);
     }
@@ -218,9 +215,6 @@ public sealed class PanelAdd
         if (item is not null)
             list.OpenGroup(item);
     }
-
-    // True when the panel marks an entry to go on the point (see AnchorEntry).
-    private bool hasAnchorEntry = true;
 
     private void ShowAt(Control anchor)
     {
