@@ -535,4 +535,120 @@ public class PanelSideTests : IDisposable
         Assert.Same(receiver, PreviewOf(right).DataContext);
         Assert.Equal("CMiX Output 1", receiver.SenderName);
     }
+
+    private static PreviewReceiver ReceiverIn(PanelSide panel) => Assert.IsType<PreviewReceiver>(PreviewOf(panel).DataContext);
+
+    private static void SetChannel(PanelSide panel, PreviewChannel channel)
+    {
+        panel.PreviewViewSettings.Channel = channel;
+        TestServiceProviderFactory.Pump();
+    }
+
+    [AvaloniaFact]
+    public void Channel_TwoPanelsOnOneSource_ShareAReceiverOnlyOnOneChannel()
+    {
+        var screen = Show(PanelChoice.Preview);
+        TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Preview, PanelSidePosition.Right);
+        TestServiceProviderFactory.Pump();
+        var right = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Right);
+        var all = ReceiverIn(right);
+        Assert.Equal(2, all.AttachedCount);
+
+        SetChannel(screen.Left, PreviewChannel.Alpha);
+        var alpha = ReceiverIn(screen.Left);
+        Assert.NotSame(all, alpha);
+        Assert.Same(all, ReceiverIn(right));
+        Assert.Equal(PreviewChannel.All, right.PreviewViewSettings.Channel);
+        Assert.Equal(1, all.AttachedCount);
+        Assert.Equal(1, alpha.AttachedCount);
+
+        SetChannel(right, PreviewChannel.Alpha);
+        Assert.Same(alpha, ReceiverIn(right));
+        Assert.Equal(0, all.AttachedCount);
+        Assert.Equal(2, alpha.AttachedCount);
+    }
+
+    [AvaloniaFact]
+    public void Channel_ChangedThereAndBackTwoTimes_LeavesTheOldReceiver()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var all = ReceiverIn(screen.Left);
+        var red = screen.ViewModel.PreviewReceivers.ChannelReceiverOf("CMiX Preview", PreviewChannel.Red);
+
+        for (var round = 0; round < 2; round++)
+        {
+            SetChannel(screen.Left, PreviewChannel.Red);
+            Assert.Same(red, ReceiverIn(screen.Left));
+            Assert.Equal(0, all.AttachedCount);
+            Assert.Equal(1, red.AttachedCount);
+
+            SetChannel(screen.Left, PreviewChannel.All);
+            Assert.Same(all, ReceiverIn(screen.Left));
+            Assert.Equal(1, all.AttachedCount);
+            Assert.Equal(0, red.AttachedCount);
+        }
+    }
+
+    // The new receiver has no image yet, so the zoom shows no scale until an image comes.
+    [AvaloniaFact]
+    public void Channel_Changed_KeepsTheZoom()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var zoom = screen.Left.PreviewViewSettings.Zoom;
+        void GiveImage() => zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
+        GiveImage();
+        zoom.SetScale(3);
+        zoom.PanBy(new Vector(30, 20));
+        var place = zoom.ImageRect;
+
+        foreach (var channel in new[] { PreviewChannel.Green, PreviewChannel.All })
+        {
+            SetChannel(screen.Left, channel);
+            Assert.Equal(0, zoom.Scale);
+            GiveImage();
+
+            Assert.Same(zoom, PreviewOf(screen.Left).ViewSettings!.Zoom);
+            Assert.Equal(PreviewZoomMode.Free, zoom.Mode);
+            Assert.Equal(3, zoom.Scale);
+            Assert.Equal(place, zoom.ImageRect);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Source_Changed_KeepsTheChannel()
+    {
+        var screen = Show(PanelChoice.Preview);
+        AddRootGroup(screen.ViewModel, 1);
+        AddRootGroup(screen.ViewModel, 2);
+        SetChannel(screen.Left, PreviewChannel.Blue);
+
+        foreach (var output in new[] { "Output 1", "Output 2" })
+        {
+            screen.Left.Source = output;
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(PreviewChannel.Blue, screen.Left.PreviewViewSettings.Channel);
+            Assert.Same(screen.ViewModel.PreviewReceivers.ChannelReceiverOf("CMiX " + output, PreviewChannel.Blue), ReceiverIn(screen.Left));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Channel_ChangedOutsideTheWindow_ShowsWhenThePanelComesBack()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var panel = new PanelSide { Context = screen.ViewModel, Choice = PanelChoice.Preview };
+        var window = windows.Add(new Window { Content = panel, Width = 600, Height = 400 });
+        window.Show();
+        TestServiceProviderFactory.Pump();
+        var all = panel.ShownPreviewReceiver;
+
+        window.Content = null;
+        TestServiceProviderFactory.Pump();
+        SetChannel(panel, PreviewChannel.Alpha);
+        Assert.Same(all, panel.ShownPreviewReceiver);
+
+        window.Content = panel;
+        TestServiceProviderFactory.Pump();
+        Assert.Same(screen.ViewModel.PreviewReceivers.ChannelReceiverOf("CMiX Preview", PreviewChannel.Alpha), panel.ShownPreviewReceiver);
+    }
 }

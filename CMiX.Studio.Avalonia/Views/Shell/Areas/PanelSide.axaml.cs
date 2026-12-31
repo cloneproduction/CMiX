@@ -121,14 +121,14 @@ public partial class PanelSide : UserControl
     public static readonly DirectProperty<PanelSide, PreviewReceiver?> ShownPreviewReceiverProperty =
         AvaloniaProperty.RegisterDirect<PanelSide, PreviewReceiver?>(nameof(ShownPreviewReceiver), panel => panel.ShownPreviewReceiver);
 
-    // The receiver of the shown source. The panels on one source share it.
+    // The receiver of the shown source and channel. The panels on one source and one channel share it.
     public PreviewReceiver? ShownPreviewReceiver
     {
         get => shownPreviewReceiver;
         private set => SetAndRaise(ShownPreviewReceiverProperty, ref shownPreviewReceiver, value);
     }
 
-    // The zoom of the Preview panel. It stays when the source changes.
+    // The zoom and the channel of the Preview panel. They stay when the source changes.
     public PreviewViewSettings PreviewViewSettings { get; } = new();
 
     private PreviewSource? shownPreviewSource;
@@ -172,11 +172,13 @@ public partial class PanelSide : UserControl
     {
         base.OnAttachedToVisualTree(e);
         ListenToSources();
+        PreviewViewSettings.PropertyChanged += OnPreviewViewSettingChanged;
         ShowSource();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        PreviewViewSettings.PropertyChanged -= OnPreviewViewSettingChanged;
         StopListeningToSources();
         base.OnDetachedFromVisualTree(e);
     }
@@ -197,6 +199,12 @@ public partial class PanelSide : UserControl
         listenedSources = null;
     }
 
+    private void OnPreviewViewSettingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PreviewViewSettings.Channel))
+            ShowSource();
+    }
+
     private void ShowSource()
     {
         if (Context is null)
@@ -207,7 +215,7 @@ public partial class PanelSide : UserControl
         shownPreviewSource = Context.PreviewSources.SourceOf(Source);
         RaisePropertyChanged(ShowsPreviewProperty, showedPreview, ShowsPreview);
         RaisePropertyChanged(ShownOutputSourceProperty, shownOutput, ShownOutputSource);
-        ShownPreviewReceiver = Context.PreviewReceivers.ReceiverOf(shownPreviewSource.SenderName);
+        ShownPreviewReceiver = Context.PreviewReceivers.ChannelReceiverOf(shownPreviewSource.SenderName, PreviewViewSettings.Channel);
     }
 
     // The area of the panel is never lower than the bar and the outline around it. The bar is measured with no

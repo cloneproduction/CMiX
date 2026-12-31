@@ -7,12 +7,12 @@ using CMiX.Studio.Avalonia.Shell.Logs;
 
 namespace CMiX.Studio.Avalonia.Preview;
 
-// Gives one receiver per Spout sender. The panels that show one sender share its receiver.
+// Gives one receiver per Spout sender and channel. The panels that show one channel of one sender share its receiver.
 public sealed class PreviewReceivers : IDisposable
 {
     private readonly Log log;
     private readonly TimeProvider time;
-    private readonly Dictionary<string, PreviewReceiver> receivers = [];
+    private readonly Dictionary<ReceiverKey, PreviewReceiver> receivers = [];
 
     public PreviewReceivers(Log log, TimeProvider time)
     {
@@ -20,14 +20,18 @@ public sealed class PreviewReceivers : IDisposable
         this.time = time;
     }
 
-    // The receiver of the sender. The first ask makes it.
-    public PreviewReceiver ReceiverOf(string senderName)
+    // The receiver of all the channels of the sender.
+    public PreviewReceiver ReceiverOf(string senderName) => ChannelReceiverOf(senderName, PreviewChannel.All);
+
+    // The receiver of one channel of the sender. The first ask makes it.
+    public PreviewReceiver ChannelReceiverOf(string senderName, PreviewChannel channel)
     {
-        if (receivers.TryGetValue(senderName, out var receiver))
+        var key = new ReceiverKey(senderName, channel);
+        if (receivers.TryGetValue(key, out var receiver))
             return receiver;
 
-        receiver = new PreviewReceiver(log, time, new PreviewImage(), senderName);
-        receivers.Add(senderName, receiver);
+        receiver = new PreviewReceiver(log, time, new PreviewImage(), senderName, () => SpoutTextureCopy.CreateForChannel(channel));
+        receivers.Add(key, receiver);
         return receiver;
     }
 
@@ -38,4 +42,6 @@ public sealed class PreviewReceivers : IDisposable
 
         receivers.Clear();
     }
+
+    private readonly record struct ReceiverKey(string SenderName, PreviewChannel Channel);
 }

@@ -34,4 +34,28 @@ public class PreviewReceiversTests
         Assert.NotSame(preview, output);
         Assert.Equal("CMiX Preview", preview.SenderName);
     }
+
+    [AvaloniaFact]
+    public void ChannelReceiverOf_OneSenderAndChannelTwice_GivesOneReceiver()
+    {
+        var receivers = TestServiceProviderFactory.Create().GetRequiredService<PreviewReceivers>();
+
+        var first = receivers.ChannelReceiverOf("CMiX Output 1", PreviewChannel.Alpha);
+        var second = receivers.ChannelReceiverOf("CMiX Output 1", PreviewChannel.Alpha);
+
+        Assert.Same(first, second);
+        Assert.Equal("CMiX Output 1", first.SenderName);
+    }
+
+    [AvaloniaFact]
+    public void ChannelReceiverOf_EachChannelOfOneSender_GivesItsOwnReceiver()
+    {
+        var receivers = TestServiceProviderFactory.Create().GetRequiredService<PreviewReceivers>();
+        var channels = Enum.GetValues<PreviewChannel>();
+
+        var ofChannels = channels.Select(channel => receivers.ChannelReceiverOf("CMiX Output 1", channel)).ToArray();
+
+        Assert.Equal(channels.Length, ofChannels.Distinct().Count());
+        Assert.Same(receivers.ReceiverOf("CMiX Output 1"), receivers.ChannelReceiverOf("CMiX Output 1", PreviewChannel.All));
+    }
 }
