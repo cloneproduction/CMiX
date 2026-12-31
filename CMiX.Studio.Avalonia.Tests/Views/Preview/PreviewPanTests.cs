@@ -194,7 +194,7 @@ public sealed class PreviewPanTests : IDisposable
     public void Drag_FromALineOfAGuide_MovesTheImage()
     {
         ShowImage();
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         var middle = Zoom.ImageRect.Center;
 
         Press(middle);

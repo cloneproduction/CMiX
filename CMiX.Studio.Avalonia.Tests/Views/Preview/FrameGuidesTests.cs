@@ -84,7 +84,7 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Draw_Center_IsASharpLightLineOnADarkLine()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
 
         var frame = InkFrame.Capture(window);
@@ -101,7 +101,7 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Draw_TwoLinesThatCross_AreNotDarkerThere()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
 
         var frame = InkFrame.Capture(window);
@@ -113,8 +113,8 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Draw_ALineToTheEdge_StopsAtTheImage()
     {
-        settings.Guides.Add(PreviewGuide.Center);
-        settings.Guides.Add(PreviewGuide.Radial);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Radial);
         Show();
 
         var frame = InkFrame.Capture(window);
@@ -130,7 +130,7 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Draw_Diagonals_AreOnTheDiagonalOnly()
     {
-        settings.Guides.Add(PreviewGuide.Diagonals);
+        settings.Guides.Shown.Add(PreviewGuide.Diagonals);
         Show();
 
         var frame = InkFrame.Capture(window);
@@ -144,7 +144,7 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Draw_Radial_HasACircle()
     {
-        settings.Guides.Add(PreviewGuide.Radial);
+        settings.Guides.Shown.Add(PreviewGuide.Radial);
         Show();
 
         var frame = InkFrame.Capture(window);
@@ -162,17 +162,17 @@ public sealed class FrameGuidesTests : IDisposable
 
         foreach (var guide in Enum.GetValues<PreviewGuide>())
         {
-            settings.Guides.Add(guide);
+            settings.Guides.Shown.Add(guide);
             Assert.NotNull(InkFrame.Capture(window).InkIn(empty, new PixelRect(0, 50, 400, 200)));
-            settings.Guides.Clear();
+            settings.Guides.Shown.Clear();
         }
     }
 
     [AvaloniaFact]
     public void Draw_AGuideTwoTimesInTheList_IsDrawnOneTime()
     {
-        settings.Guides.Add(PreviewGuide.Center);
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
 
         AssertPixel(Dark, InkFrame.Capture(window), 199, 100);
@@ -181,13 +181,13 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Draw_AGridWithAGap_LeavesTheMiddleOfTheGapFree()
     {
-        settings.Guides.Add(PreviewGuide.Grid);
-        settings.GridCells = 4;
+        settings.Guides.Shown.Add(PreviewGuide.Grid);
+        settings.Guides.GridCells = 4;
         Show();
         AssertPixel(Light, InkFrame.Capture(window), 200, 100);
 
         // A cell is 100 wide here and the gap is 20.
-        settings.GridGap = PreviewGridGap.Large;
+        settings.Guides.GridGap = PreviewGridGap.Large;
         var frame = InkFrame.Capture(window);
 
         AssertPixel(Background, frame, 200, 100);
@@ -198,7 +198,7 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Zoom_InAndOut_KeepsTheWidthOfTheLine()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
 
         foreach (var scale in new[] { 16, 0.5 })
@@ -217,9 +217,9 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Update_WithTheSameValues_DrawsNothingAgain()
     {
-        settings.Guides.Add(PreviewGuide.Radial);
-        settings.Guides.Add(PreviewGuide.Grid);
-        settings.GridCells = 32;
+        settings.Guides.Shown.Add(PreviewGuide.Radial);
+        settings.Guides.Shown.Add(PreviewGuide.Grid);
+        settings.Guides.GridCells = 32;
         Show();
         settings.Zoom.SetScale(16);
 
@@ -230,7 +230,7 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Channel_Changed_DrawsNothingAgain()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
 
         Assert.Equal(0, DrawsAfter(() => settings.Channel = PreviewChannel.Red));
@@ -239,24 +239,24 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Change_OfAnyValueThatShows_DrawsOneTime()
     {
-        settings.Guides.Add(PreviewGuide.Grid);
+        settings.Guides.Shown.Add(PreviewGuide.Grid);
         Show();
 
         Assert.Equal(1, DrawsAfter(() => settings.Zoom.SetScale(3)));
         Assert.Equal(1, DrawsAfter(() => settings.Zoom.Fit()));
-        Assert.Equal(1, DrawsAfter(() => settings.Guides.Add(PreviewGuide.Radial)));
-        Assert.Equal(1, DrawsAfter(() => settings.Guides.Remove(PreviewGuide.Radial)));
-        Assert.Equal(1, DrawsAfter(() => settings.GridCells = 8));
-        Assert.Equal(1, DrawsAfter(() => settings.GridGap = PreviewGridGap.Small));
-        Assert.Equal(1, DrawsAfter(() => settings.RadialParts = 12));
-        Assert.Equal(1, DrawsAfter(() => settings.HidesGuides = true));
+        Assert.Equal(1, DrawsAfter(() => settings.Guides.Shown.Add(PreviewGuide.Radial)));
+        Assert.Equal(1, DrawsAfter(() => settings.Guides.Shown.Remove(PreviewGuide.Radial)));
+        Assert.Equal(1, DrawsAfter(() => settings.Guides.GridCells = 8));
+        Assert.Equal(1, DrawsAfter(() => settings.Guides.GridGap = PreviewGridGap.Small));
+        Assert.Equal(1, DrawsAfter(() => settings.Guides.RadialParts = 12));
+        Assert.Equal(1, DrawsAfter(() => settings.Guides.IsHidden = true));
     }
 
     // Twice the pixels in the same place: only the size of the image changes.
     [AvaloniaFact]
     public void Image_ANewSizeAtTheSamePlace_DrawsAgain()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
         var place = settings.Zoom.ImageRect;
 
@@ -267,21 +267,21 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Scaling_Changed_DrawsAgain()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
 
         Assert.NotEqual(0, DrawsAfter(() => TestWindows.SetScale(window, 2)));
     }
 
     [AvaloniaFact]
-    public void HidesGuides_On_DrawsNothingUntilAPick()
+    public void IsHidden_On_DrawsNothingUntilAPick()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
-        settings.HidesGuides = true;
+        settings.Guides.IsHidden = true;
         AssertNothingIsDrawn();
 
-        settings.Guides.Add(PreviewGuide.Thirds);
+        settings.Guides.Shown.Add(PreviewGuide.Thirds);
 
         AssertPixel(Light, InkFrame.Capture(window), 200, 100);
     }
@@ -289,7 +289,7 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Image_Gone_DrawsNothing()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
         AssertPixel(Light, InkFrame.Capture(window), 200, 100);
 
@@ -301,27 +301,27 @@ public sealed class FrameGuidesTests : IDisposable
     [AvaloniaFact]
     public void Attach_TwoTimes_DrawsOneTimePerChange()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
 
         for (var round = 0; round < 2; round++)
         {
             window.Content = null;
-            Assert.Equal(0, DrawsAfter(() => settings.GridCells++));
+            Assert.Equal(0, DrawsAfter(() => settings.Guides.GridCells++));
             window.Content = guides;
-            Assert.Equal(1, DrawsAfter(() => settings.GridCells++));
+            Assert.Equal(1, DrawsAfter(() => settings.Guides.GridCells++));
         }
 
         // A handler that stayed from an earlier attach still draws here.
         guides.ViewSettings = new PreviewViewSettings();
-        Assert.Equal(0, DrawsAfter(() => settings.GridCells++));
+        Assert.Equal(0, DrawsAfter(() => settings.Guides.GridCells++));
         Assert.Equal(0, DrawsAfter(() => settings.Zoom.Fill()));
     }
 
     [AvaloniaFact]
     public void ViewSettings_Replaced_ShowsTheGuidesOfTheNewOnes()
     {
-        settings.Guides.Add(PreviewGuide.Center);
+        settings.Guides.Shown.Add(PreviewGuide.Center);
         Show();
         var next = new PreviewViewSettings();
         next.Zoom.Update(PanelSize, ImageSize, 1);
@@ -329,7 +329,7 @@ public sealed class FrameGuidesTests : IDisposable
         guides.ViewSettings = next;
         AssertNothingIsDrawn();
 
-        next.Guides.Add(PreviewGuide.Center);
+        next.Guides.Shown.Add(PreviewGuide.Center);
         AssertPixel(Light, InkFrame.Capture(window), 200, 100);
     }
 }

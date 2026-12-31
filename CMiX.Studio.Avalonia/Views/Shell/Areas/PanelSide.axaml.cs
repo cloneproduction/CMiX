@@ -135,7 +135,7 @@ public partial class PanelSide : UserControl
     private PreviewReceiver? shownPreviewReceiver;
     private PreviewSources? listenedSources;
     private TreeViewSettings treeViewSettings = new();
-    private bool isReadingPreviewViewSettings;
+    private bool isReadingGuides;
 
     public PanelSide()
     {
@@ -155,7 +155,7 @@ public partial class PanelSide : UserControl
         if (change.Property == PanelSettingsProperty)
         {
             ReadTreeViewSettings();
-            ReadPreviewViewSettings();
+            ReadGuides();
         }
     }
 
@@ -174,16 +174,16 @@ public partial class PanelSide : UserControl
     private void OnTreeViewSettingChanged(object? sender, PropertyChangedEventArgs e) => PanelSettings = treeViewSettings.WriteInto(PanelSettings);
 
     // PanelSettings is null while the panel is out of the window. The read must not write that into the area.
-    private void ReadPreviewViewSettings()
+    private void ReadGuides()
     {
-        isReadingPreviewViewSettings = true;
+        isReadingGuides = true;
         try
         {
-            PreviewViewSettings.ReadFrom(PanelSettings);
+            PreviewViewSettings.Guides.ReadFrom(PanelSettings);
         }
         finally
         {
-            isReadingPreviewViewSettings = false;
+            isReadingGuides = false;
         }
     }
 
@@ -192,11 +192,13 @@ public partial class PanelSide : UserControl
         base.OnAttachedToVisualTree(e);
         ListenToSources();
         PreviewViewSettings.PropertyChanged += OnPreviewViewSettingChanged;
+        PreviewViewSettings.Guides.PropertyChanged += OnGuidesChanged;
         ShowSource();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        PreviewViewSettings.Guides.PropertyChanged -= OnGuidesChanged;
         PreviewViewSettings.PropertyChanged -= OnPreviewViewSettingChanged;
         StopListeningToSources();
         base.OnDetachedFromVisualTree(e);
@@ -220,16 +222,14 @@ public partial class PanelSide : UserControl
 
     private void OnPreviewViewSettingChanged(object? sender, PropertyChangedEventArgs e)
     {
-        switch (e.PropertyName)
-        {
-            case nameof(PreviewViewSettings.Channel):
-                ShowSource();
-                break;
-            case nameof(PreviewViewSettings.Guides) or nameof(PreviewViewSettings.HidesGuides) or nameof(PreviewViewSettings.GridCells)
-                or nameof(PreviewViewSettings.GridGap) or nameof(PreviewViewSettings.RadialParts) when !isReadingPreviewViewSettings:
-                PanelSettings = PreviewViewSettings.WriteInto(PanelSettings);
-                break;
-        }
+        if (e.PropertyName == nameof(PreviewViewSettings.Channel))
+            ShowSource();
+    }
+
+    private void OnGuidesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!isReadingGuides)
+            PanelSettings = PreviewViewSettings.Guides.WriteInto(PanelSettings);
     }
 
     private void ShowSource()

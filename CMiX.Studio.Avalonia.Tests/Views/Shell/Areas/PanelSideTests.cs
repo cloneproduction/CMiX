@@ -656,11 +656,11 @@ public class PanelSideTests : IDisposable
 
     private static AreaLeaf LeafOf(Scene screen) => screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left];
 
-    private static PreviewViewSettings GuidesIn(string? text)
+    private static PreviewGuides GuidesIn(string? text)
     {
-        var settings = new PreviewViewSettings();
-        settings.ReadFrom(text);
-        return settings;
+        var guides = new PreviewGuides();
+        guides.ReadFrom(text);
+        return guides;
     }
 
     private static CMiX.Studio.Avalonia.Tree.TreeViewSettings TogglesIn(string? text) => CMiX.Studio.Avalonia.Tree.TreeViewSettings.Read(text);
@@ -671,20 +671,20 @@ public class PanelSideTests : IDisposable
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
         var toggles = screen.Left.TreeViewSettings;
-        var guides = screen.Left.PreviewViewSettings;
+        var guides = screen.Left.PreviewViewSettings.Guides;
 
         toggles.ShowsFilters = false;
-        guides.Guides.Add(PreviewGuide.Thirds);
+        guides.Shown.Add(PreviewGuide.Thirds);
         Assert.False(TogglesIn(leaf.PanelSettings).ShowsFilters);
-        Assert.Equal([PreviewGuide.Thirds], GuidesIn(leaf.PanelSettings).Guides);
+        Assert.Equal([PreviewGuide.Thirds], GuidesIn(leaf.PanelSettings).Shown);
 
         toggles.ShowsFilters = true;
         toggles.ShowsLights = false;
 
         Assert.True(TogglesIn(leaf.PanelSettings).ShowsFilters);
         Assert.False(TogglesIn(leaf.PanelSettings).ShowsLights);
-        Assert.Equal([PreviewGuide.Thirds], GuidesIn(leaf.PanelSettings).Guides);
-        Assert.Equal([PreviewGuide.Thirds], guides.Guides);
+        Assert.Equal([PreviewGuide.Thirds], GuidesIn(leaf.PanelSettings).Shown);
+        Assert.Equal([PreviewGuide.Thirds], guides.Shown);
         Assert.Same(toggles, screen.Left.TreeViewSettings);
     }
 
@@ -693,23 +693,23 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
-        var guides = screen.Left.PreviewViewSettings;
+        var guides = screen.Left.PreviewViewSettings.Guides;
 
-        guides.Guides.Add(PreviewGuide.Grid);
+        guides.Shown.Add(PreviewGuide.Grid);
         guides.GridCells = 8;
         Assert.Equal(8, GuidesIn(leaf.PanelSettings).GridCells);
         guides.GridGap = PreviewGridGap.Small;
         Assert.Equal(PreviewGridGap.Small, GuidesIn(leaf.PanelSettings).GridGap);
         guides.RadialParts = 4;
         Assert.Equal(4, GuidesIn(leaf.PanelSettings).RadialParts);
-        guides.HidesGuides = true;
-        Assert.True(GuidesIn(leaf.PanelSettings).HidesGuides);
+        guides.IsHidden = true;
+        Assert.True(GuidesIn(leaf.PanelSettings).IsHidden);
 
-        guides.Guides.Add(PreviewGuide.Center);
-        Assert.False(GuidesIn(leaf.PanelSettings).HidesGuides);
-        Assert.Equal([PreviewGuide.Center, PreviewGuide.Grid], GuidesIn(leaf.PanelSettings).Guides.Order());
-        guides.Guides.Clear();
-        Assert.Empty(GuidesIn(leaf.PanelSettings).Guides);
+        guides.Shown.Add(PreviewGuide.Center);
+        Assert.False(GuidesIn(leaf.PanelSettings).IsHidden);
+        Assert.Equal([PreviewGuide.Center, PreviewGuide.Grid], GuidesIn(leaf.PanelSettings).Shown.Order());
+        guides.Shown.Clear();
+        Assert.Empty(GuidesIn(leaf.PanelSettings).Shown);
     }
 
     [AvaloniaFact]
@@ -721,7 +721,7 @@ public class PanelSideTests : IDisposable
         ChangeZoomAndChannel(PreviewChannel.Red, 3);
         Assert.Null(leaf.PanelSettings);
 
-        settings.Guides.Add(PreviewGuide.Thirds);
+        settings.Guides.Shown.Add(PreviewGuide.Thirds);
         var text = leaf.PanelSettings!;
         Assert.DoesNotContain("Zoom", text);
         Assert.DoesNotContain("Channel", text);
@@ -744,28 +744,28 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
-        screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Thirds);
-        screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Grid);
-        screen.Left.PreviewViewSettings.GridCells = 32;
+        screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Thirds);
+        screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Grid);
+        screen.Left.PreviewViewSettings.Guides.GridCells = 32;
 
         var split = screen.ViewModel.Areas.SplitArea(leaf, SplitDirection.Vertical);
         TestServiceProviderFactory.Pump();
-        var first = PanelOf(leaf).PreviewViewSettings;
-        var second = PanelOf((AreaLeaf)split.Second).PreviewViewSettings;
+        var first = PanelOf(leaf).PreviewViewSettings.Guides;
+        var second = PanelOf((AreaLeaf)split.Second).PreviewViewSettings.Guides;
 
         Assert.NotSame(first, second);
-        Assert.Equal([PreviewGuide.Thirds, PreviewGuide.Grid], first.Guides.Order());
-        Assert.Equal([PreviewGuide.Thirds, PreviewGuide.Grid], second.Guides.Order());
+        Assert.Equal([PreviewGuide.Thirds, PreviewGuide.Grid], first.Shown.Order());
+        Assert.Equal([PreviewGuide.Thirds, PreviewGuide.Grid], second.Shown.Order());
         Assert.Equal(32, second.GridCells);
 
-        second.Guides.Remove(PreviewGuide.Thirds);
+        second.Shown.Remove(PreviewGuide.Thirds);
         second.GridCells = 8;
-        first.Guides.Add(PreviewGuide.Center);
+        first.Shown.Add(PreviewGuide.Center);
         TestServiceProviderFactory.Pump();
 
-        Assert.Equal([PreviewGuide.Center, PreviewGuide.Thirds, PreviewGuide.Grid], first.Guides.Order());
+        Assert.Equal([PreviewGuide.Center, PreviewGuide.Thirds, PreviewGuide.Grid], first.Shown.Order());
         Assert.Equal(32, first.GridCells);
-        Assert.Equal([PreviewGuide.Grid], second.Guides);
+        Assert.Equal([PreviewGuide.Grid], second.Shown);
         Assert.Equal(8, second.GridCells);
 
         PanelSide PanelOf(AreaLeaf area) => (PanelSide)screen.Window.FindControl<PanelAreas>("panelAreas")!.HostOf(area)!.Child!;
@@ -776,13 +776,13 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
-        screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Thirds);
+        screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Thirds);
         var text = new CMiX.Studio.Avalonia.Tree.TreeViewSettings { ShowsFilters = false }.Write();
 
         leaf.PanelSettings = text;
         TestServiceProviderFactory.Pump();
 
-        Assert.Empty(screen.Left.PreviewViewSettings.Guides);
+        Assert.Empty(screen.Left.PreviewViewSettings.Guides.Shown);
         Assert.False(screen.Left.TreeViewSettings.ShowsFilters);
         Assert.Same(text, leaf.PanelSettings);
     }
@@ -798,7 +798,7 @@ public class PanelSideTests : IDisposable
         {
             TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Preview, PanelSidePosition.Left);
             if (round == 0)
-                screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Radial);
+                screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Radial);
             AssertBoth();
 
             TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Tree, PanelSidePosition.Left);
@@ -808,9 +808,9 @@ public class PanelSideTests : IDisposable
         void AssertBoth()
         {
             Assert.True(TogglesIn(leaf.PanelSettings).ShowsModifiers);
-            Assert.Equal([PreviewGuide.Radial], GuidesIn(leaf.PanelSettings).Guides);
+            Assert.Equal([PreviewGuide.Radial], GuidesIn(leaf.PanelSettings).Shown);
             Assert.True(screen.Left.TreeViewSettings.ShowsModifiers);
-            Assert.Equal([PreviewGuide.Radial], screen.Left.PreviewViewSettings.Guides);
+            Assert.Equal([PreviewGuide.Radial], screen.Left.PreviewViewSettings.Guides.Shown);
         }
     }
 
@@ -827,10 +827,10 @@ public class PanelSideTests : IDisposable
         window.Content = panel;
         window.Show();
         TestServiceProviderFactory.Pump();
-        panel.PreviewViewSettings.Guides.Add(PreviewGuide.Grid);
-        panel.PreviewViewSettings.Guides.Add(PreviewGuide.Radial);
-        panel.PreviewViewSettings.GridCells = 32;
-        panel.PreviewViewSettings.HidesGuides = true;
+        panel.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Grid);
+        panel.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Radial);
+        panel.PreviewViewSettings.Guides.GridCells = 32;
+        panel.PreviewViewSettings.Guides.IsHidden = true;
         var text = leaf.PanelSettings;
 
         for (var round = 0; round < 2; round++)
@@ -864,9 +864,9 @@ public class PanelSideTests : IDisposable
         void AssertGuides(PanelSide side)
         {
             Assert.Same(text, leaf.PanelSettings);
-            Assert.Equal([PreviewGuide.Grid, PreviewGuide.Radial], side.PreviewViewSettings.Guides.Order());
-            Assert.Equal(32, side.PreviewViewSettings.GridCells);
-            Assert.True(side.PreviewViewSettings.HidesGuides);
+            Assert.Equal([PreviewGuide.Grid, PreviewGuide.Radial], side.PreviewViewSettings.Guides.Shown.Order());
+            Assert.Equal(32, side.PreviewViewSettings.Guides.GridCells);
+            Assert.True(side.PreviewViewSettings.Guides.IsHidden);
         }
     }
 }

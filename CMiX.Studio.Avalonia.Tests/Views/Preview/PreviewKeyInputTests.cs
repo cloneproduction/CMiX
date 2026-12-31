@@ -360,19 +360,19 @@ public sealed class PreviewKeyInputTests : IDisposable
     public void Press_ShiftAltZTwoTimes_HidesAndShowsTheGuidesAndKeepsTheView(bool isViewOpen)
     {
         Show(PanelChoice.Preview);
-        right.PreviewViewSettings.Guides.Add(PreviewGuide.Thirds);
+        right.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Thirds);
         if (isViewOpen)
             PressZ();
 
         foreach (var hides in new[] { true, false, true, false })
         {
             Press(PhysicalKey.Z, ShiftAlt);
-            Assert.Equal(hides, right.PreviewViewSettings.HidesGuides);
-            Assert.False(left.PreviewViewSettings.HidesGuides);
+            Assert.Equal(hides, right.PreviewViewSettings.Guides.IsHidden);
+            Assert.False(left.PreviewViewSettings.Guides.IsHidden);
             Assert.Equal(isViewOpen, ViewPopupOf(right).IsOpen);
         }
 
-        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides.Shown);
     }
 
     [AvaloniaFact]
@@ -381,11 +381,11 @@ public sealed class PreviewKeyInputTests : IDisposable
         Show(PanelChoice.Tree);
 
         Press(PhysicalKey.Z, ShiftAlt);
-        Assert.True(right.PreviewViewSettings.HidesGuides);
+        Assert.True(right.PreviewViewSettings.Guides.IsHidden);
 
         screen.Window.Hover(left);
         Press(PhysicalKey.Z, ShiftAlt);
-        Assert.True(right.PreviewViewSettings.HidesGuides);
+        Assert.True(right.PreviewViewSettings.Guides.IsHidden);
     }
 
     [AvaloniaTheory]
@@ -398,19 +398,19 @@ public sealed class PreviewKeyInputTests : IDisposable
         PressZ();
         var guides = ViewPopupOf(right).Child!.GetVisualDescendants().OfType<ListBox>().Single(list => list.Name == "guideList");
         PopupMouse.ClickEntry(guides.ContainerFromIndex((int)PreviewGuide.Thirds)!);
-        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides.Shown);
 
         // A list with the focus moves its selection with an arrow, and Ctrl+A selects each entry.
         Press(PhysicalKey.ArrowDown);
         Press(PhysicalKey.A, RawInputModifiers.Control);
         Press(PhysicalKey.Z, ShiftAlt);
-        Assert.True(right.PreviewViewSettings.HidesGuides);
+        Assert.True(right.PreviewViewSettings.Guides.IsHidden);
         Assert.True(ViewPopupOf(right).IsOpen);
 
         Press(key);
         Assert.Equal(channel, right.PreviewViewSettings.Channel);
         Assert.False(ViewPopupOf(right).IsOpen);
-        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides.Shown);
     }
 
     [AvaloniaFact]

@@ -142,7 +142,7 @@ internal sealed class PreviewKeyInput
     private static PreviewZoom ZoomOf(PanelSide panel) => panel.PreviewViewSettings.Zoom;
 
     private static void ShowOrHideGuides(PanelSide panel) =>
-        panel.PreviewViewSettings.HidesGuides = !panel.PreviewViewSettings.HidesGuides;
+        panel.PreviewViewSettings.Guides.IsHidden = !panel.PreviewViewSettings.Guides.IsHidden;
 
     private static void ZoomBy(PanelSide panel, double factor)
     {

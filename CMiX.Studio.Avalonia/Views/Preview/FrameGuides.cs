@@ -47,7 +47,7 @@ public class FrameGuides : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        if (ViewSettings is not { HidesGuides: false } settings || settings.Zoom.ImageRect == default)
+        if (ViewSettings is not { Guides.IsHidden: false } settings || settings.Zoom.ImageRect == default)
             return;
 
         var scaling = top?.RenderScaling ?? 1;
@@ -56,7 +56,7 @@ public class FrameGuides : Control
         var light = new ImmutablePen(LightBrush, lightPixels / scaling);
 
         using var clip = context.PushClip(settings.Zoom.ImageRect);
-        foreach (var guide in Enum.GetValues<PreviewGuide>().Where(settings.Guides.Contains))
+        foreach (var guide in Enum.GetValues<PreviewGuide>().Where(settings.Guides.Shown.Contains))
         {
             var geometry = CreateGeometry(LinesOf(guide, settings), settings.Zoom, scaling);
             context.DrawGeometry(null, dark, geometry);
@@ -99,7 +99,7 @@ public class FrameGuides : Control
         if (listenedSettings == null)
             return;
 
-        listenedSettings.PropertyChanged += OnSettingsChanged;
+        listenedSettings.Guides.PropertyChanged += OnGuidesChanged;
         listenedSettings.Zoom.PropertyChanged += OnZoomChanged;
     }
 
@@ -107,19 +107,14 @@ public class FrameGuides : Control
     {
         if (listenedSettings != null)
         {
-            listenedSettings.PropertyChanged -= OnSettingsChanged;
+            listenedSettings.Guides.PropertyChanged -= OnGuidesChanged;
             listenedSettings.Zoom.PropertyChanged -= OnZoomChanged;
         }
 
         listenedSettings = null;
     }
 
-    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(PreviewViewSettings.Guides) or nameof(PreviewViewSettings.HidesGuides)
-            or nameof(PreviewViewSettings.GridCells) or nameof(PreviewViewSettings.GridGap) or nameof(PreviewViewSettings.RadialParts))
-            InvalidateVisual();
-    }
+    private void OnGuidesChanged(object? sender, PropertyChangedEventArgs e) => InvalidateVisual();
 
     private void OnZoomChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -140,8 +135,8 @@ public class FrameGuides : Control
             PreviewGuide.InnerSquares => PreviewGuideLines.CreateInnerSquares(image),
             PreviewGuide.Diagonals => PreviewGuideLines.CreateDiagonals(image),
             PreviewGuide.DynamicSymmetry => PreviewGuideLines.CreateDynamicSymmetry(image),
-            PreviewGuide.Grid => PreviewGuideLines.CreateGrid(image, settings.GridCells, settings.GridGap),
-            PreviewGuide.Radial => PreviewGuideLines.CreateRadial(image, settings.RadialParts),
+            PreviewGuide.Grid => PreviewGuideLines.CreateGrid(image, settings.Guides.GridCells, settings.Guides.GridGap),
+            PreviewGuide.Radial => PreviewGuideLines.CreateRadial(image, settings.Guides.RadialParts),
             _ => throw new ArgumentOutOfRangeException(nameof(guide), guide, null)
         };
     }

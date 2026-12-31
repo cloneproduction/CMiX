@@ -145,7 +145,7 @@
                                     x:Name="guidesEye"
                                     DockPanel.Dock="Right"
                                     Focusable="False"
-                                    IsChecked="{Binding PreviewViewSettings.HidesGuides, Mode=TwoWay}"
+                                    IsChecked="{Binding PreviewViewSettings.Guides.IsHidden, Mode=TwoWay}"
                                     Theme="{DynamicResource ToggleButtonVisibility}" />
                                 <ui:TextBlockShadowed
                                     FontWeight="Medium"
@@ -156,10 +156,10 @@
                         <!-- No entry takes the focus, so an arrow key never changes the guides. -->
                         <ListBox
                             x:Name="guideList"
-                            Classes.hidden="{Binding PreviewViewSettings.HidesGuides}"
+                            Classes.hidden="{Binding PreviewViewSettings.Guides.IsHidden}"
                             Focusable="False"
                             ItemsSource="{Views:EnumValues {x:Type preview:PreviewGuide}}"
-                            SelectedItems="{Binding PreviewViewSettings.Guides, Mode=OneWay}"
+                            SelectedItems="{Binding PreviewViewSettings.Guides.Shown, Mode=OneWay}"
                             SelectionMode="Multiple,Toggle">
                             <ListBox.Styles>
                                 <Style Selector="ListBox.hidden">
@@ -193,21 +193,21 @@
                         <ui:ListBoxCaptioned
                             x:Name="gridCellsList"
                             Caption="Grid Cells"
-                            IsVisible="{Binding PreviewViewSettings.HasGrid}"
-                            ItemsSource="{x:Static preview:PreviewViewSettings.GridCellsChoices}"
-                            SelectedItem="{Binding PreviewViewSettings.GridCells, Mode=TwoWay}" />
+                            IsVisible="{Binding PreviewViewSettings.Guides.HasGrid}"
+                            ItemsSource="{x:Static preview:PreviewGuides.GridCellsChoices}"
+                            SelectedItem="{Binding PreviewViewSettings.Guides.GridCells, Mode=TwoWay}" />
                         <ui:ListBoxCaptioned
                             x:Name="gridGapList"
                             Caption="Grid Gap"
-                            IsVisible="{Binding PreviewViewSettings.HasGrid}"
+                            IsVisible="{Binding PreviewViewSettings.Guides.HasGrid}"
                             ItemsSource="{Views:EnumValues {x:Type preview:PreviewGridGap}}"
-                            SelectedItem="{Binding PreviewViewSettings.GridGap, Mode=TwoWay}" />
+                            SelectedItem="{Binding PreviewViewSettings.Guides.GridGap, Mode=TwoWay}" />
                         <ui:ListBoxCaptioned
                             x:Name="radialPartsList"
                             Caption="Radial Parts"
-                            IsVisible="{Binding PreviewViewSettings.HasRadial}"
-                            ItemsSource="{x:Static preview:PreviewViewSettings.RadialPartsChoices}"
-                            SelectedItem="{Binding PreviewViewSettings.RadialParts, Mode=TwoWay}" />
+                            IsVisible="{Binding PreviewViewSettings.Guides.HasRadial}"
+                            ItemsSource="{x:Static preview:PreviewGuides.RadialPartsChoices}"
+                            SelectedItem="{Binding PreviewViewSettings.Guides.RadialParts, Mode=TwoWay}" />
                     </ui:StackPanelSections>
                 </ui:ToggleButtonPopup.PopupContent>
             </ui:ToggleButtonPopup>
