@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -16,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Collection;
 
-// The bodies of a new list come one after the other, after the headers. The body of a card that the user opens, adds or moves comes with its card.
+// The bodies of a new list come after the headers: first the bodies in view, then the others in idle moments. The body of a card that the user opens, adds or moves comes with its card.
 public class ContentControlInTurnTests
 {
     private const double BodyHeight = 50;
@@ -249,7 +251,7 @@ public class ContentControlInTurnTests
     // The titles of the cards whose body shows.
     private static List<string> ShownBodies(ListCard list) =>
         list.GetVisualDescendants().OfType<Card>()
-            .Where(card => card.GetVisualDescendants().OfType<ContentControlInTurn>().FirstOrDefault() is { IsEffectivelyVisible: true, Bounds.Height: >= BodyHeight })
+            .Where(card => card.GetVisualDescendants().OfType<ContentControlInTurn>().FirstOrDefault() is { IsEffectivelyVisible: true } body && BodyIn(body) is { Bounds.Height: >= BodyHeight })
             .Select(card => card.Title).ToList();
 
     [AvaloniaFact]
@@ -371,6 +373,422 @@ public class ContentControlInTurnTests
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(height, list.DesiredSize.Height);
         }
+        window.Close();
+    }
+
+    // The jobs of the bodies in view, but no idle job.
+    private static void RunBodiesInView() => Dispatcher.UIThread.RunJobs(DispatcherPriority.Background);
+
+    private const double PlaceOfAnUnknownBody = 300;
+
+    // A list in a scroll area. It writes the name of each body that it makes.
+    private sealed class MadeBodies
+    {
+        public List<string> Names { get; } = [];
+        public ListCard List { get; } = new();
+        public Window Window { get; }
+        public ScrollViewer Scroller => (ScrollViewer)Window.Content!;
+
+        public MadeBodies(IEnumerable<string> names)
+        {
+            var body = new FuncDataTemplate<string>((name, _) =>
+            {
+                Names.Add(name);
+                return NewBody();
+            });
+            List.ItemTemplate = new FuncDataTemplate<string>((name, _) =>
+                new Card { Title = name, IsExpanded = !name.StartsWith("closed"), Content = new ContentControlInTurn { Content = name, ContentTemplate = body } });
+            List.ItemsSource = names;
+            Window = TestWindow.Show(new ScrollViewer { Content = List }, 400, 400);
+        }
+
+        // The cards that have a part in view, from the top.
+        public List<string> InView() => List.GetVisualDescendants().OfType<Card>()
+            .Where(card => new Rect(Scroller.Bounds.Size).Intersects(new Rect(card.TranslatePoint(default, Scroller)!.Value, card.Bounds.Size)))
+            .Select(card => card.Title).ToList();
+    }
+
+    [AvaloniaFact]
+    public void Show_AListThatIsHigherThanTheView_MakesTheBodiesInViewThenTheOthersFromTheTop()
+    {
+        var bodies = new MadeBodies([]);
+
+        bodies.List.ItemsSource = Names(10);
+        RunFirstFrame();
+        Assert.Empty(bodies.Names);
+        Assert.Equal(["name 0", "name 1"], bodies.InView());
+
+        RunBodiesInView();
+        Assert.NotEmpty(bodies.Names);
+        Assert.Subset(bodies.Names.ToHashSet(), bodies.InView().ToHashSet());
+        Assert.True(bodies.Names.Count < 10);
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Names(10), bodies.Names);
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ItemsSource_AnotherListWhenScrolledDown_MakesTheBodiesInViewFirst()
+    {
+        var bodies = new MadeBodies(Names(20));
+        bodies.Scroller.ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+
+        for (var call = 0; call < 2; call++)
+        {
+            bodies.Names.Clear();
+            bodies.List.ItemsSource = Names(20);
+            RunBodiesInView();
+            var first = bodies.Names.ToList();
+            Assert.Subset(first.ToHashSet(), bodies.InView().ToHashSet());
+            Assert.DoesNotContain("name 0", first);
+
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal([.. first, .. Names(20).Except(first)], bodies.Names);
+        }
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ToABodyThatWaits_MakesItBeforeTheIdleBodies()
+    {
+        var bodies = new MadeBodies([]);
+        bodies.List.ItemsSource = Names(20);
+        RunBodiesInView();
+        Assert.DoesNotContain("name 19", bodies.Names);
+
+        bodies.Scroller.ScrollToEnd();
+        RunBodiesInView();
+        Assert.Contains("name 19", bodies.Names);
+        Assert.DoesNotContain("name 10", bodies.Names);
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Names(20).Order(), bodies.Names.Order());
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Change_ACardOutOfView_ShowsItsBodyInTheSameFrame()
+    {
+        var names = Names(20);
+        names.Add("closed");
+        var bodies = new MadeBodies(names);
+
+        CardIn(bodies.List, "closed").IsExpanded = true;
+        RunFirstFrame();
+        Assert.Contains("closed", ShownBodies(bodies.List));
+
+        names.Add("new");
+        RunFirstFrame();
+        Assert.Contains("new", ShownBodies(bodies.List));
+
+        names.Move(0, 15);
+        RunFirstFrame();
+        Assert.Contains("name 0", ShownBodies(bodies.List));
+        Assert.DoesNotContain("new", bodies.InView());
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Show_AListInABody_MakesItsBodiesInViewBeforeTheIdleBodies()
+    {
+        var (window, list, _) = ShowList();
+
+        list.ItemsSource = new ObservableCollection<string> { "outer.a,b,c,d,e,f,g,h,i,j,k,l", "last" };
+        RunBodiesInView();
+        var first = ShownBodies(list);
+        Assert.Contains("a", first);
+        Assert.DoesNotContain("l", first);
+        Assert.DoesNotContain("last", first);
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(14, ShownBodies(list).Count);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ItemsSource_AnotherListWhileBodiesWait_MakesNoBodyOfTheOldList()
+    {
+        var bodies = new MadeBodies([]);
+        bodies.List.ItemsSource = new[] { "old 0", "old 1", "old 2", "old 3" };
+        RunFirstFrame();
+
+        bodies.List.ItemsSource = Names(4);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(Names(4), bodies.Names);
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Remove_AnItemWhileItsBodyWaits_MakesNoBody()
+    {
+        var bodies = new MadeBodies([]);
+        var names = Names(4);
+        bodies.List.ItemsSource = names;
+        RunFirstFrame();
+
+        names.RemoveAt(3);
+        names.RemoveAt(0);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(["name 1", "name 2"], bodies.Names);
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Close_TheWindowWhileBodiesWait_MakesNoBodyAndLetsGoOfTheControls()
+    {
+        var names = new List<string>();
+        var waiting = CloseWhileBodiesWait(names);
+
+        Assert.Empty(names);
+        Assert.Equal(4, waiting.Count);
+        Assert.All(waiting, control => TestWindow.AssertCollected(control, "A control that waited is still in memory."));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static List<WeakReference> CloseWhileBodiesWait(List<string> made)
+    {
+        var bodies = new MadeBodies([]);
+        bodies.List.ItemsSource = Names(4);
+        RunFirstFrame();
+        var waiting = bodies.List.GetVisualDescendants().OfType<ContentControlInTurn>().Select(control => new WeakReference(control)).ToList();
+
+        bodies.Window.Close();
+        Dispatcher.UIThread.RunJobs();
+        made.AddRange(bodies.Names);
+        return waiting;
+    }
+
+    [AvaloniaFact]
+    public void Content_NullWhileTheBodyWaits_MakesNoBodyAndTakesNoPlace()
+    {
+        var made = 0;
+        var control = NewControl();
+        control.ContentTemplate = new FuncDataTemplate<string>((_, _) =>
+        {
+            made++;
+            return NewBody();
+        });
+        var window = TestWindow.Show(new Panel());
+        window.Content = new StackPanel { Children = { control } };
+        RunFirstFrame();
+        Assert.Equal(PlaceOfAnUnknownBody, control.Bounds.Height);
+
+        control.Content = null;
+        RunFirstFrame();
+        Assert.Equal(0, control.Bounds.Height);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, made);
+
+        control.Content = "again";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, made);
+        Assert.True(ShowsContent(control));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Attach_AgainWhileTheBodyWaits_MakesOneBody()
+    {
+        var bodies = new MadeBodies([]);
+        bodies.List.ItemsSource = Names(4);
+        var scroller = bodies.Scroller;
+
+        for (var call = 0; call < 2; call++)
+        {
+            RunFirstFrame();
+            bodies.Window.Content = null;
+            RunFirstFrame();
+            bodies.Window.Content = scroller;
+        }
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(Names(4), bodies.Names);
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Attach_AnItemWithNoView_HasAPlaceOnlyUntilItsTurn()
+    {
+        var empty = new ContentControlInTurn { Content = new ItemWithNoView() };
+        var window = TestWindow.Show(new Panel());
+
+        window.Content = new StackPanel { Children = { empty } };
+        RunFirstFrame();
+        Assert.Equal(PlaceOfAnUnknownBody, empty.Bounds.Height);
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, empty.Bounds.Height);
+        window.Close();
+    }
+
+    private sealed record Item(double Height);
+    private sealed record OtherItem(double Height);
+    private sealed record ThirdItem(double Height);
+    private sealed record UnknownItem;
+
+    private static ContentControlInTurn ControlOf(object item) => new() { Content = item, ContentTemplate = new FuncDataTemplate<object>((data, _) => ViewOf(data)) };
+
+    private static Control ViewOf(object item) => item switch
+    {
+        Item shown => new Border { Height = shown.Height },
+        OtherItem shown => new Border { Height = shown.Height },
+        ThirdItem shown => new Border { Height = shown.Height },
+        _ => NewBody()
+    };
+
+    // The heights of the places, before a body is in.
+    private static List<double> PlacesOf(ScrollViewer scroller, params object[] items)
+    {
+        var controls = items.Select(ControlOf).ToList();
+        var stack = new StackPanel();
+        stack.Children.AddRange(controls);
+        scroller.Content = stack;
+        RunFirstFrame();
+        Assert.All(controls, control => Assert.Null(BodyIn(control)));
+        return controls.Select(control => control.Bounds.Height).ToList();
+    }
+
+    [AvaloniaFact]
+    public void Place_OfABodyThatWasNeverMade_HasTheLastHeightOfItsTypeElseTheMiddleElse300()
+    {
+        var scroller = new ScrollViewer();
+        var window = TestWindow.Show(scroller);
+
+        Assert.Equal([PlaceOfAnUnknownBody], PlacesOf(scroller, new Item(40)));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([40, 40], PlacesOf(scroller, new Item(60), new OtherItem(100)));
+        Dispatcher.UIThread.RunJobs();
+        PlacesOf(scroller, new ThirdItem(500));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([60, 100, 500, 100], PlacesOf(scroller, new Item(1), new OtherItem(1), new ThirdItem(1), new UnknownItem()));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Place_OfABodyThatWaits_TakesTheHeightOfABodyOfItsTypeThatComes()
+    {
+        var scroller = new ScrollViewer();
+        var window = TestWindow.Show(scroller);
+
+        PlacesOf(scroller, new Item(250), new Item(250), new Item(250), new Item(250));
+        RunBodiesInView();
+
+        var last = (ContentControlInTurn)((StackPanel)scroller.Content!).Children[^1];
+        Assert.Null(BodyIn(last));
+        Assert.Equal(250, last.Bounds.Height);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Place_ThatGrowsIntoTheView_GetsItsBodyBeforeTheIdleBodies()
+    {
+        var (above, inView, below) = (ControlOf(new Item(1000)), ControlOf(new Item(1000)), ControlOf(new Item(1000)));
+        var stack = new StackPanel { Children = { new Border { Height = 5000 } } };
+        var scroller = new ScrollViewer { Content = stack };
+        var window = TestWindow.Show(scroller);
+        scroller.Offset = new Vector(0, 400);
+        RunFirstFrame();
+
+        stack.Children.InsertRange(0, [above, new Border { Height = 150 }, inView]);
+        stack.Children.Add(below);
+        RunBodiesInView();
+
+        Assert.Equal(400, scroller.Offset.Y);
+        Assert.NotNull(BodyIn(inView));
+        Assert.NotNull(BodyIn(above));
+        Assert.Null(BodyIn(below));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Place_InAPanelOfAnotherWidth_FollowsTheBodiesInTheWindow()
+    {
+        const double area = 40000;
+        var template = new FuncDataTemplate<string>((_, _) => new PanelThatWraps(area));
+        var controls = Enumerable.Range(0, 8).Select(_ => new ContentControlInTurn { Content = "text", ContentTemplate = template }).ToList();
+        var stack = new StackPanel();
+        stack.Children.AddRange(controls);
+        var window = TestWindow.Show(new Panel());
+        window.Content = new ScrollViewer { Content = stack };
+        RunBodiesInView();
+        Assert.Null(BodyIn(controls[^1]));
+
+        foreach (var width in new[] { 200d, 400d })
+        {
+            window.Width = width;
+            RunFirstFrame();
+            Assert.Null(BodyIn(controls[^1]));
+            var height = controls[0].Bounds.Height;
+            Assert.Equal(area / width, height, 10d);
+            Assert.Equal(height, controls[^1].Bounds.Height);
+        }
+        window.Close();
+    }
+
+    // It is higher in a narrow panel, as a text that wraps.
+    private sealed class PanelThatWraps(double area) : Panel
+    {
+        protected override Size MeasureOverride(Size availableSize) => new(0, area / availableSize.Width);
+    }
+
+    // The body of a card gives no space below a section that ends it, so the place of the body is smaller by this space.
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Place_OfTheRightHeight_GivesTheCardTheSameHeightAsTheBody(bool endsWithASection)
+    {
+        var template = new FuncDataTemplate<string>((_, _) =>
+        {
+            Control last = NewBody();
+            if (endsWithASection)
+                last = new ExpanderIndented { Header = "Section", Content = new StackPanelSections { Children = { last } } };
+            return new UserControl { Content = new StackPanelSections { Children = { NewBody(), last } } };
+        });
+        var list = new ListCard
+        {
+            ItemTemplate = new FuncDataTemplate<string>((name, _) =>
+                new Card { Title = name, IsExpanded = true, Content = new ContentControlInTurn { Content = name, ContentTemplate = template } })
+        };
+        var window = TestWindow.Show(new ScrollViewer { Content = list });
+        list.ItemsSource = new[] { "first" };
+        Dispatcher.UIThread.RunJobs();
+
+        for (var call = 0; call < 2; call++)
+        {
+            list.ItemsSource = new[] { "second" };
+            RunFirstFrame();
+            Assert.Empty(ShownBodies(list));
+            var place = CardIn(list, "second").Bounds.Height;
+
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(["second"], ShownBodies(list));
+            Assert.Equal(0, CardIn(list, "second").Bounds.Height - place);
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Detach_AListThatHoldsItsHeight_ReleasesIt()
+    {
+        var (window, list, _) = ShowList([.. Names(12)]);
+        var scroller = window.Content;
+        var items = list.GetVisualDescendants().OfType<ItemsControl>().First(control => control.Name == "items");
+        list.ItemsSource = Names(2);
+        RunFirstFrame();
+        Assert.True(items.IsSet(Layoutable.MinHeightProperty));
+
+        window.Content = null;
+        Assert.False(items.IsSet(Layoutable.MinHeightProperty));
+        window.Content = scroller;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(items.IsSet(Layoutable.MinHeightProperty));
+        Assert.Equal(2, ShownBodies(list).Count);
         window.Close();
     }
 }

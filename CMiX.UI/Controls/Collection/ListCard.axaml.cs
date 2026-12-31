@@ -210,10 +210,17 @@ public partial class ListCard : UserControl, IFocusTarget
     internal bool ShowsACard => Cards().Any(card => card.IsLoaded);
 
     // The bodies of the new cards come in turn (ContentControlInTurn). The list keeps its height until they are in, so the panel around it keeps its scroll place.
+    // ApplicationIdle is below the priority of the bodies.
     private void HoldHeight()
     {
         items.MinHeight = items.Bounds.Height;
-        Dispatcher.UIThread.Post(ReleaseHeight, DispatcherPriority.ContextIdle);
+        Dispatcher.UIThread.Post(ReleaseHeight, DispatcherPriority.ApplicationIdle);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ReleaseHeight();
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void ReleaseHeight() => items.ClearValue(MinHeightProperty);

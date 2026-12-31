@@ -34,18 +34,19 @@ public partial class PanelInspector : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         editor.PropertyChanged -= OnEditorPropertyChanged;
+        ReleaseEditorHeight();
         base.OnDetachedFromVisualTree(e);
     }
 
     // The bodies of the cards of a new item come in turn (ContentControlInTurn). The editor keeps its height until they are in, so the inspector
-    // keeps its scroll place. ContextIdle is below the priority of the bodies.
+    // keeps its scroll place. ApplicationIdle is below the priority of the bodies.
     private void OnEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property != ContentControl.ContentProperty)
             return;
 
         editor.MinHeight = editor.Bounds.Height;
-        Dispatcher.UIThread.Post(ReleaseEditorHeight, DispatcherPriority.ContextIdle);
+        Dispatcher.UIThread.Post(ReleaseEditorHeight, DispatcherPriority.ApplicationIdle);
     }
 
     private void ReleaseEditorHeight() => editor.ClearValue(MinHeightProperty);

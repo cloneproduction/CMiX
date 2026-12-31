@@ -9,28 +9,42 @@ using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Collection;
 
-// Shows its content one job after it enters the window, so a list of cards shows its headers first.
+// Shows its content in a job of its own, so a list of cards shows its headers first: near the view after the first layout, else in an idle moment.
+// Until then it has the height that BodyHeights gives.
 // In a card that the user opens, adds or moves, the content shows at once: only the bodies of a new list wait.
 // The control has no template: it makes the body of its content itself and keeps it. Content with no view has no body.
 public class ContentControlInTurn : ContentControl
 {
+    // The part of the window height above and below the view that is near the view.
+    private const double NearTheView = 0.1;
+
     static ContentControlInTurn()
     {
         TemplateProperty.OverrideDefaultValue<ContentControlInTurn>(null);
     }
 
+    public ContentControlInTurn()
+    {
+        EffectiveViewportChanged += OnEffectiveViewportChanged;
+    }
+
     private Control? body;
     private IDisposable? dataOfBody;
-    private bool waits;
+    private BodyHeights heights = new();
+    private Rect viewport;
+    // Not null while the body waits. A job of an older turn does nothing.
+    private object? turn;
     private bool wasShown;
 
     protected override Type StyleKeyOverride => typeof(ContentControl);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        heights = BodyHeights.Around(this);
         base.OnAttachedToVisualTree(e);
         if (wasShown || this.FindAncestorOfType<Card>() is { } card && IsInAShownList(card))
         {
@@ -38,13 +52,12 @@ public class ContentControlInTurn : ContentControl
             return;
         }
 
-        waits = true;
-        Dispatcher.UIThread.Post(ShowInTurn, DispatcherPriority.Background);
+        WaitForTurn();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        waits = false;
+        EndTurn();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -64,15 +77,44 @@ public class ContentControlInTurn : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == BoundsProperty)
+            ComeSoonerNearTheView();
+
         if (change.Property != ContentProperty && change.Property != ContentTemplateProperty)
             return;
 
         DropBody();
-        if (wasShown && this.IsAttachedToVisualTree())
+        InvalidateMeasure();
+        if (!this.IsAttachedToVisualTree())
+            return;
+
+        if (Content is null)
+            EndTurn();
+        else if (wasShown)
             ShowBody();
+        else
+            WaitForTurn();
     }
 
-    protected override Size MeasureOverride(Size availableSize) => LayoutHelper.MeasureChild(body, availableSize, Padding);
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (turn is not null)
+            return new Size(0, heights.HeightFor(Content!));
+
+        var size = LayoutHelper.MeasureChild(body, availableSize, Padding);
+        if (body is not null)
+            heights.Keep(Content!, size.Height - SpaceOfLastSection());
+        return size;
+    }
+
+    // The space that the body of the card does not give below the last section. A place has no section, so its height is smaller by this space.
+    private double SpaceOfLastSection()
+    {
+        if (this.GetVisualParent() is PanelSectionBody around && StackPanelSections.LastPartOf(this) is ExpanderIndented last)
+            return around.SpaceOf(last);
+
+        return 0;
+    }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
@@ -80,17 +122,63 @@ public class ContentControlInTurn : ContentControl
         return finalSize;
     }
 
-    private void ShowInTurn()
+    private bool IsNearTheView
     {
-        if (!waits)
+        get
+        {
+            if (viewport.Height <= 0 || TopLevel.GetTopLevel(this) is not { } window)
+                return false;
+
+            var margin = new Thickness(0, NearTheView * window.Bounds.Height);
+            return viewport.Inflate(margin).Intersects(new Rect(Bounds.Size));
+        }
+    }
+
+    private void OnEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
+    {
+        viewport = e.EffectiveViewport;
+        ComeSoonerNearTheView();
+    }
+
+    // A place comes near the view by a scroll, or because it grows.
+    private void ComeSoonerNearTheView()
+    {
+        if (turn is not null && IsNearTheView)
+            Dispatcher.UIThread.Post(ShowWhenNear, turn, DispatcherPriority.Background);
+    }
+
+    private void WaitForTurn()
+    {
+        if (turn is not null || Content is null)
             return;
 
-        waits = false;
-        ShowBody();
+        turn = new object();
+        heights.Changed += InvalidateMeasure;
+        Dispatcher.UIThread.Post(ShowWhenIdle, turn, DispatcherPriority.ContextIdle);
+    }
+
+    private void EndTurn()
+    {
+        turn = null;
+        heights.Changed -= InvalidateMeasure;
+    }
+
+    private void ShowWhenNear(object? turnOfJob)
+    {
+        if (turnOfJob == turn && IsNearTheView)
+            ShowBody();
+    }
+
+    private void ShowWhenIdle(object? turnOfJob)
+    {
+        if (turnOfJob == turn)
+            ShowBody();
     }
 
     private void ShowBody()
     {
+        EndTurn();
+        InvalidateMeasure();
         wasShown = true;
         if (body is not null)
             return;
@@ -103,7 +191,6 @@ public class ContentControlInTurn : ContentControl
         if (!LogicalChildren.Contains(body))
             LogicalChildren.Add(body);
         VisualChildren.Add(body);
-        InvalidateMeasure();
     }
 
     private Control? MakeBody()
@@ -130,6 +217,5 @@ public class ContentControlInTurn : ContentControl
         dataOfBody?.Dispose();
         dataOfBody = null;
         body = null;
-        InvalidateMeasure();
     }
 }

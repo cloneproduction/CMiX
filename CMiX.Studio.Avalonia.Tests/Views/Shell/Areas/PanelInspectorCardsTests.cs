@@ -87,7 +87,7 @@ public class PanelInspectorCardsTests : IDisposable
     private static List<object?> CardItems(PanelInspectorScreen screen) => Cards(screen).Select(card => card.DataContext).ToList();
 
     private static List<object?> BodyItems(PanelInspectorScreen screen) =>
-        Cards(screen).Where(card => BodyOf(card) is { IsEffectivelyVisible: true, Bounds.Height: > 0 }).Select(card => card.DataContext).ToList();
+        Cards(screen).Where(card => BodyOf(card) is { IsEffectivelyVisible: true } body && ViewIn(body) is { Bounds.Height: > 0 }).Select(card => card.DataContext).ToList();
 
     private static ContentControlInTurn? BodyOf(Card card) => card.GetVisualDescendants().OfType<ContentControlInTurn>().FirstOrDefault();
 
@@ -146,6 +146,48 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.All(waiting, body => Assert.Null(ViewIn(body!)));
         Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
     }
+
+    [AvaloniaFact]
+    public void Inspect_ALayerWithManyFilters_ShowsTheBodiesInViewThenTheOthers()
+    {
+        var screen = ShowLayers();
+        var layer = LayerAt(screen, 1);
+        for (var i = 0; i < 7; i++)
+            layer.TextureModifierManager.AddItem(typeof(Blur));
+
+        InspectForOneFrame(screen, NodeAt(screen, 1));
+        Assert.Equal(10, CardItems(screen).Count);
+        Assert.Empty(BodyItems(screen));
+
+        Dispatcher.UIThread.RunJobs(DispatcherPriority.Background);
+        Assert.Contains(FiltersOf(layer)[0], BodyItems(screen));
+        Assert.DoesNotContain(FiltersOf(layer)[^1], BodyItems(screen));
+
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(12, BodyItems(screen).Count);
+    }
+
+    // The bodies of these filters end with a section, with a list of modulators or with a row.
+    [AvaloniaFact]
+    public void Inspect_ALayerOfKnownFilters_GivesEachCardItsHeightBeforeItsBody()
+    {
+        var screen = ShowLayers();
+        var layer = LayerAt(screen, 1);
+        screen.Select(NodeAt(screen, 1));
+
+        for (var call = 0; call < 2; call++)
+        {
+            var heights = CardHeights(screen, layer);
+            screen.Select(NodeAt(screen, 2));
+            InspectForOneFrame(screen, NodeAt(screen, 1));
+
+            Assert.Empty(BodyItems(screen));
+            Assert.Equal(heights, CardHeights(screen, layer));
+        }
+    }
+
+    private static List<double> CardHeights(PanelInspectorScreen screen, Layer layer) =>
+        Cards(screen).Where(card => FiltersOf(layer).Contains(card.DataContext)).Select(card => card.Bounds.Height).ToList();
 
     // A layer takes the view of the layer before it. After an entity it gets a new view.
     [AvaloniaTheory]
@@ -327,6 +369,34 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
         editor.Content = null;
         Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
+    }
+
+    [AvaloniaFact]
+    public void Detach_AnInspectorThatHoldsTheHeight_ReleasesItAndShowsTheBodiesWhenItComesBack()
+    {
+        var screen = ShowLayers();
+        var inspector = new PanelInspector { DataContext = screen.Tree.Inspector };
+        var window = new Window { Content = inspector, Width = 400, Height = 500 };
+        window.Show();
+        TestServiceProviderFactory.Pump();
+        var editor = inspector.FindControl<ContentControl>("editor")!;
+
+        for (var call = 1; call <= 2; call++)
+        {
+            InspectForOneFrame(screen, NodeAt(screen, call % 2));
+            Assert.True(editor.IsSet(Layoutable.MinHeightProperty));
+
+            window.Content = null;
+            Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
+            window.Content = inspector;
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
+            var bodies = editor.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+            Assert.Equal(EveryCardOf(LayerAt(screen, call % 2)), bodies.Select(body => body.Content));
+            Assert.All(bodies, body => Assert.NotNull(ViewIn(body)));
+        }
+        window.Close();
     }
 
     // The tab Textures has a scroll area of its own.

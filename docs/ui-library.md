@@ -183,8 +183,9 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   `Card` is the root of the `ItemTemplate`.
   `ListCard` is an `IFocusTarget`: the keys go to the control that had the focus last, else to the header of
   the selected card, else of the first card, else to its add control.
-- `ContentControlInTurn` holds the body of a card in `ListCardModifier`. A new list shows its headers in the first frame, then one body per job
-  of the dispatcher, from the top. A list in a body comes after the bodies of the list around it. The keys and the mouse work between two bodies.
+- `ContentControlInTurn` holds the body of a card in `ListCardModifier`. A new list shows its headers in the first frame, then the bodies
+  near the view, then the others in idle moments, from the top. Each body has a job of its own. Until its body is in, the control has the last height of a body
+  of that type (`BodyHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300. The keys and the mouse work between two bodies.
   A closed card builds no body. A card that the user opens, adds or moves shows its body at once.
   Until the bodies are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
   scroll place stays. A test that reads a body runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`).

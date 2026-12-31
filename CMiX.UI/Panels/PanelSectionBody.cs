@@ -78,8 +78,11 @@ public class PanelSectionBody : ContentPresenter
 
         _spaceOfLastSection = 0;
         if (last is not null)
-            _spaceOfLastSection = Math.Min(Padding.Bottom, last.SpaceBelow);
+            _spaceOfLastSection = SpaceOf(last);
     }
+
+    // The space that the body does not give below its last section.
+    internal double SpaceOf(ExpanderIndented last) => Math.Min(Padding.Bottom, last.SpaceBelow);
 
     internal void UpdateLastSectionCorners() => _lastSection?.SetEndsRound(HasRoundBottom);
 
