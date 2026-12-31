@@ -79,7 +79,9 @@ internal sealed unsafe class SpoutTestSender : IDisposable
     }
 
     // Reads the first pixel of a shared texture with a keyed mutex, under key 0.
-    public uint ReadPixel(nint handle)
+    public uint ReadPixel(nint handle) => ReadPixelAt(handle, 0, 0);
+
+    public uint ReadPixelAt(nint handle, uint x, uint y)
     {
         ComPtr<ID3D11Texture2D> shared = default;
         ComPtr<IDXGIKeyedMutex> mutex = default;
@@ -111,7 +113,7 @@ internal sealed unsafe class SpoutTestSender : IDisposable
 
             MappedSubresource mapped;
             SilkMarshal.ThrowHResult(context.Map(staging, 0, Map.Read, 0, &mapped));
-            uint pixel = *(uint*)mapped.PData;
+            uint pixel = *(uint*)((byte*)mapped.PData + y * mapped.RowPitch + x * sizeof(uint));
             context.Unmap(staging, 0);
             return pixel;
         }

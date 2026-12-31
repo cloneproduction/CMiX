@@ -22,6 +22,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     private readonly TimeProvider time;
     private readonly IPreviewImage image;
     private readonly string senderName;
+    private readonly Func<SpoutTextureCopy?> createCopy;
 
     private PreviewProblem problem;
 
@@ -34,11 +35,17 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     private SpoutTextureCopy? copy;
 
     public PreviewReceiver(Log log, TimeProvider time, IPreviewImage image, string senderName)
+        : this(log, time, image, senderName, SpoutTextureCopy.Create)
+    {
+    }
+
+    internal PreviewReceiver(Log log, TimeProvider time, IPreviewImage image, string senderName, Func<SpoutTextureCopy?> createCopy)
     {
         this.log = log;
         this.time = time;
         this.image = image;
         this.senderName = senderName;
+        this.createCopy = createCopy;
     }
 
     // The Spout sender that the receiver reads.
@@ -157,7 +164,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             return;
         }
 
-        copy ??= SpoutTextureCopy.Create();
+        copy ??= createCopy();
 
         if (copy == null)
         {

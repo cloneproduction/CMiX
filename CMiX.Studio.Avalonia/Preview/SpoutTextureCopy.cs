@@ -20,6 +20,8 @@ public sealed class SpoutTextureCopy : IDisposable
     private ComPtr<ID3D11Texture2D> source;
     private ComPtr<ID3D11Texture2D> preview;
     private ComPtr<IDXGIKeyedMutex> previewMutex;
+    // Null when the copy takes all the channels.
+    private ChannelPass? channelPass;
     private SpoutSenderInfo? opened;
 
     private SpoutTextureCopy(D3D11 api, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context, byte[] adapterLuid)
@@ -63,6 +65,33 @@ public sealed class SpoutTextureCopy : IDisposable
         return new SpoutTextureCopy(api, device, context, luid);
     }
 
+    // Gives null as Create does. Throws when the GPU objects of the channel cannot be made.
+    public static SpoutTextureCopy? CreateForChannel(PreviewChannel channel)
+    {
+        if (channel == PreviewChannel.All)
+            return Create();
+
+        return CreateWithPass((device, context) => new ChannelPass(device, context, channel));
+    }
+
+    internal static SpoutTextureCopy? CreateWithPass(Func<ComPtr<ID3D11Device>, ComPtr<ID3D11DeviceContext>, ChannelPass> createPass)
+    {
+        var copy = Create();
+        if (copy == null)
+            return null;
+
+        try
+        {
+            copy.channelPass = createPass(copy.device, copy.context);
+            return copy;
+        }
+        catch
+        {
+            copy.Dispose();
+            throw;
+        }
+    }
+
     public SpoutCopyResult Copy(SpoutSenderInfo info)
     {
         if (!info.IsR8G8B8A8)
@@ -96,7 +125,10 @@ public sealed class SpoutTextureCopy : IDisposable
             return SpoutCopyResult.CopyFailed;
         }
 
-        context.CopyResource(preview, source);
+        if (channelPass is null)
+            context.CopyResource(preview, source);
+        else
+            channelPass.Draw(source);
         previewMutex.ReleaseSync(0);
         context.Flush();
 
@@ -114,6 +146,8 @@ public sealed class SpoutTextureCopy : IDisposable
     public void Dispose()
     {
         ReleaseTextures();
+        channelPass?.Dispose();
+        channelPass = null;
         context.Dispose();
         context = default;
         device.Dispose();
@@ -163,6 +197,9 @@ public sealed class SpoutTextureCopy : IDisposable
         if (device.CreateTexture2D(in description, null, ref preview) < 0)
             return SpoutCopyResult.CopyFailed;
 
+        if (channelPass != null && !channelPass.Open(preview, sourceDescription.Width, sourceDescription.Height))
+            return SpoutCopyResult.CopyFailed;
+
         previewMutex = preview.QueryInterface<IDXGIKeyedMutex>();
         PreviewHandle = D3D11Shared.SharedHandleOf(preview);
         PreviewWidth = sourceDescription.Width;
@@ -178,6 +215,7 @@ public sealed class SpoutTextureCopy : IDisposable
 
     private void ReleaseTextures()
     {
+        channelPass?.ReleaseTextures();
         previewMutex.Dispose();
         previewMutex = default;
         preview.Dispose();

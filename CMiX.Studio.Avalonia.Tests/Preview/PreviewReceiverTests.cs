@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -13,6 +14,8 @@ using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
+using Silk.NET.Core.Native;
+using Silk.NET.Direct3D11;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Preview;
@@ -180,6 +183,34 @@ public class PreviewReceiverTests : IDisposable
         Assert.Equal(2, image.ImportCount);
         Assert.Equal(0, image.Handle);
         Assert.Equal(0, image.UpdateCount);
+    });
+
+    [GpuFact]
+    public Task Tick_AShaderThatDoesNotCompileTwice_GivesFailedAndOneLogLineAndFreesTheDevice() => UiThread.Run(async () =>
+    {
+        using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
+        using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
+        var log = new Log(time);
+        var image = new FakePreviewImage { DeviceLuid = DefaultAdapterLuid() };
+        var devices = new List<ComPtr<ID3D11Device>>();
+        using var receiver = new PreviewReceiver(log, time, image, senderName, () => SpoutTextureCopy.CreateWithPass((device, context) =>
+        {
+            devices.Add(D3D11References.Hold(device));
+            return new ChannelPass(device, context, PreviewChannel.Red, "not a shader");
+        }));
+
+        await receiver.Tick();
+        Assert.Equal(PreviewProblem.Failed, receiver.Problem);
+        await receiver.Tick();
+        Assert.Single(devices);
+        AdvanceTwoSeconds();
+        await receiver.Tick();
+
+        Assert.Equal(PreviewProblem.Failed, receiver.Problem);
+        Assert.Contains("the preview fails", Assert.Single(log.All).Text);
+        Assert.Equal(0, image.ImportCount);
+        Assert.Equal(2, devices.Count);
+        Assert.All(devices, device => Assert.Equal(0u, D3D11References.Release(device)));
     });
 
     [GpuFact]
