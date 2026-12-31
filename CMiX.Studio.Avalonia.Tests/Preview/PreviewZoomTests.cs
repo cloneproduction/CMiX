@@ -249,6 +249,33 @@ public class PreviewZoomTests
         Assert.Equal(PreviewZoomMode.Free, zoom.Mode);
     }
 
+    [Theory]
+    [InlineData(PreviewZoomMode.Fit)]
+    [InlineData(PreviewZoomMode.Fill)]
+    [InlineData(PreviewZoomMode.Free)]
+    public void KeepView_ThenAnotherView_PutsTheExactViewBack(PreviewZoomMode mode)
+    {
+        var zoom = CreateZoom();
+        if (mode == PreviewZoomMode.Fill)
+            zoom.Fill();
+        if (mode == PreviewZoomMode.Free)
+            zoom.ZoomAt(new Point(90, 120), 1.234567);
+        var before = zoom.ImageRect;
+        var scale = zoom.Scale;
+        var restoreView = zoom.KeepView();
+
+        for (var time = 0; time < 2; time++)
+        {
+            zoom.ZoomAt(new Point(33, 71), 3);
+            zoom.PanBy(new Vector(12, 7));
+            restoreView();
+
+            Assert.Equal(before, zoom.ImageRect);
+            Assert.Equal(scale, zoom.Scale);
+            Assert.Equal(mode, zoom.Mode);
+        }
+    }
+
     [Fact]
     public void Update_WithTheSameNumbers_RaisesNothing()
     {

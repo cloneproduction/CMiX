@@ -100,6 +100,19 @@ public sealed class PreviewZoom : ObservableObject
         Refresh();
     }
 
+    // Gives the action that puts back the mode, the scale and the center of now.
+    public Action KeepView()
+    {
+        var (keptMode, keptScale, keptCenter) = (Mode, exactScale, center);
+        return () =>
+        {
+            exactScale = keptScale;
+            center = keptCenter;
+            Mode = keptMode;
+            Refresh();
+        };
+    }
+
     public void Update(Size panel, PixelSize image, double renderScaling)
     {
         panelPixels = panel * renderScaling;

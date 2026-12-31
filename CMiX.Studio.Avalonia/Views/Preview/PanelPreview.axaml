@@ -6,8 +6,9 @@
     xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
     x:DataType="preview:PreviewReceiver">
 
-    <!-- The image that the engine sends, over a checkerboard of the same size. The message shows while the receiver has a problem. -->
-    <Panel>
+    <!-- The image that the engine sends, over a checkerboard of the same size. The message shows while the receiver has a problem.
+         The background takes the wheel and the middle drag on the whole surface. -->
+    <Panel Background="Transparent">
         <Canvas ClipToBounds="True">
             <Border
                 x:Name="checkerboard"

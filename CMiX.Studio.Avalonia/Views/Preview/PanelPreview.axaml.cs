@@ -5,6 +5,7 @@ using System;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
@@ -25,7 +26,10 @@ public partial class PanelPreview : UserControl
         set => SetValue(ViewSettingsProperty, value);
     }
 
+    private const double WheelStep = 1.15;
+
     private PreviewZoom? listenedZoom;
+    private PreviewPan? pan;
     private PreviewReceiver? receiver;
     private TopLevel? top;
     private CompositionSurfaceVisual? visual;
@@ -65,6 +69,25 @@ public partial class PanelPreview : UserControl
         Start();
     }
 
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        if (e.Delta.Y != 0)
+            listenedZoom?.ZoomAt(e.GetPosition(imageHost), Math.Pow(WheelStep, e.Delta.Y));
+
+        e.Handled = true;
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (listenedZoom is not { Scale: > 0 } zoom || !e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed)
+            return;
+
+        pan?.CommitMode();
+        pan = PreviewPan.Start(imageHost, zoom, e);
+    }
+
     private void ListenToZoom()
     {
         StopListeningToZoom();
@@ -77,6 +100,8 @@ public partial class PanelPreview : UserControl
 
     private void StopListeningToZoom()
     {
+        pan?.CommitMode();
+        pan = null;
         if (listenedZoom != null)
             listenedZoom.PropertyChanged -= OnZoomChanged;
 
