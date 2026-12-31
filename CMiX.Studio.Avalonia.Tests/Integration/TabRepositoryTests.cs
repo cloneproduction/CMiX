@@ -1,8 +1,13 @@
-﻿using Avalonia.Controls;
+﻿using System.Globalization;
+using System.Windows.Input;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using Xunit;
@@ -83,7 +88,10 @@ public class TabRepositoryTests : IDisposable
         var repositoryManager = Assert.Single(window.GetVisualDescendants().OfType<ListRepository>());
         var delete = repositoryManager.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "removeButton");
 
-        Assert.Same(viewModel.TextureManager.RemoveEverywhereCommand, delete.Command);
+        var converter = (IValueConverter)Application.Current!.FindResource("PrefabManagerToListCommand")!;
+        var removeEverywhere = converter.Convert(viewModel.TextureManager, typeof(ICommand), ListAction.RemoveEverywhere, CultureInfo.InvariantCulture);
+        Assert.NotNull(removeEverywhere);
+        Assert.Same(removeEverywhere, delete.Command);
         Assert.Same(texture, delete.CommandParameter);
     }
 }

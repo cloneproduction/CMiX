@@ -25,7 +25,7 @@
 
         <ui:ButtonIcon
             x:Name="deleteItemButton"
-            Command="{Binding ClearSelectionCommand}"
+            Command="{StudioPrefabs:ListCommand ClearSelection}"
             CommandParameter="{Binding SelectedItem}"
             DockPanel.Dock="Right"
             IconKey="Remove"

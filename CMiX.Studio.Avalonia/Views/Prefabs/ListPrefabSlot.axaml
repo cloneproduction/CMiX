@@ -28,28 +28,28 @@
 
             <ui:ButtonIcon
                 x:Name="removeButton"
-                Command="{Binding RemoveItemCommand}"
+                Command="{StudioPrefabs:ListCommand RemoveItem}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IconKey="Remove" />
 
             <ui:ButtonIcon
                 x:Name="moveDownButton"
-                Command="{Binding MoveItemDownCommand}"
+                Command="{StudioPrefabs:ListCommand MoveItemDown}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IconKey="ArrowDown" />
 
             <ui:ButtonIcon
                 x:Name="moveUpButton"
-                Command="{Binding MoveItemUpCommand}"
+                Command="{StudioPrefabs:ListCommand MoveItemUp}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IconKey="ArrowUp" />
 
             <ui:ButtonIcon
                 x:Name="duplicateButton"
-                Command="{Binding DuplicateItemCommand}"
+                Command="{StudioPrefabs:ListCommand DuplicateItem}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IconKey="Duplicate" />
@@ -69,7 +69,7 @@
                 <ui:ToggleButtonPopup.PopupContent>
                     <ui:ListPickerSearch
                         x:Name="existingItems"
-                        ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
+                        ItemCommand="{StudioPrefabs:ListCommand AddExistingItem}"
                         ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
                         TextPath="Name.Value">
                         <!-- The same text part as the entry of a list with no template. -->
