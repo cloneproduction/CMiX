@@ -519,9 +519,10 @@ A click must not make a view scroll or jump. `CMiXTheme` turns off the two ways 
 scrolls on its own: `ScrollViewer.BringIntoViewOnFocusChange` (a click gives focus, and the view
 scrolls to the control) and `ListBox.AutoScrollToSelectedItem` (a pick scrolls the list and the
 views around it). A text box keeps its own setting. One ScrollViewer can turn the first one on
-again with `BringIntoViewOnFocusChange="True"`. A change of the total height, for example a
-panel above the click that grows or collapses, still moves the content. `ScrollOffsetKeep`
-restores the offset when the height grows. The theme `ScrollViewerOverlayKeepOffset` applies it. `ScrollStabilityTests` shows both behaviors.
+again with `BringIntoViewOnFocusChange="True"`.
+
+The panels use the theme `ScrollViewerPanel`. When the content grows, Avalonia keeps the scroll offset. A part above
+the view that grows or collapses still moves the content that the user sees.
 
 The application connects three things to the library:
 

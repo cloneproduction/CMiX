@@ -7,7 +7,7 @@
     xmlns:ViewsRendering="clr-namespace:CMiX.Studio.Avalonia.Views.Rendering"
     x:CompileBindings="False">
 
-    <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
+    <ScrollViewer Theme="{StaticResource ScrollViewerPanel}">
 
         <ui:StackPanelSections>
 

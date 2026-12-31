@@ -78,7 +78,7 @@
             Name="scroller"
             Padding="0"
             Background="Transparent"
-            Theme="{StaticResource ScrollViewerOverlayKeepOffset}"
+            Theme="{StaticResource ScrollViewerPanel}"
             VerticalScrollBarVisibility="Hidden"
             IsVisible="{Binding InspectedNode.InspectorContent, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 

@@ -51,7 +51,7 @@ internal sealed class EngineLinesScreen
                 BlockOf(List)
             }
         };
-        var scroll = new ScrollViewer { Theme = Resource<ControlTheme>("ScrollViewerOverlayKeepOffset"), Content = blocks };
+        var scroll = new ScrollViewer { Theme = Resource<ControlTheme>("ScrollViewerPanel"), Content = blocks };
         Window = windows.Add(new Window { Width = panelWidth, Height = 600, Content = new BorderPositioned { Child = scroll } });
         Window.Show();
         TestServiceProviderFactory.Pump();

@@ -1,7 +1,6 @@
 ﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- A scroll viewer whose bars lie over the content. The content has the same size with a bar and without one,
@@ -43,15 +42,8 @@
     </ControlTheme>
 
     <!-- A panel: the same margin on all sides, and the bar lies in the right one. -->
-    <ControlTheme x:Key="ScrollViewerOverlayKeepOffset" TargetType="ScrollViewer" BasedOn="{StaticResource ScrollViewerOverlay}">
+    <ControlTheme x:Key="ScrollViewerPanel" TargetType="ScrollViewer" BasedOn="{StaticResource ScrollViewerOverlay}">
         <Setter Property="Padding" Value="{DynamicResource PaddingPanel}" />
-        <Setter Property="(i:Interaction.Behaviors)">
-            <i:BehaviorCollectionTemplate>
-                <i:BehaviorCollection>
-                    <ui:ScrollOffsetKeep />
-                </i:BehaviorCollection>
-            </i:BehaviorCollectionTemplate>
-        </Setter>
     </ControlTheme>
 
     <!-- A list that scrolls only up and down. -->

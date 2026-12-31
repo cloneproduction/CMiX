@@ -25,7 +25,7 @@
             ToolTip.Tip="{Binding ToolTipText, ElementName=tabRepository}" />
     </TabItem.Header>
 
-    <ScrollViewer DataContext="{Binding DataContext, ElementName=tabRepository}" Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
+    <ScrollViewer DataContext="{Binding DataContext, ElementName=tabRepository}" Theme="{StaticResource ScrollViewerPanel}">
         <Border Background="Transparent">
             <ViewsPrefabs:ListRepository
                 ItemsSource="{Binding ItemsSource, ElementName=tabRepository}"
