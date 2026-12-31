@@ -15,51 +15,51 @@ using Xunit;
 namespace CMiX.Core.Tests.Factories;
 
 // Names in the Blender style: Layer, Layer.001, Layer.002. New, numbered, typed, renamed and loaded names.
-public class UniqueNameTests
+public class PrefabNamesTests
 {
-    private static (ControlFactory factory, PrefabManager layers) Create()
+    private static (PrefabNames names, PrefabManager layers, ControlFactory factory) Create()
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
         compositions.AddItem(typeof(Composition));
         var layers = ((Composition)compositions.SelectedItem).LayerManager;
         layers.AddItem(typeof(Layer));
-        return (provider.GetRequiredService<ControlFactory>(), layers);
+        return (provider.GetRequiredService<PrefabNames>(), layers, provider.GetRequiredService<ControlFactory>());
     }
 
     [Fact]
     public void UniqueName_OfAUsedName_AddsTheFirstFreeNumber()
     {
-        var (factory, _) = Create();
+        var (names, _, _) = Create();
 
-        Assert.Equal("Scene.001", factory.UniqueName("Scene"));
+        Assert.Equal("Scene.001", names.UniqueName("Scene"));
     }
 
     [Fact]
     public void UniqueName_OfANumberedName_DropsTheOldNumber()
     {
-        var (factory, layers) = Create();
+        var (names, layers, _) = Create();
         layers.AddItem(typeof(Layer));
 
         Assert.Equal("Scene", ((Layer)layers.ManagerData.Items[0]).Name.Value);
-        Assert.Equal("Scene.002", factory.UniqueName("Scene.001"));
+        Assert.Equal("Scene.002", names.UniqueName("Scene.001"));
     }
 
     [Fact]
     public void UniqueName_OfANameTheUserTyped_AddsANumber()
     {
-        var (factory, _) = Create();
+        var (names, _, _) = Create();
 
-        Assert.Equal("Hero.001", factory.UniqueName("Hero"));
+        Assert.Equal("Hero.001", names.UniqueName("Hero"));
     }
 
     [Fact]
     public void UniqueName_AfterARename_SeesTheNewName()
     {
-        var (factory, layers) = Create();
+        var (names, layers, _) = Create();
         ((Layer)layers.SelectedItem).Name.Value = "Hero.001";
 
-        Assert.Equal("Hero.002", factory.UniqueName("Hero"));
+        Assert.Equal("Hero.002", names.UniqueName("Hero"));
     }
 
     [Fact]
@@ -97,14 +97,14 @@ public class UniqueNameTests
     [Fact]
     public void UniqueName_OfANameOfALoadedItemInNoList_AddsANumber()
     {
-        var (factory, layers) = Create();
+        var (names, layers, factory) = Create();
         var model = (LayerModel)layers.SelectedItem.ToModel();
         model.Name = new GenericValueModel<string>("Hero.001");
 
         var loaded = (Layer)factory.Create(model);
 
         Assert.Equal("Hero.001", loaded.Name.Value);
-        Assert.Equal("Hero.002", factory.UniqueName("Hero.001"));
+        Assert.Equal("Hero.002", names.UniqueName("Hero.001"));
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class UniqueNameTests
     [Fact]
     public void NameControl_AfterARemoval_UsesTheFreeNameAgain()
     {
-        var (_, layers) = Create();
+        var (_, layers, _) = Create();
         var first = (Layer)layers.SelectedItem;
         layers.AddItem(typeof(Layer));
         Assert.Equal("Scene", first.Name.Value);
@@ -147,7 +147,7 @@ public class UniqueNameTests
         Assert.Equal([expected, expected], names);
     }
 
-    // The factory caches the names. A rename must clear that cache, or the next control gets a duplicate.
+    // PrefabNames caches the names. A rename must clear that cache, or the next control gets a duplicate.
     [Fact]
     public void NameControl_StaysUnique_AfterAControlWasRenamed()
     {

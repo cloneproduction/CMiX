@@ -22,6 +22,7 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
 {
     public PrefabManager(CollectionManager collection,
                          ControlFactory controlFactory,
+                         PrefabNames prefabNames,
                          ItemListFactory listFor,
                          ControlRegistry registry,
                          ChangeOrigins origins,
@@ -37,6 +38,7 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
 
         Collection = collection;
         _controlFactory = controlFactory;
+        _prefabNames = prefabNames;
         _origins = origins;
         collection.ManagerData.IdChanged += OnManagerIdChanged;
         _listFor = listFor;
@@ -48,6 +50,7 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
     }
 
     private readonly ControlFactory _controlFactory;
+    private readonly PrefabNames _prefabNames;
     private readonly ChangeOrigins _origins;
     private readonly ItemListFactory _listFor;
     private readonly IItemList _list;
@@ -159,7 +162,7 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         {
             // The rename is part of the copy: it sends no message and leaves no undo step of its own.
             var name = prefab.Name;
-            var newName = _controlFactory.UniqueName(name.Value);
+            var newName = _prefabNames.UniqueName(name.Value);
             using (_origins.Enter(ChangeOrigin.Load))
                 name.Value = newName;
         }

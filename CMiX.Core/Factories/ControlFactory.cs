@@ -1,14 +1,11 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.ComponentModel;
-using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
-using CMiX.Foundation.Factories;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Core.Factories;
@@ -17,74 +14,19 @@ public class ControlFactory
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ControlRegistry _registry;
-    private readonly ControlRepository _controlRepository;
+    private readonly PrefabNames _prefabNames;
     private readonly FactoryPresets _factoryPresets;
 
     public ControlFactory(
         ControlRegistry registry,
-        ControlRepository controlRepository,
+        PrefabNames prefabNames,
         FactoryPresets factoryPresets,
         IServiceProvider services)
     {
         _serviceProvider = services;
         _registry = registry;
-        _controlRepository = controlRepository;
+        _prefabNames = prefabNames;
         _factoryPresets = factoryPresets;
-        _tracker = new CollectionTracker<IPrefab>(controlRepository.Controls, Track, Untrack);
-        _tracker.Start();
-    }
-
-    private readonly CollectionTracker<IPrefab> _tracker;
-
-    // The names of the prefabs in the repository. A removal or a rename marks them stale, and the next Create rebuilds them.
-    private readonly HashSet<string> _names = [];
-    private bool _namesAreStale;
-    private bool _applyingName;
-
-    private void Track(IPrefab prefab)
-    {
-        prefab.Name.PropertyChanged += OnTrackedNameChanged;
-        var name = prefab.Name.Value;
-        if (name is not null)
-            _names.Add(name);
-    }
-
-    private void Untrack(IPrefab prefab)
-    {
-        prefab.Name.PropertyChanged -= OnTrackedNameChanged;
-        _namesAreStale = true;
-    }
-
-    private void OnTrackedNameChanged(object sender, PropertyChangedEventArgs e)
-    {
-        if (_applyingName)
-            return;
-        if (e.PropertyName == nameof(GenericValue<string>.Value))
-            _namesAreStale = true;
-    }
-
-    private void RebuildNames()
-    {
-        _names.Clear();
-        foreach (var control in _controlRepository.Controls)
-        {
-            if (control is not IPrefab prefab)
-                continue;
-            var name = prefab.Name.Value;
-            if (name is not null)
-                _names.Add(name);
-        }
-        _namesAreStale = false;
-    }
-
-    // The first free name of the form "Base.001" for a name that is already used, as in Blender.
-    // A number the name already ends with is dropped first: "Layer.001" gives "Layer.002".
-    public string UniqueName(string name)
-    {
-        var baseName = System.Text.RegularExpressions.Regex.Replace(name ?? string.Empty, @"\.\d{3,}$", "");
-        if (_namesAreStale)
-            RebuildNames();
-        return UniqueNameRules.FirstFree(baseName, _names.Contains);
     }
 
     public IControl Create(Type viewModelType)
@@ -123,11 +65,7 @@ public class ControlFactory
             control.FromModel(model);
             ItemIds.Assign(control);
 
-            // A model with a name comes from a load or a duplicate. Its name is user data and stays.
-            if (TryGetStoredName(control, out var storedName))
-                _names.Add(storedName);
-            else
-                NameControl(control);
+            _prefabNames.NameControl(control);
         }
         catch
         {
@@ -163,12 +101,6 @@ public class ControlFactory
             pending[i].SetDefaults();
     }
 
-    private static bool TryGetStoredName(IControl control, out string storedName)
-    {
-        storedName = control is IPrefab prefab ? prefab.Name.Value : null;
-        return !string.IsNullOrEmpty(storedName);
-    }
-
     private IControl CreateControlInstance(IControlModel model)
     {
         var modelType = model.GetType();
@@ -194,43 +126,6 @@ public class ControlFactory
         {
             scope.Dispose();
             throw;
-        }
-    }
-
-    private void NameControl(IControl control)
-    {
-        if (control is not IPrefab prefab)
-            return;
-
-        var typeName = TypeDisplayName.DefaultNameOf(control.GetType());
-
-        _applyingName = true;
-
-        // A throwing name setter must not leave the factory permanently blind to renames,
-        // so the flag is restored even on the failure path.
-        try
-        {
-            if (control is IModifier)
-            {
-                prefab.Name.Value = typeName;
-            }
-            else
-            {
-                if (_namesAreStale)
-                    RebuildNames();
-
-                // The search restarts at the bare type name on every call so a name freed by a
-                // deletion is reused exactly as it was before the set was cached.
-                var newName = typeName;
-                if (_names.Contains(typeName))
-                    newName = UniqueNameRules.FirstFree(typeName, _names.Contains);
-
-                prefab.Name.Value = newName;
-            }
-        }
-        finally
-        {
-            _applyingName = false;
         }
     }
 }

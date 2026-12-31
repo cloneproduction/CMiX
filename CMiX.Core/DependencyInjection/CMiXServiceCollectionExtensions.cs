@@ -43,6 +43,7 @@ public static class CMiXServiceCollectionExtensions
 
         services.AddSingleton<ControlRegistry>();
         services.AddSingleton<ControlFactory>();
+        services.AddSingleton<PrefabNames>();
         services.AddSingleton<FactoryPresets>();
         services.AddSingleton<PresetApplier>();
         services.AddSingleton<ControlMessenger>();
