@@ -237,7 +237,7 @@ public class RemoveItemTests
         Assert.Contains(entity, managerB.ManagerData.Items);
         undoManager.Clear();
 
-        managerA.RemoveEverywhereCommand.Execute(entity);
+        managerA.RemoveEverywhere(entity);
 
         Assert.DoesNotContain(entity, managerA.ManagerData.Items);
         Assert.DoesNotContain(entity, managerB.ManagerData.Items);
@@ -258,7 +258,7 @@ public class RemoveItemTests
         managerB.AddExistingItem(entity);
         undoManager.Clear();
 
-        managerA.RemoveEverywhereCommand.Execute(entity);
+        managerA.RemoveEverywhere(entity);
         Assert.True(undoManager.CanUndo);
 
         undoManager.Undo();

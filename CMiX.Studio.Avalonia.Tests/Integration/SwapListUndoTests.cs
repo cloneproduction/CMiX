@@ -73,7 +73,7 @@ public class SwapListUndoTests : IDisposable
         var manager = setup.Manager;
         PickWithSearch(setup, "tor");
 
-        manager.RemoveItemCommand.Execute(manager.SelectedItem);
+        manager.RemoveItem(manager.SelectedItem);
         TestServiceProviderFactory.Pump();
         Assert.DoesNotContain(setup.Texture, manager.ManagerData.Items);
 

@@ -516,12 +516,12 @@ public class ListCardModifierTests : IDisposable
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
         var panel = new Button();
-        panel.Bind(Button.CommandProperty, new Binding("AddItemCommand"));
+        panel.Bind(Button.CommandParameterProperty, new Binding("ManagerData"));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator", AddContent = panel };
         windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.NotNull(panel.Command);
+        Assert.Same(blur.ModulatorManager.ManagerData, panel.CommandParameter);
     }
 
     [AvaloniaFact]

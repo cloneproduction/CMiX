@@ -52,7 +52,7 @@ public class ReorderThroughManagerTests
     {
         var setup = FourItems();
 
-        setup.Manager.MoveItemDownCommand.Execute(setup.Items[0]);
+        setup.Manager.MoveItemDown(setup.Items[0]);
 
         Assert.Equal([1, 0, 2, 3], setup.Order);
         var move = Assert.Single(setup.Moves);
@@ -72,7 +72,7 @@ public class ReorderThroughManagerTests
     {
         var setup = FourItems();
 
-        setup.Manager.MoveItemUpCommand.Execute(setup.Items[3]);
+        setup.Manager.MoveItemUp(setup.Items[3]);
 
         Assert.Equal([0, 1, 3, 2], setup.Order);
         var move = Assert.Single(setup.Moves);
@@ -88,10 +88,10 @@ public class ReorderThroughManagerTests
     {
         var setup = FourItems();
 
-        setup.Manager.MoveItemUpCommand.Execute(setup.Items[0]);
-        setup.Manager.MoveItemDownCommand.Execute(setup.Items[3]);
-        setup.Manager.MoveItemUpCommand.Execute(null);
-        setup.Manager.MoveItemDownCommand.Execute(null);
+        setup.Manager.MoveItemUp(setup.Items[0]);
+        setup.Manager.MoveItemDown(setup.Items[3]);
+        setup.Manager.MoveItemUp(null);
+        setup.Manager.MoveItemDown(null);
 
         Assert.Equal([0, 1, 2, 3], setup.Order);
         Assert.Empty(setup.Moves);
@@ -118,7 +118,7 @@ public class ReorderThroughManagerTests
     public void Redo_AMove_MovesTheItemAgain()
     {
         var setup = FourItems();
-        setup.Manager.MoveItemDownCommand.Execute(setup.Items[0]);
+        setup.Manager.MoveItemDown(setup.Items[0]);
         setup.Undo.Undo();
 
         setup.Undo.Redo();
@@ -133,7 +133,7 @@ public class ReorderThroughManagerTests
         setup.Manager.SelectAt(0);
         setup.Undo.Clear();
 
-        setup.Manager.MoveItemDownCommand.Execute(setup.Items[0]);
+        setup.Manager.MoveItemDown(setup.Items[0]);
 
         Assert.Same(setup.Items[0], setup.Manager.SelectedItem);
         Assert.Equal(1, setup.Manager.ManagerData.SelectedIndex);

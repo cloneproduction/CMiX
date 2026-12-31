@@ -240,7 +240,7 @@ public class PanelAddTypesTests : IDisposable
         Assert.DoesNotContain("LFO", panel.List.VisibleTexts);
     }
 
-    // A pick runs the AddItemCommand of the PrefabManager, and the dropdown closes, as a click on a ButtonItem did.
+    // A pick calls AddItem of the PrefabManager, and the dropdown closes, as a click on a ButtonItem did.
     [AvaloniaFact]
     public void Click_AnEntry_AddsTheTypeAndClosesTheDropdown()
     {

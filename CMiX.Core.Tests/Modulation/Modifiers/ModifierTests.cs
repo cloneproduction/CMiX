@@ -840,7 +840,7 @@ public class ModifierTests
         composition.LayerManager.AddItem(typeof(Layer));
         var modifiers = owner == typeof(Layer) ? ((Layer)composition.LayerManager.SelectedItem).ModifierManager : composition.ModifierManager;
 
-        modifiers.AddItemCommand.Execute(modifierType);
+        modifiers.AddItem(modifierType);
 
         Assert.Single(modifiers.ManagerData.Items, item => item.GetType() == modifierType);
     }

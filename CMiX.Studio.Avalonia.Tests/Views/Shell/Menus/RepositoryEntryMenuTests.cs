@@ -342,7 +342,7 @@ public class RepositoryEntryMenuTests : IDisposable
             ScrollTo(screen, items[0]);
             screen.Manager.SelectedItem = items[20];
             TestServiceProviderFactory.Pump();
-            screen.Manager.RemoveEverywhereCommand.Execute(items[20]);
+            screen.Manager.RemoveEverywhere(items[20]);
             TestServiceProviderFactory.Pump();
 
             Assert.Equal(29, screen.List.ItemCount);
@@ -386,7 +386,7 @@ public class RepositoryEntryMenuTests : IDisposable
             else if (cause == "scroll")
                 ScrollTo(screen, items[25]);
             else if (cause == "remove")
-                screen.Manager.RemoveEverywhereCommand.Execute(items[index]);
+                screen.Manager.RemoveEverywhere(items[index]);
             else
                 screen.Manager.ManagerData.Items.Move(index, 29);
             TestServiceProviderFactory.Pump();
