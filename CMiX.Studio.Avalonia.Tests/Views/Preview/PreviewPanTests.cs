@@ -191,6 +191,21 @@ public sealed class PreviewPanTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Drag_FromALineOfAGuide_MovesTheImage()
+    {
+        ShowImage();
+        settings.Guides.Add(PreviewGuide.Center);
+        var middle = Zoom.ImageRect.Center;
+
+        Press(middle);
+        MoveTo(middle + Distance);
+        Release(middle + Distance);
+
+        Assert.Equal(new Rect(0, 50, 400, 200).Translate(Distance), Zoom.ImageRect);
+        AssertEnded();
+    }
+
+    [AvaloniaFact]
     public void Drag_OutOfThePanel_StillMovesTheImage()
     {
         ShowImage();

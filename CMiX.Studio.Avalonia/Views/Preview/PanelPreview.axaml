@@ -4,9 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
+    xmlns:ViewsPreview="clr-namespace:CMiX.Studio.Avalonia.Views.Preview"
     x:DataType="preview:PreviewReceiver">
 
-    <!-- The image that the engine sends, over a checkerboard of the same size. The message shows while the receiver has a problem.
+    <!-- The image that the engine sends, over a checkerboard of the same size and under the guides. The message shows while the receiver has a problem.
          The background takes the wheel and the middle drag on the whole surface. -->
     <Panel Background="Transparent">
         <Canvas ClipToBounds="True">
@@ -17,6 +18,11 @@
                 IsVisible="False" />
         </Canvas>
         <Panel x:Name="imageHost" ClipToBounds="True" />
+        <ViewsPreview:FrameGuides
+            x:Name="guides"
+            ClipToBounds="True"
+            IsHitTestVisible="False"
+            ViewSettings="{Binding $parent[ViewsPreview:PanelPreview].ViewSettings}" />
         <ui:TextBlockShadowed
             x:Name="message"
             HorizontalAlignment="Center"

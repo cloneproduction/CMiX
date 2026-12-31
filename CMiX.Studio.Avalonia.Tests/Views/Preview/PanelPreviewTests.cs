@@ -253,6 +253,27 @@ public class PanelPreviewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void ViewSettings_Changed_ReachTheGuidesOverTheImage()
+    {
+        var first = new PreviewViewSettings();
+        var second = new PreviewViewSettings();
+        var panel = new PanelPreview { ViewSettings = first };
+        windows.Add(new Window { Content = panel, Width = 400, Height = 300 }).Show();
+        var guides = panel.FindControl<FrameGuides>("guides")!;
+        Assert.Same(first, guides.ViewSettings);
+
+        panel.ViewSettings = second;
+
+        var layers = ((Panel)guides.Parent!).Children;
+        Assert.Same(second, guides.ViewSettings);
+        Assert.Equal(new Size(400, 300), guides.Bounds.Size);
+        Assert.True(guides.ClipToBounds);
+        Assert.False(guides.IsHitTestVisible);
+        Assert.Equal(layers.IndexOf(panel.FindControl<Panel>("imageHost")!) + 1, layers.IndexOf(guides));
+        Assert.Equal(layers.IndexOf(panel.FindControl<TextBlock>("message")!) - 1, layers.IndexOf(guides));
+    }
+
+    [AvaloniaFact]
     public void Size_Changed_MovesTheCheckerboardWithTheImage()
     {
         var image = new FakePreviewImage { ReadInteropResult = false };

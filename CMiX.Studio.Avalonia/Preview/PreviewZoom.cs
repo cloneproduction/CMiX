@@ -23,6 +23,13 @@ public sealed class PreviewZoom : ObservableObject
     private double exactScale;
     private Point center = Middle;
 
+    // The size in its own pixels. Empty when there is no image.
+    public PixelSize Image
+    {
+        get => image;
+        private set => SetProperty(ref image, value);
+    }
+
     // In the units of the panel. Empty when there is no image.
     public Rect ImageRect
     {
@@ -116,8 +123,8 @@ public sealed class PreviewZoom : ObservableObject
     public void Update(Size panel, PixelSize image, double renderScaling)
     {
         panelPixels = panel * renderScaling;
-        this.image = image;
         this.renderScaling = renderScaling;
+        Image = image;
         Refresh();
     }
 
