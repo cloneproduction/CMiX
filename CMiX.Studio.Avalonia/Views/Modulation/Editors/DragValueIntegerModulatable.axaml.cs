@@ -5,6 +5,7 @@ using Avalonia;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;
 
+// While the value has a modulator and the control is in the window, the field shows the number that the engine plays.
 public partial class DragValueIntegerModulatable : UserControlLimitedModulatable
 {
     static DragValueIntegerModulatable()
@@ -15,5 +16,6 @@ public partial class DragValueIntegerModulatable : UserControlLimitedModulatable
     public DragValueIntegerModulatable()
     {
         InitializeComponent();
+        new ModulatorOutputFollower<int>(this, played => dragValue.ShownValue = played);
     }
 }

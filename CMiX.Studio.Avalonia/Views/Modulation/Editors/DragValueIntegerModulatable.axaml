@@ -10,6 +10,7 @@
     d:DesignWidth="400">
 
     <ui:DragValueInteger
+        x:Name="dragValue"
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=dragValueIntegerModulatable}"
         Caption="{Binding Caption, ElementName=dragValueIntegerModulatable}"
         ui:ControlTitle.Text="{Binding (ui:ControlTitle.Text), ElementName=dragValueIntegerModulatable}"

@@ -87,8 +87,9 @@ The follower subscribes to its own control only. It leaves the value of the Data
 Proof: `DragValueModulatableTests` passes with no change.
 Commit: `Moves the loop of the modulator outputs into ModulatorOutputFollower`
 
-### Step 3. Whole numbers. Complexity 1
+### Step 3. Whole numbers. Complexity 2 (done)
 Files: `DragValueIntegerModulatable.axaml`, `DragValueIntegerModulatable.axaml.cs`, its tests. A vector of whole numbers uses the same control.
+Also `Support/ModulatorOutputScreen.cs` (new, for tests only), `DragValueModulatableTests.cs` and `ModulatorOutputFollowerTests.cs`: this step is the third use of the same test setup.
 
 ```csharp
 // After InitializeComponent()
