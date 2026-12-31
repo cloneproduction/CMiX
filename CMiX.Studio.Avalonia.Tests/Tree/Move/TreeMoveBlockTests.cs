@@ -112,7 +112,7 @@ public class TreeMoveBlockTests
 
             // The real tree opens the entries of a moved card. The view restores them after the drop.
             var expected = ShownEntries(TreeMove.Of(snapshot, block, slot), known, items);
-            scene.Tree.DropBlock(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
+            scene.Tree.Drops.DropBlock(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
 
             Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), known, items));
         }
@@ -133,7 +133,7 @@ public class TreeMoveBlockTests
         var header = nodes[1].Header;
         var other = EntityOfB(scene).Item!;
 
-        scene.Tree.DropBlock(nodes, nodes[0], EntityOfB(scene), DropPosition.Before);
+        scene.Tree.Drops.DropBlock(nodes, nodes[0], EntityOfB(scene), DropPosition.Before);
 
         Assert.Equal(items, EntitiesOf(scene.LayerOfA(0)));
         Assert.Equal([other], EntitiesOf(LayerOfB(scene, 1)));
@@ -172,10 +172,25 @@ public class TreeMoveBlockTests
         var items = nodes.Select(node => node.Item!).ToArray();
         var entity = (Entity)EntitiesOf(scene.LayerOfA(0))[0];
 
-        scene.Tree.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
+        scene.Tree.Drops.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
 
         Assert.Equal(items, entity.ModifierManager.ManagerData.Items);
         Assert.Empty(light.Lists[0].Manager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void DropBlock_ABlockWithAnEntryThatTheListRefuses_KeepsTheSelection()
+    {
+        var scene = CreateScene();
+        var light = ALightOfB(scene);
+        var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
+        scene.Tree.Selection.SelectByClick(nodes[0]);
+        scene.Tree.Selection.AddToSelection(nodes[1]);
+
+        scene.Tree.Drops.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
+
+        Assert.Same(nodes[1], scene.Tree.Selection.SelectedNode);
+        Assert.Equal(nodes, scene.Tree.Selection.SelectedNodes);
     }
 
     [Fact]
@@ -186,7 +201,7 @@ public class TreeMoveBlockTests
         var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
         scene.ClearUndo();
 
-        scene.Tree.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
+        scene.Tree.Drops.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
 
         Assert.Equal(0, UndoCounts.StepsOf(scene.Undo));
         Assert.False(scene.Undo.CanRedo);
@@ -201,7 +216,7 @@ public class TreeMoveBlockTests
         var recorder = new RecordingMessageSender();
         scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
-        scene.Tree.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
+        scene.Tree.Drops.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
 
         Assert.Empty(recorder.Outgoing);
     }
@@ -214,7 +229,7 @@ public class TreeMoveBlockTests
         var recorder = new RecordingMessageSender();
         scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
-        scene.Tree.DropBlock(nodes, nodes[0], Modifier(scene, 1, 0), DropPosition.Before);
+        scene.Tree.Drops.DropBlock(nodes, nodes[0], Modifier(scene, 1, 0), DropPosition.Before);
 
         Assert.Equal(3, ((Entity)EntitiesOf(scene.LayerOfA(0))[1]).ModifierManager.ManagerData.Items.Count);
         Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));

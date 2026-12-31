@@ -160,7 +160,7 @@ public class TreeViewHooksTests
         tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
         Assert.True(tree.AddAtTargetCommand.CanExecute(null));
 
-        tree.BeginDrag(scene.LayerNodeOfA(0));
+        tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
         Assert.False(tree.AddAtTargetCommand.CanExecute(null));
     }

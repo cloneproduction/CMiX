@@ -199,7 +199,7 @@ internal sealed class MixedLoad : IDisposable
 
         CheckTheInspector();
         // The entries of a drag show the place of the drop, not the project.
-        if (!Screen.Tree.IsDragging)
+        if (!Screen.Tree.Drag.IsDragging)
             Check("The tree does not show the project", Screen.AssertShowsTheProject);
 
         Other.CatchUp();

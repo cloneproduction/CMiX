@@ -431,7 +431,7 @@ public class ProjectTreeSearchTests
         var cancels = 0;
         scene.Tree.AttachView(new TreeViewHooks { CancelDrag = () => cancels++ });
         scene.Tree.Search.SearchText = "Echo";
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
         scene.Tree.LeaveSearch();
 
@@ -443,7 +443,7 @@ public class ProjectTreeSearchTests
     public void MoveCursorToNextMatch_DuringADrag_CannotRun()
     {
         var scene = CreateScene([2]);
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
         Assert.False(scene.Tree.MoveCursorToNextMatchCommand.CanExecute(null));
         Assert.False(scene.Tree.MoveCursorToPreviousMatchCommand.CanExecute(null));
@@ -471,7 +471,7 @@ public class ProjectTreeSearchTests
     public void FocusTreeCommand_DuringADrag_CannotRun()
     {
         var scene = CreateScene([2]);
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
         Assert.False(scene.Tree.FocusTreeCommand.CanExecute(null));
     }

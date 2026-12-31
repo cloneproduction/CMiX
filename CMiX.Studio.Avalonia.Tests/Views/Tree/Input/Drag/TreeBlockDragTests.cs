@@ -182,7 +182,7 @@ public class TreeBlockDragTests : IDisposable
         scene.Layer.ModelEntityManager.RemoveItem(block[2]);
         window.Settle();
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(Tree.IsDragging);
+        Assert.False(Tree.Drag.IsDragging);
 
         Release();
         Assert.Equal(3, ItemsOfLayer(0).Count);

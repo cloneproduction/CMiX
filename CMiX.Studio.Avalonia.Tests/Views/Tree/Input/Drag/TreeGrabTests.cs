@@ -137,7 +137,7 @@ public class TreeGrabTests : IDisposable
 
         GrabFirstLayer(screen);
 
-        Assert.True(screen.Tree.IsDragging);
+        Assert.True(screen.Tree.Drag.IsDragging);
         Assert.True(View.Classes.Contains(TreeGrab.GrabbingClass));
         Assert.True(View.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "grabFrame").IsEffectivelyVisible);
         Assert.Equal(TreeHintMode.Grab, View.HintMode);
@@ -169,7 +169,7 @@ public class TreeGrabTests : IDisposable
         View.Grab.Start(screen.LayerNode(0));
 
         Assert.False(View.Grab.IsGrabbing);
-        Assert.False(screen.Tree.IsDragging);
+        Assert.False(screen.Tree.Drag.IsDragging);
     }
 
     [AvaloniaFact]
@@ -199,7 +199,7 @@ public class TreeGrabTests : IDisposable
         screen.Window.Press(PhysicalKey.Escape);
 
         Assert.False(View.Grab.IsGrabbing);
-        Assert.False(screen.Tree.IsDragging);
+        Assert.False(screen.Tree.Drag.IsDragging);
         Assert.Equal(before, screen.Layers);
         Assert.Equal(0, screen.UndoSteps);
         Assert.False(View.Classes.Contains(TreeGrab.GrabbingClass));
@@ -217,7 +217,7 @@ public class TreeGrabTests : IDisposable
         ((ContentControl)View.Parent!).Content = null;
         Settle(screen.Window);
 
-        Assert.False(screen.Tree.IsDragging);
+        Assert.False(screen.Tree.Drag.IsDragging);
     }
 
     [AvaloniaFact]
@@ -260,7 +260,7 @@ public class TreeGrabTests : IDisposable
         screen.Composition.LayerManager.RemoveItem(grabbed);
         Settle(screen.Window);
         Assert.False(View.Grab.IsGrabbing);
-        Assert.False(screen.Tree.IsDragging);
+        Assert.False(screen.Tree.Drag.IsDragging);
     }
 
     [AvaloniaFact]

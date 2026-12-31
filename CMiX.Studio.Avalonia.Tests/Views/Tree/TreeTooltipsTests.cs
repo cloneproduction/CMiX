@@ -332,12 +332,12 @@ public class TreeTooltipsTests : IDisposable
         var entry = EntryOf(Layer).Band;
         Assert.Null(ToolTip.GetTip(entry));
 
-        Tree.BeginDrag(modifier);
+        Tree.Drag.BeginDrag(modifier);
         window.Settle();
 
         Assert.Equal(new[] { "Cannot put Translate modifier in Scene" }, TextOfTooltip(entry));
 
-        Tree.EndDrag();
+        Tree.Drag.EndDrag();
         window.Settle();
         Assert.Null(ToolTip.GetTip(entry));
     }

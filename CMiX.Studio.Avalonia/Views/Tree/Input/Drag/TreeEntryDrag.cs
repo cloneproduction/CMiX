@@ -83,7 +83,7 @@ internal sealed class TreeEntryDrag : TreeBehavior, IModeTemporary
             || ChangesTheSelection(e.KeyModifiers) || TreeEntryClick.IsEditor(e.Source))
             return;
 
-        if (EntryTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } entry && EntryPressRules.DragMoves(entry.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
+        if (EntryTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } entry && EntryPressRules.DragMoves(entry.PressPartOf(e.Source)) && pressedTree.Drag.CanDrag(node))
             pressed = new PressedEntry(node, TreePress.At(PointOf(e), place));
     }
 

@@ -61,7 +61,7 @@ internal sealed class TreeGrab : TreeBehavior, IModeTemporary
 
     public void Start(TreeNode node)
     {
-        if (Context.InputOwner != TreeInputOwner.None || Session.IsRunning || tree is not { } project || !project.CanDrag(node)
+        if (Context.InputOwner != TreeInputOwner.None || Session.IsRunning || tree is not { } project || !project.Drag.CanDrag(node)
             || TopLevel.GetTopLevel(Context.Owner) is not { } window || PlaceOf(node) is not { } place)
             return;
 

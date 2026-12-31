@@ -135,7 +135,7 @@ public class TreeMoveTests
             var known = ModelsOf(TreeSnapshot.Of(scene.Tree.Roots));
 
             var expected = ShownEntries(MoveOf(scene, source, slot), known, [moved]);
-            scene.Tree.Drop(source, slot.Target, slot.Position);
+            scene.Tree.Drops.Drop(source, slot.Target, slot.Position);
 
             Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), known, [moved]));
         }
@@ -349,7 +349,7 @@ public class TreeMoveTests
 
         var place = TreeCountedTree.Of(snapshot, entry, TreeSizes.Default).PlaceOf(slot);
         var expected = ShownEntries(MoveOf(scene, source, slot), item);
-        scene.Tree.Drop(source, slot.Target, slot.Position);
+        scene.Tree.Drops.Drop(source, slot.Target, slot.Position);
 
         Assert.NotNull(place);
         Assert.Equal(PlaceByMoveOf(snapshot, entry, slot), place);
@@ -398,7 +398,7 @@ public class TreeMoveTests
         var known = ModelsOf(TreeSnapshot.Of(scene.Tree.Roots));
 
         var moved = MoveOf(scene, source, slot);
-        scene.Tree.Drop(source, slot.Target, slot.Position);
+        scene.Tree.Drops.Drop(source, slot.Target, slot.Position);
 
         // The modifier stays, and each card of the shared entity shows a copy.
         var entries = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, item)).ToArray();

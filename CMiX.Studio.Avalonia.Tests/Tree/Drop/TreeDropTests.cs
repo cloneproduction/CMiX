@@ -150,7 +150,7 @@ public class TreeDropTests
         var broken = isNewListBroken ? scene.LayerOfA(1) : scene.Layer;
         var entity = EntityAt(0);
 
-        AssertAFailedDropChangesNothing(broken.ModelEntityManager, FailOnChange, () => scene.Tree.Drop(entity, scene.LayerNodeOfA(1), DropPosition.Inside));
+        AssertAFailedDropChangesNothing(broken.ModelEntityManager, FailOnChange, () => scene.Tree.Drops.Drop(entity, scene.LayerNodeOfA(1), DropPosition.Inside));
     }
 
     [AvaloniaFact]
@@ -159,6 +159,8 @@ public class TreeDropTests
         var first = EntityAt(0);
         var second = EntityAt(1);
 
+        scene.Tree.Selection.SelectedNode = first;
+
         void FailOnTheSecond(object? sender, NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems?.Contains(second.Item) == true)
@@ -166,7 +168,8 @@ public class TreeDropTests
         }
 
         AssertAFailedDropChangesNothing(scene.LayerOfA(1).ModelEntityManager, FailOnTheSecond,
-            () => scene.Tree.DropBlock([first, second], first, scene.LayerNodeOfA(1), DropPosition.Inside));
+            () => scene.Tree.Drops.DropBlock([first, second], first, scene.LayerNodeOfA(1), DropPosition.Inside));
+        Assert.Same(first.Item, scene.Tree.Selection.SelectedNode?.Item);
     }
 
     [AvaloniaFact]
@@ -175,10 +178,10 @@ public class TreeDropTests
         var entity = EntityAt(0);
         var removed = RemovedLayerNode();
 
-        scene.Tree.DropBlock([entity], entity, removed, DropPosition.Inside);
+        scene.Tree.Drops.DropBlock([entity], entity, removed, DropPosition.Inside);
         Assert.Equal($"Cannot move \"E1\" to \"S3\".\n{PlaceLeft}.", LoggedText());
 
-        LanguageScope.RunInChinese(() => scene.Tree.DropBlock([entity], entity, removed, DropPosition.Inside));
+        LanguageScope.RunInChinese(() => scene.Tree.Drops.DropBlock([entity], entity, removed, DropPosition.Inside));
         Assert.Equal("无法将\"E1\"移到\"S3\"。\n目标位置已不在项目中。", LoggedText());
     }
 
@@ -188,10 +191,10 @@ public class TreeDropTests
         scene.LayerNodeOfA(1).Header = "S2";
         var removed = RemovedEntityNode();
 
-        scene.Tree.DropBlock([removed], removed, scene.LayerNodeOfA(1), DropPosition.Inside);
+        scene.Tree.Drops.DropBlock([removed], removed, scene.LayerNodeOfA(1), DropPosition.Inside);
         Assert.Equal($"Cannot move \"E1\" to \"S2\".\n{ItemLeft}.", LoggedText());
 
-        LanguageScope.RunInChinese(() => scene.Tree.DropBlock([removed], removed, scene.LayerNodeOfA(1), DropPosition.Inside));
+        LanguageScope.RunInChinese(() => scene.Tree.Drops.DropBlock([removed], removed, scene.LayerNodeOfA(1), DropPosition.Inside));
         Assert.Equal("无法将\"E1\"移到\"S2\"。\n该条目已不在项目中。", LoggedText());
     }
 }

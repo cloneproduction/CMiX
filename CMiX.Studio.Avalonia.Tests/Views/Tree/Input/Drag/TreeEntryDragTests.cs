@@ -97,7 +97,7 @@ public class TreeEntryDragTests : IDisposable
     {
         Start(Entity(0));
 
-        Assert.True(scene.Tree.IsDragging);
+        Assert.True(scene.Tree.Drag.IsDragging);
         Assert.Contains(EntryTree.DraggedClass, Panel.EntryOf(Drag.Look!.Dragged)!.Classes);
         Assert.True(view.DragNote.IsVisible);
     }
@@ -111,7 +111,7 @@ public class TreeEntryDragTests : IDisposable
         Start(Entity(0));
 
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
     }
 
     [AvaloniaFact]
@@ -121,7 +121,7 @@ public class TreeEntryDragTests : IDisposable
         MoveTo(PressX + 2, pressY + 2);
 
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
     }
 
     [AvaloniaFact]
@@ -194,7 +194,7 @@ public class TreeEntryDragTests : IDisposable
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         TreeTestScreen.Settle(window);
 
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.False(view.DragNote.IsVisible);
         AssertEntriesAt(before);
         Assert.Equal(2, scene.Layer.ModelEntityManager.ManagerData.Items.Count);
@@ -212,7 +212,7 @@ public class TreeEntryDragTests : IDisposable
         TreeTestScreen.Settle(window);
 
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.False(view.DragNote.IsVisible);
         Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
         AssertEntriesAt(before);
@@ -273,7 +273,7 @@ public class TreeEntryDragTests : IDisposable
         Release();
         TreeTestScreen.Settle(window);
 
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.Contains(entity, scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
         Assert.Same(entity, scene.Tree.Selection.SelectedNode?.Item);
         AssertEntriesAt(Panel.Layout);
@@ -291,7 +291,7 @@ public class TreeEntryDragTests : IDisposable
 
         Release();
 
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.Equal(entities, scene.Layer.ModelEntityManager.ManagerData.Items);
     }
 
@@ -303,7 +303,7 @@ public class TreeEntryDragTests : IDisposable
         scene.Tree.Views.CancelDrag();
 
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
     }
 
     [AvaloniaFact]
@@ -316,7 +316,7 @@ public class TreeEntryDragTests : IDisposable
         pointer!.Capture(null);
 
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
     }
 
     [AvaloniaTheory]
@@ -454,7 +454,7 @@ public class TreeEntryDragTests : IDisposable
         Release();
         TreeTestScreen.Settle(window);
 
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.Contains(entity, target.ManagerData.Items);
         Assert.NotNull(TreeWalk.FindNode(scene.Tree.Roots, node => ReferenceEquals(node.Item, entity)));
     }
@@ -474,7 +474,7 @@ public class TreeEntryDragTests : IDisposable
         view.Context.Part<TreeDragSession>().DropOrCancel();
 
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.Equal([entity], entities.ManagerData.Items);
         Assert.False(scene.Undo.CanUndo);
     }
@@ -495,7 +495,7 @@ public class TreeEntryDragTests : IDisposable
 
         Assert.Equal(1, ended);
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.False(view.DragNote.IsVisible);
         Assert.Null(pointer!.Captured);
         Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
@@ -554,7 +554,7 @@ public class TreeEntryDragTests : IDisposable
         TreeDragMouse.Release(screen.Window, point);
         TestServiceProviderFactory.Pump();
 
-        Assert.False(screen.Tree.IsDragging);
+        Assert.False(screen.Tree.Drag.IsDragging);
         Assert.DoesNotContain(layer.Item!, screen.Composition.LayerManager.ManagerData.Items);
         Assert.NotNull(TreeWalk.FindNode(screen.Tree.Roots, node => ReferenceEquals(node.Item, entity)));
     }
@@ -569,7 +569,7 @@ public class TreeEntryDragTests : IDisposable
         window.Settle();
 
         Assert.False(view.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.False(scene.Undo.CanUndo);
     }
 

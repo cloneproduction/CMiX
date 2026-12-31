@@ -71,7 +71,7 @@ internal sealed class TreeDragSession : TreeBehavior
 
         drag = TreeDrag.Start(dragged, Entries.ShownSnapshot(), node, press, pick, Entries.Sizes);
         openBefore = drag.Nodes.Nodes.Select(TreeCardOpenState.Of).ToArray();
-        dragged.BeginDrag(drag.Nodes.Nodes);
+        dragged.Drag.BeginDrag(drag.Nodes.Nodes);
         Screen.ShowMoveCursor();
         Context.Owner.Classes.Set(PanelProjectTree.DraggingClass, true);
         Began?.Invoke(this, EventArgs.Empty);
@@ -245,7 +245,7 @@ internal sealed class TreeDragSession : TreeBehavior
         Part<TreeAutoScroll>().Stop();
         Entries.ShowLiveTree();
         Screen.ShowNote(null);
-        tree?.EndDrag();
+        tree?.Drag.EndDrag();
         Screen.RestoreCursor();
         Context.Owner.Classes.Set(PanelProjectTree.DraggingClass, false);
         Ended?.Invoke(this, EventArgs.Empty);

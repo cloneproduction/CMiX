@@ -86,7 +86,7 @@ public class PanelInspectorOutputTests : IDisposable
         var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
         screen.Select(GroupNodeOf(screen, gradient));
 
-        screen.Tree.Drop(GroupNodeOf(screen, gradient), screen.CompositionNode, DropPosition.Before);
+        screen.Tree.Drops.Drop(GroupNodeOf(screen, gradient), screen.CompositionNode, DropPosition.Before);
         TestServiceProviderFactory.Pump();
         gradient.SelectedOutput.Value = 3;
         TestServiceProviderFactory.Pump();
@@ -95,7 +95,7 @@ public class PanelInspectorOutputTests : IDisposable
         Assert.True(OutputOf(screen)!.IsEffectivelyEnabled);
         Assert.Same(outputs[2], SelectedOutputOf(screen));
 
-        screen.Tree.Drop(RootNodeOf(screen, gradient), RootNodeOf(screen, group), DropPosition.Inside);
+        screen.Tree.Drops.Drop(RootNodeOf(screen, gradient), RootNodeOf(screen, group), DropPosition.Inside);
         TestServiceProviderFactory.Pump();
 
         Assert.Same(gradient, screen.Editor.Content);

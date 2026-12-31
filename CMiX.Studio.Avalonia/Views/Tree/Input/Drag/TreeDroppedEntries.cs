@@ -42,13 +42,13 @@ internal sealed class TreeDroppedEntries : TreeBehavior
         try
         {
             if (nodes.IsBlock)
-                project.DropBlock(nodes.Nodes, nodes.Pressed, slot.Target, slot.Position);
+                project.Drops.DropBlock(nodes.Nodes, nodes.Pressed, slot.Target, slot.Position);
             else
-                project.Drop(nodes.Pressed, slot.Target, slot.Position);
+                project.Drops.Drop(nodes.Pressed, slot.Target, slot.Position);
         }
         catch (Exception exception)
         {
-            project.LogDropError(nodes.Pressed, exception);
+            project.Drops.LogDropError(nodes.Pressed, exception);
         }
     }
 }

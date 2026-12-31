@@ -244,7 +244,7 @@ public partial class TreeDropRulesTests
         var reason = scene.DropRules.BlockReason(source, at.Target);
         scene.ClearUndo();
 
-        scene.Tree.Drop(source, at.Target, at.Position);
+        scene.Tree.Drops.Drop(source, at.Target, at.Position);
 
         Assert.Equal(result, ResultOf(scene, item, from, fromIndex, before, reason, at.Position));
     }
@@ -263,9 +263,9 @@ public partial class TreeDropRulesTests
         scene.ClearUndo();
 
         Assert.Equal(text, scene.DropRules.BlockReason(source, onto));
-        Assert.False(scene.Tree.CanDrop(source, onto, DropPosition.Inside));
-        scene.Tree.Drop(source, onto, DropPosition.Inside);
-        scene.Tree.Drop(source, onto, DropPosition.Inside);
+        Assert.False(scene.Tree.Drag.CanDrop(source, onto, DropPosition.Inside));
+        scene.Tree.Drops.Drop(source, onto, DropPosition.Inside);
+        scene.Tree.Drops.Drop(source, onto, DropPosition.Inside);
 
         Assert.Equal(before, StateOf(scene));
         Assert.Equal(0, scene.Undo.StepCount);
@@ -283,7 +283,7 @@ public partial class TreeDropRulesTests
         var entity = (Entity)NodeOf(scene, "EB").Item!;
         scene.ClearUndo();
 
-        scene.Tree.Drop(NodeOf(scene, "TR"), NodeOf(scene, "EB"), DropPosition.Inside);
+        scene.Tree.Drops.Drop(NodeOf(scene, "TR"), NodeOf(scene, "EB"), DropPosition.Inside);
 
         Assert.Contains(texture, entity.Texture.DiffuseTexture.TextureManager.ManagerData.Items);
         Assert.DoesNotContain(texture, scene.Project.CompositionManager.ManagerData.Items);
@@ -307,9 +307,9 @@ public partial class TreeDropRulesTests
         scene.ClearUndo();
 
         Assert.Equal("\"N\" cannot take \"B\"", scene.DropRules.BlockReason(source, worn));
-        Assert.False(scene.Tree.CanDrop(source, worn, DropPosition.Inside));
-        scene.Tree.Drop(source, worn, DropPosition.Inside);
-        scene.Tree.Drop(source, worn, DropPosition.Inside);
+        Assert.False(scene.Tree.Drag.CanDrop(source, worn, DropPosition.Inside));
+        scene.Tree.Drops.Drop(source, worn, DropPosition.Inside);
+        scene.Tree.Drops.Drop(source, worn, DropPosition.Inside);
 
         Assert.Same(source.Item, scene.Project.CompositionManager.ManagerData.Items[1]);
         Assert.Equal(0, scene.Undo.StepCount);
@@ -330,8 +330,8 @@ public partial class TreeDropRulesTests
         var before = StateOf(scene);
         scene.ClearUndo();
 
-        scene.Tree.Drop(source, at.Target, at.Position);
-        scene.Tree.Drop(source, at.Target, at.Position);
+        scene.Tree.Drops.Drop(source, at.Target, at.Position);
+        scene.Tree.Drops.Drop(source, at.Target, at.Position);
 
         Assert.Equal(before, StateOf(scene));
         Assert.Equal(0, scene.Undo.StepCount);
@@ -345,7 +345,7 @@ public partial class TreeDropRulesTests
         var entity = NodeOf(scene, "EA").Item!;
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)entity);
 
-        scene.Tree.Drop(NodeOf(scene, "EA"), NodeOf(scene, "N"), DropPosition.Before);
+        scene.Tree.Drops.Drop(NodeOf(scene, "EA"), NodeOf(scene, "N"), DropPosition.Before);
 
         var made = Assert.IsType<Layer>(scene.A.LayerManager.ManagerData.Items[2]);
         Assert.Same(entity, Assert.Single(made.ModelEntityManager.ManagerData.Items));
@@ -369,7 +369,7 @@ public partial class TreeDropRulesTests
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)entity);
         var block = new[] { NodeOf(scene, "EA"), NodeOf(scene, "EX") };
 
-        scene.Tree.DropBlock(block, block[0], NodeOf(scene, "N"), DropPosition.Before);
+        scene.Tree.Drops.DropBlock(block, block[0], NodeOf(scene, "N"), DropPosition.Before);
 
         var made = Assert.IsType<Layer>(scene.A.LayerManager.ManagerData.Items[2]);
         Assert.Equal(new[] { entity, other }, made.ModelEntityManager.ManagerData.Items);
@@ -398,7 +398,7 @@ public partial class TreeDropRulesTests
         var before = textures.ManagerData.Items.ToArray();
         scene.ClearUndo();
 
-        scene.Tree.Drop(source, NodeOf(scene, "TEB"), position);
+        scene.Tree.Drops.Drop(source, NodeOf(scene, "TEB"), position);
 
         Assert.Equal(index, textures.ManagerData.Items.IndexOf(item));
         Assert.Equal(3, textures.ManagerData.Items.Count);
@@ -430,9 +430,9 @@ public partial class TreeDropRulesTests
         var before = StateOf(scene);
         scene.ClearUndo();
 
-        Assert.False(scene.Tree.CanDrop(worn, at.Target, at.Position));
-        scene.Tree.Drop(worn, at.Target, at.Position);
-        scene.Tree.Drop(worn, at.Target, at.Position);
+        Assert.False(scene.Tree.Drag.CanDrop(worn, at.Target, at.Position));
+        scene.Tree.Drops.Drop(worn, at.Target, at.Position);
+        scene.Tree.Drops.Drop(worn, at.Target, at.Position);
 
         Assert.Equal(before, StateOf(scene));
         Assert.Contains(group, textures.ManagerData.Items);
@@ -462,7 +462,7 @@ public partial class TreeDropRulesTests
         scene.A.LayerManager.RemoveItem(group);
         var worn = WornRowOf(scene, "N");
 
-        scene.Tree.Drop(worn, NodeOf(scene, "B"), DropPosition.Inside);
+        scene.Tree.Drops.Drop(worn, NodeOf(scene, "B"), DropPosition.Inside);
 
         Assert.Contains(group, scene.B.LayerManager.ManagerData.Items);
         Assert.DoesNotContain(group, textures.ManagerData.Items);
@@ -502,7 +502,7 @@ public partial class TreeDropRulesTests
         var items = ItemsOf(scene);
         scene.ClearUndo();
 
-        scene.Tree.Drop(source, at.Target, at.Position);
+        scene.Tree.Drops.Drop(source, at.Target, at.Position);
 
         var after = StateOf(scene);
         Assert.Equal(1, scene.Undo.StepCount);

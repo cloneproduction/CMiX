@@ -164,7 +164,7 @@ public class ProjectTreeInspectTests
         scene.Tree.Selection.SelectedNode = modifiers[0];
         scene.Tree.Inspector.Inspect(modifiers[0]);
 
-        scene.Tree.DropBlock(modifiers, modifiers[0], scene.Rows<LightsGroup>(0)[0], DropPosition.Inside);
+        scene.Tree.Drops.DropBlock(modifiers, modifiers[0], scene.Rows<LightsGroup>(0)[0], DropPosition.Inside);
 
         Assert.Equal(2, scene.Layer.ModifierManager.ManagerData.Items.Count);
         var shown = scene.Tree.Inspector.InspectedNode;

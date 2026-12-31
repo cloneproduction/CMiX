@@ -173,7 +173,7 @@ public class TreeEntryDragDropTests : IDisposable
         var entry = Assert.IsType<LogEntry>(log.Latest);
         Assert.Equal(LogLevel.Error, entry.Level);
         Assert.Equal($"The move of \"{name}\" stopped on an error: The list is broken.", entry.Text);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
 
         DropInside(second, scene.LayerNodeOfB(0));
 

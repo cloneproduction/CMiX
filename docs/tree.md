@@ -87,7 +87,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
  |  ProjectTree  (state hub)    | --------------------------> |  PanelProjectTree (screen hub) |
  |  Tree                        | <-------------------------- |  Views/Tree                    |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,              |
- |  three partial files         |      one set per view)      |  behaviors in Views/Tree/Input |
+ |  two partial files           |      one set per view)      |  behaviors in Views/Tree/Input |
  +------------------------------+                             +-------------------------------+
             |  owns                                                       |  owns
             v                                                             v
@@ -115,13 +115,12 @@ An entry has small types: `EntryCounts` (the kind counts, the hidden count and t
 - `FileDrop`: the rules of the files from disk (`TreeFileDropRules`). The behavior, `TreeFileDropInput`, is in `Views/Tree/Input`.
 - `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Shell/Menus`: the Add panel.
 
-The hub, `ProjectTree`, in three partial files:
+The hub, `ProjectTree`, in two partial files:
 
 | File | Holds |
 |---|---|
 | `ProjectTree.cs` | The constructor, the root entry, the parts, `Roots`, `Shortcuts`, `Interface`, `VisibleNodes`, `ShownEntries`, the hook queries, the order when an entry leaves the tree (the selected entries, the inspector, the cursor, the selected entry), `Dispose`. |
 | `ProjectTree.Commands.cs` | Every command as a `[RelayCommand]` method with its `Can...` method, `CanRunTreeKey`, `RefreshCommands`, `FocusTree`, `SearchFocusRequested`. |
-| `ProjectTree.Drag.cs` | `IsDragging`, `BeginDrag`, `EndDrag`, `CanDrag`, `CanDrop`, `Drop`, `DropBlock`. |
 
 The parts of the hub, by what the user does:
 
@@ -139,10 +138,11 @@ The parts of the hub, by what the user does:
 | Edit | `TreeAddCatalogue` | What the Add panel offers for a target (`GroupsFor`), and the add itself (`AddAt`). |
 | Edit | `TreeAddPlaces` | Where a new item goes from a target: the default place and the place with Shift. |
 | Edit | `TreeAddIds`, `AddableTypes`, `TreeIcons`, `TreeCategory`, `TreeGroup` | The fixed tables: add ids, labels, icons, kinds, the kinds of lists of an entry. |
-| Drag | `TreeDragState` | Marks every entry with a `DragLook` while a drag runs. |
+| Drag | `TreeDragState` | Whether a drag runs (`IsDragging`, `BeginDrag`, `EndDrag`), what can move and where (`CanDrag`, `CanDrop`), and the `DragLook` of every entry while a drag runs. The hub holds it as `Drag`. |
 | Drag | `TreeDropRules` | The rules: where an entry can drop, what the drop does there (`DropAction`), and the text of a refusal. |
 | Drag | `TreeDropText` | The words of a blocked move. |
 | Drag | `TreeDrop` | The drop itself (move, new scene, wear, copy) as one undo step, the holders opened, the log entry on a block. |
+| Drag | `TreeDropEdit` | One drop of an entry (`Drop`) or of a block (`DropBlock`): the move and the selection of the moved entries are one undo step. A refused block and an error take the whole drop back. The hub holds it as `Drops`. |
 | Drag | `TreeEntryOrder` | The last visible entry, the stack above an entry. |
 | Drag | `TreeFileDropRules` | Files from disk: which entry takes them and what they add. |
 
@@ -164,7 +164,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - The entries slide to their places in the moved layout. The dragged entry snaps into its landing place. The entries where the drop can land, and their direct children, stay bright (`TreeBrightEntries`, `TreeLight`). The other entries dim to a fixed grey, never to an opacity. The line under the entries says where the entry goes (`TreeDragNote`).
 - A rest of 500 ms next to a closed card, or the key `Tree.Expand`, opens the card (`TreeNearCard`, `TreeDragRest`). The key closes again a card that this drag opened (`TreeDragSession.ToggleNearCard`). The card stays open after the drop and after a cancel. The mouse wheel scrolls the tree during a drag, and the tree scrolls at its edges.
 - A drag follows a change of the project, as an undo or a message of a peer (`TreeDragSession`, on `PanelTreeEntries.Rebuilt`). A removed item leaves the entries and the places at once. The drag ends when a dragged item leaves the project. When the place of a key leaves, the mark goes to the nearest place.
-- A block: a drag of several selected entries moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every entry of the block. `TreeDrop.MoveBlock` reads every entry against the target before an entry moves, so a refused entry refuses the whole block. `ProjectTree.DropBlock` is one undo step.
+- A block: a drag of several selected entries moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every entry of the block. `TreeDrop.MoveBlock` reads every entry against the target before an entry moves, so a refused entry refuses the whole block. `TreeDropEdit.DropBlock` is one undo step.
 - The drop selects the moved entries. After a drop that makes a new scene, the selected entry is the row under the new scene (`DropOutcome.NewScene`), also when another scene holds the item too. A dropped card gets back the open state that it had before the drag, and the cards under it too (`TreeCardOpenState`). Escape cancels, and every entry slides back.
 - The keyboard grab (`Tree.Grab`) steps through the same candidates with the keys (`TreeGrabSteps`). A pointer move past a distance gives the mark to the pointer (`TreeGrab.MouseTakeOver`).
 - The tree has no Alt copy. A copy is Shift+D, then a drag.
@@ -263,7 +263,7 @@ The keys of the tree are key bindings of `MainWindow`, not of the tree, so a cli
 - `Tree.Open` stays in the view, with Enter and the arrow keys (`TreeKeyInput`). They need the focus in the tree.
 - `Tree.CollapseOthers` (Alt+E) runs `CollapseOthersCommand` with the same conditions and a target. The target is `TreeSelection.TargetNode`: the cursor entry, else the selected entry. The edit commands, `List.Add`, `Tree.Menu` and `Tree.Expand` use the same target (`TargetPlace`). The command calls the hook `CollapseOthers` of the active view. The view runs `CloseOtherEntries` itself (`TreeOpenState.CollapseOthers`). It opens the parents of the target (`TreeWalk.ParentsOf`), closes every other open entry that has children, and returns the closed entries. The target keeps its state. `TreeScreenRequests` calls `TreeScrollAnchor.CaptureEntry` for the target. When the entry is fully in view, `KeepStill` keeps it at its place while the entries close. Else `RevealEntry` runs after the close.
 - `TreeCursorFocus` keeps the focus on the cursor entry while the focus is in the entries: when the target entry changes, the focus goes to it. A text box keeps the focus. Only an empty tree takes the focus on its scroller. `PanelFocusCycle` gives a lost focus back: `PanelProjectTree` is an `IFocusTarget` and gives the cursor entry, else the first entry, else the scroller. `TreePressFocus` gives the focus back after a press on a toggle, and a press beside the entries focuses the cursor entry.
-- `Tree.Expand` (E) during a drag runs `ProjectTree.ToggleExpandTargetCommand`, as outside a drag. While `ProjectTree.IsDragging` is true, the command calls `ProjectTree.ToggleDragEntry`, which the view sets to `TreeDragSession.ToggleNearCard`. It opens the closed card next to the landing place at once, or it closes the card of the landing place when this drag opened it. A card open before the drag stays open. A card that the drag opened stays open after the drop and after a cancel.
+- `Tree.Expand` (E) during a drag runs `ProjectTree.ToggleExpandTargetCommand`, as outside a drag. While `TreeDragState.IsDragging` is true, the command calls `TreeViewSet.ToggleDragEntry`, which the view sets to `TreeDragSession.ToggleNearCard`. It opens the closed card next to the landing place at once, or it closes the card of the landing place when this drag opened it. A card open before the drag stays open. A card that the drag opened stays open after the drop and after a cancel.
 
 ## The search of the tree
 
@@ -289,7 +289,7 @@ The state hub holds the search. The view shows it.
 - The way out of the search: `TreeSearch.IsSearchActive` is true while the text holds more than spaces. `ClearSearchText` empties the text. Escape in the entries runs it (`TreeKeyInput`, after the drag check and the name box check; a grab and a menu take Escape before the tree sees it). `ClearSearchCommand` on `Tree.ClearSearch` (Alt+F) runs `ClearSearchText` and `FocusTree`. It does not have the condition of the tree keys: it runs while `IsSearchActive` and not `IsDragging`, also from a text box. A grab handles every key at the window, so Alt+F does nothing during a grab. `TreeHints.Mode` is `Filter` while `IsSearchActive` and the focus is in the view: the key hints start with Esc "clear search" and `Tree.Search` "edit search". The main menu has no access key on F (`ProjectTreeSearchExitTests`).
 - An add from the Add panel of the tree clears the search text when the search does not show the new row (`ProjectTree.AddItemAndSelect`). The toggles of the area do not change, and an undo does not bring the text back. Any other add keeps the search.
 - During a search, no entry drag and no grab starts. A file drop still works on the shown entries. A search with no match shows the line "No match" (`TreeSearch.HasNoSearchMatch`).
-- No search during a drag: the setter of `ProjectTree.IsDragging` raises `IsDragging` and the `CanExecuteChanged` of `FocusSearchCommand`. During a drag, the command cannot run, `FocusSearch`, `MoveCursorToNextMatch` and `MoveCursorToPreviousMatch` do nothing, the field is read-only (`TextBoxSearch.IsReadOnly`), and so its clear button is disabled. Escape in the field ends the drag through `LeaveSearch` and `TreeViewSet.CancelDrag`, which the view sets to the cancel of `TreeEntryDrag` and `TreeGrab`.
+- No search during a drag: the setter of `TreeDragState.IsDragging` raises `IsDragging`, then the `CanExecuteChanged` of `FocusSearchCommand` and of `ClearSearchCommand`. During a drag, the command cannot run, `FocusSearch`, `MoveCursorToNextMatch` and `MoveCursorToPreviousMatch` do nothing, the field is read-only (`TextBoxSearch.IsReadOnly`), and so its clear button is disabled. Escape in the field ends the drag through `LeaveSearch` and `TreeViewSet.CancelDrag`, which the view sets to the cancel of `TreeEntryDrag` and `TreeGrab`.
 
 ## The tests of the tree
 

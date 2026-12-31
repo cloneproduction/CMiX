@@ -33,7 +33,6 @@ namespace CMiX.Studio.Avalonia.Tree;
 public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNodeOwner
 {
     private readonly TransactionManager transactions;
-    private readonly TreeDropRules dropRules = new();
     private readonly PrefabManager compositions;
     private readonly Project project;
     private readonly VisibilityProcessor visibility;
@@ -41,8 +40,6 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly TreeAddCatalogue adds;
     private readonly TreeFileDropRules fileDrop;
     private readonly TreeEdit edit;
-    private readonly TreeDragState dragState;
-    private readonly TreeDrop drop;
     private readonly TreeOpenState openState;
     private readonly Log log;
     private readonly StackRules stackRules;
@@ -66,15 +63,17 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         adds = new TreeAddCatalogue(repository, stackRules);
         fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
         edit = new TreeEdit(transactions);
-        dragState = new TreeDragState(dropRules);
-        drop = new TreeDrop(dropRules, log, stackRules, transactions);
         openState = new TreeOpenState(Views);
         Selection = new TreeSelection(transactions, GetRoot);
         Selection.AfterPropertyChanged += OnSelectionChanged;
         Inspector = new TreeInspector(Selection, repository, outputRules, project.OutputMappingManager, undo);
-        Search = new TreeSearch(() => Roots, () => IsDragging);
+        Search = new TreeSearch(() => Roots, () => Drag.IsDragging);
         Search.ActiveChanged += OnSearchActiveChanged;
         SearchCursor = new TreeSearchCursor(Selection, Search, openState, Views);
+        var dropRules = new TreeDropRules();
+        Drag = new TreeDragState(dropRules, Search, GetRoot);
+        Drag.DraggingChanged += OnDraggingChanged;
+        Drops = new TreeDropEdit(transactions, new TreeDrop(dropRules, log, stackRules, transactions), Selection, Inspector, GetRoot);
         // The rows under the root are the items of the root stack: no Project row.
         root = new TreeNode(this, null, null, null, "Project", TreeGroup.GroupsOf(project));
         languageWatcher.Changed += OnLanguageChanged;
@@ -84,7 +83,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public IReadOnlyList<TreeNode> CloseOtherEntries()
     {
-        if (IsDragging || Selection.TargetNode is not { } target)
+        if (Drag.IsDragging || Selection.TargetNode is not { } target)
             return [];
 
         return openState.CollapseOthers(Roots, target);
@@ -106,6 +105,10 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     public TreeSearch Search { get; }
 
     public TreeSearchCursor SearchCursor { get; }
+
+    public TreeDragState Drag { get; }
+
+    public TreeDropEdit Drops { get; }
 
     public ShortcutMap Shortcuts { get; }
 
@@ -214,6 +217,12 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     }
 
     private void OnSearchActiveChanged() => ClearSearchCommand.NotifyCanExecuteChanged();
+
+    private void OnDraggingChanged()
+    {
+        FocusSearchCommand.NotifyCanExecuteChanged();
+        ClearSearchCommand.NotifyCanExecuteChanged();
+    }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {

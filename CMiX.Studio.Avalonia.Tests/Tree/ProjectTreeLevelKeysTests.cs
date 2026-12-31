@@ -167,13 +167,13 @@ public class ProjectTreeLevelKeysTests
     public void CollapseAll_DuringADrag_ChangesNothing()
     {
         var scene = Nested();
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
         scene.Tree.CollapseAll();
         scene.Tree.CloseLevel();
 
         Assert.All(WithChildren(scene.All()), node => Assert.True(node.IsExpanded));
-        scene.Tree.EndDrag();
+        scene.Tree.Drag.EndDrag();
     }
 
     // ---------------------------------------------------------------- the keys of the main window

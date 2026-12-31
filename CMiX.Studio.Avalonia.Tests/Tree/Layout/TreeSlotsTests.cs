@@ -205,7 +205,7 @@ public class TreeSlotsTests
     {
         foreach (var target in scene.Tree.VisibleNodes())
             foreach (var position in new[] { DropPosition.Before, DropPosition.Inside, DropPosition.After })
-                if (scene.Tree.CanDrop(source, target, position))
+                if (scene.Tree.Drag.CanDrop(source, target, position))
                     yield return service.PlaceOf(source, target, position)!.Value;
     }
 }

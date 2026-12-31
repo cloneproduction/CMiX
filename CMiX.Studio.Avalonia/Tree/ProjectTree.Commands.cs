@@ -48,7 +48,7 @@ public sealed partial class ProjectTree
         Inspector.Inspect(groupNode);
     }
 
-    private bool CanGroupItems() => !IsDragging && GroupItemsRules.RefusalOf(Selection.SelectedNodes, Selection.SelectedNode) is null;
+    private bool CanGroupItems() => !Drag.IsDragging && GroupItemsRules.RefusalOf(Selection.SelectedNodes, Selection.SelectedNode) is null;
 
     // The key writes to the Log why the rows cannot go into a group.
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
@@ -142,16 +142,16 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanGrabTarget))]
     private void GrabTarget()
     {
-        if (Selection.TargetNode is { } node && CanDrag(node))
+        if (Selection.TargetNode is { } node && Drag.CanDrag(node))
             Views.ActiveView()?.StartGrab(node);
     }
 
-    private bool CanGrabTarget() => CanRunTreeKey() && Selection.TargetNode is { } node && CanDrag(node);
+    private bool CanGrabTarget() => CanRunTreeKey() && Selection.TargetNode is { } node && Drag.CanDrag(node);
 
     [RelayCommand(CanExecute = nameof(CanRevealSelected))]
     public void RevealSelected()
     {
-        if (IsDragging || Selection.SelectedNode is not { } node)
+        if (Drag.IsDragging || Selection.SelectedNode is not { } node)
             return;
 
         openState.OpenParents(node);
@@ -170,23 +170,23 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanOpenSelected))]
     private void OpenSelected() => Selection.Select(Selection.CursorNode, SelectionOrigin.Keyboard);
 
-    private bool CanOpenSelected() => Selection.CursorNode is not null && !IsDragging;
+    private bool CanOpenSelected() => Selection.CursorNode is not null && !Drag.IsDragging;
 
     [RelayCommand(CanExecute = nameof(CanToggleExpandTarget))]
     private void ToggleExpandTarget()
     {
-        if (IsDragging)
+        if (Drag.IsDragging)
             Views.ToggleDragEntry();
         else if (Selection.TargetNode is { Children.Count: > 0 } node)
             node.IsExpanded = !node.IsExpanded;
     }
 
-    private bool CanToggleExpandTarget() => IsDragging ? !Views.IsTextBoxFocused() : CanRunTreeKey() && Selection.TargetNode is { Children.Count: > 0 };
+    private bool CanToggleExpandTarget() => Drag.IsDragging ? !Views.IsTextBoxFocused() : CanRunTreeKey() && Selection.TargetNode is { Children.Count: > 0 };
 
     [RelayCommand(CanExecute = nameof(CanExpandBranch))]
     public void ExpandBranch()
     {
-        if (IsDragging || Selection.TargetNode is not { Children.Count: > 0 } target)
+        if (Drag.IsDragging || Selection.TargetNode is not { Children.Count: > 0 } target)
             return;
 
         openState.ExpandBranch(target);
@@ -197,7 +197,7 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void CloseLevel()
     {
-        if (IsDragging)
+        if (Drag.IsDragging)
             return;
 
         openState.CloseLevel(ShownEntries(), Selection.TargetNode);
@@ -206,7 +206,7 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void OpenLevel()
     {
-        if (IsDragging)
+        if (Drag.IsDragging)
             return;
 
         openState.OpenLevel(ShownEntries());
@@ -215,7 +215,7 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void CollapseAll()
     {
-        if (IsDragging)
+        if (Drag.IsDragging)
             return;
 
         openState.CollapseAll(Roots, Selection.TargetNode);
@@ -225,7 +225,7 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanToggleHideTarget))]
     public void ToggleHideTarget()
     {
-        if (IsDragging || Selection.TargetNode is not { } node)
+        if (Drag.IsDragging || Selection.TargetNode is not { } node)
             return;
 
         edit.ToggleHide(node);
@@ -236,7 +236,7 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void ShowAll()
     {
-        if (IsDragging)
+        if (Drag.IsDragging)
             return;
 
         edit.ShowAll(Roots);
@@ -245,14 +245,14 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void FocusSearch()
     {
-        if (!IsDragging)
+        if (!Drag.IsDragging)
             SearchFocusRequested?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
     public void LeaveSearch()
     {
-        if (IsDragging)
+        if (Drag.IsDragging)
             Views.CancelDrag();
         else if (Search.SearchText.Length > 0)
             Search.SearchText = string.Empty;
@@ -263,18 +263,18 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
     public void MoveCursorToNextMatch()
     {
-        if (!IsDragging)
+        if (!Drag.IsDragging)
             SearchCursor.MoveCursorToNextMatch();
     }
 
     [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
     public void MoveCursorToPreviousMatch()
     {
-        if (!IsDragging)
+        if (!Drag.IsDragging)
             SearchCursor.MoveCursorToPreviousMatch();
     }
 
-    private bool CanRunSearchKey() => !IsDragging;
+    private bool CanRunSearchKey() => !Drag.IsDragging;
 
     [RelayCommand(CanExecute = nameof(CanClearSearch))]
     private void ClearSearch()
@@ -283,11 +283,11 @@ public sealed partial class ProjectTree
         FocusTree();
     }
 
-    private bool CanClearSearch() => Search.IsSearchActive && !IsDragging;
+    private bool CanClearSearch() => Search.IsSearchActive && !Drag.IsDragging;
 
     // A key binding checks the command when the key is pressed, so this needs no change event.
     // A text box does not take Ctrl+R or the key down of Shift+D, so a focused text box blocks the keys.
-    private bool CanRunTreeKey() => !IsDragging && Views.AllowsTreeKey();
+    private bool CanRunTreeKey() => !Drag.IsDragging && Views.AllowsTreeKey();
 
     private void RefreshCommands()
     {

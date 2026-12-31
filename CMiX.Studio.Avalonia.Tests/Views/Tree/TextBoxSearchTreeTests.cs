@@ -361,7 +361,7 @@ public class TextBoxSearchTreeTests : IDisposable
         var changes = 0;
         scene.Tree.FocusSearchCommand.CanExecuteChanged += (_, _) => changes++;
 
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
         Assert.True(changes > 0);
@@ -372,7 +372,7 @@ public class TextBoxSearchTreeTests : IDisposable
         screen.Window.KeyTextInput("x");
         screen.Window.Settle();
         Assert.Equal("Scene", scene.Tree.Search.SearchText);
-        scene.Tree.EndDrag();
+        scene.Tree.Drag.EndDrag();
     }
 
     [AvaloniaFact]
@@ -382,7 +382,7 @@ public class TextBoxSearchTreeTests : IDisposable
         scene.Tree.Selection.SelectedNode = scene.NodeA;
         Search(screen, "Scene");
         var cursor = scene.Tree.Selection.CursorNode;
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
         screen.Window.Press(PhysicalKey.Enter);
@@ -390,21 +390,21 @@ public class TextBoxSearchTreeTests : IDisposable
 
         Assert.Same(cursor, scene.Tree.Selection.CursorNode);
         Assert.Same(scene.NodeA, scene.Tree.Selection.SelectedNode);
-        scene.Tree.EndDrag();
+        scene.Tree.Drag.EndDrag();
     }
 
     [AvaloniaFact]
     public void FocusSearch_DuringADrag_LeavesTheFocusWhereItIs()
     {
         var (screen, scene) = Show();
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
         scene.Tree.FocusSearch();
         screen.Window.Settle();
 
         Assert.False(screen.Input.IsFocused);
-        scene.Tree.EndDrag();
+        scene.Tree.Drag.EndDrag();
     }
 
     [AvaloniaFact]
@@ -412,10 +412,10 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
         Search(screen, "Scene");
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
-        scene.Tree.EndDrag();
+        scene.Tree.Drag.EndDrag();
         screen.Window.Settle();
 
         Assert.Equal("Scene", scene.Tree.Search.SearchText);
@@ -445,7 +445,7 @@ public class TextBoxSearchTreeTests : IDisposable
         screen.Window.Settle();
 
         Assert.False(screen.View.EntryDrag.IsDragging);
-        Assert.False(scene.Tree.IsDragging);
+        Assert.False(scene.Tree.Drag.IsDragging);
         Assert.Equal(before, entries.Select(node => node.Item).ToList());
         Assert.False(scene.Tree.Search.IsSearchActive);
     }
@@ -535,13 +535,13 @@ public class TextBoxSearchTreeTests : IDisposable
         var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
         window.MouseMove(view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), window)!.Value);
         Dispatcher.UIThread.RunJobs();
-        viewModel.ProjectTree.BeginDrag(viewModel.ProjectTree.CompositionNodes()[0]);
+        viewModel.ProjectTree.Drag.BeginDrag(viewModel.ProjectTree.CompositionNodes()[0]);
 
         window.KeyPressQwerty(PhysicalKey.F, RawInputModifiers.Control);
         TestServiceProviderFactory.Pump();
 
         var input = TreeHostOf(window).Box.Field.GetVisualDescendants().OfType<TextBox>().First();
         Assert.False(input.IsFocused);
-        viewModel.ProjectTree.EndDrag();
+        viewModel.ProjectTree.Drag.EndDrag();
     }
 }

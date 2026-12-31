@@ -23,14 +23,33 @@ public class TreeDragStateTests
         var scene = CreateScene();
         scene.NodeB.IsExpanded = false;
 
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
         Assert.True(scene.NodeB.HasDropTargetBelow);
         Assert.False(scene.LayerNodeOfB(0).HasDropTargetBelow);
 
-        scene.Tree.EndDrag();
+        scene.Tree.Drag.EndDrag();
 
         Assert.False(scene.NodeB.HasDropTargetBelow);
+    }
+
+    // The entries are marked after the events of the start, and cleared after the events of the end.
+    [Fact]
+    public void IsDragging_TwoStartsAndTwoEnds_RaisesOnceEachInOrder()
+    {
+        var scene = CreateScene();
+        var tree = scene.Tree;
+        var events = new List<string>();
+        tree.FocusSearchCommand.CanExecuteChanged += (_, _) => events.Add("FocusSearch");
+        tree.ClearSearchCommand.CanExecuteChanged += (_, _) => events.Add("ClearSearch");
+        tree.Drag.PropertyChanged += (_, e) => events.Add($"{e.PropertyName} {tree.Drag.IsDragging} {scene.NodeB.HasDropTargetBelow}");
+
+        tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
+        tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
+        tree.Drag.EndDrag();
+        tree.Drag.EndDrag();
+
+        Assert.Equal(["IsDragging True False", "FocusSearch", "ClearSearch", "IsDragging False True", "FocusSearch", "ClearSearch"], events);
     }
 
     [Fact]
@@ -38,7 +57,7 @@ public class TreeDragStateTests
     {
         var scene = CreateScene();
 
-        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+        scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
         Assert.Equal("Cannot put Scene in Scene", scene.LayerNodeOfB(0).DropBlockReason);
         Assert.Null(scene.NodeB.DropBlockReason);
@@ -56,7 +75,7 @@ public class TreeDragStateTests
         });
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
-        scene.Tree.BeginDrag(entity);
+        scene.Tree.Drag.BeginDrag(entity);
 
         Assert.False(scene.NodeB.HasDropTargetBelow);
     }

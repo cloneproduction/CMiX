@@ -413,7 +413,7 @@ public class PanelInspectorSelectionTests : IDisposable
         screen.Select(entity);
         var otherLayer = screen.CompositionNode.Children[1];
 
-        screen.Tree.Drop(entity, otherLayer, DropPosition.Inside);
+        screen.Tree.Drops.Drop(entity, otherLayer, DropPosition.Inside);
         TestServiceProviderFactory.Pump();
 
         Assert.Same(item, screen.Editor.Content);

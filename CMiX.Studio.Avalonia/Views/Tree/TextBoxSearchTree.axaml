@@ -9,13 +9,13 @@
 
     <!-- The search of the project tree, in the bar of the panel at the right. It is always shown while the panel shows the tree. The data
          context is the ProjectTree. The clear button is inside the field, at its right, while the field holds text (TextBoxSearch.ShowsClear).
-         During a drag the field and the clear button take no input, and the text stays (ProjectTree.IsDragging). The keys are in
+         During a drag the field and the clear button take no input, and the text stays (TreeDragState.IsDragging). The keys are in
          TextBoxSearchTree.axaml.cs. -->
 
     <ui:TextBoxSearch
         x:Name="searchField"
         Width="{DynamicResource TreeSearchWidth}"
-        IsReadOnly="{Binding IsDragging}"
+        IsReadOnly="{Binding Drag.IsDragging}"
         ShowsClear="True"
         Text="{Binding Search.SearchText, Mode=TwoWay}" />
 

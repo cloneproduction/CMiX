@@ -318,7 +318,7 @@ public class ProjectTreeGroupsTests
         var scene = CreateScene();
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
 
-        Assert.True(scene.Tree.CanDrag(Scene.Rows<FiltersGroup>(scene.LayerNode)[0]));
+        Assert.True(scene.Tree.Drag.CanDrag(Scene.Rows<FiltersGroup>(scene.LayerNode)[0]));
     }
 
     [Fact]

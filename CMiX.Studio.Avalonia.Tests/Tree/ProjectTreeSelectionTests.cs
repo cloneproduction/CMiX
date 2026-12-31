@@ -139,7 +139,7 @@ public class ProjectTreeSelectionTests
         tree.Selection.SelectedNode = layer;
         Assert.Equal(SelectionOrigin.Pointer, tree.Selection.Origin);
 
-        tree.Drop(layer, tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drops.Drop(layer, tree.CompositionNodes()[1], DropPosition.Inside);
 
         Assert.Same(layer.Item, tree.Selection.SelectedNode?.Item);
         Assert.Equal(SelectionOrigin.Program, tree.Selection.Origin);

@@ -5,49 +5,27 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Foundation.Undo;
-using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree;
+namespace CMiX.Studio.Avalonia.Tree.Drop;
 
-public sealed partial class ProjectTree
+// One drop of the tree: the move of the entries and the selection of the moved entries are one undo step.
+public sealed class TreeDropEdit
 {
-    private bool isDragging;
+    private readonly TransactionManager transactions;
+    private readonly TreeDrop drop;
+    private readonly TreeSelection selection;
+    private readonly TreeInspector inspector;
+    private readonly Func<TreeNode> root;
 
-    public bool IsDragging
+    // The root is made after the parts, so it is read later.
+    public TreeDropEdit(TransactionManager transactions, TreeDrop drop, TreeSelection selection, TreeInspector inspector, Func<TreeNode> root)
     {
-        get => isDragging;
-        private set
-        {
-            if (isDragging == value)
-                return;
-
-            isDragging = value;
-            OnPropertyChanged();
-            FocusSearchCommand.NotifyCanExecuteChanged();
-            ClearSearchCommand.NotifyCanExecuteChanged();
-        }
-    }
-
-    public TreeDropRules DropRules => dropRules;
-
-    public bool CanDrag(TreeNode node) => !Search.IsSearchActive && dragState.CanDrag(node);
-
-    public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) => dragState.CanDrop(source, target, position);
-
-    public void BeginDrag(TreeNode source) => BeginDrag([source]);
-
-    // A block of entries: an entry is lit only where every node of the block can go.
-    public void BeginDrag(IReadOnlyList<TreeNode> sources)
-    {
-        IsDragging = true;
-        dragState.MarkEntries(root, sources);
-    }
-
-    public void EndDrag()
-    {
-        IsDragging = false;
-        dragState.ClearEntries();
+        this.transactions = transactions;
+        this.drop = drop;
+        this.selection = selection;
+        this.inspector = inspector;
+        this.root = root;
     }
 
     // The move and the selection of the moved item are one undo step. An error takes the whole drop back.
@@ -59,13 +37,13 @@ public sealed partial class ProjectTree
             try
             {
                 // Read before the drop: the drop removes the source node, and NodeRemoved moves the inspector.
-                var inspected = ReferenceEquals(Inspector.InspectedNode, source);
-                move = drop.Move(root, source, target, position);
+                var inspected = ReferenceEquals(inspector.InspectedNode, source);
+                move = drop.Move(root(), source, target, position);
                 if (move.MovedNode is { } moved)
                 {
-                    Selection.Select(moved, SelectionOrigin.Program);
+                    selection.Select(moved, SelectionOrigin.Program);
                     if (inspected)
-                        Inspector.Inspect(moved);
+                        inspector.Inspect(moved);
                 }
             }
             catch
@@ -88,17 +66,17 @@ public sealed partial class ProjectTree
             try
             {
                 // Read before the drop: the drop removes the source nodes, and NodeRemoved moves the inspector.
-                var inspected = nodes.FirstOrDefault(source => ReferenceEquals(Inspector.InspectedNode, source))?.Item;
-                move = drop.MoveBlock(root, nodes, target, position);
+                var inspected = nodes.FirstOrDefault(source => ReferenceEquals(inspector.InspectedNode, source))?.Item;
+                move = drop.MoveBlock(root(), nodes, target, position);
                 if (move.Refusal is not null && move.MovedNodes.Count > 0)
                 {
                     TakeBack(transaction);
                 }
                 else if (move.MovedNodes.Count > 0)
                 {
-                    Selection.SelectBlock(MovedNodeOf(move, pressedItem) ?? move.MovedNodes[^1], move.MovedNodes);
+                    selection.SelectBlock(MovedNodeOf(move, pressedItem) ?? move.MovedNodes[^1], move.MovedNodes);
                     if (inspected is not null && MovedNodeOf(move, inspected) is { } moved)
-                        Inspector.Inspect(moved);
+                        inspector.Inspect(moved);
                 }
             }
             catch
@@ -112,14 +90,14 @@ public sealed partial class ProjectTree
             drop.LogBlock(refusal.Source, refusal.Target, refusal.Position, refusal.Outcome);
     }
 
+    public void LogDropError(TreeNode source, Exception exception) => drop.LogError(source, exception);
+
     // A drop moves whole or not at all: the entries that moved before a refusal or an error go back.
     private void TakeBack(Transaction transaction)
     {
         transaction.Revert();
-        Inspector.ShowSelectedAfterUndo();
+        inspector.ShowSelectedAfterUndo();
     }
-
-    public void LogDropError(TreeNode source, Exception exception) => drop.LogError(source, exception);
 
     private static TreeNode? MovedNodeOf(DropBlockMove move, object? item) =>
         move.MovedNodes.FirstOrDefault(node => ReferenceEquals(node.Item, item));

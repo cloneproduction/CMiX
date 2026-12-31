@@ -36,7 +36,7 @@ public class MoveBlockedTests
         var (tree, log, a, _) = CreateScene();
         ShareAnEntity(a);
 
-        tree.Drop(tree.CompositionNodes()[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drops.Drop(tree.CompositionNodes()[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
         var entry = Assert.IsType<LogEntry>(log.Latest);
         Assert.Equal(LogLevel.Warning, entry.Level);
@@ -49,7 +49,7 @@ public class MoveBlockedTests
     {
         var (tree, log, a, b) = CreateScene();
 
-        tree.Drop(tree.CompositionNodes()[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drops.Drop(tree.CompositionNodes()[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
         Assert.Null(log.Latest);
         Assert.Single(a.LayerManager.ManagerData.Items);
@@ -68,8 +68,8 @@ public class MoveBlockedTests
         textures.AddExistingItem(worn);
         var row = TreeTestScreen.All(tree.Roots).First(node => ReferenceEquals(node.Item, worn) && !node.IsInStack);
 
-        tree.Drop(row, tree.CompositionNodes()[1], DropPosition.Inside);
-        tree.Drop(row, tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drops.Drop(row, tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drops.Drop(row, tree.CompositionNodes()[1], DropPosition.Inside);
 
         var entry = Assert.IsType<LogEntry>(log.Latest);
         Assert.Equal(LogLevel.Warning, entry.Level);
@@ -84,7 +84,7 @@ public class MoveBlockedTests
     {
         var (tree, _, _, _) = CreateScene();
 
-        Assert.True(tree.CanDrop(tree.CompositionNodes()[0], tree.CompositionNodes()[1], DropPosition.After));
-        Assert.False(tree.CanDrop(tree.CompositionNodes()[0], tree.CompositionNodes()[1].Children[0], DropPosition.Inside));
+        Assert.True(tree.Drag.CanDrop(tree.CompositionNodes()[0], tree.CompositionNodes()[1], DropPosition.After));
+        Assert.False(tree.Drag.CanDrop(tree.CompositionNodes()[0], tree.CompositionNodes()[1].Children[0], DropPosition.Inside));
     }
 }
