@@ -17,6 +17,7 @@
             Count="{Binding StepCount}"
             Direction="{Binding Direction}"
             Bipolar="{Binding Bipolar}"
+            IsPlayheadDimmed="{Binding AnimatedDouble.IsEngineBeatLost}"
             Value="{Binding Steps}">
             <Modulation:EditorStepsValue.Playhead>
                 <MultiBinding Converter="{StaticResource TimedPlayhead}">

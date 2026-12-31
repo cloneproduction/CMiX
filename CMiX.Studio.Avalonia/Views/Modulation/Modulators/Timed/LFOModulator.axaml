@@ -16,6 +16,7 @@
         <ui:EditorCurve
             x:Name="graphWave"
             Axis="Time"
+            IsPlayheadDimmed="{Binding AnimatedDouble.IsEngineBeatLost}"
             IsReadOnly="True">
             <ui:EditorCurve.Curve>
                 <MultiBinding Converter="{StaticResource WaveCurve}">

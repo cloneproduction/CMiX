@@ -171,6 +171,36 @@ public class LFOModulatorViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void IsEngineBeatLost_OnAndOffTwice_DimsTheGraphAlsoOnANewBeat()
+    {
+        using var engine = new FakeEngineBeats();
+        var modulator = NewModulatorOf(engine.Provider);
+        var shown = Show(modulator);
+        Assert.False(shown.Graph.IsPlayheadDimmed);
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            engine.Animations.Tick();
+            Assert.False(shown.Graph.IsPlayheadDimmed);
+
+            engine.Advance(1000);
+            engine.Animations.Tick();
+            Assert.True(shown.Graph.IsPlayheadDimmed);
+
+            var old = modulator.AnimatedDouble;
+            modulator.Divide();
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotSame(old, modulator.AnimatedDouble);
+            Assert.True(shown.Graph.IsPlayheadDimmed);
+        }
+
+        engine.Receive(4.5);
+        engine.Animations.Tick();
+        Assert.False(shown.Graph.IsPlayheadDimmed);
+    }
+
+    [AvaloniaFact]
     public void Timebase_SetToSeconds_ShowsTheSecondsOnTheGridOfTheGraph()
     {
         var modulator = NewModulator();

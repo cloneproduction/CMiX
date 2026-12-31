@@ -17,6 +17,7 @@
         <ViewsCurves:EditorCurveValue
             Axis="Time"
             Caption="{Binding Curve.Label}"
+            IsPlayheadDimmed="{Binding AnimatedDouble.IsEngineBeatLost}"
             Presets="{x:Static Curves:CurvePresets.Time}"
             Value="{Binding Curve}">
             <!-- The grid of the graph shows the beats of the length, or the seconds of the length. -->

@@ -109,6 +109,24 @@ public class StepModulatorViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void IsEngineBeatLost_OnAndOffTwice_DimsTheGraph()
+    {
+        var modulator = NewModulator();
+        var graph = Show(modulator).GetVisualDescendants().OfType<EditorSteps>().Single();
+        var beat = (AnimatedDouble)modulator.AnimatedDouble;
+        Assert.False(graph.IsPlayheadDimmed);
+
+        for (var i = 0; i < 2; i++)
+        {
+            beat.IsEngineBeatLost = true;
+            Assert.True(graph.IsPlayheadDimmed);
+
+            beat.IsEngineBeatLost = false;
+            Assert.False(graph.IsPlayheadDimmed);
+        }
+    }
+
+    [AvaloniaFact]
     public void Clock_LengthNotKnown_LightsNoBar()
     {
         var modulator = NewModulator();

@@ -100,6 +100,24 @@ public class CurveModulatorViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void IsEngineBeatLost_OnAndOffTwice_DimsTheGraph()
+    {
+        var modulator = NewModulator();
+        var graph = ShowEditor(modulator).GetVisualDescendants().OfType<EditorCurve>().Single();
+        var beat = (AnimatedDouble)modulator.AnimatedDouble;
+        Assert.False(graph.IsPlayheadDimmed);
+
+        for (var i = 0; i < 2; i++)
+        {
+            beat.IsEngineBeatLost = true;
+            Assert.True(graph.IsPlayheadDimmed);
+
+            beat.IsEngineBeatLost = false;
+            Assert.False(graph.IsPlayheadDimmed);
+        }
+    }
+
+    [AvaloniaFact]
     public void Play_InPauseInOnce_StartsThePlayheadWhenTheClockGoesOn()
     {
         var modulator = NewModulator();
