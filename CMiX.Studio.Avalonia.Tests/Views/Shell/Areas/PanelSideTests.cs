@@ -5,6 +5,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -24,6 +25,7 @@ using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
+using CMiX.UI.Areas.Tree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Entries;
@@ -650,5 +652,221 @@ public class PanelSideTests : IDisposable
         window.Content = panel;
         TestServiceProviderFactory.Pump();
         Assert.Same(screen.ViewModel.PreviewReceivers.ChannelReceiverOf("CMiX Preview", PreviewChannel.Alpha), panel.ShownPreviewReceiver);
+    }
+
+    private static AreaLeaf LeafOf(Scene screen) => screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left];
+
+    private static PreviewViewSettings GuidesIn(string? text)
+    {
+        var settings = new PreviewViewSettings();
+        settings.ReadFrom(text);
+        return settings;
+    }
+
+    private static CMiX.Studio.Avalonia.Tree.TreeViewSettings TogglesIn(string? text) => CMiX.Studio.Avalonia.Tree.TreeViewSettings.Read(text);
+
+    [AvaloniaFact]
+    public void PanelSettings_AToggleAGuideAndTheToggleAgain_KeepsBothAndTheToggles()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var leaf = LeafOf(screen);
+        var toggles = screen.Left.TreeViewSettings;
+        var guides = screen.Left.PreviewViewSettings;
+
+        toggles.ShowsFilters = false;
+        guides.Guides.Add(PreviewGuide.Thirds);
+        Assert.False(TogglesIn(leaf.PanelSettings).ShowsFilters);
+        Assert.Equal([PreviewGuide.Thirds], GuidesIn(leaf.PanelSettings).Guides);
+
+        toggles.ShowsFilters = true;
+        toggles.ShowsLights = false;
+
+        Assert.True(TogglesIn(leaf.PanelSettings).ShowsFilters);
+        Assert.False(TogglesIn(leaf.PanelSettings).ShowsLights);
+        Assert.Equal([PreviewGuide.Thirds], GuidesIn(leaf.PanelSettings).Guides);
+        Assert.Equal([PreviewGuide.Thirds], guides.Guides);
+        Assert.Same(toggles, screen.Left.TreeViewSettings);
+    }
+
+    [AvaloniaFact]
+    public void PanelSettings_EachSavedValue_ReachesTheArea()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var leaf = LeafOf(screen);
+        var guides = screen.Left.PreviewViewSettings;
+
+        guides.Guides.Add(PreviewGuide.Grid);
+        guides.GridCells = 8;
+        Assert.Equal(8, GuidesIn(leaf.PanelSettings).GridCells);
+        guides.GridGap = PreviewGridGap.Small;
+        Assert.Equal(PreviewGridGap.Small, GuidesIn(leaf.PanelSettings).GridGap);
+        guides.RadialParts = 4;
+        Assert.Equal(4, GuidesIn(leaf.PanelSettings).RadialParts);
+        guides.HidesGuides = true;
+        Assert.True(GuidesIn(leaf.PanelSettings).HidesGuides);
+
+        guides.Guides.Add(PreviewGuide.Center);
+        Assert.False(GuidesIn(leaf.PanelSettings).HidesGuides);
+        Assert.Equal([PreviewGuide.Center, PreviewGuide.Grid], GuidesIn(leaf.PanelSettings).Guides.Order());
+        guides.Guides.Clear();
+        Assert.Empty(GuidesIn(leaf.PanelSettings).Guides);
+    }
+
+    [AvaloniaFact]
+    public void PanelSettings_AZoomAndAChannel_AreNotInTheText()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var leaf = LeafOf(screen);
+        var settings = screen.Left.PreviewViewSettings;
+        ChangeZoomAndChannel(PreviewChannel.Red, 3);
+        Assert.Null(leaf.PanelSettings);
+
+        settings.Guides.Add(PreviewGuide.Thirds);
+        var text = leaf.PanelSettings!;
+        Assert.DoesNotContain("Zoom", text);
+        Assert.DoesNotContain("Channel", text);
+        Assert.DoesNotContain("Red", text);
+
+        ChangeZoomAndChannel(PreviewChannel.Blue, 2);
+        Assert.Same(text, leaf.PanelSettings);
+
+        void ChangeZoomAndChannel(PreviewChannel channel, double scale)
+        {
+            SetChannel(screen.Left, channel);
+            settings.Zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
+            settings.Zoom.SetScale(scale);
+            Assert.Equal(scale, settings.Zoom.Scale);
+        }
+    }
+
+    [AvaloniaFact]
+    public void SplitArea_WithGuides_CopiesThemAndThenEachPanelHasItsOwn()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var leaf = LeafOf(screen);
+        screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Thirds);
+        screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Grid);
+        screen.Left.PreviewViewSettings.GridCells = 32;
+
+        var split = screen.ViewModel.Areas.SplitArea(leaf, SplitDirection.Vertical);
+        TestServiceProviderFactory.Pump();
+        var first = PanelOf(leaf).PreviewViewSettings;
+        var second = PanelOf((AreaLeaf)split.Second).PreviewViewSettings;
+
+        Assert.NotSame(first, second);
+        Assert.Equal([PreviewGuide.Thirds, PreviewGuide.Grid], first.Guides.Order());
+        Assert.Equal([PreviewGuide.Thirds, PreviewGuide.Grid], second.Guides.Order());
+        Assert.Equal(32, second.GridCells);
+
+        second.Guides.Remove(PreviewGuide.Thirds);
+        second.GridCells = 8;
+        first.Guides.Add(PreviewGuide.Center);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([PreviewGuide.Center, PreviewGuide.Thirds, PreviewGuide.Grid], first.Guides.Order());
+        Assert.Equal(32, first.GridCells);
+        Assert.Equal([PreviewGuide.Grid], second.Guides);
+        Assert.Equal(8, second.GridCells);
+
+        PanelSide PanelOf(AreaLeaf area) => (PanelSide)screen.Window.FindControl<PanelAreas>("panelAreas")!.HostOf(area)!.Child!;
+    }
+
+    [AvaloniaFact]
+    public void PanelSettings_AnOlderTextWithOnlyToggles_GivesNoGuideAndStays()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var leaf = LeafOf(screen);
+        screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Thirds);
+        var text = new CMiX.Studio.Avalonia.Tree.TreeViewSettings { ShowsFilters = false }.Write();
+
+        leaf.PanelSettings = text;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Empty(screen.Left.PreviewViewSettings.Guides);
+        Assert.False(screen.Left.TreeViewSettings.ShowsFilters);
+        Assert.Same(text, leaf.PanelSettings);
+    }
+
+    [AvaloniaFact]
+    public void Choice_FromTreeToPreviewAndBack_KeepsTheTogglesAndTheGuides()
+    {
+        var screen = Show(PanelChoice.Tree);
+        var leaf = LeafOf(screen);
+        screen.Left.TreeViewSettings.ShowsModifiers = true;
+
+        for (var round = 0; round < 2; round++)
+        {
+            TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Preview, PanelSidePosition.Left);
+            if (round == 0)
+                screen.Left.PreviewViewSettings.Guides.Add(PreviewGuide.Radial);
+            AssertBoth();
+
+            TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Tree, PanelSidePosition.Left);
+            AssertBoth();
+        }
+
+        void AssertBoth()
+        {
+            Assert.True(TogglesIn(leaf.PanelSettings).ShowsModifiers);
+            Assert.Equal([PreviewGuide.Radial], GuidesIn(leaf.PanelSettings).Guides);
+            Assert.True(screen.Left.TreeViewSettings.ShowsModifiers);
+            Assert.Equal([PreviewGuide.Radial], screen.Left.PreviewViewSettings.Guides);
+        }
+    }
+
+    // The leaf is the data context of the window, so PanelSettings is null while the panel is out of it.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PanelSettings_ThePanelLeavesTheWindowTwoTimes_KeepsTheTextAndTheGuides(bool isViewOpen)
+    {
+        var screen = Show(PanelChoice.Tabs);
+        var leaf = new AreaLeaf(PanelChoice.Preview.Key);
+        var window = windows.Add(new Window { DataContext = leaf, Width = 600, Height = 600 });
+        var panel = PanelOnTheLeaf();
+        window.Content = panel;
+        window.Show();
+        TestServiceProviderFactory.Pump();
+        panel.PreviewViewSettings.Guides.Add(PreviewGuide.Grid);
+        panel.PreviewViewSettings.Guides.Add(PreviewGuide.Radial);
+        panel.PreviewViewSettings.GridCells = 32;
+        panel.PreviewViewSettings.HidesGuides = true;
+        var text = leaf.PanelSettings;
+
+        for (var round = 0; round < 2; round++)
+        {
+            if (isViewOpen)
+                panel.GetVisualDescendants().OfType<ToolbarPreview>().Single().OpenView();
+            TestServiceProviderFactory.Pump();
+
+            window.Content = null;
+            TestServiceProviderFactory.Pump();
+            Assert.Null(panel.PanelSettings);
+            Assert.Same(text, leaf.PanelSettings);
+
+            window.Content = panel;
+            TestServiceProviderFactory.Pump();
+            AssertGuides(panel);
+        }
+
+        var other = PanelOnTheLeaf();
+        window.Content = other;
+        TestServiceProviderFactory.Pump();
+        AssertGuides(other);
+
+        PanelSide PanelOnTheLeaf()
+        {
+            var side = new PanelSide { Context = screen.ViewModel, Choice = PanelChoice.Preview };
+            side.Bind(PanelSide.PanelSettingsProperty, new Binding(nameof(AreaLeaf.PanelSettings)) { Mode = BindingMode.TwoWay });
+            return side;
+        }
+
+        void AssertGuides(PanelSide side)
+        {
+            Assert.Same(text, leaf.PanelSettings);
+            Assert.Equal([PreviewGuide.Grid, PreviewGuide.Radial], side.PreviewViewSettings.Guides.Order());
+            Assert.Equal(32, side.PreviewViewSettings.GridCells);
+            Assert.True(side.PreviewViewSettings.HidesGuides);
+        }
     }
 }

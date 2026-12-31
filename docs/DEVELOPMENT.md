@@ -796,7 +796,7 @@ The bar of the panel (`ToolbarPreview`) holds the sources: the Preview toggle, t
 inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
 the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
-At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%. The View button opens a popup with the channels (All, R, G, B and A) and the eight guides. The options of the Grid and of the Radial show only while that guide is on. The eye hides all the guides, and a new guide shows them again. The channel and the guides are not saved.
+At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%. The View button opens a popup with the channels (All, R, G, B and A) and the eight guides. The options of the Grid and of the Radial show only while that guide is on. The eye hides all the guides, and a new guide shows them again. The guides, their options and the eye are saved with the area (`PanelSettings` of `AreaSettings`). The zoom and the channel are not saved.
 
 The image fits the panel, and a checkerboard shows behind its transparent parts. Each side panel has its own zoom (`PreviewZoom` in `PreviewViewSettings`), which stays when the source changes and is not saved. The wheel zooms at the pointer, the middle drag moves the image, and Ctrl with the middle drag zooms at the point of the press (`PreviewPan`).
 
@@ -1140,7 +1140,7 @@ of the project: Output Mappings and Redis Addresses. No menu entry opens it: the
 ### The tree
 
 `AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an `AreaSplit`. A leaf holds a `Key`, the `Key` of a choice, and two texts
-that the panel of the area reads and writes: `Source` (the output of a Preview panel) and `PanelSettings` (the toggles of a tree).
+that the panel of the area reads and writes: `Source` (the output of a Preview panel) and `PanelSettings` (the toggles of a tree and the guides of a Preview panel). `TreeViewSettings` and `PreviewViewSettings` each replace only their own keys in that text.
 The tree never knows what an area shows. A split has a `SplitDirection`, a `Ratio` (the share of the first child) and two children.
 `SplitDirection.Horizontal` puts the children side by side. `SplitDirection.Vertical` puts one above the other. The menu words follow
 Blender: a Vertical Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.

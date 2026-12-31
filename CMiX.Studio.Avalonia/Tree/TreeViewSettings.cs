@@ -3,6 +3,7 @@
 
 using System;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree;
@@ -46,4 +47,27 @@ public sealed partial class TreeViewSettings : ObservableObject
     }
 
     public string Write() => JsonSerializer.Serialize(this);
+
+    // Replaces only the keys of the toggles and keeps the other keys of the text.
+    public string WriteInto(string? text)
+    {
+        var root = ObjectOf(text);
+        foreach (var (key, value) in ObjectOf(Write()))
+            root[key] = value?.DeepClone();
+
+        return root.ToJsonString();
+    }
+
+    // A text that is not a JSON object gives an empty object. The count reads the keys, and two equal keys throw there.
+    private static JsonObject ObjectOf(string? text)
+    {
+        try
+        {
+            return JsonNode.Parse(text ?? "") is JsonObject { Count: > 0 } root ? root : [];
+        }
+        catch (Exception)
+        {
+            return [];
+        }
+    }
 }

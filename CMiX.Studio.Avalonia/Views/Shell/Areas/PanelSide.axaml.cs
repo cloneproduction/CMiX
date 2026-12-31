@@ -128,13 +128,14 @@ public partial class PanelSide : UserControl
         private set => SetAndRaise(ShownPreviewReceiverProperty, ref shownPreviewReceiver, value);
     }
 
-    // The zoom and the channel of the Preview panel. They stay when the source changes.
+    // The zoom, the channel and the guides of the Preview panel. They stay when the source changes. Only the guides are in PanelSettings.
     public PreviewViewSettings PreviewViewSettings { get; } = new();
 
     private PreviewSource? shownPreviewSource;
     private PreviewReceiver? shownPreviewReceiver;
     private PreviewSources? listenedSources;
     private TreeViewSettings treeViewSettings = new();
+    private bool isReadingPreviewViewSettings;
 
     public PanelSide()
     {
@@ -152,21 +153,39 @@ public partial class PanelSide : UserControl
             ShowSource();
 
         if (change.Property == PanelSettingsProperty)
+        {
             ReadTreeViewSettings();
+            ReadPreviewViewSettings();
+        }
     }
 
-    // The text that a toggle wrote gives the same settings, so the toggles stay the same object.
+    // The text that a toggle or a guide wrote gives the same toggles, so they stay the same object.
     private void ReadTreeViewSettings()
     {
-        if (PanelSettings == treeViewSettings.Write())
+        var read = TreeViewSettings.Read(PanelSettings);
+        if (read.Write() == treeViewSettings.Write())
             return;
 
         treeViewSettings.PropertyChanged -= OnTreeViewSettingChanged;
-        TreeViewSettings = TreeViewSettings.Read(PanelSettings);
+        TreeViewSettings = read;
         treeViewSettings.PropertyChanged += OnTreeViewSettingChanged;
     }
 
-    private void OnTreeViewSettingChanged(object? sender, PropertyChangedEventArgs e) => PanelSettings = treeViewSettings.Write();
+    private void OnTreeViewSettingChanged(object? sender, PropertyChangedEventArgs e) => PanelSettings = treeViewSettings.WriteInto(PanelSettings);
+
+    // PanelSettings is null while the panel is out of the window. The read must not write that into the area.
+    private void ReadPreviewViewSettings()
+    {
+        isReadingPreviewViewSettings = true;
+        try
+        {
+            PreviewViewSettings.ReadFrom(PanelSettings);
+        }
+        finally
+        {
+            isReadingPreviewViewSettings = false;
+        }
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -201,8 +220,16 @@ public partial class PanelSide : UserControl
 
     private void OnPreviewViewSettingChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(PreviewViewSettings.Channel))
-            ShowSource();
+        switch (e.PropertyName)
+        {
+            case nameof(PreviewViewSettings.Channel):
+                ShowSource();
+                break;
+            case nameof(PreviewViewSettings.Guides) or nameof(PreviewViewSettings.HidesGuides) or nameof(PreviewViewSettings.GridCells)
+                or nameof(PreviewViewSettings.GridGap) or nameof(PreviewViewSettings.RadialParts) when !isReadingPreviewViewSettings:
+                PanelSettings = PreviewViewSettings.WriteInto(PanelSettings);
+                break;
+        }
     }
 
     private void ShowSource()

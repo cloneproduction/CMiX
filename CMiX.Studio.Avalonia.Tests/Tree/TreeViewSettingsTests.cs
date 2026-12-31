@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json.Nodes;
 using CMiX.Studio.Avalonia.Tree;
 using Xunit;
 
@@ -54,5 +55,35 @@ public class TreeViewSettingsTests
         Assert.False(read.ShowsFilters);
         Assert.False(read.ShowsModifiers);
         Assert.True(read.ShowsEntities);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    [InlineData("3")]
+    [InlineData("{")]
+    [InlineData("{\"Other\":1,\"Other\":2}")]
+    public void WriteInto_ATextThatIsNoObject_HoldsOnlyTheToggles(string? text)
+    {
+        var settings = new TreeViewSettings { ShowsLights = false };
+
+        Assert.Equal(settings.Write(), settings.WriteInto(text));
+    }
+
+    [Fact]
+    public void WriteInto_ATextWithOtherKeys_ReplacesOnlyTheToggles()
+    {
+        var settings = new TreeViewSettings { ShowsLights = false };
+
+        for (var round = 0; round < 2; round++)
+        {
+            var root = JsonNode.Parse(settings.WriteInto("{\"Other\":{\"A\":[1,null]},\"ShowsLights\":true}"))!.AsObject();
+
+            Assert.Equal("{\"A\":[1,null]}", root["Other"]!.ToJsonString());
+            Assert.False((bool)root["ShowsLights"]!);
+            Assert.Equal(7, root.Count);
+        }
     }
 }
