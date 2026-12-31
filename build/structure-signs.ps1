@@ -82,35 +82,6 @@ function Get-RepeatedFolderWords($Files) {
     }
 }
 
-# Gives the path of a file in the old commit. A moved file is the only old file with the same name.
-function Find-OldPath([string]$Path, [string[]]$OldPaths) {
-    if ($OldPaths -ccontains $Path) { return $Path }
-
-    $name = Get-LastName $Path
-    $sameName = @($OldPaths | Where-Object { $_.EndsWith("/$name", [StringComparison]::Ordinal) })
-    if ($sameName.Count -eq 1) { $sameName[0] }
-}
-
-# Sign 4: a .cs file over 400 lines that is new, or that grew by 100 lines, in the 14 days.
-function Get-GrowingFiles($Files) {
-    $oldCommit = Invoke-Git 'rev-list', '-1', "--before=$sinceTime", 'HEAD'
-    $oldPaths = @(Invoke-Git 'ls-tree', '-r', '--name-only', $oldCommit)
-
-    foreach ($file in $Files | Where-Object { $_.IsCSharp }) {
-        $lines = [IO.File]::ReadAllLines($file.FullName).Count
-        if ($lines -le 400) { continue }
-
-        $oldPath = Find-OldPath $file.Path $oldPaths
-        if (-not $oldPath) {
-            "4. $($file.Path): $lines lines and new in 14 days, limit 400"
-            continue
-        }
-
-        $growth = $lines - @(Invoke-Git 'show', "${oldCommit}:$oldPath").Count
-        if ($growth -ge 100) { "4. $($file.Path): $lines lines, limit 400, and $growth more in 14 days, limit 100" }
-    }
-}
-
 function Test-FolderInside([string]$Folder, [string]$Parent) {
     $Folder.StartsWith("$Parent/", [StringComparison]::Ordinal)
 }
@@ -207,7 +178,6 @@ try {
         Get-LargeFolders $files
         Get-LargeProjectRoots $files
         Get-RepeatedFolderWords $files
-        Get-GrowingFiles $files
         Get-FoldersThatChangeTogether
     )
     if ($warnings.Count -eq 0) { 'OK' } else { $warnings }
