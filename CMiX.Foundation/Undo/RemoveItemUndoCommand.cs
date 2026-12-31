@@ -17,7 +17,11 @@ public class RemoveItemUndoCommand : ItemListUndoCommand, IDisposable
         list.HoldItem(item);
     }
 
-    protected override void Change() => _index = List.RemoveItem(_item);
+    protected override void Change()
+    {
+        _index = List.IndexOf(_item);
+        List.RemoveItem(_item);
+    }
 
     protected override void ChangeBack() => List.InsertItem(_item, _index);
 

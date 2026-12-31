@@ -109,11 +109,15 @@ public class ItemListUndoCommandTests
     private sealed class RemoveStep : ItemListUndoCommand
     {
         private readonly IControl _item;
-        private int _index;
+        private readonly int _index;
 
-        public RemoveStep(IItemList list, IControl item) : base(list) => _item = item;
+        public RemoveStep(IItemList list, IControl item) : base(list)
+        {
+            _item = item;
+            _index = list.IndexOf(item);
+        }
 
-        protected override void Change() => _index = List.RemoveItem(_item);
+        protected override void Change() => List.RemoveItem(_item);
 
         protected override void ChangeBack() => List.InsertItem(_item, _index);
     }

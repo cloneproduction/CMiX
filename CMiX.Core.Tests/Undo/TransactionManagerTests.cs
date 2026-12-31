@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Specialized;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
@@ -201,6 +203,89 @@ public class TransactionManagerTests
         peer.Transactions.Undo();
         Assert.Equal(1, command.Undone);
         Assert.False(peer.Undo.CanUndo);
+    }
+
+    private static void FailOnChange(object sender, NotifyCollectionChangedEventArgs e) => throw new InvalidOperationException("The list is broken.");
+
+    // Runs the action while a listener of the list throws, then compares the lists, the steps and the engine with before.
+    private static void AssertAFailedActionChangesNothing(Peer studio, PrefabManager broken, Action action)
+    {
+        var engine = new Peer();
+        AssertEngineFollows(studio, engine);
+        var before = studio.Hash;
+        var steps = studio.Undo.StepCount;
+
+        broken.ManagerData.Items.CollectionChanged += FailOnChange;
+        var error = Assert.Throws<InvalidOperationException>(action);
+        broken.ManagerData.Items.CollectionChanged -= FailOnChange;
+
+        Assert.Equal("The list is broken.", error.Message);
+        Assert.Equal(before, studio.Hash);
+        Assert.Equal(steps, studio.Undo.StepCount);
+        AssertEngineFollows(studio, engine);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MoveItemToManager_AListThatThrows_KeepsTheItemInTheOldListOnly(bool isNewListBroken)
+    {
+        var studio = new Peer();
+        var from = AddComposition(studio).LayerManager;
+        var to = AddComposition(studio).LayerManager;
+        from.AddItem(typeof(Layer));
+        from.AddItem(typeof(Layer));
+        var layer = from.ManagerData.Items[0];
+        from.SelectAt(0);
+
+        AssertAFailedActionChangesNothing(studio, isNewListBroken ? to : from, () => to.MoveItemToManager(layer, from, 0));
+
+        Assert.Same(layer, from.ManagerData.Items[0]);
+        Assert.Empty(to.ManagerData.Items);
+        Assert.Same(from.Collection, Assert.Single(from.ControlRepository.GetCollectionManagers(layer)));
+
+        to.MoveItemToManager(layer, from, 0);
+        studio.Transactions.Undo();
+        Assert.Same(layer, from.ManagerData.Items[0]);
+        Assert.Empty(to.ManagerData.Items);
+    }
+
+    [Fact]
+    public void RemoveItem_AListThatThrows_KeepsTheItemAndItsBindings()
+    {
+        var studio = new Peer();
+        var filter = AddColorMatrix(AddLayer(AddComposition(studio)));
+        var lfo = AddBoundLFO(filter);
+
+        AssertAFailedActionChangesNothing(studio, filter.ModulatorManager, () => filter.ModulatorManager.RemoveItem(lfo));
+
+        Assert.Same(lfo, Assert.Single(filter.ModulatorManager.ManagerData.Items));
+        Assert.Same(lfo, filter.Modulators.Floats[0].BoundModulator);
+    }
+
+    [Fact]
+    public void AddItem_AListThatThrows_AddsNothing()
+    {
+        var studio = new Peer();
+        var layers = AddComposition(studio).LayerManager;
+
+        AssertAFailedActionChangesNothing(studio, layers, () => layers.AddItem(typeof(Layer)));
+
+        Assert.Empty(layers.ManagerData.Items);
+        Assert.Empty(layers.ControlRepository.Layers);
+    }
+
+    [Fact]
+    public void MoveItemTo_AListThatThrows_KeepsTheOrder()
+    {
+        var studio = new Peer();
+        var first = AddComposition(studio);
+        AddComposition(studio);
+        var root = studio.Project.CompositionManager;
+
+        AssertAFailedActionChangesNothing(studio, root, () => root.MoveItemTo(first, 1));
+
+        Assert.Same(first, root.ManagerData.Items[0]);
     }
 
     [Fact]

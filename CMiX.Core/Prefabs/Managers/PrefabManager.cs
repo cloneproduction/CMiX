@@ -268,6 +268,7 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
     }
 
     // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
+    // On an error the item stays in the source list only.
     public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index)
     {
         if (item is null || source is null || ReferenceEquals(source, this)
@@ -282,11 +283,19 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
                 return MoveResult.BlockedBy(blocking);
         }
 
-        using (Transactions.Begin())
+        using (var transaction = Transactions.Begin())
         {
-            // The item enters this list before it leaves the source, so it is never orphaned.
-            Transactions.Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
-            source.RemoveItem(item);
+            try
+            {
+                // The item enters this list before it leaves the source, so it is never orphaned.
+                Transactions.Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
+                source.RemoveItem(item);
+            }
+            catch
+            {
+                transaction.Revert();
+                throw;
+            }
         }
 
         return MoveResult.Done;

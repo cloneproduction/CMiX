@@ -56,9 +56,8 @@ public class CollectionSyncTests
         var (sync, sender, item) = Create();
         IItemList list = sync;
 
-        var index = list.RemoveItem(item);
+        list.RemoveItem(item);
 
-        Assert.Equal(0, index);
         Assert.Equal(0, list.Count);
         var message = Assert.IsType<MessageRemoveItem>(Assert.Single(sender.Sent));
         Assert.Equal(item.ID, message.ModelID);

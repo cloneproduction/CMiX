@@ -40,6 +40,23 @@ public class CompositeUndoCommandTests
         Assert.Equal(new[] { "Execute 1", "Execute 2", "Undo 2", "Undo 1" }, log);
     }
 
+    [Fact]
+    public void Execute_AStepThatThrows_UndoesTheStepsBeforeItNewestFirst()
+    {
+        var log = new List<string>();
+        var composite = new CompositeUndoCommand([new RecordingUndoCommand(1, log), new RecordingUndoCommand(2, log), new ThrowingUndoCommand()]);
+
+        Assert.Throws<InvalidOperationException>(composite.Execute);
+
+        Assert.Equal(new[] { "Execute 1", "Execute 2", "Undo 2", "Undo 1" }, log);
+    }
+
+    private sealed class ThrowingUndoCommand : IUndoCommand
+    {
+        public void Execute() => throw new InvalidOperationException();
+        public void Undo() => throw new NotSupportedException();
+    }
+
     private sealed class RecordingUndoCommand : IUndoCommand
     {
         private readonly int _id;

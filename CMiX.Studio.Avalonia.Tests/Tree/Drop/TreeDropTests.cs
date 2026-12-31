@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Specialized;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Logs;
@@ -119,6 +121,52 @@ public class TreeDropTests
         Assert.Equal(ItemLeft, move.Refusal?.Outcome.Reason);
         Assert.Empty(move.MovedNodes);
         Assert.Same(first.Item, Assert.Single(Entities));
+    }
+
+    private static void FailOnChange(object? sender, NotifyCollectionChangedEventArgs e) => throw new InvalidOperationException("The list is broken.");
+
+    // The number of undo steps does not change, so the next Undo does not touch the entities.
+    private void AssertAFailedDropChangesNothing(PrefabManager broken, NotifyCollectionChangedEventHandler fail, Action dropAction)
+    {
+        var undo = scene.Provider.GetRequiredService<UndoManager>();
+        var before = Entities;
+        var steps = undo.StepCount;
+
+        broken.ManagerData.Items.CollectionChanged += fail;
+        Assert.Throws<InvalidOperationException>(dropAction);
+        broken.ManagerData.Items.CollectionChanged -= fail;
+
+        Assert.Equal(before, Entities);
+        Assert.Empty(scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
+        Assert.Equal(before, scene.Rows<EntitiesGroup>(0).Select(node => node.Item));
+        Assert.Equal(steps, undo.StepCount);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Drop_AListThatThrows_KeepsTheEntityInItsListOnly(bool isNewListBroken)
+    {
+        var broken = isNewListBroken ? scene.LayerOfA(1) : scene.Layer;
+        var entity = EntityAt(0);
+
+        AssertAFailedDropChangesNothing(broken.ModelEntityManager, FailOnChange, () => scene.Tree.Drop(entity, scene.LayerNodeOfA(1), DropPosition.Inside));
+    }
+
+    [AvaloniaFact]
+    public void DropBlock_AnErrorAtTheSecondEntry_TakesTheFirstEntryBack()
+    {
+        var first = EntityAt(0);
+        var second = EntityAt(1);
+
+        void FailOnTheSecond(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems?.Contains(second.Item) == true)
+                FailOnChange(sender, e);
+        }
+
+        AssertAFailedDropChangesNothing(scene.LayerOfA(1).ModelEntityManager, FailOnTheSecond,
+            () => scene.Tree.DropBlock([first, second], first, scene.LayerNodeOfA(1), DropPosition.Inside));
     }
 
     [AvaloniaFact]

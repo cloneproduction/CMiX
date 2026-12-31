@@ -55,11 +55,18 @@ public class ManagerData : ObservableObject
         return Items[index];
     }
 
+    // Insert, Remove and Move finish the change also when a listener throws.
     // The new item is selected.
     public void Insert(int index, IControl control)
     {
-        Items.Insert(index, control);
-        SelectedItem = control;
+        try
+        {
+            Items.Insert(index, control);
+        }
+        finally
+        {
+            Select(control);
+        }
     }
 
     // Returns the index the control had, or -1 when it is not in the list.
@@ -70,9 +77,16 @@ public class ManagerData : ObservableObject
         if (index < 0)
             return -1;
 
-        if (ReferenceEquals(control, SelectedItem))
-            SelectedItem = Items.Count == 1 ? null : Items[index == 0 ? 1 : index - 1];
-        Items.RemoveAt(index);
+        try
+        {
+            if (ReferenceEquals(control, SelectedItem))
+                SelectedItem = Items.Count == 1 ? null : Items[index == 0 ? 1 : index - 1];
+        }
+        finally
+        {
+            Items.RemoveAt(index);
+        }
+
         return index;
     }
 
@@ -85,8 +99,15 @@ public class ManagerData : ObservableObject
             return false;
 
         var selected = SelectedItem;
-        Items.Move(oldIndex, newIndex);
-        Select(selected);
+        try
+        {
+            Items.Move(oldIndex, newIndex);
+        }
+        finally
+        {
+            Select(selected);
+        }
+
         return true;
     }
 

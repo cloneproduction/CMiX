@@ -12,10 +12,24 @@ public class CompositeUndoCommand : IUndoCommand, IDisposable
         _commands = commands;
     }
 
+    // A command that throws takes back its own part, so only the commands before it are undone here.
     public void Execute()
     {
-        foreach (var cmd in _commands)
-            cmd.Execute();
+        var executed = new Stack<IUndoCommand>();
+        try
+        {
+            foreach (var cmd in _commands)
+            {
+                cmd.Execute();
+                executed.Push(cmd);
+            }
+        }
+        catch
+        {
+            foreach (var cmd in executed)
+                cmd.Undo();
+            throw;
+        }
     }
 
     public void Undo()

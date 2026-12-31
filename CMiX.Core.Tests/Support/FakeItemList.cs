@@ -31,17 +31,16 @@ internal sealed class FakeItemList : IItemList
         SelectedItem = item;
     }
 
-    public int RemoveItem(IControl item)
+    public void RemoveItem(IControl item)
     {
         Calls.Add("Remove");
         var index = Items.IndexOf(item);
         if (index < 0)
-            return -1;
+            return;
 
         if (ReferenceEquals(item, SelectedItem))
             SelectedItem = Items.Count == 1 ? null : Items[index == 0 ? 1 : index - 1];
         Items.RemoveAt(index);
-        return index;
     }
 
     public void Move(int oldIndex, int newIndex)

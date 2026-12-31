@@ -189,7 +189,7 @@ public class UndoManager
     }
 
     // A dropped step is permanent: it releases the control it owns, and the teardown records nothing.
-    private void DropCommand(IUndoCommand command)
+    internal void DropCommand(IUndoCommand command)
     {
         if (command is not IDisposable disposable)
             return;

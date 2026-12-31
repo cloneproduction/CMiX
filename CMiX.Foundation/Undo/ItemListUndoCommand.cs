@@ -18,17 +18,44 @@ public abstract class ItemListUndoCommand : IUndoCommand
 
     public void Execute()
     {
-        if (_executedOnce)
+        if (!_executedOnce)
+            _selectedBefore = List.SelectedItem;
+
+        try
         {
             Change();
-            RestoreSelection(_selectedAfter);
-            return;
+            if (_executedOnce)
+                RestoreSelection(_selectedAfter);
+        }
+        catch
+        {
+            TakeBack();
+            throw;
         }
 
-        _selectedBefore = List.SelectedItem;
-        Change();
+        if (_executedOnce)
+            return;
         _selectedAfter = List.SelectedItem;
         _executedOnce = true;
+    }
+
+    // The list finishes each change also when a listener throws, so the inverse change is always right.
+    private void TakeBack()
+    {
+        IgnoreError(ChangeBack);
+        IgnoreError(() => RestoreSelection(_selectedBefore));
+    }
+
+    // The same listener can throw again. The caller gets the first error.
+    private static void IgnoreError(Action change)
+    {
+        try
+        {
+            change();
+        }
+        catch
+        {
+        }
     }
 
     public void Undo()

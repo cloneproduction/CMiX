@@ -282,6 +282,8 @@ The rules:
    `ValueSync` does it for a drag, `Main.BeginStrokeCapture` for a stroke.
 6. A transaction has no `await`. It runs on the UI thread.
 7. An error inside a transaction loses no change. The transaction records and sends what changed.
+   A command that throws takes back its own part (`TransactionManager.Run`), so it is not in the step.
+   An action that must be whole calls `Transaction.Revert` on an error: a move to another list (`PrefabManager.MoveItemToManager`) and a drop in the tree.
 8. `IsMomentary` is a property of the value. `IsPeerGateClosed` is a state of the connection. Neither one is an origin.
 
 A peer applies a `MessageTransaction` part by part, in order, with the origin `Peer`. A part that throws does not stop the parts after it.

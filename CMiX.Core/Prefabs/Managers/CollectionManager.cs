@@ -65,10 +65,17 @@ public class CollectionManager
         return existing ?? _controlFactory.Create(controlModel);
     }
 
+    // A listener that throws does not separate the list from the repository.
     public void InsertItem(IControl control, int index)
     {
-        ControlRepository.AddControl(control, this);
-        ManagerData.Insert(index, control);
+        try
+        {
+            ControlRepository.AddControl(control, this);
+        }
+        finally
+        {
+            ManagerData.Insert(index, control);
+        }
     }
 
     // The index is kept inside the list, so a stale index from a peer cannot throw.
@@ -89,10 +96,17 @@ public class CollectionManager
 
     private int RemoveFromList(IControl control)
     {
-        var index = ManagerData.Remove(control);
-        if (index >= 0)
+        if (!ManagerData.Items.Contains(control))
+            return -1;
+
+        try
+        {
+            return ManagerData.Remove(control);
+        }
+        finally
+        {
             ControlRepository.RemoveControl(control, this);
-        return index;
+        }
     }
 
     private void RemoveAndRelease(IControl control)

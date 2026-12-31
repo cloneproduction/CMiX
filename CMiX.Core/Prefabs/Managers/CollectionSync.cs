@@ -30,33 +30,62 @@ public class CollectionSync : IItemList
 
     public void InsertItem(IControl item, int index)
     {
-        Collection.InsertItem(item, index);
-        SendAdd(item, IndexOf(item));
+        try
+        {
+            Collection.InsertItem(item, index);
+        }
+        finally
+        {
+            SendAdd(item, IndexOf(item));
+        }
     }
 
-    public int RemoveItem(IControl item)
+    public void RemoveItem(IControl item)
     {
-        var index = Collection.RemoveItem(item);
-        SendRemove(item, Collection.ManagerData.SelectedIndex);
-        return index;
+        try
+        {
+            Collection.RemoveItem(item);
+        }
+        finally
+        {
+            SendRemove(item, Collection.ManagerData.SelectedIndex);
+        }
     }
 
     public void Move(int oldIndex, int newIndex)
     {
-        Collection.ManagerData.Move(oldIndex, newIndex);
-        SendMove(oldIndex, newIndex);
+        try
+        {
+            Collection.ManagerData.Move(oldIndex, newIndex);
+        }
+        finally
+        {
+            SendMove(oldIndex, newIndex);
+        }
     }
 
     public void SelectAt(int index)
     {
-        Collection.ManagerData.SelectAt(index);
-        SendSelect(Collection.ManagerData.SelectedItem, index);
+        try
+        {
+            Collection.ManagerData.SelectAt(index);
+        }
+        finally
+        {
+            SendSelect(Collection.ManagerData.SelectedItem, index);
+        }
     }
 
     public void ClearSelection()
     {
-        Collection.ManagerData.ClearSelection();
-        SendClearSelection();
+        try
+        {
+            Collection.ManagerData.ClearSelection();
+        }
+        finally
+        {
+            SendClearSelection();
+        }
     }
 
     public void AddItemFromModel(IControlModel model)

@@ -37,12 +37,22 @@ public sealed class TransactionManager
         }
     }
 
-    // Runs the command and records it, as one undo step and one message.
+    // Runs the command and records it, as one undo step and one message. A command that throws leaves no change and no step.
     public void Run(IUndoCommand command)
     {
-        using (Begin())
+        using (var transaction = Begin())
         {
-            command.Execute();
+            try
+            {
+                command.Execute();
+            }
+            catch
+            {
+                transaction.Revert();
+                _undoManager.DropCommand(command);
+                throw;
+            }
+
             _undoManager.Push(command);
         }
     }

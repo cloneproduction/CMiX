@@ -4,6 +4,7 @@
 namespace CMiX.Foundation.Prefabs;
 
 // A list of controls that sends every change to the engine.
+// When a listener throws, an insert, a remove, a move and a selection finish the change and send it before the error goes out.
 public interface IItemList
 {
     int Count { get; }
@@ -17,8 +18,8 @@ public interface IItemList
     // Inserts the item, then sends MessageAddItem with the real index of the item.
     void InsertItem(IControl item, int index);
 
-    // Removes the item, then sends MessageRemoveItem with the selected index. Returns the old index, or -1.
-    int RemoveItem(IControl item);
+    // Removes the item, then sends MessageRemoveItem with the selected index.
+    void RemoveItem(IControl item);
 
     // Moves the item, then sends MessageMoveItem.
     void Move(int oldIndex, int newIndex);
