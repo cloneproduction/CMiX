@@ -629,6 +629,9 @@ public class ContentControlInTurnTests
     private sealed record OtherItem(double Height);
     private sealed record ThirdItem(double Height);
     private sealed record UnknownItem;
+    private sealed record ItemOfItems(params object[] Items);
+    private sealed record ItemOfAnItem(ItemOfItems Item);
+    private sealed record ItemOfAList(params object[] Items);
 
     private static ContentControlInTurn ControlOf(object item) => new() { Content = item, ContentTemplate = new FuncDataTemplate<object>((data, _) => ViewOf(data)) };
 
@@ -637,8 +640,18 @@ public class ContentControlInTurnTests
         Item shown => new Border { Height = shown.Height },
         OtherItem shown => new Border { Height = shown.Height },
         ThirdItem shown => new Border { Height = shown.Height },
+        ItemOfItems shown => StackOf(shown.Items),
+        ItemOfAnItem shown => StackOf(shown.Item),
+        ItemOfAList shown => new ListCard { ItemsSource = shown.Items, ItemTemplate = new FuncDataTemplate<object>((data, _) => new Card { IsExpanded = true, Content = ControlOf(data) }) },
         _ => NewBody()
     };
+
+    private static StackPanel StackOf(params object[] items)
+    {
+        var stack = new StackPanel();
+        stack.Children.AddRange(items.Select(ControlOf));
+        return stack;
+    }
 
     // The heights of the places, before a body is in.
     private static List<double> PlacesOf(ScrollViewer scroller, params object[] items)
@@ -769,6 +782,122 @@ public class ContentControlInTurnTests
             Assert.Equal(["second"], ShownBodies(list));
             Assert.Equal(0, CardIn(list, "second").Bounds.Height - place);
         }
+        window.Close();
+    }
+
+    // Shows the item in a scroll area that knows the height of the known item, before the body of the item is in.
+    private static (Window Window, ContentControlInTurn Outer) ShowAfter(object? known, object item)
+    {
+        var scroller = new ScrollViewer();
+        var window = TestWindow.Show(scroller);
+        if (known is not null)
+            scroller.Content = StackOf(known);
+        Dispatcher.UIThread.RunJobs();
+
+        var stack = StackOf(item);
+        scroller.Content = stack;
+        return (window, (ContentControlInTurn)stack.Children[0]);
+    }
+
+    private static List<ContentControlInTurn> ControlsIn(ContentControlInTurn outer) => outer.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+
+    private static double KeptHeightOf(ContentControlInTurn control) => BodyHeights.Around(control).HeightFor(control.Content!);
+
+    [AvaloniaFact]
+    public void Height_OfABodyWithAListOfAnUnknownType_StaysBoundedWhileTheBodiesOfTheListCome()
+    {
+        object[] items = [new Item(50), new OtherItem(80), new ThirdItem(120), new Item(50), new Item(50)];
+        var (window, outer) = ShowAfter(null, new ItemOfAList(items));
+        var largest = 0d;
+        void OnLayoutUpdated(object? sender, EventArgs e) => largest = Math.Max(largest, outer.Bounds.Height);
+
+        outer.LayoutUpdated += OnLayoutUpdated;
+        Dispatcher.UIThread.RunJobs();
+        outer.LayoutUpdated -= OnLayoutUpdated;
+
+        Assert.All(ControlsIn(outer), control => Assert.NotNull(BodyIn(control)));
+        var bound = outer.Bounds.Height + items.Length * PlaceOfAnUnknownBody;
+        Assert.True(largest <= bound, $"The largest height is {largest}, the bound is {bound}.");
+        Assert.Equal(outer.Bounds.Height, KeptHeightOf(outer));
+        window.Close();
+    }
+
+    // The places of the inner bodies have the right height already, so the height does not change when the bodies come.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Height_OfABodyWithBodies_IsKeptOnlyWhenTheLastInnerBodyIsIn(bool threeLevels)
+    {
+        const double height = 1000;
+        var items = new ItemOfItems(new Item(height), new Item(height), new Item(height));
+        var (window, outer) = ShowAfter(new Item(height), threeLevels ? new ItemOfAnItem(items) : items);
+
+        RunBodiesInView();
+        Assert.Null(BodyIn(ControlsIn(outer)[^1]));
+        Assert.Equal(3 * height, outer.Bounds.Height);
+        Assert.Equal(height, KeptHeightOf(outer));
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(BodyIn(ControlsIn(outer)[^1]));
+        Assert.Equal(3 * height, outer.Bounds.Height);
+        Assert.Equal(3 * height, KeptHeightOf(outer));
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("removed", false)]
+    [InlineData("removed", true)]
+    [InlineData("no content", false)]
+    [InlineData("no content", true)]
+    [InlineData("other content", false)]
+    [InlineData("other content", true)]
+    [InlineData("hidden", false)]
+    [InlineData("hidden", true)]
+    [InlineData("attached again", false)]
+    [InlineData("attached again", true)]
+    public void Height_OfABodyWhoseInnerItemChangesWhileItWaits_IsKeptAfter(string change, bool threeLevels)
+    {
+        const double height = 1000;
+        var items = new ItemOfItems(new Item(height), new Item(height), new Item(height));
+        var (window, outer) = ShowAfter(new Item(height), threeLevels ? new ItemOfAnItem(items) : items);
+        RunBodiesInView();
+        var last = ControlsIn(outer)[^1];
+        var around = (StackPanel)last.Parent!;
+        Assert.Null(BodyIn(last));
+
+        switch (change)
+        {
+            case "removed":
+                around.Children.Remove(last);
+                break;
+            case "no content":
+                last.Content = null;
+                break;
+            case "other content":
+                last.Content = new Item(500);
+                break;
+            case "hidden":
+                last.IsVisible = false;
+                break;
+            default:
+                var scroller = window.Content;
+                window.Content = null;
+                RunFirstFrame();
+                window.Content = scroller;
+                RunFirstFrame();
+                Assert.Equal(height, KeptHeightOf(outer));
+                break;
+        }
+        Dispatcher.UIThread.RunJobs();
+
+        var expected = change switch { "attached again" => 3 * height, "other content" => 2 * height + 500, _ => 2 * height };
+        Assert.Equal(expected, outer.Bounds.Height);
+        Assert.Equal(expected, KeptHeightOf(outer));
+
+        // The count is right after the change: the next bodies inside are kept too.
+        around.Children.Add(ControlOf(new Item(height)));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(expected + height, KeptHeightOf(outer));
         window.Close();
     }
 

@@ -14,7 +14,7 @@ using CMiX.UI.Panels;
 namespace CMiX.UI.Controls.Collection;
 
 // Shows its content in a job of its own, so a list of cards shows its headers first: near the view after the first layout, else in an idle moment.
-// Until then it has the height that BodyHeights gives.
+// Until then it has the height that BodyHeights gives. BodyHeights keeps the height of a body only when every body inside it is in.
 // In a card that the user opens, adds or moves, the content shows at once: only the bodies of a new list wait.
 // The control has no template: it makes the body of its content itself and keeps it. Content with no view has no body.
 public class ContentControlInTurn : ContentControl
@@ -39,6 +39,10 @@ public class ContentControlInTurn : ContentControl
     // Not null while the body waits. A job of an older turn does nothing.
     private object? turn;
     private bool wasShown;
+    // The control around this one, while it counts this one as waiting.
+    private ContentControlInTurn? outer;
+    // The number of controls directly inside the body that wait, or that have a control that waits inside.
+    private int waitingInside;
 
     protected override Type StyleKeyOverride => typeof(ContentControl);
 
@@ -102,7 +106,7 @@ public class ContentControlInTurn : ContentControl
             return new Size(0, heights.HeightFor(Content!));
 
         var size = LayoutHelper.MeasureChild(body, availableSize, Padding);
-        if (body is not null)
+        if (body is not null && waitingInside == 0)
             heights.Keep(Content!, size.Height - SpaceOfLastSection());
         return size;
     }
@@ -154,6 +158,7 @@ public class ContentControlInTurn : ContentControl
 
         turn = new object();
         heights.Changed += InvalidateMeasure;
+        EnterOuter();
         Dispatcher.UIThread.Post(ShowWhenIdle, turn, DispatcherPriority.ContextIdle);
     }
 
@@ -161,6 +166,43 @@ public class ContentControlInTurn : ContentControl
     {
         turn = null;
         heights.Changed -= InvalidateMeasure;
+        LeaveOuter();
+    }
+
+    private void EnterOuter()
+    {
+        if (outer is not null)
+            return;
+
+        outer = this.FindAncestorOfType<ContentControlInTurn>();
+        if (outer is null)
+            return;
+
+        outer.waitingInside++;
+        outer.EnterOuter();
+    }
+
+    private void LeaveOuter()
+    {
+        if (outer is null || turn is not null || waitingInside > 0)
+            return;
+
+        var left = outer;
+        outer = null;
+        left.waitingInside--;
+        if (left.waitingInside > 0)
+            return;
+
+        MeasureAgainUpTo(left);
+        left.LeaveOuter();
+    }
+
+    // The parts between are measured again too, so the outer control never keeps a height with an old place in it.
+    private void MeasureAgainUpTo(ContentControlInTurn around)
+    {
+        for (var part = this.GetVisualParent(); part is not null && part != around; part = part.GetVisualParent())
+            (part as Layoutable)?.InvalidateMeasure();
+        around.InvalidateMeasure();
     }
 
     private void ShowWhenNear(object? turnOfJob)

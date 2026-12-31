@@ -189,6 +189,29 @@ public class PanelInspectorCardsTests : IDisposable
     private static List<double> CardHeights(PanelInspectorScreen screen, Layer layer) =>
         Cards(screen).Where(card => FiltersOf(layer).Contains(card.DataContext)).Select(card => card.Bounds.Height).ToList();
 
+    // No height is known at the start. A place has the height of a body of the layer at most, or 300.
+    [AvaloniaFact]
+    public void Inspect_AFilterWithModulatorsOfUnknownHeight_KeepsTheContentBelowTheRealHeightsAndThePlaces()
+    {
+        const int modulators = 4;
+        var screen = PanelInspectorScreen.Show(windows);
+        screen.Layer.TextureModifierManager.AddItem(typeof(Wave));
+        for (var i = 0; i < modulators; i++)
+            ((IModulatable)FiltersOf(screen.Layer)[0]).ModulatorManager.AddItem(typeof(LFOModulator));
+        TestServiceProviderFactory.Pump();
+        var largest = 0d;
+        void OnLayoutUpdated(object? sender, EventArgs e) => largest = Math.Max(largest, screen.Scroller.Extent.Height);
+
+        screen.Scroller.LayoutUpdated += OnLayoutUpdated;
+        screen.Select(screen.LayerNode);
+        screen.Scroller.LayoutUpdated -= OnLayoutUpdated;
+
+        Assert.Equal(modulators + 1, BodyItems(screen).Count);
+        var highestModulator = Cards(screen).Skip(1).Max(card => BodyOf(card)!.Bounds.Height);
+        var bound = screen.Scroller.Extent.Height + modulators * Math.Max(300, highestModulator);
+        Assert.True(largest <= bound, $"The largest height is {largest}, the bound is {bound}.");
+    }
+
     // A layer takes the view of the layer before it. After an entity it gets a new view.
     [AvaloniaTheory]
     [InlineData(false)]
