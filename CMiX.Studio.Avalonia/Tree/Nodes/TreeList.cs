@@ -11,14 +11,14 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-// One list that an entry shows. It tells the entry when its items or its selected item change.
+// One list that an entry shows. It tells the children of the entry when its items or its selected item change.
 public sealed class TreeList : IDisposable
 {
-    private readonly TreeNode entry;
+    private readonly TreeNodeChildren children;
 
-    internal TreeList(TreeNode entry, TreeGroup group)
+    internal TreeList(TreeNodeChildren children, TreeGroup group)
     {
-        this.entry = entry;
+        this.children = children;
         Manager = group.Manager;
         OwnerItem = group.Owner;
         Group = group;
@@ -43,12 +43,12 @@ public sealed class TreeList : IDisposable
 
     public GenericValue<bool> Hidden => Manager.Hidden;
 
-    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e) => entry.OnListItemsChanged(this, e);
+    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e) => children.OnListItemsChanged(this, e);
 
     private void OnManagerDataChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ManagerData.SelectedItem))
-            entry.OnListSelectedItemChanged(this);
+            children.OnListSelectedItemChanged(this);
     }
 
     public void Dispose()

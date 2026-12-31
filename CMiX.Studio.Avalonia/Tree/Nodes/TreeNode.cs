@@ -6,19 +6,13 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Linq;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Rendering.Cameras;
-using CMiX.Core.Rendering.Lights;
 using CMiX.Foundation;
-using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Drag;
-using CMiX.Studio.Avalonia.Tree.Drop;
-using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -29,7 +23,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 {
     private readonly ITreeNodeOwner host;
     private readonly EntryCounts counts;
-    private TreeList[] lists;
+    private readonly TreeNodeChildren children;
 
     internal TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups)
     {
@@ -55,11 +49,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         Category = item is not null ? TreeCategories.Of(item) : null;
         KindDepth = KindDepthUnder(parent, Category);
 
-        lists = shownGroups.Select(shown => new TreeList(this, shown)).ToArray();
-        foreach (var shownList in lists)
-            foreach (var child in shownList.Manager.ManagerData.Items)
-                Children.Add(CreateItemNode(shownList, child));
-
+        children = new TreeNodeChildren(this, host, shownGroups);
         counts.Count();
         counts.WatchAsset();
         counts.WatchModulators();
@@ -116,7 +106,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     }
 
     // The lists whose items are the children of the entry, in the order of the children.
-    public IReadOnlyList<TreeList> Lists => lists;
+    public IReadOnlyList<TreeList> Lists => children.Lists;
 
     public ObservableCollection<TreeNode> Children { get; } = [];
 
@@ -134,6 +124,34 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
     [ObservableProperty]
     private bool isExpanded = true;
+
+    [ObservableProperty]
+    private bool isCursor;
+
+    [ObservableProperty]
+    private bool isInspected;
+
+    // A blocked entry takes the kind but refuses the node by a rule. Its tooltip gives the reason.
+    private bool hasDropTargetBelow;
+    private string? dropBlockReason;
+
+    public bool HasDropTargetBelow { get => hasDropTargetBelow; private set => SetProperty(ref hasDropTargetBelow, value); }
+
+    public string? DropBlockReason
+    {
+        get => dropBlockReason;
+        private set
+        {
+            if (SetProperty(ref dropBlockReason, value))
+                OnPropertyChanged(nameof(Tooltip));
+        }
+    }
+
+    // What the texture of the entry is for in its owner, for example "Map". Null for an entry of another kind of list.
+    public string? Role => (List?.Group as TextureInputsGroup)?.Role;
+
+    // The reason of a refused drop during a drag, else the role of the entry.
+    public string? Tooltip => DropBlockReason ?? Role;
 
     // The name box of an entry writes Header. The item takes the new name.
     partial void OnHeaderChanged(string value)
@@ -169,6 +187,14 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         return false;
     }
 
+    internal void ShowDragLook(DragLook look)
+    {
+        HasDropTargetBelow = look.HasTargetBelow;
+        DropBlockReason = look.BlockReason;
+    }
+
+    internal void ClearDragLook() => ShowDragLook(DragLook.None);
+
     private void OnNameChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == "Value" && Item is IPrefab prefab)
@@ -183,11 +209,6 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         Visibility.Dispose();
         counts.UnwatchAsset();
         counts.UnwatchModulators();
-
-        foreach (var shownList in Lists)
-            shownList.Dispose();
-
-        foreach (var child in Children)
-            child.Dispose();
+        children.Dispose();
     }
 }

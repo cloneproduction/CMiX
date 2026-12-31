@@ -208,6 +208,20 @@ public class TreeNodeTests
     }
 
     [Fact]
+    public void Children_TheOnlyRowRemovedWhileSelected_TheSelectionLeavesItBeforeItGoes()
+    {
+        var scene = CreateScene([1]);
+        var row = scene.LayerNodeOfA(0);
+        scene.Tree.Selection.SelectedNode = row;
+        var selectedAtRemoval = new List<TreeNode?>();
+        scene.NodeA.Children.CollectionChanged += (_, _) => selectedAtRemoval.Add(scene.Tree.Selection.SelectedNode);
+
+        scene.A.LayerManager.RemoveItem(scene.LayerOfA(0));
+
+        Assert.NotSame(row, Assert.Single(selectedAtRemoval));
+    }
+
+    [Fact]
     public void Children_AMoveInTheSecondListAndItsUndo_KeepTheRowsOfTheFirstList()
     {
         var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
@@ -221,6 +235,34 @@ public class TreeNodeTests
 
         Assert.Equal([before[0], before[1], before[3], before[2]], moved);
         Assert.Equal(before, entry.Children.Select(child => child.Item));
+    }
+
+    [Fact]
+    public void Children_AResetOfTheFirstList_KeepsTheRowsOfTheSecondList()
+    {
+        var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+        using var entry = EntryOfEntitiesAndCameras(scene);
+        var cameras = entry.Children.Skip(2).ToArray();
+
+        scene.Layer.ModelEntityManager.ManagerData.Items.Clear();
+
+        Assert.Equal(cameras, entry.Children);
+    }
+
+    [Fact]
+    public void Children_AnItemOfTheFirstListReplaced_ChangesOnlyItsRow()
+    {
+        var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+        using var entry = EntryOfEntitiesAndCameras(scene);
+        var cameras = entry.Children.Skip(2).ToArray();
+        var entities = scene.Layer.ModelEntityManager.ManagerData.Items;
+        var first = entities[0];
+        entities.RemoveAt(0);
+
+        entities[0] = first;
+
+        Assert.Same(first, entry.Children[0].Item);
+        Assert.Equal(cameras, entry.Children.Skip(1));
     }
 
     [Fact]
