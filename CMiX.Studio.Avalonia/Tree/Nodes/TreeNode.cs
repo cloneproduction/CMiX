@@ -20,7 +20,6 @@ using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
@@ -35,6 +34,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     internal TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups)
     {
         this.host = host;
+        Search = new TreeNodeSearch(this);
         counts = new EntryCounts(this, parent?.counts);
 
         // An entry made while the project loads starts collapsed.
@@ -128,6 +128,8 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     // The kinds and the missing assets under the entry, for the badges of a closed entry.
     public BadgesState Badges { get; } = new();
 
+    public TreeNodeSearch Search { get; }
+
     [ObservableProperty]
     private string header;
 
@@ -140,7 +142,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         if (Item is IPrefab prefab && !SameName(prefab.Name.Value, value))
             prefab.Name.Value = value;
 
-        ForgetSearchNames();
+        Search.ForgetSearchNames();
         host.RefreshSearch();
     }
 

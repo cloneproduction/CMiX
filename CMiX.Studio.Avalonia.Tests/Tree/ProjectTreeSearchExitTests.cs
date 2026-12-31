@@ -74,7 +74,7 @@ public class ProjectTreeSearchExitTests : IDisposable
         Assert.Equal(string.Empty, screen.Tree.Search.SearchText);
         Assert.False(screen.Tree.Search.IsSearchActive);
         foreach (var node in All(screen.Tree.Roots))
-            Assert.False(node.IsSearchMatch, $"{node.Header} is a match.");
+            Assert.False(node.Search.IsSearchMatch, $"{node.Header} is a match.");
         Assert.All(screen.View.Entries.RealizedEntries, entry => Assert.DoesNotContain(EntryTree.DimmedClass, entry.Classes));
     }
 
@@ -99,7 +99,7 @@ public class ProjectTreeSearchExitTests : IDisposable
         screen.Window.Press(PhysicalKey.ArrowDown);
         Assert.False(screen.Input.IsFocused);
         var cursor = screen.Tree.Selection.CursorNode;
-        Assert.Contains(screen.Tree.Roots, root => !root.IsSearchMatch);
+        Assert.Contains(screen.Tree.Roots, root => !root.Search.IsSearchMatch);
 
         screen.Window.Press(PhysicalKey.Escape);
 

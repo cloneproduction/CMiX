@@ -35,7 +35,7 @@ public class TreeSearchFilterTests
     private static TextBlock NoMatchLine(PanelProjectTree view) =>
         view.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "noMatchLine");
 
-    private static TreeNode[] MatchesAndParents(Scene scene) => scene.All().Where(node => node.IsSearchMatch || node.HasSearchMatchBelow).ToArray();
+    private static TreeNode[] MatchesAndParents(Scene scene) => scene.All().Where(node => node.Search.IsSearchMatch || node.Search.HasSearchMatchBelow).ToArray();
 
     [AvaloniaFact]
     public void Filter_ASearch_ShowsOnlyTheMatchesAndTheirParents()
@@ -47,7 +47,7 @@ public class TreeSearchFilterTests
         screen.Settle();
 
         var shown = ShownNodes(screen.View);
-        Assert.Single(shown, node => node.IsSearchMatch);
+        Assert.Single(shown, node => node.Search.IsSearchMatch);
         Assert.Equal(MatchesAndParents(scene), shown);
         Assert.DoesNotContain(scene.NodeB, shown);
         screen.Window.Close();
@@ -91,7 +91,7 @@ public class TreeSearchFilterTests
         scene.Tree.Search.SearchText = "Trail";
         screen.Settle();
 
-        var parents = screen.View.Entries.LiveEntries.Where(entry => entry.Node!.HasSearchMatchBelow).ToArray();
+        var parents = screen.View.Entries.LiveEntries.Where(entry => entry.Node!.Search.HasSearchMatchBelow).ToArray();
         Assert.NotEmpty(parents);
         Assert.All(parents, entry => Assert.True(entry.IsExpanded));
         Assert.All(scene.All().Where(node => node.Children.Count > 0), node => Assert.False(node.IsExpanded));

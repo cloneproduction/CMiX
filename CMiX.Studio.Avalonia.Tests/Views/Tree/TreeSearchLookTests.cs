@@ -85,7 +85,7 @@ public class TreeSearchLookTests : IDisposable
     {
         Search("Echo");
 
-        Assert.True(Match.IsSearchMatch);
+        Assert.True(Match.Search.IsSearchMatch);
         Assert.Empty(RunTextsOf(ShownNameOf(EntryOf(Match))));
     }
 
@@ -101,7 +101,7 @@ public class TreeSearchLookTests : IDisposable
             Search(text);
             var name = ShownNameOf(EntryOf(Match));
 
-            Assert.True(Match.IsSearchMatch);
+            Assert.True(Match.Search.IsSearchMatch);
             Assert.Equal("残影", name.Text);
             Assert.Equal(runs, RunTextsOf(name));
         });

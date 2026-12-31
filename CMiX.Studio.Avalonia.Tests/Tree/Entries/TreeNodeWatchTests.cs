@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Entries;
+using Xunit;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+
+namespace CMiX.Studio.Avalonia.Tests.Tree.Entries;
+
+public class TreeNodeWatchTests
+{
+    [Fact]
+    public void Changed_AMarkOfTheSearch_IsRaisedOneTimeForEachMark()
+    {
+        var scene = CreateScene([1]);
+        var changes = CountChanges(scene, out _);
+
+        scene.LayerNode.Search.ShowSearchLook(scene.LayerNode.Header);
+        scene.LayerNode.Search.HasSearchMatchBelow = true;
+
+        Assert.Equal(2, changes());
+    }
+
+    [Fact]
+    public void Unwatch_AMarkOfTheSearch_RaisesNoChange()
+    {
+        var scene = CreateScene([1]);
+        var changes = CountChanges(scene, out var watch);
+
+        watch.Unwatch();
+        scene.LayerNode.Search.ShowSearchLook(scene.LayerNode.Header);
+        scene.LayerNode.Search.HasSearchMatchBelow = true;
+
+        Assert.Equal(0, changes());
+    }
+
+    private static Func<int> CountChanges(Scene scene, out TreeNodeWatch watch)
+    {
+        var changes = 0;
+        watch = new TreeNodeWatch();
+        watch.Changed += (_, _) => changes++;
+        watch.Watch(scene.Tree.Roots);
+        return () => changes;
+    }
+}

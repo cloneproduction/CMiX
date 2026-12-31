@@ -41,7 +41,7 @@ public class ProjectTreeSearchEditTests
         scene.Tree.Selection.SelectByClick(NodeOf(scene, second[2]));
 
         RemoveAtCursor(scene);
-        Assert.True(scene.Tree.Selection.CursorNode!.IsSearchMatch);
+        Assert.True(scene.Tree.Selection.CursorNode!.Search.IsSearchMatch);
         RemoveAtCursor(scene);
 
         Assert.Equal(first, ItemsOf(scene, 0));

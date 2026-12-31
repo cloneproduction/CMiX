@@ -44,7 +44,7 @@ public sealed class TreeSearchCursor
     // After a change of the language. The cursor stays on its entry when the entry still matches, and the view reveals it.
     internal void KeepCursorOnMatch()
     {
-        if (selection.CursorNode is { IsSearchMatch: true } cursor)
+        if (selection.CursorNode is { Search.IsSearchMatch: true } cursor)
             MoveCursorTo(cursor);
         else
             KeepCursorShown();

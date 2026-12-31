@@ -90,7 +90,7 @@ public sealed class TreeSearch : ObservableObject
     internal bool RefreshNames()
     {
         foreach (var node in TreeWalk.AllEntries(roots()))
-            node.ForgetSearchNames();
+            node.Search.ForgetSearchNames();
 
         return IsSearchActive && RefreshMatches(searchText.Trim());
     }
@@ -128,7 +128,7 @@ public sealed class TreeSearch : ObservableObject
     private static List<TreeNode> ClearLooks(IEnumerable<TreeNode> roots)
     {
         foreach (var node in TreeWalk.AllEntries(roots))
-            node.ClearSearchLook();
+            node.Search.ClearSearchLook();
         return [];
     }
 
@@ -146,14 +146,14 @@ public sealed class TreeSearch : ObservableObject
         foreach (var node in nodes)
         {
             var index = found.Count;
-            node.HasSearchMatchBelow = ShowLooksOf(text, node.Children, found);
+            node.Search.HasSearchMatchBelow = ShowLooksOf(text, node.Children, found);
 
-            node.ShowSearchLook(text);
+            node.Search.ShowSearchLook(text);
 
-            if (node.IsSearchMatch)
+            if (node.Search.IsSearchMatch)
                 found.Insert(index, node);
 
-            if (node.IsSearchMatch || node.HasSearchMatchBelow)
+            if (node.Search.IsSearchMatch || node.Search.HasSearchMatchBelow)
                 hasMatch = true;
         }
 
@@ -168,7 +168,7 @@ public sealed class TreeSearch : ObservableObject
             var entries = TreeWalk.AllEntries(parent.Children);
             var place = TreeWalk.IndexOf(entries, node);
             var nearest = entries.Index()
-                .Where(entry => entry.Item.IsSearchMatch && !entry.Item.IsOrIsUnder(node))
+                .Where(entry => entry.Item.Search.IsSearchMatch && !entry.Item.IsOrIsUnder(node))
                 .OrderBy(entry => Math.Abs(entry.Index - place))
                 .Select(entry => entry.Item)
                 .FirstOrDefault();

@@ -29,7 +29,11 @@ public sealed class TreeNodeWatch
     public void Unwatch()
     {
         foreach (var node in watchedNodes)
+        {
             node.PropertyChanged -= OnNodeChanged;
+            node.Search.PropertyChanged -= OnSearchChanged;
+        }
+
         foreach (var list in watchedLists)
             list.CollectionChanged -= OnListChanged;
 
@@ -48,6 +52,7 @@ public sealed class TreeNodeWatch
         foreach (var node in nodes)
         {
             node.PropertyChanged += OnNodeChanged;
+            node.Search.PropertyChanged += OnSearchChanged;
             watchedNodes.Add(node);
             WatchList(node.Children);
         }
@@ -55,10 +60,16 @@ public sealed class TreeNodeWatch
 
     private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(TreeNode.IsExpanded) or nameof(TreeNode.IsSearchMatch) or nameof(TreeNode.HasSearchMatchBelow))
+        if (e.PropertyName is nameof(TreeNode.IsExpanded))
             Changed?.Invoke(this, EventArgs.Empty);
         else if (e.PropertyName is nameof(TreeNode.IsHidden) or nameof(TreeNode.IsMutedBySolo))
             HiddenChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnSearchChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(TreeNodeSearch.IsSearchMatch) or nameof(TreeNodeSearch.HasSearchMatchBelow))
+            Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnListChanged(object? sender, NotifyCollectionChangedEventArgs e) =>

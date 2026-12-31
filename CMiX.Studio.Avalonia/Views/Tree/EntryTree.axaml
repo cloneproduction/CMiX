@@ -11,7 +11,7 @@
     ClipToBounds="False"
     Classes.cursor="{Binding IsCursor}"
     Classes.inspected="{Binding IsInspected}"
-    Classes.searchparent="{Binding IsSearchParent}"
+    Classes.searchparent="{Binding Search.IsSearchParent}"
     CornerRadius="{DynamicResource CornerRadiusAll}"
     Focusable="True"
     ui:ControlTitle.Text="{StudioPrefabs:ItemName Name=Header, Item=Item}">
@@ -189,7 +189,7 @@
                 CanOpen="{Binding Place.CanToggle, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}, FallbackValue=False}"
                 IsOpen="{Binding IsExpanded}"
                 IsReadOnly="{Binding Item, Converter={x:Static ObjectConverters.IsNull}}"
-                HighlightText="{Binding SearchHighlight}"
+                HighlightText="{Binding Search.SearchHighlight}"
                 ShownText="{StudioPrefabs:ItemName Name=Header, Item=Item}"
                 Text="{Binding Header, Mode=TwoWay}">
                 <!-- The badges of a closed card follow the name. During a search, the matched letters of the name have the highlight colour. -->

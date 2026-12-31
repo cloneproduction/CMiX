@@ -37,11 +37,11 @@ public sealed class TreeSearchFilter
         if (!showsOnlyMatches)
             return true;
 
-        return node.IsSearchMatch || node.HasSearchMatchBelow;
+        return node.Search.IsSearchMatch || node.Search.HasSearchMatchBelow;
     }
 
     // A match keeps its own open state.
-    public bool ShowsOpen(TreeNode node) => node.HasSearchMatchBelow || node.IsExpanded;
+    public bool ShowsOpen(TreeNode node) => node.Search.HasSearchMatchBelow || node.IsExpanded;
 
     private static bool IsShownBy(TreeViewSettings toggles, TreeNode node)
     {

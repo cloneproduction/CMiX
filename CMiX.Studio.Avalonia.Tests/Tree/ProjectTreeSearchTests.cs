@@ -163,7 +163,7 @@ public class ProjectTreeSearchTests
 
         Assert.Equal([NodeOf(scene, entity)], found);
         Assert.Same(scene.LayerNode, found[0].Parent);
-        Assert.True(scene.LayerNode.HasSearchMatchBelow);
+        Assert.True(scene.LayerNode.Search.HasSearchMatchBelow);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public class ProjectTreeSearchTests
 
         Assert.Empty(scene.Tree.Search.SearchMatches);
         Assert.Equal(0, scene.Tree.Search.SearchMatchCount);
-        Assert.All(scene.All(), node => Assert.False(node.IsSearchMatch));
+        Assert.All(scene.All(), node => Assert.False(node.Search.IsSearchMatch));
     }
 
     [Fact]
@@ -185,10 +185,10 @@ public class ProjectTreeSearchTests
         var (scene, _) = WithARenamedEcho();
 
         scene.Tree.Search.SearchText = "Echo";
-        Assert.Contains(scene.All(), node => node.HasSearchMatchBelow);
+        Assert.Contains(scene.All(), node => node.Search.HasSearchMatchBelow);
         scene.Tree.Search.SearchText = "";
 
-        Assert.All(scene.All(), node => Assert.False(node.HasSearchMatchBelow));
+        Assert.All(scene.All(), node => Assert.False(node.Search.HasSearchMatchBelow));
     }
 
     [Fact]
@@ -198,11 +198,11 @@ public class ProjectTreeSearchTests
 
         scene.Tree.Search.SearchText = "NoSuchName";
         Assert.Empty(scene.Tree.Search.SearchMatches);
-        Assert.All(scene.All(), node => Assert.False(node.IsSearchMatch || node.HasSearchMatchBelow));
+        Assert.All(scene.All(), node => Assert.False(node.Search.IsSearchMatch || node.Search.HasSearchMatchBelow));
 
         scene.Tree.Search.SearchText = "";
 
-        Assert.All(scene.All(), node => Assert.False(node.IsSearchMatch || node.HasSearchMatchBelow));
+        Assert.All(scene.All(), node => Assert.False(node.Search.IsSearchMatch || node.Search.HasSearchMatchBelow));
     }
 
     [Fact]
@@ -214,7 +214,7 @@ public class ProjectTreeSearchTests
         scene.Tree.Search.SearchText = "Kick";
 
         Assert.Equal([scene.LayerNodeOfA(1)], scene.Tree.Search.SearchMatches);
-        Assert.True(scene.LayerNodeOfA(1).IsSearchMatch);
+        Assert.True(scene.LayerNodeOfA(1).Search.IsSearchMatch);
     }
 
     [Fact]
@@ -245,8 +245,8 @@ public class ProjectTreeSearchTests
 
         scene.Tree.Search.SearchText = "Echo";
 
-        Assert.All(scene.All().Where(node => !ReferenceEquals(node, match)), node => Assert.False(node.IsSearchMatch));
-        Assert.True(match.IsSearchMatch);
+        Assert.All(scene.All().Where(node => !ReferenceEquals(node, match)), node => Assert.False(node.Search.IsSearchMatch));
+        Assert.True(match.Search.IsSearchMatch);
     }
 
     [Fact]
@@ -259,8 +259,8 @@ public class ProjectTreeSearchTests
         scene.Tree.Search.SearchText = "Echo";
 
         Assert.Contains(parents, parent => scene.Tree.Roots.Contains(parent));
-        Assert.All(parents, parent => Assert.True(parent.HasSearchMatchBelow));
-        Assert.All(scene.All().Where(node => !parents.Contains(node)), node => Assert.False(node.HasSearchMatchBelow));
+        Assert.All(parents, parent => Assert.True(parent.Search.HasSearchMatchBelow));
+        Assert.All(scene.All().Where(node => !parents.Contains(node)), node => Assert.False(node.Search.HasSearchMatchBelow));
     }
 
     [Fact]
@@ -271,8 +271,8 @@ public class ProjectTreeSearchTests
 
         scene.Tree.Search.SearchText = "Echo";
 
-        Assert.All(parents, parent => Assert.True(parent.IsSearchParent));
-        Assert.All(scene.All().Where(node => !parents.Contains(node)), node => Assert.False(node.IsSearchParent));
+        Assert.All(parents, parent => Assert.True(parent.Search.IsSearchParent));
+        Assert.All(scene.All().Where(node => !parents.Contains(node)), node => Assert.False(node.Search.IsSearchParent));
     }
 
     [Fact]
@@ -284,8 +284,8 @@ public class ProjectTreeSearchTests
 
         scene.Tree.Search.SearchText = "Kick";
 
-        Assert.True(scene.NodeA.HasSearchMatchBelow);
-        Assert.False(scene.NodeA.IsSearchParent);
+        Assert.True(scene.NodeA.Search.HasSearchMatchBelow);
+        Assert.False(scene.NodeA.Search.IsSearchParent);
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public class ProjectTreeSearchTests
 
         scene.Tree.Search.SearchText = "";
 
-        Assert.All(scene.All(), node => Assert.False(node.IsSearchParent));
+        Assert.All(scene.All(), node => Assert.False(node.Search.IsSearchParent));
     }
 
     [Fact]
@@ -304,9 +304,9 @@ public class ProjectTreeSearchTests
     {
         var (scene, _) = WithARenamedEcho();
         var changes = 0;
-        scene.LayerNodeOfA(0).PropertyChanged += (_, e) =>
+        scene.LayerNodeOfA(0).Search.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(TreeNode.IsSearchParent))
+            if (e.PropertyName == nameof(TreeNodeSearch.IsSearchParent))
                 changes++;
         };
 
@@ -323,8 +323,8 @@ public class ProjectTreeSearchTests
 
         scene.Tree.Search.SearchText = " RAI ";
 
-        Assert.Equal("RAI", NodeOf(scene, echo).SearchHighlight);
-        Assert.All(scene.All().Where(node => !node.IsSearchMatch), node => Assert.Null(node.SearchHighlight));
+        Assert.Equal("RAI", NodeOf(scene, echo).Search.SearchHighlight);
+        Assert.All(scene.All().Where(node => !node.Search.IsSearchMatch), node => Assert.Null(node.Search.SearchHighlight));
     }
 
     [Fact]
@@ -335,7 +335,7 @@ public class ProjectTreeSearchTests
 
         scene.Tree.Search.SearchText = "";
 
-        Assert.All(scene.All(), node => Assert.Null(node.SearchHighlight));
+        Assert.All(scene.All(), node => Assert.Null(node.Search.SearchHighlight));
     }
 
     [Fact]
@@ -364,11 +364,11 @@ public class ProjectTreeSearchTests
 
         Rename(scene.LayerOfA(0), "Kick drum");
         Assert.Equal([scene.LayerNodeOfA(0)], scene.Tree.Search.SearchMatches);
-        Assert.True(scene.LayerNodeOfA(0).IsSearchMatch);
+        Assert.True(scene.LayerNodeOfA(0).Search.IsSearchMatch);
 
         Rename(scene.LayerOfA(0), "Snare");
         Assert.Empty(scene.Tree.Search.SearchMatches);
-        Assert.False(scene.LayerNodeOfA(0).IsSearchMatch);
+        Assert.False(scene.LayerNodeOfA(0).Search.IsSearchMatch);
     }
 
     [Fact]
@@ -382,7 +382,7 @@ public class ProjectTreeSearchTests
 
         var added = NodeOf(scene, scene.Layer.TextureModifierManager.ManagerData.Items[0]);
         Assert.Equal(1, scene.Tree.Search.SearchMatchCount);
-        Assert.True(added.IsSearchMatch);
+        Assert.True(added.Search.IsSearchMatch);
     }
 
     [Fact]
