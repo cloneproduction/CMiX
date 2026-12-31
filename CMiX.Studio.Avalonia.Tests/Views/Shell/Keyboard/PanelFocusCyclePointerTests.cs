@@ -104,7 +104,7 @@ public class PanelFocusCyclePointerTests : IDisposable
             var before = title.IsChecked;
             screen.Window.Press(PhysicalKey.Space);
             Assert.NotEqual(before, title.IsChecked);
-            Assert.False(screen.LayerNode(1).IsHidden);
+            Assert.False(screen.LayerNode(1).Visibility.IsHidden);
 
             screen.Window.Hover(PlaceIn(left));
             AssertKeysIn(left);

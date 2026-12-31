@@ -49,15 +49,10 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         {
             this.header = prefab.Name.Value;
             prefab.Name.PropertyChanged += OnNameChanged;
-            isMutedBySolo = host.Visibility.IsMutedBySolo(prefab.ID);
-            host.Visibility.Changed += OnVisibilityChanged;
         }
 
+        Visibility = new TreeNodeVisibility(this, host.Visibility, counts);
         Category = item is not null ? TreeCategories.Of(item) : null;
-
-        hiddenSource = (item as IPrefab)?.Hidden;
-        if (hiddenSource is not null)
-            hiddenSource.PropertyChanged += OnHiddenChanged;
         KindDepth = KindDepthUnder(parent, Category);
 
         lists = shownGroups.Select(shown => new TreeList(this, shown)).ToArray();
@@ -128,7 +123,11 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     // The kinds and the missing assets under the entry, for the badges of a closed entry.
     public BadgesState Badges { get; } = new();
 
+    public int HiddenCount => counts.HiddenCount;
+
     public TreeNodeSearch Search { get; }
+
+    public TreeNodeVisibility Visibility { get; }
 
     [ObservableProperty]
     private string header;
@@ -179,14 +178,9 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     public void Dispose()
     {
         if (Item is IPrefab prefab)
-        {
             prefab.Name.PropertyChanged -= OnNameChanged;
-            host.Visibility.Changed -= OnVisibilityChanged;
-        }
 
-        if (hiddenSource is not null)
-            hiddenSource.PropertyChanged -= OnHiddenChanged;
-
+        Visibility.Dispose();
         counts.UnwatchAsset();
         counts.UnwatchModulators();
 

@@ -3,6 +3,7 @@ using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
@@ -89,6 +90,21 @@ public class ProjectTreeKindCountsTests
         var empty = scene.LayerNodeOfA(1);
         empty.IsExpanded = false;
         Assert.False(empty.Badges.ShowsKindCounts);
+    }
+
+    [Fact]
+    public void HasHiddenEntries_AnEntityHiddenAndShown_FollowsInEveryEntryAboveIt()
+    {
+        var scene = CreateScene();
+        var entity = (IPrefab)scene.Layer.ModelEntityManager.ManagerData.Items[0];
+
+        entity.Hidden.Value = true;
+        Assert.True(scene.LayerNode.Badges.HasHiddenEntries);
+        Assert.True(scene.CompositionNode.Badges.HasHiddenEntries);
+
+        entity.Hidden.Value = false;
+        Assert.False(scene.LayerNode.Badges.HasHiddenEntries);
+        Assert.False(scene.CompositionNode.Badges.HasHiddenEntries);
     }
 
     [Fact]

@@ -5,12 +5,13 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
-    x:CompileBindings="False">
+    xmlns:Nodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
+    x:DataType="Nodes:TreeNode">
 
     <!-- The toggles of an entry of the tree, inside the colored entry, at its right end. The DataContext is the tree node.
          The slots are TogglesComposable of the entry size, with no fill: the icons show on the color of the entry. The column has the width of the spaces and all the slots (TreeToggleWidth),
          so the icons of all entries line up. A new toggle is a new slot and a wider column. -->
-    <!-- An entry under a hidden parent, a list or an item (see TreeNode.IsUnderHiddenParent): its visibility toggles look as if they were disabled. They still work. -->
+    <!-- An entry under a hidden parent, a list or an item (see TreeNodeVisibility.IsUnderHiddenParent): its visibility toggles look as if they were disabled. They still work. -->
     <UserControl.Styles>
         <!-- The toggles of an entry have the colour of the text of the entry. -->
         <Style Selector="ToggleButton">
@@ -20,7 +21,7 @@
 
     <!-- EntryState.IsUnderHiddenParent goes down to the eyes: ToggleButtonVisibility fades them. -->
     <StackPanel
-        ui:EntryState.IsUnderHiddenParent="{Binding IsUnderHiddenParent}"
+        ui:EntryState.IsUnderHiddenParent="{Binding Visibility.IsUnderHiddenParent}"
         Width="{DynamicResource TreeToggleWidth}"
         Background="Transparent"
         HorizontalAlignment="Left"

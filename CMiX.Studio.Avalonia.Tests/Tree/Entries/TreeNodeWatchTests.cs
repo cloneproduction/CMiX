@@ -35,6 +35,27 @@ public class TreeNodeWatchTests
         Assert.Equal(0, changes());
     }
 
+    [Fact]
+    public void HiddenChanged_AnEyeAndASolo_IsRaisedUntilUnwatch()
+    {
+        var scene = CreateScene([2]);
+        var changes = 0;
+        var watch = new TreeNodeWatch();
+        watch.HiddenChanged += (_, _) => changes++;
+        watch.Watch(scene.Tree.Roots);
+
+        scene.LayerOfA(0).Hidden.Value = true;
+        Assert.Equal(1, changes);
+
+        scene.LayerOfA(0).Solo.Value = true;
+        Assert.Equal(2, changes);
+
+        watch.Unwatch();
+        scene.LayerOfA(0).Hidden.Value = false;
+        scene.LayerOfA(0).Solo.Value = false;
+        Assert.Equal(2, changes);
+    }
+
     private static Func<int> CountChanges(Scene scene, out TreeNodeWatch watch)
     {
         var changes = 0;

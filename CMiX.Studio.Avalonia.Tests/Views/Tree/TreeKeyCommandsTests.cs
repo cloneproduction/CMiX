@@ -91,14 +91,14 @@ public class TreeKeyCommandsTests : IDisposable
         Assert.Same(screen.LayerNode(1), screen.Tree.Selection.CursorNode);
         screen.Window.Press(PhysicalKey.H);
 
-        Assert.True(screen.LayerNode(1).IsHidden);
-        Assert.False(screen.LayerNode(0).IsHidden);
+        Assert.True(screen.LayerNode(1).Visibility.IsHidden);
+        Assert.False(screen.LayerNode(0).Visibility.IsHidden);
         Assert.Same(screen.LayerNode(0), screen.Tree.Selection.SelectedNode);
         Assert.Equal(1, screen.UndoSteps);
 
         screen.Undo.Undo();
 
-        Assert.False(screen.LayerNode(1).IsHidden);
+        Assert.False(screen.LayerNode(1).Visibility.IsHidden);
     }
 
     // The eye click and H write the same undo step and send the same wire message. The undo sends the reverse value.
@@ -121,22 +121,22 @@ public class TreeKeyCommandsTests : IDisposable
         var keyStep = UndoCounts.LastStepOf(screen.Undo);
         var keyMessage = recorder.Sent.Last();
 
-        Assert.True(clicked.IsHidden);
-        Assert.True(pressed.IsHidden);
+        Assert.True(clicked.Visibility.IsHidden);
+        Assert.True(pressed.Visibility.IsHidden);
         Assert.Equal(2, screen.UndoSteps);
         Assert.Equal(clickStep.GetType(), keyStep.GetType());
-        Assert.Equal(clicked.HiddenValue!.ID, ((ValueChangedUndoCommand)clickStep).ControlID);
-        Assert.Equal(pressed.HiddenValue!.ID, ((ValueChangedUndoCommand)keyStep).ControlID);
+        Assert.Equal(clicked.Visibility.HiddenValue!.ID, ((ValueChangedUndoCommand)clickStep).ControlID);
+        Assert.Equal(pressed.Visibility.HiddenValue!.ID, ((ValueChangedUndoCommand)keyStep).ControlID);
         Assert.Equal(clickMessage.GetType(), keyMessage.GetType());
-        Assert.Equal(clicked.HiddenValue.ID, ((MessageValueChanged)clickMessage).ID);
-        Assert.Equal(pressed.HiddenValue.ID, ((MessageValueChanged)keyMessage).ID);
+        Assert.Equal(clicked.Visibility.HiddenValue.ID, ((MessageValueChanged)clickMessage).ID);
+        Assert.Equal(pressed.Visibility.HiddenValue.ID, ((MessageValueChanged)keyMessage).ID);
 
         recorder.Sent.Clear();
         screen.Undo.Undo();
 
-        Assert.False(pressed.IsHidden);
+        Assert.False(pressed.Visibility.IsHidden);
         var reverse = Assert.IsType<MessageValueChanged>(Assert.Single(recorder.Sent));
-        Assert.Equal(pressed.HiddenValue.ID, reverse.ID);
+        Assert.Equal(pressed.Visibility.HiddenValue.ID, reverse.ID);
     }
 
     [AvaloniaFact]
@@ -148,11 +148,11 @@ public class TreeKeyCommandsTests : IDisposable
 
         screen.Window.Press(PhysicalKey.H);
 
-        Assert.True(node.IsHidden);
+        Assert.True(node.Visibility.IsHidden);
 
         screen.Window.Press(PhysicalKey.H);
 
-        Assert.False(node.IsHidden);
+        Assert.False(node.Visibility.IsHidden);
     }
 
     // ---------------------------------------------------------------- Tree.ShowAll
@@ -165,9 +165,9 @@ public class TreeKeyCommandsTests : IDisposable
         Settle(screen.Window);
         screen.Undo.Clear();
         var filter = screen.LayerNode(0).Children[0];
-        filter.HiddenValue!.Value = true;
-        screen.LayerNode(1).HiddenValue!.Value = true;
-        screen.LayerNode(2).HiddenValue!.Value = true;
+        filter.Visibility.HiddenValue!.Value = true;
+        screen.LayerNode(1).Visibility.HiddenValue!.Value = true;
+        screen.LayerNode(2).Visibility.HiddenValue!.Value = true;
         // A hidden entry under a closed entry also shows again.
         screen.LayerNode(0).IsExpanded = false;
         Settle(screen.Window);
@@ -176,16 +176,16 @@ public class TreeKeyCommandsTests : IDisposable
 
         screen.Window.Press(PhysicalKey.H, RawInputModifiers.Alt);
 
-        Assert.False(filter.IsHidden);
-        Assert.False(screen.LayerNode(1).IsHidden);
-        Assert.False(screen.LayerNode(2).IsHidden);
+        Assert.False(filter.Visibility.IsHidden);
+        Assert.False(screen.LayerNode(1).Visibility.IsHidden);
+        Assert.False(screen.LayerNode(2).Visibility.IsHidden);
         Assert.Equal(before + 1, screen.UndoSteps);
 
         screen.Undo.Undo();
 
-        Assert.True(filter.IsHidden);
-        Assert.True(screen.LayerNode(1).IsHidden);
-        Assert.True(screen.LayerNode(2).IsHidden);
+        Assert.True(filter.Visibility.IsHidden);
+        Assert.True(screen.LayerNode(1).Visibility.IsHidden);
+        Assert.True(screen.LayerNode(2).Visibility.IsHidden);
     }
 
     [AvaloniaFact]
@@ -209,7 +209,7 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_HAndAltHInATextBox_ChangeNoEntry()
     {
         var screen = ShowHide();
-        screen.LayerNode(2).HiddenValue!.Value = true;
+        screen.LayerNode(2).Visibility.HiddenValue!.Value = true;
         screen.Tree.Selection.CursorNode = screen.LayerNode(1);
         Settle(screen.Window);
         var box = screen.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().First().GetVisualDescendants().OfType<TextBox>().First();
@@ -221,8 +221,8 @@ public class TreeKeyCommandsTests : IDisposable
         screen.Window.Press(PhysicalKey.H);
         screen.Window.Press(PhysicalKey.H, RawInputModifiers.Alt);
 
-        Assert.False(screen.LayerNode(1).IsHidden);
-        Assert.True(screen.LayerNode(2).IsHidden);
+        Assert.False(screen.LayerNode(1).Visibility.IsHidden);
+        Assert.True(screen.LayerNode(2).Visibility.IsHidden);
         Assert.Equal(before, screen.UndoSteps);
     }
 

@@ -25,7 +25,7 @@ public class ClassSizeTests
         ("CMiX.UI/Popups/Placement/PopupSession", 675),
         ("CMiX.UI/Controls/Pickers/ListGroupedSearch", 575),
         ("CMiX.Studio.Avalonia/Shell/Networking/EngineList", 550),
-        ("CMiX.Studio.Avalonia/Tree/Nodes/TreeNode", 400),
+        ("CMiX.Studio.Avalonia/Tree/Nodes/TreeNode", 325),
         ("CMiX.UI/Controls/Steps/EditorSteps", 500),
         ("CMiX.Foundation/Networking/PushPull", 500),
         ("CMiX.UI/Popups/Input/PopupPressDrag", 475),
@@ -48,7 +48,7 @@ public class ClassSizeTests
     // The files of these classes count together. A new second file is no split: move a job into its own class.
     private static readonly (string Class, int Files)[] Split =
     [
-        ("CMiX.Studio.Avalonia/Tree/Nodes/TreeNode", 4),
+        ("CMiX.Studio.Avalonia/Tree/Nodes/TreeNode", 3),
         ("CMiX.Studio.Avalonia/Views/Tree/PanelTreeEntries", 2),
         ("CMiX.Studio.Avalonia/Shell/Networking/EngineList", 2),
         ("CMiX.Studio.Avalonia/Shell/Networking/EngineRow", 2),

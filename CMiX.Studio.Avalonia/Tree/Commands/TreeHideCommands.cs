@@ -27,7 +27,7 @@ public sealed partial class TreeHideCommands
         this.root = root;
     }
 
-    // These keys write TreeNode.HiddenValue as the eye does, so they make the same undo step and wire message.
+    // These keys write TreeNodeVisibility.HiddenValue as the eye does, so they make the same undo step and wire message.
     [RelayCommand(CanExecute = nameof(CanToggleHideTarget))]
     public void ToggleHideTarget()
     {
@@ -37,7 +37,7 @@ public sealed partial class TreeHideCommands
         edit.ToggleHide(node);
     }
 
-    private bool CanToggleHideTarget() => CanRunTreeKey() && selection.TargetNode?.HiddenValue is not null;
+    private bool CanToggleHideTarget() => CanRunTreeKey() && selection.TargetNode?.Visibility.HiddenValue is not null;
 
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void ShowAll()

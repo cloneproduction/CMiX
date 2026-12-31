@@ -18,5 +18,5 @@ public sealed record TreeMarks(TreeNode? Selected, TreeNode? DropTarget)
     public bool IsDropTarget(TreeNode? node) => node is not null && ReferenceEquals(node, DropTarget);
 
     // An entry that a solo mutes and an entry under a hidden entry look hidden too.
-    public bool IsHidden(TreeNode? node) => node is not null && (node.IsHidden || node.IsMutedBySolo || node.IsUnderHiddenParent);
+    public bool IsHidden(TreeNode? node) => node is not null && (node.Visibility.IsHidden || node.Visibility.IsMutedBySolo || node.Visibility.IsUnderHiddenParent);
 }

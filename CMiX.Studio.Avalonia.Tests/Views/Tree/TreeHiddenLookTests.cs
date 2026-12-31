@@ -71,7 +71,7 @@ public class TreeHiddenLookTests : IDisposable
     {
         HideTheLayer();
 
-        Assert.True(Layer.IsHidden);
+        Assert.True(Layer.Visibility.IsHidden);
         AssertHiddenLook(EntryOf(Layer));
     }
 
@@ -80,7 +80,7 @@ public class TreeHiddenLookTests : IDisposable
     {
         HideTheLayer();
 
-        Assert.True(Entity.IsUnderHiddenParent);
+        Assert.True(Entity.Visibility.IsUnderHiddenParent);
         AssertHiddenLook(EntryOf(Entity));
     }
 
@@ -90,7 +90,7 @@ public class TreeHiddenLookTests : IDisposable
         scene.LayerOfA(1).Solo.Value = true;
         window.Settle();
 
-        Assert.True(Layer.IsMutedBySolo);
+        Assert.True(Layer.Visibility.IsMutedBySolo);
         AssertHiddenLook(EntryOf(Layer));
         AssertHiddenLook(EntryOf(Entity));
     }

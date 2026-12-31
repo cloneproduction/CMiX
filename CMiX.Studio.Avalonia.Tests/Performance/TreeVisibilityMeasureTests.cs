@@ -203,7 +203,7 @@ public class TreeVisibilityMeasureTests
             var hidden = expected.ToHashSet();
             foreach (var layer in screen.Compositions.SelectMany(MeasuredScreen.LayersOf))
                 Assert.Equal(hidden.Contains(layer), visibility.IsHidden(layer.ID));
-            AssertEntriesShow(node => node.IsHidden, Eye, hidden);
+            AssertEntriesShow(node => node.Visibility.IsHidden, Eye, hidden);
         }
 
         // Only these layers are soloed, and the solo mutes the other layers of the composition.

@@ -142,7 +142,7 @@ public class TogglesRowTests : IDisposable
         window.Settle();
 
         var after = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
-        Assert.True(Layer.IsUnderHiddenParent);
+        Assert.True(Layer.Visibility.IsUnderHiddenParent);
         Assert.Equal((double)Application.Current!.FindResource("OpacityIconAction")!, before);
         Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, after);
     }
@@ -204,7 +204,7 @@ public class TogglesRowTests : IDisposable
         Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, greyed);
         Assert.False(((CMiX.Core.Prefabs.IPrefab)Entity.Item!).Hidden.Value);
         Assert.False(scene.Layer.Hidden.Value);
-        Assert.False(Entity.IsUnderHiddenParent);
+        Assert.False(Entity.Visibility.IsUnderHiddenParent);
     }
 
     private bool ValueOf(string name)

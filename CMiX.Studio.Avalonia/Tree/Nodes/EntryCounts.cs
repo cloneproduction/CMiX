@@ -105,7 +105,7 @@ internal sealed class EntryCounts
 
     private int ComputeMissingCount() => (IsMissingAsset ? 1 : 0) + entry.Children.Sum(child => child.Badges.MissingCount);
 
-    private int ComputeHiddenCount() => entry.Children.Sum(child => (child.IsHidden ? 1 : 0) + child.HiddenCount);
+    private int ComputeHiddenCount() => entry.Children.Sum(child => (child.Visibility.IsHidden ? 1 : 0) + child.HiddenCount);
 
     private void RecountKinds() => entry.Badges.SetKindCounts(ComputeKindCounts());
 

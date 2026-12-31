@@ -16,7 +16,7 @@ public sealed class TreeEdit
 
     public void ToggleHide(TreeNode target)
     {
-        if (target.HiddenValue is not { } value)
+        if (target.Visibility.HiddenValue is not { } value)
             return;
 
         value.Value = !value.Value;
@@ -24,7 +24,7 @@ public sealed class TreeEdit
 
     public void ShowAll(IEnumerable<TreeNode> roots)
     {
-        var hidden = TreeWalk.AllEntries(roots).Select(node => node.HiddenValue).Where(value => value is { Value: true }).Distinct().ToList();
+        var hidden = TreeWalk.AllEntries(roots).Select(node => node.Visibility.HiddenValue).Where(value => value is { Value: true }).Distinct().ToList();
         if (hidden.Count == 0)
             return;
 

@@ -52,9 +52,9 @@ public class TreeNodeTests
 
         scene.LayerOfA(0).Solo.Value = true;
 
-        Assert.False(scene.LayerNodeOfA(0).IsMutedBySolo);
-        Assert.True(scene.LayerNodeOfA(1).IsMutedBySolo);
-        Assert.False(scene.LayerNodeOfB(0).IsMutedBySolo);
+        Assert.False(scene.LayerNodeOfA(0).Visibility.IsMutedBySolo);
+        Assert.True(scene.LayerNodeOfA(1).Visibility.IsMutedBySolo);
+        Assert.False(scene.LayerNodeOfB(0).Visibility.IsMutedBySolo);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class TreeNodeTests
 
         scene.LayerOfA(0).Solo.Value = false;
 
-        Assert.False(scene.LayerNodeOfA(1).IsMutedBySolo);
+        Assert.False(scene.LayerNodeOfA(1).Visibility.IsMutedBySolo);
     }
 
     [Fact]
@@ -74,11 +74,27 @@ public class TreeNodeTests
         var scene = CreateScene();
         var node = scene.LayerNodeOfA(1);
         var changed = new List<string?>();
-        node.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        node.Visibility.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
         scene.LayerOfA(0).Solo.Value = true;
 
-        Assert.Equal(1, changed.Count(name => name == nameof(TreeNode.IsMutedBySolo)));
+        Assert.Equal(1, changed.Count(name => name == nameof(TreeNodeVisibility.IsMutedBySolo)));
+    }
+
+    [Fact]
+    public void Visibility_ARemovedLayer_DoesNotFollowItsEyeOrASolo()
+    {
+        var scene = CreateScene();
+        var node = scene.LayerNodeOfA(1);
+        var layer = scene.LayerOfA(1);
+        scene.A.LayerManager.RemoveItem(layer);
+        var changed = new List<string?>();
+        node.Visibility.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        layer.Hidden.Value = true;
+        scene.LayerOfA(0).Solo.Value = true;
+
+        Assert.Empty(changed);
     }
 
     [Fact]
@@ -89,8 +105,8 @@ public class TreeNodeTests
 
         scene.LayerOfA(0).Solo.Value = true;
 
-        Assert.True(entity.IsUnderHiddenParent);
-        Assert.False(scene.LayerNodeOfA(0).IsUnderHiddenParent);
+        Assert.True(entity.Visibility.IsUnderHiddenParent);
+        Assert.False(scene.LayerNodeOfA(0).Visibility.IsUnderHiddenParent);
     }
 
     [Fact]
@@ -101,9 +117,9 @@ public class TreeNodeTests
 
         scene.LayerOfA(0).Solo.Value = true;
 
-        Assert.True(node.IsMutedBySolo);
-        Assert.False(node.IsHidden);
-        Assert.False(node.HiddenValue!.Value);
+        Assert.True(node.Visibility.IsMutedBySolo);
+        Assert.False(node.Visibility.IsHidden);
+        Assert.False(node.Visibility.HiddenValue!.Value);
     }
 
     [Fact]
@@ -380,13 +396,13 @@ public class TreeNodeTests
         for (var i = 0; i < 2; i++)
         {
             scene.Layer.Hidden.Value = true;
-            Assert.True(node.IsHidden);
+            Assert.True(node.Visibility.IsHidden);
             Assert.Equal(5, node.Children.Count);
-            Assert.All(node.Children, child => Assert.True(child.IsUnderHiddenParent));
-            Assert.All(node.Children, child => Assert.False(child.IsHidden));
+            Assert.All(node.Children, child => Assert.True(child.Visibility.IsUnderHiddenParent));
+            Assert.All(node.Children, child => Assert.False(child.Visibility.IsHidden));
 
             scene.Layer.Hidden.Value = false;
-            Assert.All(node.Children, child => Assert.False(child.IsUnderHiddenParent));
+            Assert.All(node.Children, child => Assert.False(child.Visibility.IsUnderHiddenParent));
         }
     }
 
