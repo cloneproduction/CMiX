@@ -551,7 +551,7 @@ The folders of `Views` are:
 - `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text (`SettingsMeshBox`).
 - `Views/Colors`: the ramp editor. `Views/Curves`: the curve editor of a value (`EditorCurveValue`).
 - `Views/Text`: the toggles of the text style and the font row (`ComboBoxFontFamily`). `Views/Presets`: the preset list.
-- `Views/Preview`: the panel of the engine preview (`PanelPreview`).
+- `Views/Preview`: the panel of the engine preview (`PanelPreview`) and its bar (`ToolbarPreview`).
 - `Views/Tempo`: the tempo panel, the clock states, the easing and the quantize.
 - `Views/Prefabs`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
 - `Views/Tree`: the view `PanelProjectTree` and its parts. See [tree.md](tree.md).
@@ -777,7 +777,7 @@ The project tree is described in [tree.md](tree.md): what the user sees, the two
 
 The user picks Preview in the list of a side panel. The panel shows the image that the engine sends.
 
-The bar of the panel holds the sources: the Preview toggle, then the numbers 1 to 9 of the output slots, as the Output setting of the
+The bar of the panel (`ToolbarPreview`) holds the sources: the Preview toggle, then the numbers 1 to 9 of the output slots, as the Output setting of the
 inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
 the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
