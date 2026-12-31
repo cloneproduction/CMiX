@@ -141,7 +141,7 @@ public class TreeFocusTests : IDisposable
         window.Settle();
         Tree.Selection.CursorNode = Entity;
 
-        Tree.FocusTree();
+        Tree.SearchCommands.FocusTree();
         window.Settle();
 
         Assert.Same(EntryOf(Entity), Focused());

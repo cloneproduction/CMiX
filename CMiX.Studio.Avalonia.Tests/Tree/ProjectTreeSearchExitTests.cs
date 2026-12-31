@@ -208,11 +208,11 @@ public class ProjectTreeSearchExitTests : IDisposable
     {
         var screen = Show();
 
-        Assert.False(screen.Tree.ClearSearchCommand.CanExecute(null));
+        Assert.False(screen.Tree.SearchCommands.ClearSearchCommand.CanExecute(null));
         screen.Tree.Search.SearchText = "   ";
-        Assert.False(screen.Tree.ClearSearchCommand.CanExecute(null));
+        Assert.False(screen.Tree.SearchCommands.ClearSearchCommand.CanExecute(null));
         screen.Tree.Search.SearchText = "Layer";
-        Assert.True(screen.Tree.ClearSearchCommand.CanExecute(null));
+        Assert.True(screen.Tree.SearchCommands.ClearSearchCommand.CanExecute(null));
     }
 
     [AvaloniaFact]
@@ -222,7 +222,7 @@ public class ProjectTreeSearchExitTests : IDisposable
 
         var binding = screen.Window.KeyBindings.Single(candidate => Equals(candidate.Gesture, screen.ViewModel.Shortcuts["Tree.ClearSearch"]));
 
-        Assert.Same(screen.Tree.ClearSearchCommand, binding.Command);
+        Assert.Same(screen.Tree.SearchCommands.ClearSearchCommand, binding.Command);
         Assert.Equal(new KeyGesture(Key.F, KeyModifiers.Alt), screen.ViewModel.Shortcuts["Tree.ClearSearch"]);
     }
 

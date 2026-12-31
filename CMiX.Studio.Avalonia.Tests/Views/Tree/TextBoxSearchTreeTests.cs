@@ -97,7 +97,7 @@ public class TextBoxSearchTreeTests : IDisposable
         scene.Tree.Search.SearchText = "Scene";
         screen.Window.Settle();
 
-        scene.Tree.FocusSearch();
+        scene.Tree.SearchCommands.FocusSearch();
         screen.Window.Settle();
 
         Assert.True(screen.Input.IsFocused);
@@ -114,7 +114,7 @@ public class TextBoxSearchTreeTests : IDisposable
         screen.Input.SelectionStart = screen.Input.SelectionEnd = 0;
         ((Panel)screen.Box.Parent!).Children.Remove(screen.Box);
 
-        scene.Tree.FocusSearch();
+        scene.Tree.SearchCommands.FocusSearch();
         screen.Window.Settle();
 
         Assert.Equal(screen.Input.SelectionStart, screen.Input.SelectionEnd);
@@ -269,7 +269,7 @@ public class TextBoxSearchTreeTests : IDisposable
         Assert.Same(match, scene.Tree.Selection.CursorNode);
         Assert.Same(scene.NodeA, scene.Tree.Selection.SelectedNode);
 
-        scene.Tree.OpenSelectedCommand.Execute(null);
+        scene.Tree.ViewCommands.OpenSelectedCommand.Execute(null);
         Assert.Same(match, scene.Tree.Selection.SelectedNode);
     }
 
@@ -359,13 +359,13 @@ public class TextBoxSearchTreeTests : IDisposable
         var (screen, scene) = Show();
         Search(screen, "Scene");
         var changes = 0;
-        scene.Tree.FocusSearchCommand.CanExecuteChanged += (_, _) => changes++;
+        scene.Tree.SearchCommands.FocusSearchCommand.CanExecuteChanged += (_, _) => changes++;
 
         scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
         Assert.True(changes > 0);
-        Assert.False(scene.Tree.FocusSearchCommand.CanExecute(null));
+        Assert.False(scene.Tree.SearchCommands.FocusSearchCommand.CanExecute(null));
         Assert.True(screen.Input.IsReadOnly);
         Assert.False(TreeLook.ClearButtonOf(screen.Box).IsEffectivelyEnabled);
         screen.Input.Focus();
@@ -386,7 +386,7 @@ public class TextBoxSearchTreeTests : IDisposable
         screen.Window.Settle();
 
         screen.Window.Press(PhysicalKey.Enter);
-        scene.Tree.MoveCursorToNextMatch();
+        scene.Tree.SearchCommands.MoveCursorToNextMatch();
 
         Assert.Same(cursor, scene.Tree.Selection.CursorNode);
         Assert.Same(scene.NodeA, scene.Tree.Selection.SelectedNode);
@@ -400,7 +400,7 @@ public class TextBoxSearchTreeTests : IDisposable
         scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
-        scene.Tree.FocusSearch();
+        scene.Tree.SearchCommands.FocusSearch();
         screen.Window.Settle();
 
         Assert.False(screen.Input.IsFocused);
@@ -504,7 +504,7 @@ public class TextBoxSearchTreeTests : IDisposable
         var binding = window.KeyBindings.Single(candidate => Equals(candidate.Gesture, viewModel.Shortcuts["Tree.Search"]));
 
         Assert.Equal(new KeyGesture(Key.F, KeyModifiers.Control), viewModel.Shortcuts["Tree.Search"]);
-        Assert.Same(viewModel.ProjectTree.FocusSearchCommand, binding.Command);
+        Assert.Same(viewModel.ProjectTree.SearchCommands.FocusSearchCommand, binding.Command);
     }
 
     [AvaloniaFact]

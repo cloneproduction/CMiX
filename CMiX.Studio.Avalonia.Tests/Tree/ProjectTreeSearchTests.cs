@@ -406,7 +406,7 @@ public class ProjectTreeSearchTests
         scene.Tree.AttachView(new TreeViewHooks { FocusTree = () => focusRequests++ });
         scene.Tree.Search.SearchText = "Echo";
 
-        scene.Tree.LeaveSearch();
+        scene.Tree.SearchCommands.LeaveSearch();
 
         Assert.Equal(string.Empty, scene.Tree.Search.SearchText);
         Assert.Equal(0, focusRequests);
@@ -419,7 +419,7 @@ public class ProjectTreeSearchTests
         var focusRequests = 0;
         scene.Tree.AttachView(new TreeViewHooks { FocusTree = () => focusRequests++ });
 
-        scene.Tree.LeaveSearch();
+        scene.Tree.SearchCommands.LeaveSearch();
 
         Assert.Equal(1, focusRequests);
     }
@@ -433,7 +433,7 @@ public class ProjectTreeSearchTests
         scene.Tree.Search.SearchText = "Echo";
         scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
-        scene.Tree.LeaveSearch();
+        scene.Tree.SearchCommands.LeaveSearch();
 
         Assert.Equal(1, cancels);
         Assert.Equal("Echo", scene.Tree.Search.SearchText);
@@ -445,8 +445,8 @@ public class ProjectTreeSearchTests
         var scene = CreateScene([2]);
         scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
-        Assert.False(scene.Tree.MoveCursorToNextMatchCommand.CanExecute(null));
-        Assert.False(scene.Tree.MoveCursorToPreviousMatchCommand.CanExecute(null));
+        Assert.False(scene.Tree.SearchCommands.MoveCursorToNextMatchCommand.CanExecute(null));
+        Assert.False(scene.Tree.SearchCommands.MoveCursorToPreviousMatchCommand.CanExecute(null));
     }
 
     [Fact]
@@ -462,7 +462,7 @@ public class ProjectTreeSearchTests
         scene.Tree.Search.SearchText = "echo";
         scene.Tree.Selection.CursorNode = second;
 
-        scene.Tree.MoveCursorToPreviousMatch();
+        scene.Tree.SearchCommands.MoveCursorToPreviousMatch();
 
         Assert.Same(first, scene.Tree.Selection.CursorNode);
     }
@@ -473,6 +473,6 @@ public class ProjectTreeSearchTests
         var scene = CreateScene([2]);
         scene.Tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
-        Assert.False(scene.Tree.FocusTreeCommand.CanExecute(null));
+        Assert.False(scene.Tree.SearchCommands.FocusTreeCommand.CanExecute(null));
     }
 }

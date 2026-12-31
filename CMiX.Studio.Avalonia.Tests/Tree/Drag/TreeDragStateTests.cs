@@ -40,8 +40,8 @@ public class TreeDragStateTests
         var scene = CreateScene();
         var tree = scene.Tree;
         var events = new List<string>();
-        tree.FocusSearchCommand.CanExecuteChanged += (_, _) => events.Add("FocusSearch");
-        tree.ClearSearchCommand.CanExecuteChanged += (_, _) => events.Add("ClearSearch");
+        tree.SearchCommands.FocusSearchCommand.CanExecuteChanged += (_, _) => events.Add("FocusSearch");
+        tree.SearchCommands.ClearSearchCommand.CanExecuteChanged += (_, _) => events.Add("ClearSearch");
         tree.Drag.PropertyChanged += (_, e) => events.Add($"{e.PropertyName} {tree.Drag.IsDragging} {scene.NodeB.HasDropTargetBelow}");
 
         tree.Drag.BeginDrag(scene.LayerNodeOfA(0));

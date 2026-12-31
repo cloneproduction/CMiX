@@ -51,11 +51,11 @@ public partial class TextBoxSearchTree : UserControl
     private void Watch(ProjectTree? tree)
     {
         if (watched is not null)
-            watched.SearchFocusRequested -= OnSearchFocusRequested;
+            watched.SearchCommands.SearchFocusRequested -= OnSearchFocusRequested;
 
         watched = tree;
         if (watched is not null)
-            watched.SearchFocusRequested += OnSearchFocusRequested;
+            watched.SearchCommands.SearchFocusRequested += OnSearchFocusRequested;
     }
 
     // The focus waits for the layout, in case the panel shows the tree only now.
@@ -83,16 +83,16 @@ public partial class TextBoxSearchTree : UserControl
         switch (e.Key)
         {
             case Key.Escape:
-                Run(tree.LeaveSearchCommand, e);
+                Run(tree.SearchCommands.LeaveSearchCommand, e);
                 break;
             case Key.Enter when e.KeyModifiers == KeyModifiers.None:
-                Run(tree.MoveCursorToNextMatchCommand, e);
+                Run(tree.SearchCommands.MoveCursorToNextMatchCommand, e);
                 break;
             case Key.Enter when e.KeyModifiers == KeyModifiers.Shift:
-                Run(tree.MoveCursorToPreviousMatchCommand, e);
+                Run(tree.SearchCommands.MoveCursorToPreviousMatchCommand, e);
                 break;
             case Key.Down when e.KeyModifiers == KeyModifiers.None:
-                Run(tree.FocusTreeCommand, e);
+                Run(tree.SearchCommands.FocusTreeCommand, e);
                 break;
         }
     }

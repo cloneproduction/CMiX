@@ -134,7 +134,7 @@ public class MainWindowFooterTests : IDisposable
         var entry = shown.View.Entries.EntryOf(shown.LayerNode(0))!;
         Assert.True(entry.Focus(NavigationMethod.Tab));
         shown.Window.Settle();
-        shown.Tree.AddAtTargetCommand.Execute(null);
+        shown.Tree.ViewCommands.AddAtTargetCommand.Execute(null);
         shown.Window.Settle();
         Assert.True(shown.View.MenuAddPanel.IsOpen);
         var pointer = KeyHintPointer.Of(shown.Window)!;

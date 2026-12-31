@@ -69,7 +69,7 @@ public class ProjectTreeSelectionTests
         tree.Selection.PropertyChanged += (_, e) => events.Add(e.PropertyName!);
         Log(tree.DuplicateItemCommand, "Duplicate");
         Log(tree.RenameSelectedCommand, "Rename");
-        Log(tree.OpenSelectedCommand, "Open");
+        Log(tree.ViewCommands.OpenSelectedCommand, "Open");
         return events;
     }
 

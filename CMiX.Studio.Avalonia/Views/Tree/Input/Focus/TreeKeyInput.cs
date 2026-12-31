@@ -48,15 +48,15 @@ internal sealed class TreeKeyInput : TreeBehavior
 
         if (tree.Shortcuts[ShortcutCommands.TreeInspect] is { } inspectGesture && inspectGesture.Matches(e))
         {
-            if (tree.InspectCursorCommand.CanExecute(null))
-                tree.InspectCursorCommand.Execute(null);
+            if (tree.ViewCommands.InspectCursorCommand.CanExecute(null))
+                tree.ViewCommands.InspectCursorCommand.Execute(null);
             e.Handled = true;
             return;
         }
 
-        if (tree.Shortcuts[ShortcutCommands.TreeOpen] is { } openGesture && openGesture.Matches(e) && tree.OpenSelectedCommand.CanExecute(null))
+        if (tree.Shortcuts[ShortcutCommands.TreeOpen] is { } openGesture && openGesture.Matches(e) && tree.ViewCommands.OpenSelectedCommand.CanExecute(null))
         {
-            tree.OpenSelectedCommand.Execute(null);
+            tree.ViewCommands.OpenSelectedCommand.Execute(null);
             e.Handled = true;
             return;
         }

@@ -543,8 +543,8 @@ public class ProjectTreeAddGroupsTests
         var asked = 0;
         scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true, AddAtTarget = () => asked++ });
 
-        Assert.True(scene.Tree.AddAtTargetCommand.CanExecute(null));
-        scene.Tree.AddAtTargetCommand.Execute(null);
+        Assert.True(scene.Tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
+        scene.Tree.ViewCommands.AddAtTargetCommand.Execute(null);
 
         Assert.Equal(1, asked);
         Assert.Equal(2, scene.Project.CompositionManager.ManagerData.Items.Count);
@@ -557,7 +557,7 @@ public class ProjectTreeAddGroupsTests
         scene.Tree.Selection.SelectedNode = null;
         scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
 
-        scene.Tree.AddAtTargetCommand.Execute(null);
+        scene.Tree.ViewCommands.AddAtTargetCommand.Execute(null);
 
         Assert.Equal(2, scene.Project.CompositionManager.ManagerData.Items.Count);
     }
@@ -568,7 +568,7 @@ public class ProjectTreeAddGroupsTests
         var scene = TreeFixtures.CreateScene();
         scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true });
 
-        Assert.False(scene.Tree.AddAtTargetCommand.CanExecute(null));
+        Assert.False(scene.Tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
     }
 
     [Fact]

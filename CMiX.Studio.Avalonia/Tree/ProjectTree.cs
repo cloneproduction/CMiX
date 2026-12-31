@@ -20,6 +20,7 @@ using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Commands;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;
@@ -38,6 +39,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly TreeFileDropRules fileDrop;
     private readonly TreeEdit edit;
     private readonly TreeOpenState openState;
+    private readonly TreeKeyRules keyRules;
     private readonly Log log;
     private readonly StackRules stackRules;
     private readonly LanguageWatcher languageWatcher;
@@ -63,13 +65,14 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         Selection.AfterPropertyChanged += OnSelectionChanged;
         Inspector = new TreeInspector(Selection, repository, outputRules, project.OutputMappingManager, undo);
         Search = new TreeSearch(() => Roots, () => Drag.IsDragging);
-        Search.ActiveChanged += OnSearchActiveChanged;
         SearchCursor = new TreeSearchCursor(Selection, Search, openState, Views);
         var dropRules = new TreeDropRules();
         Drag = new TreeDragState(dropRules, Search, GetRoot);
-        Drag.DraggingChanged += OnDraggingChanged;
+        keyRules = new TreeKeyRules(Drag, Views);
         Drops = new TreeDropEdit(transactions, new TreeDrop(dropRules, log, stackRules, transactions), Selection, Inspector, GetRoot);
         Adds = new TreeAddEdit(transactions, new TreeAddCatalogue(repository, stackRules), Selection, Inspector, Search, GetRoot);
+        SearchCommands = new TreeSearchCommands(Search, SearchCursor, Drag, Views, keyRules);
+        ViewCommands = new TreeViewCommands(Selection, Inspector, openState, Drag, Views, keyRules);
         // The rows under the root are the items of the root stack: no Project row.
         root = new TreeNode(this, null, null, null, "Project", TreeGroup.GroupsOf(project));
         languageWatcher.Changed += OnLanguageChanged;
@@ -108,6 +111,10 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public TreeAddEdit Adds { get; }
 
+    public TreeSearchCommands SearchCommands { get; }
+
+    public TreeViewCommands ViewCommands { get; }
+
     public ShortcutMap Shortcuts { get; }
 
     public InterfaceState Interface { get; }
@@ -127,16 +134,6 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     {
         if (e.PropertyName == nameof(TreeSelection.TargetNode))
             RefreshCommands();
-        else if (e.PropertyName == nameof(TreeSelection.CursorNode))
-            OpenSelectedCommand.NotifyCanExecuteChanged();
-    }
-
-    private void OnSearchActiveChanged() => ClearSearchCommand.NotifyCanExecuteChanged();
-
-    private void OnDraggingChanged()
-    {
-        FocusSearchCommand.NotifyCanExecuteChanged();
-        ClearSearchCommand.NotifyCanExecuteChanged();
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)

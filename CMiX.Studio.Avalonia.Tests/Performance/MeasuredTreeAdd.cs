@@ -43,8 +43,8 @@ internal sealed class MeasuredTreeAdd
     // The menu opens at the selected entry with the text in its search field, and the type is highlighted.
     public void OpenMenu(string search, Type type)
     {
-        Assert.True(screen.Tree.AddAtTargetCommand.CanExecute(null));
-        screen.Tree.AddAtTargetCommand.Execute(null);
+        Assert.True(screen.Tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
+        screen.Tree.ViewCommands.AddAtTargetCommand.Execute(null);
         TestServiceProviderFactory.Pump();
         Assert.True(Menu.IsOpen);
         Menu.List.SearchText = search;

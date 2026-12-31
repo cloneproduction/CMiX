@@ -180,12 +180,12 @@ public class TreeGrabTests : IDisposable
         screen.Tree.Selection.CursorNode = screen.LayerNode(0);
         View.Entries.EntryOf(screen.LayerNode(0))!.Focus();
         Settle(screen.Window);
-        Assert.True(screen.Tree.GrabTargetCommand.CanExecute(null));
+        Assert.True(screen.Tree.ViewCommands.GrabTargetCommand.CanExecute(null));
 
         screen.Tree.Search.SearchText = "Layer";
         Settle(screen.Window);
 
-        Assert.False(screen.Tree.GrabTargetCommand.CanExecute(null));
+        Assert.False(screen.Tree.ViewCommands.GrabTargetCommand.CanExecute(null));
     }
 
     [AvaloniaFact]

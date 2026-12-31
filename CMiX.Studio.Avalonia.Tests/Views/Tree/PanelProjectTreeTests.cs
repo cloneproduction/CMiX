@@ -140,7 +140,7 @@ public class PanelProjectTreeTests : IDisposable
         var (first, second) = Show(scene);
         FocusView(Pick(first, second, active), scene.NodeA);
 
-        scene.Tree.AddAtTargetCommand.Execute(null);
+        scene.Tree.ViewCommands.AddAtTargetCommand.Execute(null);
         TreeTestScreen.Settle(window!);
 
         var panel = Pick(first, second, active).MenuAddPanel;
@@ -161,7 +161,7 @@ public class PanelProjectTreeTests : IDisposable
         TreeTestScreen.Settle(window!);
         FocusView(Pick(first, second, active), scene.NodeA);
 
-        scene.Tree.OpenMenuAtTargetCommand.Execute(null);
+        scene.Tree.ViewCommands.OpenMenuAtTargetCommand.Execute(null);
         TreeTestScreen.Settle(window!);
 
         var menu = Pick(first, second, active).Menu;
@@ -196,7 +196,7 @@ public class PanelProjectTreeTests : IDisposable
         var (first, second) = Show(scene);
         Assert.Null(window!.FocusManager!.GetFocusedElement());
 
-        scene.Tree.FocusTree();
+        scene.Tree.SearchCommands.FocusTree();
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(first.IsKeyboardFocusWithin);
@@ -248,7 +248,7 @@ public class PanelProjectTreeTests : IDisposable
         Assert.True(view.Entries.EntryOf(viewModel.ProjectTree.Roots[0])!.Focus(NavigationMethod.Tab));
         Dispatcher.UIThread.RunJobs();
 
-        viewModel.ProjectTree.FocusSearch();
+        viewModel.ProjectTree.SearchCommands.FocusSearch();
         TestServiceProviderFactory.Pump();
 
         var focused = mainWindow.FocusManager!.GetFocusedElement() as Visual;
@@ -287,7 +287,7 @@ public class PanelProjectTreeTests : IDisposable
     {
         var (_, hosts, viewModel) = ShowFocusInSecondTextBoxSearchTree();
 
-        viewModel.ProjectTree.FocusTree();
+        viewModel.ProjectTree.SearchCommands.FocusTree();
         TestServiceProviderFactory.Pump();
 
         Assert.True(ViewOf(hosts[1]).IsKeyboardFocusWithin);
@@ -299,7 +299,7 @@ public class PanelProjectTreeTests : IDisposable
     {
         var (_, hosts, viewModel) = ShowFocusInSecondTextBoxSearchTree();
 
-        viewModel.ProjectTree.FocusSearch();
+        viewModel.ProjectTree.SearchCommands.FocusSearch();
         TestServiceProviderFactory.Pump();
 
         Assert.True(BoxOf(hosts[1]).IsKeyboardFocusWithin);

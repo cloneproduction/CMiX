@@ -458,7 +458,7 @@ public class TreeKeyCommandsTests : IDisposable
 
         var add = window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts["List.Add"]));
 
-        Assert.Same(viewModel.ProjectTree.AddAtTargetCommand, add.Command);
+        Assert.Same(viewModel.ProjectTree.ViewCommands.AddAtTargetCommand, add.Command);
     }
 
     [AvaloniaFact]
@@ -544,7 +544,7 @@ public class TreeKeyCommandsTests : IDisposable
         var menu = window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts["Tree.Menu"]));
 
         Assert.Equal(new KeyGesture(Key.W), viewModel.Shortcuts["Tree.Menu"]);
-        Assert.Same(viewModel.ProjectTree.OpenMenuAtTargetCommand, menu.Command);
+        Assert.Same(viewModel.ProjectTree.ViewCommands.OpenMenuAtTargetCommand, menu.Command);
     }
 
     [AvaloniaFact]

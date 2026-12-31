@@ -118,7 +118,7 @@ public class TreeMeasureTests
         private void MeasureSearch()
         {
             screen.Tree.Selection.SelectedNode = screen.NodeOf(composition);
-            screen.Tree.FocusSearch();
+            screen.Tree.SearchCommands.FocusSearch();
             TestServiceProviderFactory.Pump();
             Assert.True(SearchField.IsFocused);
 

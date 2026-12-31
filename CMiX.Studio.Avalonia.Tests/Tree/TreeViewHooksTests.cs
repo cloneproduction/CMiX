@@ -126,9 +126,9 @@ public class TreeViewHooksTests
         tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true, IsPanelFocused = () => !isInSecond, AddAtTarget = () => asked.Add("first") });
         tree.AttachView(new TreeViewHooks { IsPanelFocused = () => isInSecond, AddAtTarget = () => asked.Add("second") });
 
-        tree.AddAtTargetCommand.Execute(null);
+        tree.ViewCommands.AddAtTargetCommand.Execute(null);
         isInSecond = false;
-        tree.AddAtTargetCommand.Execute(null);
+        tree.ViewCommands.AddAtTargetCommand.Execute(null);
 
         Assert.Equal(["second", "first"], asked);
     }
@@ -148,8 +148,8 @@ public class TreeViewHooksTests
         });
 
         Assert.Equal(expected, tree.Views.AllowsTreeKey());
-        Assert.Equal(expected, tree.AddAtTargetCommand.CanExecute(null));
-        Assert.Equal(expected, tree.OpenMenuAtTargetCommand.CanExecute(null));
+        Assert.Equal(expected, tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
+        Assert.Equal(expected, tree.ViewCommands.OpenMenuAtTargetCommand.CanExecute(null));
     }
 
     [Fact]
@@ -158,10 +158,10 @@ public class TreeViewHooksTests
         var scene = CreateScene();
         var tree = scene.Tree;
         tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
-        Assert.True(tree.AddAtTargetCommand.CanExecute(null));
+        Assert.True(tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
 
         tree.Drag.BeginDrag(scene.LayerNodeOfA(0));
 
-        Assert.False(tree.AddAtTargetCommand.CanExecute(null));
+        Assert.False(tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
     }
 }

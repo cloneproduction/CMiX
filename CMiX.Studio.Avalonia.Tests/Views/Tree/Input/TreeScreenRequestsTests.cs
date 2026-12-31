@@ -80,7 +80,7 @@ public class TreeScreenRequestsTests : IDisposable
         CloseTheParentsUnderTheComposition(target);
         ScrollTo(0);
 
-        Tree.RevealSelectedCommand.Execute(null);
+        Tree.ViewCommands.RevealSelectedCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Settle();
 

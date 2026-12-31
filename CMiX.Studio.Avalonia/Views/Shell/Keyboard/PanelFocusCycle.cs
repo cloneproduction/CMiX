@@ -49,10 +49,10 @@ public sealed class PanelFocusCycle
     public PanelFocusCycle(ProjectTree tree)
     {
         this.tree = tree;
-        FocusTreeCommand = new RelayCommand(tree.FocusTree);
+        FocusTreeCommand = new RelayCommand(tree.SearchCommands.FocusTree);
     }
 
-    // The focus goes to the cursor entry of the tree, in the panel that shows the tree (see ProjectTree.FocusTree).
+    // The focus goes to the cursor entry of the tree, in the panel that shows the tree (see TreeSearchCommands.FocusTree).
     public IRelayCommand FocusTreeCommand { get; }
 
     // The main window calls this once. The first panel becomes active.

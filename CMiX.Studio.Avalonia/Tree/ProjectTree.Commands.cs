@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Linq;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -9,7 +8,8 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Tree;
 
-// The commands of the tree. The keys of the main window have the condition of every tree key (CanRunTreeKey); the menu of a row does not.
+// The commands of the items, of the open state and of the hide. The keys of the main window have the condition of every tree key
+// (TreeKeyRules); the menu of a row does not.
 public sealed partial class ProjectTree
 {
     // The copy is selected.
@@ -127,50 +127,11 @@ public sealed partial class ProjectTree
 
     private bool CanMoveItemToBottomByKey() => CanRunTreeKey() && CanMoveItemDown();
 
-    [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
-    private void AddAtTarget() => Views.ActiveView()?.AddAtTarget();
-
-    [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
-    private void OpenMenuAtTarget() => Views.ActiveView()?.OpenMenuAtTarget();
-
     // The view runs CloseOtherEntries itself, so it can keep the target entry still on the screen.
     [RelayCommand(CanExecute = nameof(CanCollapseOthers))]
     private void CollapseOthers() => Views.ActiveView()?.CollapseOthers();
 
     private bool CanCollapseOthers() => CanRunTreeKey() && Selection.TargetNode is not null;
-
-    [RelayCommand(CanExecute = nameof(CanGrabTarget))]
-    private void GrabTarget()
-    {
-        if (Selection.TargetNode is { } node && Drag.CanDrag(node))
-            Views.ActiveView()?.StartGrab(node);
-    }
-
-    private bool CanGrabTarget() => CanRunTreeKey() && Selection.TargetNode is { } node && Drag.CanDrag(node);
-
-    [RelayCommand(CanExecute = nameof(CanRevealSelected))]
-    public void RevealSelected()
-    {
-        if (Drag.IsDragging || Selection.SelectedNode is not { } node)
-            return;
-
-        openState.OpenParents(node);
-        Selection.CursorNode = node;
-        Views.ActiveView()?.RevealEntry(node);
-    }
-
-    private bool CanRevealSelected() => CanRunTreeKey() && Selection.SelectedNode is not null;
-
-    [RelayCommand(CanExecute = nameof(CanInspectCursor))]
-    private void InspectCursor() => Inspector.Inspect(Selection.CursorNode);
-
-    private bool CanInspectCursor() => Selection.CursorNode is not null && CanRunTreeKey();
-
-    // Enter during a drag or a grab places the entry, so it selects nothing then.
-    [RelayCommand(CanExecute = nameof(CanOpenSelected))]
-    private void OpenSelected() => Selection.Select(Selection.CursorNode, SelectionOrigin.Keyboard);
-
-    private bool CanOpenSelected() => Selection.CursorNode is not null && !Drag.IsDragging;
 
     [RelayCommand(CanExecute = nameof(CanToggleExpandTarget))]
     private void ToggleExpandTarget()
@@ -242,61 +203,11 @@ public sealed partial class ProjectTree
         edit.ShowAll(Roots);
     }
 
-    [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
-    public void FocusSearch()
-    {
-        if (!Drag.IsDragging)
-            SearchFocusRequested?.Invoke(this, EventArgs.Empty);
-    }
-
-    [RelayCommand]
-    public void LeaveSearch()
-    {
-        if (Drag.IsDragging)
-            Views.CancelDrag();
-        else if (Search.SearchText.Length > 0)
-            Search.SearchText = string.Empty;
-        else
-            FocusTree();
-    }
-
-    [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
-    public void MoveCursorToNextMatch()
-    {
-        if (!Drag.IsDragging)
-            SearchCursor.MoveCursorToNextMatch();
-    }
-
-    [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
-    public void MoveCursorToPreviousMatch()
-    {
-        if (!Drag.IsDragging)
-            SearchCursor.MoveCursorToPreviousMatch();
-    }
-
-    private bool CanRunSearchKey() => !Drag.IsDragging;
-
-    [RelayCommand(CanExecute = nameof(CanClearSearch))]
-    private void ClearSearch()
-    {
-        Search.ClearSearchText();
-        FocusTree();
-    }
-
-    private bool CanClearSearch() => Search.IsSearchActive && !Drag.IsDragging;
-
-    // A key binding checks the command when the key is pressed, so this needs no change event.
-    // A text box does not take Ctrl+R or the key down of Shift+D, so a focused text box blocks the keys.
-    private bool CanRunTreeKey() => !Drag.IsDragging && Views.AllowsTreeKey();
+    private bool CanRunTreeKey() => keyRules.CanRunTreeKey();
 
     private void RefreshCommands()
     {
         DuplicateItemCommand.NotifyCanExecuteChanged();
         RenameSelectedCommand.NotifyCanExecuteChanged();
     }
-
-    [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
-    public void FocusTree() => Views.ActiveView()?.FocusTree();
-
-    public event EventHandler? SearchFocusRequested;
 }

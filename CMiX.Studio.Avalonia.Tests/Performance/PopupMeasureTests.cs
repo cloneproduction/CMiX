@@ -73,8 +73,8 @@ public class PopupMeasureTests
 
     private static void OpenAddMenu(MeasuredScreen screen)
     {
-        Assert.True(screen.Tree.AddAtTargetCommand.CanExecute(null));
-        screen.Tree.AddAtTargetCommand.Execute(null);
+        Assert.True(screen.Tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
+        screen.Tree.ViewCommands.AddAtTargetCommand.Execute(null);
         TestServiceProviderFactory.Pump();
     }
 

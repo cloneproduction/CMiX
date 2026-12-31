@@ -114,7 +114,7 @@ public class TreeKeyHintsTests : IDisposable
         FocusEntry(screen, scene.NodeA);
         PointAt(screen, scene.NodeA);
 
-        scene.Tree.OpenMenuAtTargetCommand.Execute(null);
+        scene.Tree.ViewCommands.OpenMenuAtTargetCommand.Execute(null);
         Pump(screen);
 
         var menu = screen.View.Menu!;
@@ -160,7 +160,7 @@ public class TreeKeyHintsTests : IDisposable
         FocusEntry(screen, scene.NodeA);
         PointAt(screen, scene.NodeA);
 
-        scene.Tree.AddAtTargetCommand.Execute(null);
+        scene.Tree.ViewCommands.AddAtTargetCommand.Execute(null);
         Pump(screen);
 
         Assert.True(screen.View.MenuAddPanel.IsOpen);

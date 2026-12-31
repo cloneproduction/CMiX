@@ -333,7 +333,7 @@ public class MixedLoadMeasureTests
         private void UseTheAddMenu(RemovedOwner removed, Layer target)
         {
             add.Select(target);
-            load.Frame(new FrameAction("open the Add menu", () => screen.Tree.AddAtTargetCommand.Execute(null)));
+            load.Frame(new FrameAction("open the Add menu", () => screen.Tree.ViewCommands.AddAtTargetCommand.Execute(null)));
             Assert.True(screen.View.MenuAddPanel.IsOpen);
             foreach (var letter in "blur")
             {
