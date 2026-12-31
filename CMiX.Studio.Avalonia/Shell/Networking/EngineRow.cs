@@ -122,8 +122,8 @@ public sealed partial class EngineRow : ObservableObject
     // The age counts from here at the earliest.
     internal TimeSpan AgeStart { get; set; }
 
-    // True from the line of the Log that says the loss to the one that says the return.
-    internal bool IsLossLogged { get; set; }
+    // The state of the last line of the Log. Running when no line waits for a return.
+    internal EngineState LoggedState { get; set; } = EngineState.Running;
 
     internal bool IsPrimary => Report is { IsPrimary: true };
 

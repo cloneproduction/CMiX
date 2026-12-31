@@ -210,15 +210,27 @@ public sealed partial class NetworkStatus : ObservableObject
     // Unknown says nothing: an engine that is lost before and after it is one loss.
     private void LogChange(EngineRow row)
     {
-        if (row.State == EngineState.Lost && !row.IsLossLogged)
+        var state = row.State switch
         {
-            row.IsLossLogged = true;
-            log.Warning(UiText.Format("{0} is lost.", row.ShownName));
-        }
-        else if (row.State is not (EngineState.Lost or EngineState.Unknown) && row.IsLossLogged)
+            EngineState.Unknown => row.LoggedState,
+            EngineState.Frozen or EngineState.Lost => row.State,
+            _ => EngineState.Running
+        };
+        if (state == row.LoggedState)
+            return;
+
+        row.LoggedState = state;
+        switch (state)
         {
-            row.IsLossLogged = false;
-            log.Info(UiText.Format("{0} is back.", row.ShownName));
+            case EngineState.Frozen:
+                log.Warning(UiText.Format("{0} is frozen.", row.ShownName));
+                break;
+            case EngineState.Lost:
+                log.Warning(UiText.Format("{0} is lost.", row.ShownName));
+                break;
+            default:
+                log.Info(UiText.Format("{0} is back.", row.ShownName));
+                break;
         }
     }
 

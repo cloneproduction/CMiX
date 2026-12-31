@@ -3528,6 +3528,9 @@
   <data name="{0} is back." xml:space="preserve">
     <value>{0} 已恢复。</value>
   </data>
+  <data name="{0} is frozen." xml:space="preserve">
+    <value>{0} 已卡死。</value>
+  </data>
   <data name="{0} is lost." xml:space="preserve">
     <value>{0} 已丢失。</value>
   </data>

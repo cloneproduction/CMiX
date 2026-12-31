@@ -536,6 +536,115 @@ public class NetworkStatusTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
+    public void Log_OfAnEngineThatFreezes_GetsOneLine()
+    {
+        var expected = new List<string>();
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"), Engine("B"));
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            expected.Add("Warning: B is frozen.");
+            Assert.Equal(expected, Lines());
+
+            Read(PrimaryEngine("A"), Engine("B"));
+            expected.Add("Info: B is back.");
+        }
+    }
+
+    // A frozen engine that stays at zero is late as soon as it draws again.
+    [AvaloniaTheory]
+    [InlineData(EngineState.Running)]
+    [InlineData(EngineState.Late)]
+    [InlineData(EngineState.OtherVersion)]
+    public void Log_OfAFrozenEngineThatDrawsAgain_SaysThatItIsBack(EngineState next)
+    {
+        var engine = next switch
+        {
+            EngineState.Running => AtTheEnd(Engine("B")),
+            EngineState.OtherVersion => Engine("B") with { Protocol = SyncProtocol.Version + 1 },
+            _ => Engine("B")
+        };
+        var expected = new List<string>();
+        for (var round = 1; round <= 2; round++)
+        {
+            ReadLate(5, AtTheEnd(PrimaryEngine("A")), FrozenEngine("B"));
+            Assert.Equal(EngineState.Frozen, StateOf("B"));
+            expected.Add("Warning: B is frozen.");
+            Assert.Equal(expected, Lines());
+
+            ReadLate(2, AtTheEnd(PrimaryEngine("A")), engine);
+            Assert.Equal(next, StateOf("B"));
+            expected.Add("Info: B is back.");
+            Assert.Equal(expected, Lines());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Log_OfAFrozenEngineThatIsLost_GetsOneLineForTheLoss()
+    {
+        var expected = new List<string>();
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            Read(PrimaryEngine("A"));
+            Read(PrimaryEngine("A"));
+            expected.AddRange(["Warning: B is frozen.", "Warning: B is lost."]);
+            Assert.Equal(expected, Lines());
+
+            Read(PrimaryEngine("A"), Engine("B"));
+            expected.Add("Info: B is back.");
+            Assert.Equal(expected, Lines());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Log_OfALostEngineThatComesBackFrozen_SaysThatItIsFrozen()
+    {
+        Read(PrimaryEngine("A"), Engine("B"));
+        var expected = new List<string>();
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"));
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            expected.AddRange(["Warning: B is lost.", "Warning: B is frozen."]);
+            Assert.Equal(expected, Lines());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Log_OfAFrozenEngineWithAnOutage_GetsNoLineForTheOutage()
+    {
+        var expected = new List<string>();
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            expected.Add("Warning: B is frozen.");
+            ReadOutageOfB();
+            Read(PrimaryEngine("A"), FrozenEngine("B"));
+            Assert.Equal(EngineState.Frozen, StateOf("B"));
+            Assert.Equal(expected, Lines());
+
+            ReadOutageOfB();
+            Assert.Equal(expected, Lines());
+
+            Read(PrimaryEngine("A"), Engine("B"));
+            Read(PrimaryEngine("A"), Engine("B"));
+            expected.Add("Info: B is back.");
+            Assert.Equal(expected, Lines());
+        }
+    }
+
+    private void ReadOutageOfB()
+    {
+        status.Engines.MarkConnectionLost();
+        Read(PrimaryEngine("A"));
+        Assert.Equal(EngineState.Unknown, StateOf("B"));
+    }
+
+    [AvaloniaFact]
     public void Log_OfTheEnginesOfOneReading_GetsOneLineForEachEngine()
     {
         var engines = Enumerable.Range(1, 43).Select(number => Engine($"DL-WALL-{number:00}")).ToArray();

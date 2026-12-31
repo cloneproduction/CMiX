@@ -3528,6 +3528,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="{0} is back." xml:space="preserve">
     <value>{0} geri geldi.</value>
   </data>
+  <data name="{0} is frozen." xml:space="preserve">
+    <value>{0} dondu.</value>
+  </data>
   <data name="{0} is lost." xml:space="preserve">
     <value>{0} kayıp.</value>
   </data>
