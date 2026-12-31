@@ -15,7 +15,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | Several numbers with no modulator | `EditorVector2`, `EditorVector3`, `EditorInteger2` |
 | An on or off for each of X, Y and Z | `SelectorAxis3` |
 | A toggle, alone or with a caption | `ToggleButtonCMiX`, `ToggleButtonCaptioned` |
-| One item of a short list | `ComboBoxCaptioned`, `ListBoxCaptioned`, and `ComboBoxCMiX` with no caption |
+| One item of a short list | `ComboBoxCaptioned`, `ListBoxCaptioned`, and `ComboBoxCMiX` or `ListBoxIcons` (a row of icons) with no caption |
 | One item of a long list, with a search | `ListPickerSearch`, `ListGroupedSearch` for groups, `ListPicker` with no search |
 | A color | `SelectorColor`, and `ColorPickerFull` for the open picker |
 | A gradient, a curve, a step pattern | `EditorRamp`, `EditorCurve`, `EditorSteps` |

@@ -4,7 +4,6 @@
 using System;
 using System.Collections;
 using System.Collections.Specialized;
-using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -47,23 +46,15 @@ public abstract class SelectorCaptioned : UserControlCaptioned, IValueText
             e.Handled = true;
     }
 
-    // Copy and Paste work for items that are an enum, a string or a number. Other items have no text that names them.
-    private static bool HasText(object? item) => item is Enum or string || item?.GetType().IsPrimitive == true;
-
-    private object? ItemWithText(string? text) =>
-        string.IsNullOrWhiteSpace(text) || ItemsSource is null
-            ? null
-            : ItemsSource.Cast<object?>().FirstOrDefault(item => HasText(item) && string.Equals(item!.ToString(), text.Trim(), System.StringComparison.OrdinalIgnoreCase));
-
-    bool IValueText.CanCopyValueText() => HasText(SelectedItem);
+    bool IValueText.CanCopyValueText() => ItemText.IsNamed(SelectedItem);
 
     string IValueText.CopyValueText() => SelectedItem?.ToString() ?? string.Empty;
 
-    bool IValueText.CanPasteValueText(string? text) => ItemWithText(text) is { } item && Takes(item);
+    bool IValueText.CanPasteValueText(string? text) => ItemText.Find(ItemsSource, text) is { } item && Takes(item);
 
     void IValueText.PasteValueText(string? text)
     {
-        var item = ItemWithText(text);
+        var item = ItemText.Find(ItemsSource, text);
         if (item is not null && Takes(item))
             SelectedItem = item;
     }

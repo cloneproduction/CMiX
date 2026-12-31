@@ -180,6 +180,21 @@ public class EditorCurveValueTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void RightClick_OnAShapeItem_KeepsTheShapeAndOpensTheMenuOfTheList()
+    {
+        var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());
+        var shown = Show(value);
+        shown.Editor.Curve!.Select(1);
+        Dispatcher.UIThread.RunJobs();
+
+        PointerInput.Click(shown.Window, ItemOf(shown, CurvePointShape.Hold), MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(WithMiddlePoint(), value.Value);
+        Assert.True(shown.View.FindControl<ListBox>("listBoxShape")!.ContextMenu!.IsOpen);
+    }
+
+    [AvaloniaFact]
     public void Show_WithNoSelection_SelectsNoShapeItem()
     {
         var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());

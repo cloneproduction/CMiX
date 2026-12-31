@@ -24,6 +24,13 @@ internal static class ValueMenu
     // The context of the name of a preset in the table of words.
     public const string PresetContext = "ValuePreset|";
 
+    private static ContextMenu BuildWithoutReset(Control owner)
+    {
+        var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner));
+        AddCopyAndPaste(owner, builder);
+        return builder.Build();
+    }
+
     private static ContextMenu Build(Control owner, ICommand resetCommand, ICommand? resetAllCommand)
     {
         var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner));
@@ -37,6 +44,8 @@ internal static class ValueMenu
             });
         }
 
+        if (owner is IValueText)
+            builder.Line();
         AddCopyAndPaste(owner, builder);
         if (resetAllCommand is null)
             AddPresets(owner, builder);
@@ -61,13 +70,12 @@ internal static class ValueMenu
         }
     }
 
-    // A line, then Copy and Paste, for an IValueText. Paste is greyed until the clipboard is read.
+    // Copy and Paste, for an IValueText. Paste is greyed until the clipboard is read.
     private static void AddCopyAndPaste(Control owner, ContextMenuTitled builder)
     {
         if (owner is not IValueText valueText)
             return;
 
-        builder.Line();
         builder.Add(new MenuAction(CopyId, UiText.Of("Copy"), "Copy", async () => await CopyAsync(owner, valueText)) { CanRun = valueText.CanCopyValueText() });
         var pasteItem = builder.Add(new MenuAction(PasteId, UiText.Of("Paste"), "Paste", async () => await PasteAsync(owner, valueText)));
         pasteItem.IsEnabled = false;
@@ -94,7 +102,16 @@ internal static class ValueMenu
     public static void Follow(Control owner, AvaloniaProperty resetCommand) =>
         FollowCommands(owner, resetCommand, null);
 
-    // The same for an owner that also has a reset all command.
+    // The owner always has the menu. With no reset command the menu has only Copy and Paste.
+    public static void FollowWithOptionalReset(Control owner, AvaloniaProperty resetCommand) =>
+        ContextMenuOpener.Attach(owner, () =>
+        {
+            if (owner.GetValue(resetCommand) is ICommand reset)
+                return Build(owner, reset, null);
+            return BuildWithoutReset(owner);
+        });
+
+    // The same as Follow, for an owner that also has a reset all command.
     public static void FollowWithResetAll(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty resetAllCommand) =>
         FollowCommands(owner, resetCommand, resetAllCommand);
 

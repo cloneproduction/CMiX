@@ -245,6 +245,21 @@ public class EditorStepsValueTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void RightClick_OnADirection_KeepsTheDirectionAndOpensTheMenuOfTheList()
+    {
+        var modulator = NewModulator();
+        var shown = Show(modulator);
+        var list = DirectionOf(shown);
+
+        PointerInput.Click(shown.Window, list.ContainerFromIndex(2)!, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(StepDirection.Forward, modulator.Direction.Value);
+        Assert.True(list.ContextMenu!.IsOpen);
+        Assert.Equal(["Reset", "-", "Copy", "Paste"], list.ContextMenu.Items.OfType<MenuItem>().Select(entry => entry.Header));
+    }
+
+    [AvaloniaFact]
     public void ActiveField_ANewValue_ChangesTheActiveBarAsOneUndoStep()
     {
         var undoManager = _provider.GetRequiredService<UndoManager>();

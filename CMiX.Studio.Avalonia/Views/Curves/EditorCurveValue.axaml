@@ -51,8 +51,9 @@
             ui:ContentControlSlots.KeepsEmptyTrailing="False">
 
             <!-- The code selects the shape of the selected points and gives a picked shape to them. -->
-            <ListBox
+            <ui:ListBoxIcons
                 x:Name="listBoxShape"
+                ui:ControlTitle.Text="{ui:Text Shape}"
                 DockPanel.Dock="Left"
                 Theme="{StaticResource ListBoxInlineIcons}"
                 ItemTemplate="{StaticResource DataTemplateEnumIcon}"

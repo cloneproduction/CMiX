@@ -38,7 +38,7 @@ come from the value editors of vvvv:
 | `Vectors` | several numbers | `EditorVector2`, `EditorVector3`, `EditorInteger2`, `SelectorAxis3` |
 | `Toggles` | on or off; `ToggleButtonPopup` is a `ToggleButton` that owns its dropdown | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ToggleButtonPopup`, `CheckMark` |
 | `Buttons` | a press | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary`, `ButtonSurface`, `ButtonSort` (the name of a column that sorts; its `Direction` is `None`, `Down` or `Up`) |
-| `Choices` | one item of a fixed list | `ComboBoxCaptioned`, `ComboBoxCMiX`, `ComboBoxSearch`, `ListBoxCaptioned` |
+| `Choices` | one item of a fixed list | `ComboBoxCaptioned`, `ComboBoxCMiX`, `ComboBoxSearch`, `ListBoxCaptioned`, `ListBoxIcons` |
 | `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `TextBoxResizable`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockShadowed`, `TextBlockTrimmed` |
 | `Paths` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |

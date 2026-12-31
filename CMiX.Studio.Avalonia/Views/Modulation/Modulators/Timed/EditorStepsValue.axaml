@@ -24,12 +24,14 @@
             HorizontalSpacing="{DynamicResource SpacingSM}"
             ui:ContentControlSlots.KeepsEmptyTrailing="False">
 
-            <ListBox
+            <ui:ListBoxIcons
                 x:Name="listBoxDirection"
+                ui:ControlTitle.Text="{ui:Text Direction}"
                 DockPanel.Dock="Left"
                 Theme="{StaticResource ListBoxInlineIcons}"
                 ItemTemplate="{StaticResource DataTemplateEnumIcon}"
                 ItemsSource="{Views:EnumValues {x:Type Modulators:StepDirection}}"
+                ResetCommand="{Binding Direction.ResetCommand, ElementName=editorStepsValue}"
                 SelectedItem="{Binding Direction.Value, ElementName=editorStepsValue}" />
 
             <ui:ToggleButtonCMiX
