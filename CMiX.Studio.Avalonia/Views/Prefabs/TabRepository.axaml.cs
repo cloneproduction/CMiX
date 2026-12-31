@@ -51,7 +51,7 @@ public partial class TabRepository : TabItem
     }
 
     public static readonly StyledProperty<Control?> AddContentProperty =
-        LogicalPanelContent.Register<TabRepository>(nameof(AddContent));
+        LogicalPanelContent.Register<TabRepository>(nameof(AddContent), owner => owner.LogicalChildren);
     public Control? AddContent
     {
         get => GetValue(AddContentProperty);
@@ -59,7 +59,7 @@ public partial class TabRepository : TabItem
     }
 
     public static readonly StyledProperty<Control?> EditingPanelProperty =
-        LogicalPanelContent.Register<TabRepository>(nameof(EditingPanel));
+        LogicalPanelContent.Register<TabRepository>(nameof(EditingPanel), owner => owner.LogicalChildren);
     public Control? EditingPanel
     {
         get => GetValue(EditingPanelProperty);

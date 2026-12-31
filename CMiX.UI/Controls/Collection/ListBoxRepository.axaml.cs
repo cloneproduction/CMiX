@@ -54,7 +54,7 @@ public partial class ListBoxRepository : UserControl
     }
 
     public static readonly StyledProperty<Control?> AddContentProperty =
-        LogicalPanelContent.Register<ListBoxRepository>(nameof(AddContent));
+        LogicalPanelContent.Register<ListBoxRepository>(nameof(AddContent), owner => owner.LogicalChildren);
 
     public Control? AddContent
     {
@@ -63,7 +63,7 @@ public partial class ListBoxRepository : UserControl
     }
 
     public static readonly StyledProperty<Control?> DetailContentProperty =
-        LogicalPanelContent.Register<ListBoxRepository>(nameof(DetailContent));
+        LogicalPanelContent.Register<ListBoxRepository>(nameof(DetailContent), owner => owner.LogicalChildren);
 
     public Control? DetailContent
     {

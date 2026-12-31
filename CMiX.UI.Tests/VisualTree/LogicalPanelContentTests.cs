@@ -4,6 +4,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
+using CMiX.UI.Tests.Support;
 using CMiX.UI.VisualTree;
 using Xunit;
 
@@ -14,7 +16,7 @@ public class LogicalPanelContentTests
     private sealed class PanelHost : Control
     {
         public static readonly StyledProperty<Control?> PanelProperty =
-            LogicalPanelContent.Register<PanelHost>(nameof(Panel));
+            LogicalPanelContent.Register<PanelHost>(nameof(Panel), owner => owner.LogicalChildren);
         public Control? Panel
         {
             get => GetValue(PanelProperty);
@@ -36,5 +38,18 @@ public class LogicalPanelContentTests
         Assert.Same(host, parentOfFirst);
         Assert.Null(first.Parent);
         Assert.Same(host, second.Parent);
+    }
+
+    [AvaloniaFact]
+    public void Register_OwnerLeavesTheWindow_ThePanelLeavesTheLogicalTree()
+    {
+        var panel = new Border();
+        var window = TestWindow.Show(new PanelHost { Panel = panel });
+        var wasAttached = ((ILogical)panel).IsAttachedToLogicalTree;
+
+        window.Content = null;
+
+        Assert.True(wasAttached);
+        Assert.False(((ILogical)panel).IsAttachedToLogicalTree);
     }
 }

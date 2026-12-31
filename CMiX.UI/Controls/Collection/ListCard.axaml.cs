@@ -109,7 +109,7 @@ public partial class ListCard : UserControl, IFocusTarget
     }
 
     public static readonly StyledProperty<Control?> AddContentProperty =
-        LogicalPanelContent.Register<ListCard>(nameof(AddContent));
+        LogicalPanelContent.Register<ListCard>(nameof(AddContent), owner => owner.LogicalChildren);
 
     public Control? AddContent
     {

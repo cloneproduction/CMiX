@@ -70,7 +70,7 @@ public class ToggleButtonPopup : ToggleButton
     }
 
     public static readonly StyledProperty<Control?> PopupContentProperty =
-        LogicalPanelContent.Register<ToggleButtonPopup>(nameof(PopupContent));
+        LogicalPanelContent.Register<ToggleButtonPopup>(nameof(PopupContent), owner => owner.LogicalChildren);
     public Control? PopupContent
     {
         get => GetValue(PopupContentProperty);

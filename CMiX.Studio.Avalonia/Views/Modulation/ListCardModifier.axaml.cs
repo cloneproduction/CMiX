@@ -36,7 +36,7 @@ public partial class ListCardModifier : UserControl
     }
 
     public static readonly StyledProperty<Control?> AddContentProperty =
-        LogicalPanelContent.Register<ListCardModifier>(nameof(AddContent));
+        LogicalPanelContent.Register<ListCardModifier>(nameof(AddContent), owner => owner.LogicalChildren);
     public Control? AddContent
     {
         get => GetValue(AddContentProperty);

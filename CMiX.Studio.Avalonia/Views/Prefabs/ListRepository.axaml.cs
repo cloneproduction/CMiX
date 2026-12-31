@@ -26,7 +26,7 @@ public partial class ListRepository : ListPrefab
     }
 
     public static readonly StyledProperty<Control?> EditingPanelProperty =
-        LogicalPanelContent.Register<ListRepository>(nameof(EditingPanel));
+        LogicalPanelContent.Register<ListRepository>(nameof(EditingPanel), owner => owner.LogicalChildren);
     public Control? EditingPanel
     {
         get => GetValue(EditingPanelProperty);

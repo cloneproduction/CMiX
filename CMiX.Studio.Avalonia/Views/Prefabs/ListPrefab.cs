@@ -12,7 +12,7 @@ namespace CMiX.Studio.Avalonia.Views.Prefabs;
 public class ListPrefab : UserControl
 {
     public static readonly StyledProperty<Control?> AddContentProperty =
-        LogicalPanelContent.Register<ListPrefab>(nameof(AddContent));
+        LogicalPanelContent.Register<ListPrefab>(nameof(AddContent), owner => owner.LogicalChildren);
     public Control? AddContent
     {
         get => GetValue(AddContentProperty);
