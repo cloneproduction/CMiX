@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 
 namespace CMiX.UI.Popups.Input;
 
-// Enter in one window and in its popups. After a pick with Enter closes a popup, no control gets Enter until the key goes up.
+// Enter in one window and in its popups. After Enter opens a popup or picks in it, no control gets Enter until the key goes up.
 // Avalonia runs a KeyBinding before the key event, so this rule does not stop a KeyBinding.
 internal sealed class PopupHeldEnter
 {
@@ -35,10 +35,10 @@ internal sealed class PopupHeldEnter
     {
     }
 
-    // The user picked in a popup of the window of the control. A pick with the pointer ignores nothing.
-    internal static void OnPicked(Control picked)
+    // Ignores the repeats of a held Enter in the window of the control. It does nothing when Enter is up, as after a click.
+    internal static void IgnoreUntilUp(Control control)
     {
-        if (Of(picked) is { isDown: true } enter)
+        if (Of(control) is { isDown: true } enter)
             enter.isIgnored = true;
     }
 

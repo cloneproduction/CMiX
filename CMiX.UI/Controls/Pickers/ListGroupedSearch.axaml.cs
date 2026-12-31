@@ -43,6 +43,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
     static ListGroupedSearch()
     {
+        PopupHeldEnter.Start();
         GroupsProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.OnGroupsChanged());
         SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
         ShowsSearchProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.Focusable = !list.ShowsSearch);
@@ -57,7 +58,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         PART_Search.KeyDown += groupKeys.OnEntryKeyDown;
         KeyDown += groupKeys.OnListKeyDown;
         AddHandler(KeyDownEvent, groupKeys.OnPreviewKeyDown, RoutingStrategies.Tunnel);
-        AddHandler(KeyUpEvent, groupKeys.OnPreviewKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerMovedEvent, (_, e) => pointerAt = e.GetPosition(this), RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
@@ -186,7 +186,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
         // Each time the list appears it starts with Groups and without a filter.
         ForgetOpenedItem();
-        groupKeys.ForgetEnter();
         SearchText = string.Empty;
         Rebuild();
         if (ShowsSearch)

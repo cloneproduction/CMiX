@@ -167,6 +167,7 @@ public class ComboBoxFontFamilyTests : IDisposable
             var picked = ShownFonts(box)[0];
 
             SearchFieldOf(box).RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+            box.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyUpEvent, Key = Key.Enter });
 
             Assert.Equal(picked, fontFamily.Value);
             Assert.False(box.IsDropDownOpen);

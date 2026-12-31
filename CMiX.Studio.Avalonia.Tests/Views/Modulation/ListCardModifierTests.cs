@@ -632,6 +632,28 @@ public class ListCardModifierTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Hold_EnterOnTheAddButton_AddsNoFilterUntilEnterGoesUp()
+    {
+        var (manager, window, addFilter) = ShowAddFilter();
+        addFilter.Focus();
+
+        for (var i = 0; i < 5; i++)
+        {
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.True(PanelAdd.Of(addFilter)!.IsOpen);
+        Assert.Empty(manager.ManagerData.Items);
+
+        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.Press(PhysicalKey.Enter);
+
+        Assert.False(PanelAdd.Of(addFilter)!.IsOpen);
+        Assert.Single(manager.ManagerData.Items);
+    }
+
+    [AvaloniaFact]
     public void Pick_WithControlInTheAddPanel_ClosesIt()
     {
         var (manager, window, addFilter) = ShowAddFilter();

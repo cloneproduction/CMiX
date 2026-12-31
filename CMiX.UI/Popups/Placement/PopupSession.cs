@@ -114,6 +114,7 @@ internal sealed class PopupSession : IDisposable
 
     public void OnOpened()
     {
+        PopupHeldEnter.IgnoreUntilUp(target);
         if (Last is { } result)
             Show(result);
 
@@ -605,7 +606,7 @@ internal sealed class PopupSession : IDisposable
         private void OnPicked(object? sender, RoutedEventArgs e)
         {
             if (watchedContent is not null)
-                PopupHeldEnter.OnPicked(watchedContent);
+                PopupHeldEnter.IgnoreUntilUp(watchedContent);
 
             PostCloseChain();
         }

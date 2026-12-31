@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Input;
+using CMiX.UI.Popups.Input;
 
 namespace CMiX.UI.Controls.Pickers;
 
@@ -12,9 +13,6 @@ internal sealed class ListGroupedSearchKeys
 {
     private readonly ListGroupedSearch list;
     private readonly PickerKeys keys;
-
-    // True from the first key down of Enter to its key up. A key down while it is true is a repeat of the held key.
-    private bool isEnterDown;
 
     public ListGroupedSearchKeys(ListGroupedSearch list, PickerKeys keys)
     {
@@ -32,13 +30,6 @@ internal sealed class ListGroupedSearchKeys
     // Before the text box of the search, which takes Left, Right and Backspace.
     internal void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
-        {
-            e.Handled = isEnterDown;
-            isEnterDown = true;
-            return;
-        }
-
         if (list.Searching)
             return;
 
@@ -47,15 +38,6 @@ internal sealed class ListGroupedSearchKeys
         else if (e.Key == Key.Right)
             e.Handled = list.TryOpenGroup();
     }
-
-    internal void OnPreviewKeyUp(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
-            ForgetEnter();
-    }
-
-    // A list that closed got no key up.
-    internal void ForgetEnter() => isEnterDown = false;
 
     internal void OnEntryKeyDown(object? sender, KeyEventArgs e)
     {
@@ -66,6 +48,10 @@ internal sealed class ListGroupedSearchKeys
             e.Handled = true;
             return;
         }
+
+        // Before the pick, because a pick can take the list out of its window.
+        if (e.Key == Key.Enter)
+            PopupHeldEnter.IgnoreUntilUp(list);
 
         keys.OnKeyDown(sender, e);
     }

@@ -393,6 +393,7 @@ public class RepositoryEntryMenuTests : IDisposable
 
             screen.Window.KeyTextInput("more");
             screen.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            screen.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             TestServiceProviderFactory.Pump();
 
             Assert.DoesNotContain(screen.List.GetVisualDescendants().OfType<TextBoxEditable>(), box => box.IsEditing);

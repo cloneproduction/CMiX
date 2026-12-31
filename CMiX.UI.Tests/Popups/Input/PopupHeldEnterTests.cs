@@ -15,7 +15,8 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Popups.Input;
 
-// A pick with Enter closes the popup and gives the focus back to its opener. The opener gets no repeat of the held key.
+// The Enter that opens a popup does not pick in it while the key is held. A pick with Enter closes the popup and gives the focus
+// back to its opener, and the opener gets no repeat of the held key.
 public class PopupHeldEnterTests
 {
     private sealed class Scene
@@ -68,6 +69,29 @@ public class PopupHeldEnterTests
         EnterDown(screen);
         EnterDown(screen);
         Assert.Equal(0, screen.OpenerClicks);
+    }
+
+    [AvaloniaFact]
+    public void Hold_EnterThatOpensThePopup_PicksOnlyAfterEnterGoesUp()
+    {
+        var screen = ShowOpen();
+        screen.Popup.Close();
+        screen.Popup.Opened += (_, _) => screen.Inside.Focus();
+        screen.Opener.Click += (_, _) => screen.Popup.Open();
+        screen.Opener.Focus();
+
+        for (var i = 0; i < 3; i++)
+        {
+            EnterDown(screen);
+            Assert.True(screen.Popup.IsOpen);
+            Assert.True(screen.Inside.IsFocused);
+        }
+
+        EnterUp(screen);
+        EnterDown(screen);
+
+        Assert.False(screen.Popup.IsOpen);
+        Assert.Equal(1, screen.OpenerClicks);
     }
 
     [AvaloniaFact]
