@@ -7,13 +7,14 @@ using System.Linq;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Foundation.BaseControls;
 using CMiX.UI.Controls.Steps;
+using CommunityToolkit.Mvvm.Input;
 using CoreStepPatternPreset = CMiX.Core.Modulation.Modulators.StepPatternPreset;
 using StepPatternPreset = CMiX.UI.Controls.Steps.StepPatternPreset;
 
 namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the values of the step editor and the Core pattern value the same, in both directions.
-public sealed class StepsEditSync : EditSync<StepPattern, StepsEdit>
+public sealed partial class StepsEditSync : EditSync<StepPattern, StepsEdit>
 {
     public StepsEditSync(GenericValue<StepPattern> value)
         : base(value, new StepsEdit())
@@ -30,6 +31,12 @@ public sealed class StepsEditSync : EditSync<StepPattern, StepsEdit>
         get => Editor.Values[Editor.ActiveIndex];
         set => Editor.SetValue(Editor.ActiveIndex, (float)value);
     }
+
+    // Gives the active bar its value of the default pattern.
+    [RelayCommand(CanExecute = nameof(CanResetActiveValue))]
+    private void ResetActiveValue() => ActiveValue = DefaultValue!.Values[Editor.ActiveIndex];
+
+    private bool CanResetActiveValue() => Editor.ActiveIndex < DefaultValue?.Values.Count;
 
     public static StepPattern PatternOf(IReadOnlyList<float> values) => new(values.ToArray());
 

@@ -30,6 +30,9 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
 
     public ICommand ResetCommand => value.ResetCommand;
 
+    // The value that Reset restores. Null when the Core value has no default.
+    protected TValue? DefaultValue => value.OriginalValue;
+
     // A drag in the editor is one undo step and one send, as a drag of a number.
     public IValueDrag BeginDrag() => value.BeginDrag();
 

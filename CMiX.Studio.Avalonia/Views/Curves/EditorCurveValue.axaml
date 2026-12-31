@@ -79,6 +79,7 @@
                     IsEnabled="{Binding HasActivePoint}"
                     Maximum="1"
                     Minimum="0"
+                    ResetCommand="{Binding ResetActiveXCommand}"
                     Theme="{StaticResource DragValueInlineCaption}"
                     Value="{Binding ActiveX}" />
 
@@ -88,6 +89,7 @@
                     IsEnabled="{Binding HasActivePoint}"
                     Maximum="1"
                     Minimum="0"
+                    ResetCommand="{Binding ResetActiveYCommand}"
                     Theme="{StaticResource DragValueInlineCaption}"
                     Value="{Binding ActiveY}" />
 

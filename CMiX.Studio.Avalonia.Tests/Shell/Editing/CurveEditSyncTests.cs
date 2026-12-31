@@ -55,6 +55,38 @@ public class CurveEditSyncTests
     }
 
     [AvaloniaFact]
+    public void ResetActiveXAndY_OfAMovedPoint_EachBringsBackItsOwnValue()
+    {
+        var value = CreateActiveCurve(TestServiceProviderFactory.Create());
+        value.Value = WithMiddlePoint();
+        value.SetDefaults();
+        using var sync = new CurveEditSync(value);
+        sync.Editor.Select(1);
+        sync.Editor.MoveActiveTo(0.75f, 0.875f);
+
+        sync.ResetActiveXCommand.Execute(null);
+        Assert.Equal((0.5, 0.875), (sync.ActiveX, sync.ActiveY));
+
+        sync.ResetActiveYCommand.Execute(null);
+        Assert.Equal((0.5, 0.25), (sync.ActiveX, sync.ActiveY));
+        Assert.Equal(WithMiddlePoint(), value.Value);
+    }
+
+    [AvaloniaFact]
+    public void ResetActiveY_WithNoActivePointOrAnAddedPoint_CannotRun()
+    {
+        var value = CreateActiveCurve(TestServiceProviderFactory.Create());
+        using var sync = new CurveEditSync(value);
+        Assert.False(sync.ResetActiveYCommand.CanExecute(null));
+
+        sync.Editor.Select(1);
+        Assert.True(sync.ResetActiveYCommand.CanExecute(null));
+
+        sync.Editor.Add(0.5f, 0.25f);
+        Assert.False(sync.ResetActiveYCommand.CanExecute(null));
+    }
+
+    [AvaloniaFact]
     public void Add_InTheEditor_WritesOneValue()
     {
         var provider = TestServiceProviderFactory.Create();

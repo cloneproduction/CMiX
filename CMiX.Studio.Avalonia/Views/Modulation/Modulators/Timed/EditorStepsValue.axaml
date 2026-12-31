@@ -54,6 +54,7 @@
                     Caption="{Binding ActiveCaption}"
                     Maximum="1"
                     Minimum="0"
+                    ResetCommand="{Binding ResetActiveValueCommand}"
                     Theme="{StaticResource DragValueInlineCaption}"
                     Value="{Binding ActiveValue}" />
 

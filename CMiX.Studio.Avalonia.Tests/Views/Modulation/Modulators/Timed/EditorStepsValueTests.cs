@@ -232,6 +232,19 @@ public class EditorStepsValueTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void RightClick_OnTheActiveField_OpensItsOwnMenu()
+    {
+        var shown = Show(NewModulator());
+        var field = FieldOf(shown, "dragValueActive");
+
+        PointerInput.Click(shown.Window, field, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(field.ContextMenu!.IsOpen);
+        Assert.Equal(["Reset", "-", "Copy", "Paste"], field.ContextMenu.Items.OfType<MenuItem>().Select(entry => entry.Header));
+    }
+
+    [AvaloniaFact]
     public void ActiveField_ANewValue_ChangesTheActiveBarAsOneUndoStep()
     {
         var undoManager = _provider.GetRequiredService<UndoManager>();

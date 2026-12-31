@@ -48,9 +48,11 @@
         <!-- The curve loops on the beat by default. The check box turns Once on, as the check box of Quantize, and Trigger then runs the curve one time. -->
         <ui:ContentControlSlots>
             <ui:ContentControlSlots.LeadingContent>
-                <ToggleButton
+                <ui:ToggleButtonCMiX
                     x:Name="onceToggle"
+                    ui:ControlTitle.Text="{ui:Text 'Manual trigger'}"
                     IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
+                    ResetCommand="{Binding Mode.ResetCommand}"
                     Theme="{StaticResource ToggleButtonBox}"
                     ToolTip.Tip="{ui:Text 'Manual trigger'}" />
             </ui:ContentControlSlots.LeadingContent>

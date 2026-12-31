@@ -59,6 +59,21 @@ public class StepsEditSyncTests
     }
 
     [AvaloniaFact]
+    public void ResetActiveValue_AfterTwoEdits_BringsBackOnlyTheActiveBar()
+    {
+        var value = CreateActivePattern(TestServiceProviderFactory.Create());
+        using var sync = new StepsEditSync(value);
+        sync.Editor.SetValue(2, 0.75f);
+        sync.Editor.SetValue(3, 0.75f);
+        sync.Editor.Select(2);
+
+        sync.ResetActiveValueCommand.Execute(null);
+
+        Assert.Equal(0.5f, value.Value.Values[2]);
+        Assert.Equal(0.75f, value.Value.Values[3]);
+    }
+
+    [AvaloniaFact]
     public void Value_SetFromOutside_LoadsTheEditor()
     {
         var value = CreateActivePattern(TestServiceProviderFactory.Create());

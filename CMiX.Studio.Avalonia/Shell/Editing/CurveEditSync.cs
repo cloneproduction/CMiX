@@ -38,6 +38,15 @@ public sealed partial class CurveEditSync : EditSync<CoreCurve, CurveEdit>
         set => Editor.MoveActiveTo(ActivePoint().X, (float)value);
     }
 
+    [RelayCommand(CanExecute = nameof(HasDefaultPoint))]
+    private void ResetActiveX() => ActiveX = DefaultValue!.Points[Editor.ActiveIndex].X;
+
+    [RelayCommand(CanExecute = nameof(HasDefaultPoint))]
+    private void ResetActiveY() => ActiveY = DefaultValue!.Points[Editor.ActiveIndex].Y;
+
+    // An added or a removed point changes the order, so a point has a default only while the curve has as many points as its default.
+    private bool HasDefaultPoint() => HasActivePoint && DefaultValue?.Points.Count == Editor.Points.Count;
+
     // Removes the selected points that are not ends, as the remove key of the editor.
     [RelayCommand(CanExecute = nameof(CanRemoveSelection))]
     private void RemoveSelection() => Editor.RemoveSelection();
