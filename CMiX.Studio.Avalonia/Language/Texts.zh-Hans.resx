@@ -1539,6 +1539,9 @@
   <data name="KeyHint|type" xml:space="preserve">
     <value>输入</value>
   </data>
+  <data name="KeyHint|zoom" xml:space="preserve">
+    <value>缩放</value>
+  </data>
   <data name="Keying" xml:space="preserve">
     <value>抠像</value>
   </data>

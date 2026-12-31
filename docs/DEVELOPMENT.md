@@ -716,6 +716,17 @@ The file maps a command name to a gesture:
 | `Tree.ShowAll` | Alt+H | Show every hidden entry of the tree as one undo step. A notification shows "All entries shown" with the `Edit.Undo` key. With no hidden entry, nothing changes |
 | `Tree.Grab` | G | Grab the target entry, as G in Blender: the entry follows the pointer at once, with no pressed button. The arrow keys move the mark to the next valid place; after a key, the pointer takes the mark back when it moves more than 14 px. A left click or Enter puts the entry down, one undo step. A click where the entry cannot go does nothing. A right click, Escape, a focus in another panel or another window ends the grab with no move |
 | `Tree.Group` | Ctrl+G | Put the selected rows into a new group, as one undo step. The group takes the place of the active row (the selected row that the inspector shows), and the rows keep their order in it. Rows of two stacks, an entity, a camera, a light or a modifier, and a scene that shares items with the scenes of its stack do not go into a group: the key writes the reason to the Log, and the entry Group of the menu of a row is greyed |
+| `Preview.Fit` | F | Show the whole image. It stays fit when the panel changes its size |
+| `Preview.Fill` | Shift+F | Fill the panel with the image |
+| `Preview.ZoomIn` | + | Zoom in around the middle of the panel, one step of the wheel. The plus of the numpad works too |
+| `Preview.ZoomOut` | - | Zoom out around the middle of the panel, one step of the wheel. The minus of the numpad works too |
+| `Preview.Zoom100` | NumPad1 | One pixel of the image on one pixel of the screen |
+| `Preview.Zoom50` | NumPad2 | Zoom to 50% |
+| `Preview.Zoom25` | NumPad4 | Zoom to 25% |
+| `Preview.Zoom200` | Ctrl+NumPad2 | Zoom to 200% |
+| `Preview.Zoom400` | Ctrl+NumPad4 | Zoom to 400% |
+| `Preview.ShowPreview` | 0 | Show the Preview source, as a click on the Preview toggle |
+| `Preview.ShowOutput1` to `Preview.ShowOutput9` | 1 to 9 | Show the output. An output that is not used changes nothing |
 | `Curve.Remove` | Delete | Remove the selected points of the curve |
 | `Curve.NudgeLeft` | Left | Move the selected points to the left. Shift gives a bigger step |
 | `Curve.NudgeRight` | Right | Move the selected points to the right. Shift gives a bigger step |
@@ -737,12 +748,14 @@ The panels are the side panels of the window. The keys go to the panel under the
 - At the start, and when the active area closes, the first panel after the Tempo strip is active until the pointer moves.
 - Each panel has a current item that gets the keys. In the tree it is the cursor entry. In the Assets panel it is the selected asset, else the first one. In the Tabs panel it is the shown tab. In each other panel it is the title of a section or a card (`PanelCurrentItem`). When the pointer comes back, it is the last title, or the title of the section that held the last focused control. So a key never changes a value of the project by accident.
 - Up and Down go to the title above and below. Space opens or closes the section. The title with the keys has a thin white frame, as the cursor entry of the tree.
-- A panel with no such item, for example the Log or the Preview, is active with no focus. The keys then do nothing in the tree.
+- A panel with no such item, for example the Log or the Preview, is active with no focus. The keys then do nothing in the tree. The `Preview` keys need no focus.
 - When no control has the focus, for example after a menu closes, the current item gets it.
 
 `PanelFocusCycle` marks the active `PanelSide` with the class `active`, and `PanelFocus.axaml` gives it a white frame all around (`OutlineActiveBrush`). `Tree.Focus` has no default gesture. Set one on the Keymap page of Preferences.
 
 Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition, also `List.Add`: no text box has the focus and the panel of a tree has the focus. The panel of a tree gets the focus when the pointer goes into it, so a shortcut acts in the tree that the user points at. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
+
+The `Preview` keys act on the active panel, and only while it shows the Preview (`PreviewKeyInput`). The main window gives them each key that no key binding took. They do nothing while a text box has the focus, a popup is open or a drag runs.
 
 The Keymap page of Preferences edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red "!" marks a gesture that two commands have and that can conflict, and its tooltip names the other command.
 

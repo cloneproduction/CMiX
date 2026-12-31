@@ -9,6 +9,9 @@ using Avalonia.Input;
 using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
+using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
@@ -26,10 +29,12 @@ public partial class PanelPreview : UserControl
         set => SetValue(ViewSettingsProperty, value);
     }
 
-    private const double WheelStep = 1.15;
+    // One step of the wheel or of a zoom key.
+    internal const double ZoomStep = 1.15;
 
     private PreviewZoom? listenedZoom;
     private PreviewPan? pan;
+    private ShortcutMap? listenedShortcuts;
     private PreviewReceiver? receiver;
     private TopLevel? top;
     private CompositionSurfaceVisual? visual;
@@ -45,6 +50,7 @@ public partial class PanelPreview : UserControl
     {
         base.OnAttachedToVisualTree(e);
         ListenToZoom();
+        ListenToShortcuts();
         Start();
     }
 
@@ -52,6 +58,7 @@ public partial class PanelPreview : UserControl
     {
         Stop();
         StopListeningToZoom();
+        StopListeningToShortcuts();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -73,7 +80,7 @@ public partial class PanelPreview : UserControl
     {
         base.OnPointerWheelChanged(e);
         if (e.Delta.Y != 0)
-            listenedZoom?.ZoomAt(e.GetPosition(imageHost), Math.Pow(WheelStep, e.Delta.Y));
+            listenedZoom?.ZoomAt(e.GetPosition(imageHost), Math.Pow(ZoomStep, e.Delta.Y));
 
         e.Handled = true;
     }
@@ -112,6 +119,30 @@ public partial class PanelPreview : UserControl
     {
         if (e.PropertyName == nameof(PreviewZoom.ImageRect))
             PlaceImage();
+    }
+
+    private void ListenToShortcuts()
+    {
+        listenedShortcuts = WindowContext.Of(this)?.Shortcuts;
+        if (listenedShortcuts == null)
+            return;
+
+        listenedShortcuts.PropertyChanged += OnShortcutsChanged;
+        KeyHintSource.SetHints(this, PreviewKeyHints.For(listenedShortcuts));
+    }
+
+    private void StopListeningToShortcuts()
+    {
+        if (listenedShortcuts != null)
+            listenedShortcuts.PropertyChanged -= OnShortcutsChanged;
+
+        listenedShortcuts = null;
+    }
+
+    private void OnShortcutsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ShortcutMap.Gestures) && listenedShortcuts != null)
+            KeyHintSource.SetHints(this, PreviewKeyHints.For(listenedShortcuts));
     }
 
     // Attaches to the receiver and starts the frame loop. Does nothing when the panel is not in a window.

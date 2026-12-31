@@ -165,6 +165,24 @@ public class ToolbarPreviewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Menu_EachEntry_ShowsItsShortcutOfNow()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+        TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Preview, PanelSidePosition.Left);
+        window.Settle();
+        var bar = Assert.Single(BarsOf(TestServiceProviderFactory.PanelSideAt(window, PanelSidePosition.Left)));
+        string[] names = ["Fit", "Fill", "Zoom25", "Zoom50", "Zoom100", "Zoom200", "Zoom400"];
+
+        var entries = OpenMenu(window, bar);
+        Assert.Equal(names.Select(name => viewModel.Shortcuts["Preview." + name]), entries.Select(entry => entry.InputGesture));
+        Assert.All(entries, entry => Assert.NotNull(entry.InputGesture));
+
+        var gesture = new KeyGesture(Key.J, KeyModifiers.Control);
+        viewModel.Shortcuts.Set("Preview.Fit", gesture);
+        Assert.Equal(gesture, entries[0].InputGesture);
+    }
+
+    [AvaloniaFact]
     public void Percent_AfterEachZoom_IsTheScaleInWholeNumbers()
     {
         var (_, bar, zoom) = ShowBarWithImage();

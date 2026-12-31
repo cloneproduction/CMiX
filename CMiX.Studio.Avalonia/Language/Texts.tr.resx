@@ -1539,6 +1539,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="KeyHint|type" xml:space="preserve">
     <value>yaz</value>
   </data>
+  <data name="KeyHint|zoom" xml:space="preserve">
+    <value>yakınlaştır</value>
+  </data>
   <data name="Keying" xml:space="preserve">
     <value>Anahtarlama</value>
   </data>

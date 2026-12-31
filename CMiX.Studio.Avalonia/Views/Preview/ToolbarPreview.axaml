@@ -68,29 +68,29 @@
                         ui:PopupAnchoring.Place="UnderButton"
                         ui:PopupTip.Shows="True"
                         ui:PopupTitle.Text="{ui:Text Zoom}">
-                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.Fit}" Header="{ui:Text Fit}" />
-                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.Fill}" Header="{ui:Text Fill}" />
-                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="25%">
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.Fit}" Header="{ui:Text Fit}" InputGesture="{Binding Context.Shortcuts[Preview.Fit]}" />
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.Fill}" Header="{ui:Text Fill}" InputGesture="{Binding Context.Shortcuts[Preview.Fill]}" />
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="25%" InputGesture="{Binding Context.Shortcuts[Preview.Zoom25]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>0.25</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="50%">
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="50%" InputGesture="{Binding Context.Shortcuts[Preview.Zoom50]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>0.5</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="100%">
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="100%" InputGesture="{Binding Context.Shortcuts[Preview.Zoom100]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>1</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="200%">
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="200%" InputGesture="{Binding Context.Shortcuts[Preview.Zoom200]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>2</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="400%">
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="400%" InputGesture="{Binding Context.Shortcuts[Preview.Zoom400]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>4</x:Double>
                             </MenuItem.CommandParameter>

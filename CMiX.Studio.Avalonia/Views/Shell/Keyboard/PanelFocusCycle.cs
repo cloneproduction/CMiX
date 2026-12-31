@@ -55,6 +55,8 @@ public sealed class PanelFocusCycle
     // The focus goes to the cursor entry of the tree, in the panel that shows the tree (see TreeSearchCommands.FocusTree).
     public IRelayCommand FocusTreeCommand { get; }
 
+    public PanelSide? Active => active;
+
     // The main window calls this once. The first panel becomes active.
     public void Attach(TopLevel mainWindow)
     {

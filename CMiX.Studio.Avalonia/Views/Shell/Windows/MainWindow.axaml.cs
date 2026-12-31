@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
+using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Drag;
@@ -38,7 +39,11 @@ public partial class MainWindow : Window
     }
 
     // A class handler runs before the Tab navigation, so a window gesture on Tab also works in a text box.
-    private void OnKeyDownAfterTextBox(KeyEventArgs e) => textGuard.RunPausedBinding(e);
+    private void OnKeyDownAfterTextBox(KeyEventArgs e)
+    {
+        textGuard.RunPausedBinding(e);
+        previewKeys?.Run(e);
+    }
 
     // Tree.Focus runs its command. The key bindings read it when the XAML loads.
     public PanelFocusCycle? PanelFocus { get; }
@@ -50,12 +55,15 @@ public partial class MainWindow : Window
 
     private readonly ClipboardErrorWatcher? clipboardErrors;
 
+    private readonly PreviewKeyInput? previewKeys;
+
     public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules,
                       ProjectFile projectFile, AutoSave autoSave, NetworkStatus networkStatus, ClipboardErrorWatcher clipboardErrors)
     {
         PanelFocus = panelFocus;
         this.closeRules = closeRules;
         this.clipboardErrors = clipboardErrors;
+        previewKeys = new PreviewKeyInput(panelFocus, context.Shortcuts);
         textGuard = Build();
         WindowContext.SetContext(this, context);
         Closed += (_, _) =>
