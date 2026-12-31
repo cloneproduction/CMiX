@@ -19,13 +19,15 @@ public sealed class MasterBeatTempo : ObservableObject
     private const int BarLength = 4;
 
     private readonly MasterBeat masterBeat;
+    private readonly BeatAnimations beatAnimations;
     private IAnimatedDouble? pulse;
     private int beat;
     private double barFlash;
 
-    public MasterBeatTempo(MasterBeat masterBeat, LanguageWatcher languageWatcher)
+    public MasterBeatTempo(MasterBeat masterBeat, BeatAnimations beatAnimations, LanguageWatcher languageWatcher)
     {
         this.masterBeat = masterBeat;
+        this.beatAnimations = beatAnimations;
         Sources =
         [
             ClockSource.Ready("Internal", "Beat", TempoRole.Owner, null),
@@ -39,6 +41,7 @@ public sealed class MasterBeatTempo : ObservableObject
         masterBeat.PropertyChanged += OnMasterBeatChanged;
         masterBeat.Index.PropertyChanged += (_, _) => OnPropertyChanged(nameof(RateText));
         masterBeat.Pause.PropertyChanged += (_, _) => OnPauseChanged();
+        beatAnimations.PropertyChanged += OnBeatAnimationsChanged;
         languageWatcher.Changed += (_, _) => OnPropertyChanged(nameof(StatusText));
         FollowPulse();
     }
@@ -93,6 +96,9 @@ public sealed class MasterBeatTempo : ObservableObject
     public bool IsSignalLost => TempoRoleRules.IsSignalLost(Role, Signal);
     public string StatusText => TempoRoleRules.StatusText(Role, PeerCount, Signal);
 
+    // The pulse raises no event in Pause, so this comes from the beat clock.
+    public bool IsEngineBeatLost => beatAnimations.IsEngineBeatLost;
+
     // The beat in the bar of 4 beats, from 0 to 3.
     public int CurrentBeat => beat;
 
@@ -134,6 +140,12 @@ public sealed class MasterBeatTempo : ObservableObject
 
         if (e.PropertyName == nameof(MasterBeat.AnimatedDouble))
             FollowPulse();
+    }
+
+    private void OnBeatAnimationsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(BeatAnimations.IsEngineBeatLost))
+            OnPropertyChanged(nameof(IsEngineBeatLost));
     }
 
     // The master beat changes its animation with the period. The subscription also starts the animation.

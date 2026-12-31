@@ -22,10 +22,11 @@ public class MasterBeatTempoTests
 
     public MasterBeatTempoTests()
     {
-        var masterBeat = TestServiceProviderFactory.Create().GetRequiredService<MasterBeat>();
+        var provider = TestServiceProviderFactory.Create();
+        var masterBeat = provider.GetRequiredService<MasterBeat>();
         masterBeat.AnimatedDouble = pulse;
         watcher = LanguageScope.WatcherOf(state);
-        tempo = new MasterBeatTempo(masterBeat, watcher);
+        tempo = new MasterBeatTempo(masterBeat, provider.GetRequiredService<BeatAnimations>(), watcher);
     }
 
     // The status of the master beat is empty. TempoRoleRulesTests has the texts of the other roles.
@@ -52,7 +53,7 @@ public class MasterBeatTempoTests
         MoveTo(beat);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Pulse_FourBeats_CountsThemAndFlashesOnTheFirst()
     {
         tempo.ResyncCommand.Execute(null);
@@ -73,7 +74,7 @@ public class MasterBeatTempoTests
         Assert.Equal(0, tempo.BarFlash, 0.001);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void CurrentBeat_WhenThePlaceJumps_IsTheBeatOfThePlace()
     {
         MoveTo(0.2);
@@ -85,7 +86,7 @@ public class MasterBeatTempoTests
         Assert.Equal(3, tempo.CurrentBeat);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void CurrentBeat_TicksInOneBeat_IsRaisedOnce()
     {
         var raised = 0;
@@ -102,7 +103,7 @@ public class MasterBeatTempoTests
         Assert.Equal(1, raised);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Pause_ANewBeat_KeepsTheBeatAndHidesTheFlash()
     {
         tempo.ResyncCommand.Execute(null);
@@ -114,7 +115,7 @@ public class MasterBeatTempoTests
         Assert.Equal(0, tempo.BarFlash);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Resync_InPause_ShowsBeatOneAlsoAfterPlay()
     {
         for (var round = 0; round < 2; round++)
@@ -137,7 +138,7 @@ public class MasterBeatTempoTests
     }
 
     // A Resync starts the beat clock again: the first tick after it is a little into beat 1.
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(0.01)]
     [InlineData(0.3)]
     [InlineData(0.9)]
@@ -153,6 +154,42 @@ public class MasterBeatTempoTests
         Assert.True(tempo.BarFlash > 0.9);
         MoveOverTheStartOf(1);
         Assert.Equal(1, tempo.CurrentBeat);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IsEngineBeatLost_OnAndOffTwice_FollowsTheBeatClockAndRaisesEachChange(bool isPaused)
+    {
+        using var engine = new FakeEngineBeats();
+        var strip = engine.Provider.GetRequiredService<MasterBeatTempo>();
+        engine.MasterBeat.Pause.Value = isPaused;
+        var raised = new List<bool>();
+        strip.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MasterBeatTempo.IsEngineBeatLost))
+                raised.Add(strip.IsEngineBeatLost);
+        };
+
+        engine.Advance(5000);
+        engine.Animations.Tick();
+        Assert.False(strip.IsEngineBeatLost);
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            engine.Animations.Tick();
+            Assert.False(strip.IsEngineBeatLost);
+
+            engine.Advance(1000);
+            engine.Animations.Tick();
+            engine.Animations.Tick();
+            Assert.True(strip.IsEngineBeatLost);
+        }
+
+        engine.Receive(4.5);
+        engine.Animations.Tick();
+        Assert.Equal([true, false, true, false], raised);
     }
 
     // Each round changes the tempo in the middle of a beat, then goes to the next beat.

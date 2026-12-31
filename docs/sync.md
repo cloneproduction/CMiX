@@ -296,6 +296,9 @@ path is not the sync.
 3. `BeatAnimations` takes this number at each tick. With no fresh message, the clock of the Studio goes on from its last
    place.
 
+After 1 s with no beat, the lit beat pad and the flash of beat 1 turn orange, and the line of a modulator graph goes dim.
+The clock of the Studio goes on. The next beat removes the sign. The sign also works in Pause. Before the first beat there is no sign.
+
 An engine that does not have this message sends no beats, and the Studio runs on its own clock.
 
 To add a message:

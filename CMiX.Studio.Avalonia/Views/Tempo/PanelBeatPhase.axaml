@@ -19,6 +19,9 @@
         <Style Selector="Border.pad.lit">
             <Setter Property="Background" Value="{DynamicResource TextBrush}" />
         </Style>
+        <Style Selector="Border.pad.lit.lost">
+            <Setter Property="Background" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
     </UserControl.Styles>
 
     <!-- One pad for each beat of the bar, clockwise from the top left. The same in every role. -->
@@ -31,21 +34,25 @@
             Grid.Row="0"
             Grid.Column="0"
             Classes="pad"
-            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=0}" />
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=0}"
+            Classes.lost="{Binding IsEngineBeatLost}" />
         <Border
             Grid.Row="0"
             Grid.Column="1"
             Classes="pad"
-            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=1}" />
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=1}"
+            Classes.lost="{Binding IsEngineBeatLost}" />
         <Border
             Grid.Row="1"
             Grid.Column="1"
             Classes="pad"
-            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=2}" />
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=2}"
+            Classes.lost="{Binding IsEngineBeatLost}" />
         <Border
             Grid.Row="1"
             Grid.Column="0"
             Classes="pad"
-            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=3}" />
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=3}"
+            Classes.lost="{Binding IsEngineBeatLost}" />
     </Grid>
 </UserControl>

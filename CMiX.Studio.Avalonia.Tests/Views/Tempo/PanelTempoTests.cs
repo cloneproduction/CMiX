@@ -12,6 +12,8 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
+using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -20,13 +22,24 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tempo;
 public class PanelTempoTests : IDisposable
 {
     private readonly TestWindows windows = new();
-    private readonly MasterBeat masterBeat = TestServiceProviderFactory.Create().GetRequiredService<MasterBeat>();
+    private readonly MasterBeat masterBeat;
+    private readonly BeatAnimations beatAnimations;
+
+    public PanelTempoTests()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        masterBeat = provider.GetRequiredService<MasterBeat>();
+        beatAnimations = provider.GetRequiredService<BeatAnimations>();
+    }
 
     public void Dispose() => windows.Dispose();
 
-    private PanelTempo ShowPanel()
+    private PanelTempo ShowPanel() =>
+        ShowPanel(new MasterBeatTempo(masterBeat, beatAnimations, LanguageScope.WatcherOf(new InterfaceState())));
+
+    private PanelTempo ShowPanel(MasterBeatTempo tempo)
     {
-        var view = new PanelTempo { DataContext = new MasterBeatTempo(masterBeat, LanguageScope.WatcherOf(new InterfaceState())) };
+        var view = new PanelTempo { DataContext = tempo };
         windows.Add(new Window { Content = view, Width = 400, Height = 200 }).Show();
         Dispatcher.UIThread.RunJobs();
         return view;
@@ -101,5 +114,47 @@ public class PanelTempoTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(divide.IsEffectivelyEnabled);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IsEngineBeatLost_OnAndOffTwice_ColorsOnlyTheLitPadAndTheFlash(bool isPaused)
+    {
+        using var engine = new FakeEngineBeats();
+        var view = ShowPanel(engine.Provider.GetRequiredService<MasterBeatTempo>());
+        engine.MasterBeat.Pause.Value = isPaused;
+        var height = view.DesiredSize.Height;
+        AssertStrip("TextBrush");
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            engine.Animations.Tick();
+            AssertStrip("TextBrush");
+
+            engine.Advance(1000);
+            engine.Animations.Tick();
+            AssertStrip("StatusWarningBrush");
+        }
+
+        engine.Receive(4.5);
+        engine.Animations.Tick();
+        AssertStrip("TextBrush");
+
+        void AssertStrip(string brush)
+        {
+            Dispatcher.UIThread.RunJobs();
+            var pads = view.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("pad")).ToArray();
+            var flash = view.GetVisualDescendants().OfType<BorderPositioned>().Single(border => border.Classes.Contains("barFlash"));
+            var status = view.GetVisualDescendants().OfType<TextBlockShadowed>().Single(text => text.Classes.Contains("status"));
+
+            Assert.Equal(4, pads.Length);
+            Assert.Equal(TreeLook.Token(brush), TreeLook.ColorOf(pads.Single(pad => pad.Classes.Contains("lit")).Background));
+            Assert.All(pads.Where(pad => !pad.Classes.Contains("lit")), pad => Assert.Equal(TreeLook.Token("SurfaceInputBrush"), TreeLook.ColorOf(pad.Background)));
+            Assert.Equal(TreeLook.Token(brush), TreeLook.ColorOf(flash.BorderBrush));
+            Assert.False(status.IsEffectivelyVisible);
+            Assert.Equal(height, view.DesiredSize.Height);
+        }
     }
 }

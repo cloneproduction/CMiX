@@ -35,7 +35,10 @@
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
 
-        <Style Selector="ui|BorderPositioned.barFlash.lost">
+        <Style Selector="ui|BorderPositioned.barFlash">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="ui|BorderPositioned.barFlash.lost, ui|BorderPositioned.barFlash.beatLost">
             <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBrush}" />
         </Style>
 
@@ -116,8 +119,8 @@
                     <!-- The flash of a new bar: it lights the outline of the button. -->
                     <ui:BorderPositioned
                         ui:PositionedControl.Position="All"
-                        BorderBrush="{DynamicResource TextBrush}"
                         Classes="barFlash"
+                        Classes.beatLost="{Binding IsEngineBeatLost}"
                         Classes.lost="{Binding IsSignalLost}"
                         IsHitTestVisible="False"
                         Opacity="{Binding BarFlash}" />
