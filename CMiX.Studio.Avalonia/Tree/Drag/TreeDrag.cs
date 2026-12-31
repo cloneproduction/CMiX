@@ -34,7 +34,7 @@ public sealed class TreeDrag
     public static TreeDrag Start(ProjectTree tree, TreeSnapshot snapshot, TreeNode pressed, TreePress press, TreePick pick, TreeSizes sizes)
     {
         var service = tree.DropRules;
-        var nodes = TreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
+        var nodes = TreeDragNodes.Of(snapshot, pressed, tree.Selection.SelectedNodes);
         var drag = new TreeDrag(new TreeCandidates(new TreeSlots(service), service, sizes), pick, nodes, press);
         drag.MakeCandidates(snapshot);
         return drag;

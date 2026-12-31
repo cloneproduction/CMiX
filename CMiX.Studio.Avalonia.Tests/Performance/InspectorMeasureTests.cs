@@ -143,7 +143,7 @@ public class InspectorMeasureTests
             public void Check()
             {
                 var node = screen.NodeOf(clicked);
-                Assert.Same(node, screen.Tree.SelectedNode);
+                Assert.Same(node, screen.Tree.Selection.SelectedNode);
                 Assert.Same(node, screen.Tree.InspectedNode);
                 Assert.Equal(viewsBefore + newViews, screen.Inspector.EditorViewsBuilt);
                 measures.AssertShows(clicked);
@@ -226,7 +226,7 @@ public class InspectorMeasureTests
         private void Inspect(IControl item)
         {
             var node = screen.NodeOf(item);
-            screen.Tree.SelectedNode = node;
+            screen.Tree.Selection.SelectedNode = node;
             screen.Tree.Inspect(node);
             screen.UndoManager.Clear();
             screen.Settle();

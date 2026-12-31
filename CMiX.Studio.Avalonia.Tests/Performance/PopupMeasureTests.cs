@@ -209,7 +209,7 @@ public class PopupMeasureTests
                 {
                     screen.View.Menu?.Close();
                     TestServiceProviderFactory.Pump();
-                    screen.Tree.SelectedNode = screen.NodeOf(screen.Compositions[0]);
+                    screen.Tree.Selection.SelectedNode = screen.NodeOf(screen.Compositions[0]);
                     screen.UndoManager.Clear();
                     point = screen.PointAt(node);
                 },
@@ -220,7 +220,7 @@ public class PopupMeasureTests
                 },
                 () =>
                 {
-                    Assert.Same(node, screen.Tree.SelectedNode);
+                    Assert.Same(node, screen.Tree.Selection.SelectedNode);
                     var menu = screen.View.Menu!;
                     Assert.True(menu.IsOpen);
                     Assert.True(menu.Bounds.Height > 0);

@@ -302,13 +302,13 @@ public class PanelSideLayoutTests : IDisposable
         Assert.Empty(screen.Tabs);
         Assert.All(screen.Trees, tree => Assert.Same(screen.ViewModel.ProjectTree, tree.DataContext));
 
-        screen.ViewModel.ProjectTree.SelectedNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0];
+        screen.ViewModel.ProjectTree.Selection.SelectedNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0];
         TestServiceProviderFactory.Pump();
 
         Assert.All(screen.Trees, tree =>
         {
             var selected = tree.Entries.RealizedEntries.Single(entry => entry.IsSelected);
-            Assert.Same(screen.ViewModel.ProjectTree.SelectedNode, selected.DataContext);
+            Assert.Same(screen.ViewModel.ProjectTree.Selection.SelectedNode, selected.DataContext);
         });
     }
 
@@ -422,7 +422,7 @@ public class PanelSideLayoutTests : IDisposable
         screen.Window.MouseUp(point, MouseButton.Left);
         TestServiceProviderFactory.Pump();
 
-        Assert.Same(layerNode, screen.ViewModel.ProjectTree.SelectedNode);
+        Assert.Same(layerNode, screen.ViewModel.ProjectTree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]

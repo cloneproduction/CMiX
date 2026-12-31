@@ -103,7 +103,7 @@ public class PanelPreviewTests : IDisposable
 
     private static void Select(TreeMainScreen screen, TreeNode node)
     {
-        screen.Tree.SelectedNode = node;
+        screen.Tree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
     }
 

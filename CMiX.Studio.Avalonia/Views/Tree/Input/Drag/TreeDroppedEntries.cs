@@ -19,7 +19,7 @@ internal sealed class TreeDroppedEntries : TreeBehavior
     {
         var items = nodes.Nodes.Select(node => node.Item).ToArray();
         Drop(project, nodes, slot);
-        var dropped = project.SelectedNodesOf(items);
+        var dropped = project.Selection.SelectedNodesOf(items);
         foreach (var node in dropped)
             OpenStateOf(openBefore, node)?.RestoreOn(node);
         return new TreeDropping(dropped);

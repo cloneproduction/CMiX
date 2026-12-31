@@ -37,7 +37,7 @@ public class TreeBlockDragTests : IDisposable
     public TreeBlockDragTests()
     {
         TestServiceProviderFactory.ExpandAll(scene.Tree);
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
         view = screen.View;
         window = screen.Window;
@@ -127,9 +127,9 @@ public class TreeBlockDragTests : IDisposable
 
         Assert.Equal(block.Append(other), ItemsOfLayer(1));
         Assert.Equal([kept], ItemsOfLayer(0));
-        Assert.Equal(block, Tree.SelectedNodes.Select(node => node.Item!));
-        Assert.Same(block[1], Tree.SelectedNode!.Item);
-        Assert.All(Tree.SelectedNodes, node => Assert.Contains(EntryTree.FlashClass, Panel.EntryOf(node)!.Classes));
+        Assert.Equal(block, Tree.Selection.SelectedNodes.Select(node => node.Item!));
+        Assert.Same(block[1], Tree.Selection.SelectedNode!.Item);
+        Assert.All(Tree.Selection.SelectedNodes, node => Assert.Contains(EntryTree.FlashClass, Panel.EntryOf(node)!.Classes));
 
         scene.Undo.Undo();
 
@@ -169,7 +169,7 @@ public class TreeBlockDragTests : IDisposable
 
         Assert.Equal([moved, ItemsOfLayer(1)[1]], ItemsOfLayer(1));
         Assert.Equal(3, ItemsOfLayer(0).Count);
-        Assert.Equal([Tree.SelectedNode], Tree.SelectedNodes);
+        Assert.Equal([Tree.Selection.SelectedNode], Tree.Selection.SelectedNodes);
     }
 
     [AvaloniaFact]
@@ -202,7 +202,7 @@ public class TreeBlockDragTests : IDisposable
     {
         var block = SelectThreeEntities();
 
-        view.Grab.Start(Tree.SelectedNode!);
+        view.Grab.Start(Tree.Selection.SelectedNode!);
         var grabbed = view.Grab.Drag!;
         Assert.True(grabbed.Nodes.IsBlock);
         var target = grabbed.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2));
@@ -212,7 +212,7 @@ public class TreeBlockDragTests : IDisposable
         window.Settle();
 
         Assert.Equal(block.Append(ItemsOfLayer(1)[3]), ItemsOfLayer(1));
-        Assert.Same(block[1], Tree.SelectedNode!.Item);
+        Assert.Same(block[1], Tree.Selection.SelectedNode!.Item);
         scene.Undo.Undo();
         Assert.Equal(4, ItemsOfLayer(0).Count);
         Assert.False(scene.Undo.CanUndo);

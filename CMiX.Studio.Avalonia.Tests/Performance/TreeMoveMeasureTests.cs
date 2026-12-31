@@ -85,7 +85,7 @@ public class TreeMoveMeasureTests
         {
             Assert.Equal(index, stack.ManagerData.Items.IndexOf(layer));
             Assert.Equal(layers.Where(other => !ReferenceEquals(other, layer)), stack.ManagerData.Items.Where(other => !ReferenceEquals(other, layer)));
-            Assert.Same(screen.NodeOf(layer), screen.Tree.SelectedNode);
+            Assert.Same(screen.NodeOf(layer), screen.Tree.Selection.SelectedNode);
             screen.AssertShowsTheProject();
         }
 

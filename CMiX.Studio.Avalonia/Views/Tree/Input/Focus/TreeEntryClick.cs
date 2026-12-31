@@ -64,7 +64,7 @@ internal sealed class TreeEntryClick : TreeBehavior
         if (IsEditor(e.Source) || EntryTree.Of(e.Source) is not { DataContext: TreeNode node })
             return;
 
-        clicked.SelectByClick(node);
+        clicked.Selection.SelectByClick(node);
         clicked.Inspect(node);
         e.Handled = true;
     }
@@ -90,19 +90,19 @@ internal sealed class TreeEntryClick : TreeBehavior
         if (action == TreeEntryPressAction.Select)
             SelectByPress(clicked, node);
         else if (action == TreeEntryPressAction.AddOrRemove)
-            clicked.AddOrRemoveFromSelection(node);
+            clicked.Selection.AddOrRemoveFromSelection(node);
         else if (action == TreeEntryPressAction.SelectRange)
-            clicked.SelectRange(node, Context.Entries.ShownNodes());
+            clicked.Selection.SelectRange(node, Context.Entries.ShownNodes());
         else if (action == TreeEntryPressAction.Stop)
             e.Handled = true;
     }
 
     private void SelectByPress(ProjectTree clicked, TreeNode node)
     {
-        if (clicked.IsOneOfSeveralSelected(node))
+        if (clicked.Selection.IsOneOfSeveralSelected(node))
             pressedInSelection = node;
         else
-            clicked.SelectByClick(node);
+            clicked.Selection.SelectByClick(node);
     }
 
     // A drag took the press, so the selection stays.
@@ -113,14 +113,14 @@ internal sealed class TreeEntryClick : TreeBehavior
         var pressed = pressedInSelection;
         pressedInSelection = null;
         if (pressed is not null && tree is not null && !Part<TreeDragSession>().IsRunning)
-            tree.SelectByClick(pressed);
+            tree.Selection.SelectByClick(pressed);
     }
 
     // The focus moves after the press, because the default handling of the press would take it back.
     private void PressBesideEntries(ProjectTree clicked)
     {
-        clicked.EnsureCursor();
-        if (clicked.CursorNode is not null)
+        clicked.Selection.EnsureCursor();
+        if (clicked.Selection.CursorNode is not null)
             PressFocus.FocusCursorEntryAfterPress();
     }
 

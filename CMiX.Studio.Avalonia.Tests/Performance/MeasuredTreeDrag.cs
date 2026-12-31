@@ -45,11 +45,11 @@ internal sealed class MeasuredTreeDrag
     public void Ready(IReadOnlyList<IControl> items)
     {
         Cancel();
-        screen.Tree.SelectedNode = null;
+        screen.Tree.Selection.SelectedNode = null;
         if (items.Count > 1)
         {
             foreach (var item in items)
-                screen.Tree.AddToSelection(screen.NodeOf(item));
+                screen.Tree.Selection.AddToSelection(screen.NodeOf(item));
         }
 
         var pressed = screen.NodeOf(items[^1]);

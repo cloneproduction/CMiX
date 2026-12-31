@@ -29,7 +29,7 @@ public class TogglesRowTests : IDisposable
 
     public TogglesRowTests()
     {
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         scene.LayerNodeOfA(0).IsExpanded = false;
         (window, view) = TreeTestScreen.Show(scene.Tree, 500, 800);
     }

@@ -25,9 +25,9 @@ public class ProjectTreeGroupItemsTests
     // The active row is the row that joins the selection last.
     private static void SelectRows(ProjectTree tree, params TreeNode[] rows)
     {
-        tree.SelectedNode = rows[0];
+        tree.Selection.SelectedNode = rows[0];
         foreach (var row in rows.Skip(1))
-            tree.AddToSelection(row);
+            tree.Selection.AddToSelection(row);
     }
 
     private static TreeFixtures.Scene ThreeGroups()
@@ -60,7 +60,7 @@ public class ProjectTreeGroupItemsTests
             var group = Assert.IsType<Composition>(root[1]);
             Assert.Equal(new IControl[] { b, group }, root);
             Assert.Equal(new IControl[] { a, c }, group.LayerManager.ManagerData.Items);
-            Assert.Same(group, scene.Tree.SelectedNode!.Item);
+            Assert.Same(group, scene.Tree.Selection.SelectedNode!.Item);
             Assert.Equal(1, scene.Undo.StepCount);
 
             scene.Undo.Undo();

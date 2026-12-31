@@ -122,13 +122,13 @@ public class UnsavedChangesTests : IDisposable
         unsaved.MarkSaved();
         Assert.Equal(2, layers.SelectedIndex);
 
-        screen.Tree.SelectByClick(screen.LayerNode(0));
+        screen.Tree.Selection.SelectByClick(screen.LayerNode(0));
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(0, layers.SelectedIndex);
         Assert.False(unsaved.HasChanges);
 
-        screen.Tree.SelectByClick(screen.LayerNode(1));
+        screen.Tree.Selection.SelectByClick(screen.LayerNode(1));
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(1, layers.SelectedIndex);
@@ -141,7 +141,7 @@ public class UnsavedChangesTests : IDisposable
         var screen = TreeMainScreen.Show(windows, layers: 3);
         var unsaved = screen.Provider.GetRequiredService<UnsavedChanges>();
         unsaved.MarkSaved();
-        screen.Tree.SelectByClick(screen.LayerNode(0));
+        screen.Tree.Selection.SelectByClick(screen.LayerNode(0));
         TestServiceProviderFactory.Pump();
         Assert.False(unsaved.HasChanges);
 

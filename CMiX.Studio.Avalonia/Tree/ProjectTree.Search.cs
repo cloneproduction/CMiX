@@ -63,14 +63,14 @@ public sealed partial class ProjectTree
     public void MoveCursorToNextMatch()
     {
         if (!IsDragging)
-            MoveCursorTo(search.MoveToMatch(CursorNode, 1));
+            MoveCursorTo(search.MoveToMatch(Selection.CursorNode, 1));
     }
 
     [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
     public void MoveCursorToPreviousMatch()
     {
         if (!IsDragging)
-            MoveCursorTo(search.MoveToMatch(CursorNode, -1));
+            MoveCursorTo(search.MoveToMatch(Selection.CursorNode, -1));
     }
 
     private bool CanRunSearchKey() => !IsDragging;
@@ -80,7 +80,7 @@ public sealed partial class ProjectTree
         if (match is null)
             return;
 
-        CursorNode = match;
+        Selection.CursorNode = match;
         Views.ActiveView()?.RevealEntry(match);
     }
 
@@ -106,10 +106,10 @@ public sealed partial class ProjectTree
     // The cursor stays on an entry that the search shows. Else it goes to the nearest match. With no match it stays.
     private void KeepCursorShown()
     {
-        if (CursorNode is null)
+        if (Selection.CursorNode is null)
             MoveCursorTo(search.Matches.FirstOrDefault());
-        else if (!TreeSearchFilter.Matches.Shows(CursorNode))
-            MoveCursorTo(TreeSearch.NearestMatch(CursorNode));
+        else if (!TreeSearchFilter.Matches.Shows(Selection.CursorNode))
+            MoveCursorTo(TreeSearch.NearestMatch(Selection.CursorNode));
     }
 
     // Returns true when the matches changed.
@@ -157,7 +157,7 @@ public sealed partial class ProjectTree
         if (!searchActive || !RefreshMatches(searchText.Trim()))
             return;
 
-        if (CursorNode is { IsSearchMatch: true } cursor)
+        if (Selection.CursorNode is { IsSearchMatch: true } cursor)
             MoveCursorTo(cursor);
         else
             KeepCursorShown();
@@ -166,9 +166,9 @@ public sealed partial class ProjectTree
     // The own open state shows again: the parents of the selected entry and of the cursor entry open, and the view shows the cursor entry.
     private void KeepTargetsInView()
     {
-        if (selectedNode is not null)
-            openState.OpenParents(selectedNode);
-        if (CursorNode is not { } cursor)
+        if (Selection.SelectedNode is not null)
+            openState.OpenParents(Selection.SelectedNode);
+        if (Selection.CursorNode is not { } cursor)
             return;
 
         openState.OpenParents(cursor);
@@ -178,7 +178,7 @@ public sealed partial class ProjectTree
     // An entry that closes over the cursor gives the cursor to the highest closed parent, so the cursor never hides.
     void ITreeNodeOwner.EntryExpandedChanged(TreeNode node)
     {
-        if (!node.IsExpanded && CursorNode is { } cursor && !ReferenceEquals(cursor, node) && cursor.IsOrIsUnder(node))
-            CursorNode = TreeWalk.ParentsOf(cursor).LastOrDefault(parent => !parent.IsExpanded) ?? node;
+        if (!node.IsExpanded && Selection.CursorNode is { } cursor && !ReferenceEquals(cursor, node) && cursor.IsOrIsUnder(node))
+            Selection.CursorNode = TreeWalk.ParentsOf(cursor).LastOrDefault(parent => !parent.IsExpanded) ?? node;
     }
 }

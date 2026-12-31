@@ -214,7 +214,7 @@ public class ProjectTreeTests
         var scene = CreateScene();
         var layer = scene.LayerOfA(0);
 
-        scene.Tree.SelectedNode = LayerNode(scene, 0);
+        scene.Tree.Selection.SelectedNode = LayerNode(scene, 0);
 
         Assert.Same(scene.A, scene.Project.CompositionManager.SelectedItem);
         Assert.Same(layer, scene.A.LayerManager.SelectedItem);
@@ -229,7 +229,7 @@ public class ProjectTreeTests
         layer.ModelEntityManager.AddItem(typeof(Entity));
         var first = layer.ModelEntityManager.ManagerData.Items[0];
 
-        scene.Tree.SelectedNode = LayerNode(scene, 0).Rows<EntitiesGroup>()[0];
+        scene.Tree.Selection.SelectedNode = LayerNode(scene, 0).Rows<EntitiesGroup>()[0];
 
         Assert.Same(scene.A, scene.Project.CompositionManager.SelectedItem);
         Assert.Same(layer, scene.A.LayerManager.SelectedItem);
@@ -243,7 +243,7 @@ public class ProjectTreeTests
         var secondLayer = scene.LayerOfA(1);
         scene.Undo.Clear();
 
-        scene.Tree.SelectedNode = LayerNode(scene, 0);
+        scene.Tree.Selection.SelectedNode = LayerNode(scene, 0);
         Assert.Same(scene.A, scene.Project.CompositionManager.SelectedItem);
         Assert.Same(scene.LayerOfA(0), scene.A.LayerManager.SelectedItem);
 
@@ -260,17 +260,17 @@ public class ProjectTreeTests
 
         scene.A.LayerManager.SelectAt(0);
 
-        Assert.Same(scene.LayerOfA(0), scene.Tree.SelectedNode!.Item);
+        Assert.Same(scene.LayerOfA(0), scene.Tree.Selection.SelectedNode!.Item);
     }
 
     [Fact]
     public void Select_NoNode_KeepsTheSelectionOfTheLists()
     {
         var scene = CreateScene();
-        scene.Tree.SelectedNode = LayerNode(scene, 0);
+        scene.Tree.Selection.SelectedNode = LayerNode(scene, 0);
         scene.Undo.Clear();
 
-        scene.Tree.SelectedNode = LayerNode(scene, 0);
+        scene.Tree.Selection.SelectedNode = LayerNode(scene, 0);
 
         Assert.False(scene.Undo.CanUndo);
     }
@@ -282,23 +282,23 @@ public class ProjectTreeTests
         var layer = scene.LayerOfA(0);
         layer.ModelEntityManager.AddItem(typeof(Entity));
         var entity = layer.ModelEntityManager.ManagerData.Items[0];
-        scene.Tree.SelectedNode = LayerNode(scene, 0).Rows<EntitiesGroup>()[0];
+        scene.Tree.Selection.SelectedNode = LayerNode(scene, 0).Rows<EntitiesGroup>()[0];
 
         layer.ModelEntityManager.RemoveItem(entity);
 
-        Assert.Same(LayerNode(scene, 0), scene.Tree.SelectedNode);
+        Assert.Same(LayerNode(scene, 0), scene.Tree.Selection.SelectedNode);
     }
 
     [Fact]
     public void Remove_TheSelectedComposition_SelectsTheNeighbor()
     {
         var scene = CreateScene();
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[1];
+        scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[1];
 
         scene.Project.CompositionManager.RemoveItem(scene.B);
 
         Assert.Same(scene.A, scene.Project.CompositionManager.SelectedItem);
-        Assert.Same(scene.A, scene.Tree.SelectedNode!.Item);
+        Assert.Same(scene.A, scene.Tree.Selection.SelectedNode!.Item);
     }
 
     [Fact]
@@ -306,36 +306,36 @@ public class ProjectTreeTests
     {
         var scene = CreateScene();
         var selected = LayerNode(scene, 1);
-        scene.Tree.SelectedNode = selected;
-        scene.Tree.CursorNode = null;
+        scene.Tree.Selection.SelectedNode = selected;
+        scene.Tree.Selection.CursorNode = null;
 
-        scene.Tree.EnsureCursor();
+        scene.Tree.Selection.EnsureCursor();
 
-        Assert.Same(selected, scene.Tree.CursorNode);
+        Assert.Same(selected, scene.Tree.Selection.CursorNode);
     }
 
     [Fact]
     public void EnsureCursor_NoCursorAndNoSelection_PutsTheCursorOnTheFirstRoot()
     {
         var scene = CreateScene();
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
 
-        scene.Tree.EnsureCursor();
+        scene.Tree.Selection.EnsureCursor();
 
-        Assert.Same(scene.Tree.Roots[0], scene.Tree.CursorNode);
+        Assert.Same(scene.Tree.Roots[0], scene.Tree.Selection.CursorNode);
     }
 
     [Fact]
     public void EnsureCursor_ACursor_KeepsTheCursor()
     {
         var scene = CreateScene();
-        scene.Tree.SelectedNode = LayerNode(scene, 1);
+        scene.Tree.Selection.SelectedNode = LayerNode(scene, 1);
         var cursor = LayerNode(scene, 0);
-        scene.Tree.CursorNode = cursor;
+        scene.Tree.Selection.CursorNode = cursor;
 
-        scene.Tree.EnsureCursor();
+        scene.Tree.Selection.EnsureCursor();
 
-        Assert.Same(cursor, scene.Tree.CursorNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }
 
     [Fact]
@@ -343,11 +343,11 @@ public class ProjectTreeTests
     {
         var scene = CreateScene();
         scene.Project.CompositionManager.RemoveItem(scene.A);
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[0];
+        scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[0];
 
         scene.Project.CompositionManager.RemoveItem(scene.B);
 
         // The Compositions entry is the top of the tree: it is not selected for the inspector, so the selection is empty.
-        Assert.Null(scene.Tree.SelectedNode);
+        Assert.Null(scene.Tree.Selection.SelectedNode);
     }
 }

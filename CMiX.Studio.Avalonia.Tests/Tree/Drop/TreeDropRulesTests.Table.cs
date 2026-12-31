@@ -351,8 +351,8 @@ public partial class TreeDropRulesTests
         Assert.Same(entity, Assert.Single(made.ModelEntityManager.ManagerData.Items));
         Assert.DoesNotContain(entity, scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         Assert.Contains(entity, scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
-        Assert.Same(entity, scene.Tree.SelectedNode!.Item);
-        Assert.Same(made, scene.Tree.SelectedNode.Parent!.Item);
+        Assert.Same(entity, scene.Tree.Selection.SelectedNode!.Item);
+        Assert.Same(made, scene.Tree.Selection.SelectedNode.Parent!.Item);
     }
 
     // A2 also holds EA, and its row of EA comes first in the tree. The next entity of the block lands after the row of the new scene.
@@ -375,7 +375,7 @@ public partial class TreeDropRulesTests
         Assert.Equal(new[] { entity, other }, made.ModelEntityManager.ManagerData.Items);
         Assert.Same(entity, Assert.Single(scene.LayerOfA(1).ModelEntityManager.ManagerData.Items));
         Assert.Empty(scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
-        Assert.Same(made, scene.Tree.SelectedNode!.Parent!.Item);
+        Assert.Same(made, scene.Tree.Selection.SelectedNode!.Parent!.Item);
     }
 
     // EB wears TEB, then T2. The place of the drop is the place of the worn row.

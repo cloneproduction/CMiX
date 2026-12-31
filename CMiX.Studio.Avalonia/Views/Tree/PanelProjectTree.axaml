@@ -84,8 +84,8 @@
                 Roots="{Binding Roots}"
                 EntryGap="{DynamicResource TreeEntryGap}"
                 EntryHeight="{DynamicResource ControlHeightMD}"
-                SelectedNode="{Binding SelectedNode}"
-                SelectedNodes="{Binding SelectedNodes}" />
+                SelectedNode="{Binding Selection.SelectedNode}"
+                SelectedNodes="{Binding Selection.SelectedNodes}" />
 
             <!-- A search with no match. -->
             <ui:TextBlockShadowed

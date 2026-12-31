@@ -3,22 +3,50 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree;
 
-// The selected node, its origin and the chain of lists it selects. The entries that Ctrl and Shift clicks of the tree add to it.
-public sealed partial class ProjectTree
+// The selected node, its origin and the chain of lists it selects. The entries that Ctrl and Shift clicks of the tree add to it. The cursor.
+public sealed partial class TreeSelection : ObservableObject
 {
+    private readonly TransactionManager transactions;
+    private readonly Func<TreeNode> root;
+
     private TreeNode? selectedNode;
     private bool selecting;
+    private IReadOnlyList<TreeNode> selectedNodes = [];
+    private TreeNode? selectionAnchor;
+    private bool isSelectingWithSet;
+
+    // It does not select the chain: no undo step and no wire message.
+    [ObservableProperty]
+    private TreeNode? cursorNode;
+
+    // The rows can select while the root is made, so the root is read later.
+    public TreeSelection(TransactionManager transactions, Func<TreeNode> root)
+    {
+        this.transactions = transactions;
+        this.root = root;
+    }
+
+    // Runs after every listener of PropertyChanged, so the commands refresh last.
+    internal event PropertyChangedEventHandler? AfterPropertyChanged;
 
     public TreeNode? SelectedNode
     {
         get => selectedNode;
         set => Select(value, SelectionOrigin.Pointer);
     }
+
+    // The selected node is always in the list. Every other change of SelectedNode leaves only the selected node.
+    public IReadOnlyList<TreeNode> SelectedNodes => selectedNodes;
+
+    public TreeNode? TargetNode => CursorNode ?? selectedNode;
 
     public SelectionOrigin Origin { get; private set; } = SelectionOrigin.Program;
 
@@ -49,45 +77,6 @@ public sealed partial class ProjectTree
         else
             SelectByClick(node);
     }
-
-    private void SelectChain(TreeNode node)
-    {
-        var chain = new List<TreeNode>();
-        for (var current = node; current is not null; current = current.Parent)
-            chain.Insert(0, current);
-
-        selecting = true;
-        try
-        {
-            using (transactions.Begin())
-            {
-                foreach (var step in chain)
-                    if (step.Owner is not null && step.Item is not null)
-                        step.Owner.SelectedItem = step.Item;
-            }
-        }
-        finally
-        {
-            selecting = false;
-        }
-    }
-
-    void ITreeNodeOwner.SelectFromModel(TreeNode node)
-    {
-        if (selecting || ReferenceEquals(selectedNode, node))
-            return;
-
-        // The tree cannot tell a local list from a peer, so the origin is Program.
-        Origin = SelectionOrigin.Program;
-        SetProperty(ref selectedNode, node, nameof(SelectedNode));
-    }
-
-    private IReadOnlyList<TreeNode> selectedNodes = [];
-    private TreeNode? selectionAnchor;
-    private bool isSelectingWithSet;
-
-    // The selected node is always in the list. Every other change of SelectedNode leaves only the selected node.
-    public IReadOnlyList<TreeNode> SelectedNodes => selectedNodes;
 
     // A Ctrl click: the entry joins the selection and becomes the selected node.
     public void AddToSelection(TreeNode node)
@@ -141,8 +130,101 @@ public sealed partial class ProjectTree
         selectionAnchor = anchor;
     }
 
+    // With no cursor, the cursor goes to the selected node, else to the first root.
+    public void EnsureCursor() => CursorNode ??= SelectedNode ?? root().Children.FirstOrDefault();
+
+    internal void SelectFromModel(TreeNode node)
+    {
+        if (selecting || ReferenceEquals(selectedNode, node))
+            return;
+
+        // The tree cannot tell a local list from a peer, so the origin is Program.
+        Origin = SelectionOrigin.Program;
+        SetProperty(ref selectedNode, node, nameof(SelectedNode));
+    }
+
     // After the drop of a block, the moved entries stay selected.
-    private void SelectBlock(TreeNode primary, IReadOnlyList<TreeNode> nodes) => SelectWithSet(primary, nodes, SelectionOrigin.Program);
+    internal void SelectBlock(TreeNode primary, IReadOnlyList<TreeNode> nodes) => SelectWithSet(primary, nodes, SelectionOrigin.Program);
+
+    internal void ForgetSelectedUnder(TreeNode removed)
+    {
+        if (selectedNodes.Any(node => node.IsOrIsUnder(removed)))
+            ShowSelectedNodes(selectedNodes.Where(node => !node.IsOrIsUnder(removed)).ToArray());
+        if (selectionAnchor is not null && selectionAnchor.IsOrIsUnder(removed))
+            selectionAnchor = null;
+    }
+
+    // The selected row, or null when it goes away with the removed row.
+    internal TreeNode? SelectedRowBeside(TreeNode removed)
+    {
+        if (selectedNode is null || selectedNode.IsOrIsUnder(removed))
+            return null;
+
+        return selectedNode;
+    }
+
+    internal TreeNode? ParentRowOf(TreeNode node) => IsTop(node.Parent) ? null : node.Parent;
+
+    // The selection of a removed row goes to its parent row.
+    internal void LeaveRemoved(TreeNode removed)
+    {
+        if (selectedNode is null || !selectedNode.IsOrIsUnder(removed))
+            return;
+
+        Origin = SelectionOrigin.Program;
+        SetProperty(ref selectedNode, ParentRowOf(removed), nameof(SelectedNode));
+    }
+
+    // The selection raises first, then the cursor goes to the selected entry.
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        AfterPropertyChanged?.Invoke(this, e);
+
+        if (e.PropertyName == nameof(SelectedNode))
+        {
+            ResetSelectedNodes();
+
+            // The target can change also when the cursor does not: the selection goes away with no cursor.
+            var before = CursorNode;
+            CursorNode = selectedNode;
+            if (ReferenceEquals(before, CursorNode))
+                OnPropertyChanged(nameof(TargetNode));
+        }
+    }
+
+    partial void OnCursorNodeChanged(TreeNode? oldValue, TreeNode? newValue)
+    {
+        if (oldValue is not null)
+            oldValue.IsCursor = false;
+        if (newValue is not null)
+            newValue.IsCursor = true;
+        TreeNode.ClearCursorBranch(oldValue);
+        TreeNode.MarkCursorBranch(newValue);
+        OnPropertyChanged(nameof(TargetNode));
+    }
+
+    private void SelectChain(TreeNode node)
+    {
+        var chain = new List<TreeNode>();
+        for (var current = node; current is not null; current = current.Parent)
+            chain.Insert(0, current);
+
+        selecting = true;
+        try
+        {
+            using (transactions.Begin())
+            {
+                foreach (var step in chain)
+                    if (step.Owner is not null && step.Item is not null)
+                        step.Owner.SelectedItem = step.Item;
+            }
+        }
+        finally
+        {
+            selecting = false;
+        }
+    }
 
     private void SelectWithSetByClick(TreeNode node, IReadOnlyList<TreeNode> nodes)
     {
@@ -174,17 +256,11 @@ public sealed partial class ProjectTree
             ShowSelectedNodes(selectedNode is null ? [] : new[] { selectedNode });
     }
 
-    private void ForgetSelectedUnder(TreeNode removed)
-    {
-        if (selectedNodes.Any(node => node.IsOrIsUnder(removed)))
-            ShowSelectedNodes(selectedNodes.Where(node => !node.IsOrIsUnder(removed)).ToArray());
-        if (selectionAnchor is not null && selectionAnchor.IsOrIsUnder(removed))
-            selectionAnchor = null;
-    }
-
     private void ShowSelectedNodes(IReadOnlyList<TreeNode> nodes)
     {
         selectedNodes = nodes;
         OnPropertyChanged(nameof(SelectedNodes));
     }
+
+    private bool IsTop(TreeNode? node) => node is null || ReferenceEquals(node, root()) || ReferenceEquals(node.Parent, root());
 }

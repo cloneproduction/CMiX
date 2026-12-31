@@ -80,7 +80,7 @@ internal sealed class PanelInspectorScreen
             first.LightManager.AddItem(typeof(LightModel));
         });
         var (window, viewModel, layer) = (main.Window, main.ViewModel, main.Layer(0));
-        viewModel.ProjectTree.SelectedNode = null;
+        viewModel.ProjectTree.Selection.SelectedNode = null;
         TestServiceProviderFactory.ShowChoice(window, PanelChoice.Inspector, PanelSidePosition.Right);
         TestServiceProviderFactory.Pump();
         return new PanelInspectorScreen { Window = window, ViewModel = viewModel, Layer = layer, UndoManager = main.Undo };
@@ -88,7 +88,7 @@ internal sealed class PanelInspectorScreen
 
     public void Select(TreeNode node)
     {
-        Tree.SelectedNode = node;
+        Tree.Selection.SelectedNode = node;
         Tree.Inspect(node);
         TestServiceProviderFactory.Pump();
     }

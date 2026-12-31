@@ -33,7 +33,7 @@ public class TreeRenameTests : IDisposable
     public TreeRenameTests()
     {
         (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900);
-        scene.Tree.SelectedNode = Entity;
+        scene.Tree.Selection.SelectedNode = Entity;
         window.Settle();
     }
 
@@ -79,7 +79,7 @@ public class TreeRenameTests : IDisposable
     {
         var blur = scene.Rows<FiltersGroup>(0)[0];
         var steps = scene.Undo.StepCount;
-        Tree.SelectedNode = blur;
+        Tree.Selection.SelectedNode = blur;
 
         LanguageScope.RunInChinese(() =>
         {
@@ -100,7 +100,7 @@ public class TreeRenameTests : IDisposable
     public void F2AndANewName_InChinese_KeepsTheNewNameInEnglish()
     {
         var blur = scene.Rows<FiltersGroup>(0)[0];
-        Tree.SelectedNode = blur;
+        Tree.Selection.SelectedNode = blur;
 
         LanguageScope.RunInChinese(() =>
         {
@@ -124,7 +124,7 @@ public class TreeRenameTests : IDisposable
         Assert.True(IsRenaming(EntryOf(Layer)));
         Assert.True(InputOf(EntryOf(Layer))!.IsFocused);
         Assert.Equal(before, Layer.IsExpanded);
-        Assert.Same(Layer, Tree.SelectedNode);
+        Assert.Same(Layer, Tree.Selection.SelectedNode);
     }
 
     private Point PointOf(EntryTree entry, EntryPart part)
@@ -159,7 +159,7 @@ public class TreeRenameTests : IDisposable
     {
         window.DoubleClick(BlankOf(EntryOf(Layer)));
 
-        Assert.Same(Layer, Tree.SelectedNode);
+        Assert.Same(Layer, Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -198,7 +198,7 @@ public class TreeRenameTests : IDisposable
         window.Click(BlankOf(EntryOf(Layer)));
 
         Assert.False(Layer.IsExpanded);
-        Assert.Same(Layer, Tree.SelectedNode);
+        Assert.Same(Layer, Tree.Selection.SelectedNode);
         Assert.False(IsRenaming(EntryOf(Layer)));
     }
 
@@ -211,7 +211,7 @@ public class TreeRenameTests : IDisposable
         window.Click(BlankOf(EntryOf(Layer)));
 
         Assert.True(Layer.IsExpanded);
-        Assert.Same(Layer, Tree.SelectedNode);
+        Assert.Same(Layer, Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -246,7 +246,7 @@ public class TreeRenameTests : IDisposable
         window.Click(BlankOf(EntryOf(Layer)), modifiers: RawInputModifiers.Control);
 
         Assert.Equal(before, Layer.IsExpanded);
-        Assert.Contains(Layer, Tree.SelectedNodes);
+        Assert.Contains(Layer, Tree.Selection.SelectedNodes);
     }
 
     [AvaloniaFact]
@@ -257,20 +257,20 @@ public class TreeRenameTests : IDisposable
         window.Click(OnTheName(EntryOf(Layer)));
 
         Assert.Equal(before, Layer.IsExpanded);
-        Assert.Same(Layer, Tree.SelectedNode);
+        Assert.Same(Layer, Tree.Selection.SelectedNode);
         Assert.False(IsRenaming(EntryOf(Layer)));
     }
 
     [AvaloniaFact]
     public void Click_TheEmptyAreaOfAnItem_SelectsItOnly()
     {
-        Tree.SelectedNode = Layer;
+        Tree.Selection.SelectedNode = Layer;
         window.Settle();
         var entryCount = view.Entries.Layout.Places.Count;
 
         window.Click(BlankOf(EntryOf(Entity)));
 
-        Assert.Same(Entity, Tree.SelectedNode);
+        Assert.Same(Entity, Tree.Selection.SelectedNode);
         Assert.Equal(entryCount, view.Entries.Layout.Places.Count);
     }
 
@@ -293,7 +293,7 @@ public class TreeRenameTests : IDisposable
         window.Click(EntryOf(Layer).IconHit);
 
         Assert.Equal(before, Layer.IsExpanded);
-        Assert.Same(Entity, Tree.SelectedNode);
+        Assert.Same(Entity, Tree.Selection.SelectedNode);
         Assert.False(IsRenaming(EntryOf(Layer)));
     }
 

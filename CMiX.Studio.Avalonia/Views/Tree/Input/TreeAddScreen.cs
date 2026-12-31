@@ -51,7 +51,7 @@ internal sealed class TreeAddScreen : TreeBehavior
 
     private void RevealTarget()
     {
-        if (tree?.TargetNode is { } target)
+        if (tree?.Selection.TargetNode is { } target)
             Part<TreeEntryReveal>().RevealEntry(target);
     }
 

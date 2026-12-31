@@ -31,7 +31,7 @@ public class TreeFocusTests : IDisposable
     public TreeFocusTests()
     {
         (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900, outside);
-        scene.Tree.SelectedNode = Layer;
+        scene.Tree.Selection.SelectedNode = Layer;
         window.Settle();
     }
 
@@ -64,7 +64,7 @@ public class TreeFocusTests : IDisposable
     {
         window.Click(Named(EntryOf(Entity), "band"));
 
-        Assert.Same(Entity, Tree.SelectedNode);
+        Assert.Same(Entity, Tree.Selection.SelectedNode);
         Assert.Same(EntryOf(Entity), Focused());
     }
 
@@ -102,7 +102,7 @@ public class TreeFocusTests : IDisposable
 
         window.Click(gap);
 
-        Assert.Same(EntryOf(Tree.CursorNode!), Focused());
+        Assert.Same(EntryOf(Tree.Selection.CursorNode!), Focused());
     }
 
     [AvaloniaFact]
@@ -129,9 +129,9 @@ public class TreeFocusTests : IDisposable
     {
         window.Click(Named(EntryOf(Entity), "band"), MouseButton.Middle);
 
-        Assert.Same(Entity, Tree.SelectedNode);
+        Assert.Same(Entity, Tree.Selection.SelectedNode);
         Assert.Same(Entity, Tree.InspectedNode);
-        Assert.Same(Entity, Tree.CursorNode);
+        Assert.Same(Entity, Tree.Selection.CursorNode);
     }
 
     [AvaloniaFact]
@@ -139,7 +139,7 @@ public class TreeFocusTests : IDisposable
     {
         outside.Focus();
         window.Settle();
-        Tree.CursorNode = Entity;
+        Tree.Selection.CursorNode = Entity;
 
         Tree.FocusTree();
         window.Settle();
@@ -154,7 +154,7 @@ public class TreeFocusTests : IDisposable
 
         for (var i = 1; i >= 0; i--)
         {
-            Tree.SelectedNode = Entities[i];
+            Tree.Selection.SelectedNode = Entities[i];
             window.Settle();
 
             Assert.Same(EntryOf(Entities[i]), Focused());
@@ -167,7 +167,7 @@ public class TreeFocusTests : IDisposable
         outside.Focus();
         window.Settle();
 
-        Tree.SelectedNode = Entity;
+        Tree.Selection.SelectedNode = Entity;
         window.Settle();
 
         Assert.Same(outside, Focused());
@@ -181,7 +181,7 @@ public class TreeFocusTests : IDisposable
         window.Settle();
         var box = Assert.IsType<TextBox>(Focused());
 
-        Tree.SelectedNode = Entities[1];
+        Tree.Selection.SelectedNode = Entities[1];
         window.Settle();
 
         Assert.Same(box, Focused());
@@ -190,7 +190,7 @@ public class TreeFocusTests : IDisposable
     [AvaloniaFact]
     public void CursorFrame_TheCursorEntry_IsAThinFrameAtFullWidth()
     {
-        Tree.CursorNode = Entity;
+        Tree.Selection.CursorNode = Entity;
         window.Settle();
 
         var frame = Named(EntryOf(Entity), "cursorFrame");
@@ -204,7 +204,7 @@ public class TreeFocusTests : IDisposable
     [AvaloniaFact]
     public void CursorFrame_TheBrush_IsTheCursorFrameToken()
     {
-        Tree.CursorNode = Entity;
+        Tree.Selection.CursorNode = Entity;
         window.Settle();
 
         Assert.Equal(Token("OutlineActiveBrush"), ColorOf(Named(EntryOf(Entity), "cursorFrame").BorderBrush));
@@ -213,8 +213,8 @@ public class TreeFocusTests : IDisposable
     [AvaloniaFact]
     public void CursorFrame_ASelectedCursorEntry_ShowsTheFrame()
     {
-        Tree.SelectByClick(Entity);
-        Tree.CursorNode = Entity;
+        Tree.Selection.SelectByClick(Entity);
+        Tree.Selection.CursorNode = Entity;
         window.Settle();
 
         var frame = Named(EntryOf(Entity), "cursorFrame");
@@ -227,7 +227,7 @@ public class TreeFocusTests : IDisposable
     [AvaloniaFact]
     public void CursorFrame_AnEntryThatIsNotTheCursor_IsHidden()
     {
-        Tree.CursorNode = Entity;
+        Tree.Selection.CursorNode = Entity;
         window.Settle();
 
         Assert.False(Named(EntryOf(Entities[1]), "cursorFrame").IsEffectivelyVisible);

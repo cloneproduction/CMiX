@@ -277,7 +277,7 @@ public class PanelInspectorSelectionTests : IDisposable
         EntityOf(screen).ModifierManager.SelectAt(0);
         TestServiceProviderFactory.Pump();
 
-        Assert.Same(modifiers[0], screen.Tree.SelectedNode);
+        Assert.Same(modifiers[0], screen.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -367,7 +367,7 @@ public class PanelInspectorSelectionTests : IDisposable
         screen.Layer.CameraManager.SelectAt(0);
         TestServiceProviderFactory.Pump();
 
-        Assert.Same(camera, screen.Tree.SelectedNode);
+        Assert.Same(camera, screen.Tree.Selection.SelectedNode);
         Assert.Null(screen.Tree.InspectedNode);
     }
 
@@ -418,7 +418,7 @@ public class PanelInspectorSelectionTests : IDisposable
 
         Assert.Same(item, screen.Editor.Content);
         Assert.NotNull(screen.Find<PanelEntity>());
-        Assert.Same(item, screen.Tree.SelectedNode!.Item);
+        Assert.Same(item, screen.Tree.Selection.SelectedNode!.Item);
     }
 
     [AvaloniaFact]
@@ -431,7 +431,7 @@ public class PanelInspectorSelectionTests : IDisposable
         screen.ViewModel.Project.CompositionManager.RemoveItem((IControl)screen.CompositionNode.Item!);
         TestServiceProviderFactory.Pump();
 
-        Assert.Null(screen.Tree.SelectedNode);
+        Assert.Null(screen.Tree.Selection.SelectedNode);
         Assert.True(screen.Placeholder.IsEffectivelyVisible);
         Assert.False(screen.Header.IsVisible);
         Assert.False(screen.Scroller.IsVisible);

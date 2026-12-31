@@ -69,7 +69,7 @@ internal sealed class TreeKeyInput : TreeBehavior
             return;
 
         MoveCursor(cursor, e.Key);
-        if (tree.CursorNode is { } node)
+        if (tree.Selection.CursorNode is { } node)
             Part<TreeCursorFocus>().FocusEntryLater(node, DispatcherPriority.Loaded);
     }
 

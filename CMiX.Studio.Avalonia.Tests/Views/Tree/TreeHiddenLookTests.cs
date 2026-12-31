@@ -28,7 +28,7 @@ public class TreeHiddenLookTests : IDisposable
 
     public TreeHiddenLookTests()
     {
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
         view = screen.View;
         window = screen.Window;

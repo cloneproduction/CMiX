@@ -52,7 +52,7 @@ public class PanelFocusCycleTests : IDisposable
 
         var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);
         screen = new Scene(window, viewModel, hosts[0], hosts[1]);
-        screen.Tree.SelectedNode = screen.LayerNode;
+        screen.Tree.Selection.SelectedNode = screen.LayerNode;
         Settle(window);
         if (focusTree)
         {
@@ -178,12 +178,12 @@ public class PanelFocusCycleTests : IDisposable
     public void Press_EscapeInTheTree_KeepsTheCursorEntry()
     {
         var screen = Show();
-        var cursor = screen.Tree.CursorNode;
+        var cursor = screen.Tree.Selection.CursorNode;
 
         screen.Window.Press(PhysicalKey.Escape);
 
         Assert.Same(screen.LayerItem, screen.Focused);
-        Assert.Same(cursor, screen.Tree.CursorNode);
+        Assert.Same(cursor, screen.Tree.Selection.CursorNode);
     }
 
     // A text box at the end of the content of the panel, for the tests that need one.
@@ -223,7 +223,7 @@ public class PanelFocusCycleTests : IDisposable
     public void Click_TheToggleOfAnEntryWithoutTheFocus_KeepsTheCursorAndTheSelection()
     {
         var screen = Show();
-        screen.Tree.CursorNode = screen.LayerNode;
+        screen.Tree.Selection.CursorNode = screen.LayerNode;
         Settle(screen.Window);
         var other = screen.Tree.CompositionNodes()[0];
         var toggle = screen.View.Entries.EntryOf(other)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
@@ -236,8 +236,8 @@ public class PanelFocusCycleTests : IDisposable
         Settle(screen.Window);
 
         Assert.NotEqual(before, toggle.IsChecked);
-        Assert.Same(screen.LayerNode, screen.Tree.CursorNode);
-        Assert.Same(screen.LayerNode, screen.Tree.SelectedNode);
+        Assert.Same(screen.LayerNode, screen.Tree.Selection.CursorNode);
+        Assert.Same(screen.LayerNode, screen.Tree.Selection.SelectedNode);
         Assert.Same(screen.LayerItem, screen.Focused);
     }
 
@@ -246,7 +246,7 @@ public class PanelFocusCycleTests : IDisposable
     public void Click_TheToggleOfAnEntryFromOtherPanel_KeepsTheCursorAndTheSelection()
     {
         var screen = Show();
-        screen.Tree.CursorNode = screen.LayerNode;
+        screen.Tree.Selection.CursorNode = screen.LayerNode;
         screen.RightPicker.Focus();
         Settle(screen.Window);
         var other = screen.Tree.CompositionNodes()[0];
@@ -258,7 +258,7 @@ public class PanelFocusCycleTests : IDisposable
         screen.Window.MouseUp(point, MouseButton.Left);
         Settle(screen.Window);
 
-        Assert.Same(screen.LayerNode, screen.Tree.CursorNode);
-        Assert.Same(screen.LayerNode, screen.Tree.SelectedNode);
+        Assert.Same(screen.LayerNode, screen.Tree.Selection.CursorNode);
+        Assert.Same(screen.LayerNode, screen.Tree.Selection.SelectedNode);
     }
 }

@@ -33,7 +33,7 @@ internal sealed class MeasuredTreeAdd
     public void Select(IControl target)
     {
         var node = screen.NodeOf(target);
-        screen.Tree.SelectedNode = node;
+        screen.Tree.Selection.SelectedNode = node;
         screen.ScrollToTop(node);
         screen.Settle();
         screen.View.Entries.EntryOf(node)!.Focus();

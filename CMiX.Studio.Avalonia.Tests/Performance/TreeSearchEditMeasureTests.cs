@@ -77,11 +77,11 @@ public class TreeSearchEditMeasureTests
             screen.UndoEverything();
             screen.Tree.SearchText = search;
             // A change of the search text gives the cursor to the first match.
-            screen.Tree.SelectByClick(Node);
+            screen.Tree.Selection.SelectByClick(Node);
             add.Select(wave);
             screen.UndoManager.Clear();
             Assert.Equal(before, filters.ManagerData.Items);
-            Assert.Same(Node, screen.Tree.TargetNode);
+            Assert.Same(Node, screen.Tree.Selection.TargetNode);
             AssertShows(screen.Project.Layers);
         }
 
@@ -98,7 +98,7 @@ public class TreeSearchEditMeasureTests
                     add.AssertMenuIsClosed();
                     var item = Assert.IsType<Wave>(Assert.Single(filters.ManagerData.Items.Except(before)));
                     Assert.Equal(before.ToList().IndexOf(wave) + 1, filters.ManagerData.Items.IndexOf(item));
-                    Assert.Same(screen.NodeOf(item), screen.Tree.SelectedNode);
+                    Assert.Same(screen.NodeOf(item), screen.Tree.Selection.SelectedNode);
                     Assert.Same(screen.NodeOf(item), screen.Tree.InspectedNode);
                     AssertShows(screen.Project.Layers + 1);
                 });

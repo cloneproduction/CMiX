@@ -824,7 +824,7 @@ public class ListCardModifierTests : IDisposable
         screen.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.LayerNode);
-        screen.Tree.CursorNode = screen.LayerNode;
+        screen.Tree.Selection.CursorNode = screen.LayerNode;
         var view = screen.Editor.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>()
             .Single(list => list.DataContext == screen.Layer.ModifierManager);
         var item = screen.Layer.ModifierManager.ManagerData.Items[0];

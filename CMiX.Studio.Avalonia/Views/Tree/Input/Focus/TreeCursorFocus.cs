@@ -22,7 +22,7 @@ internal sealed class TreeCursorFocus : TreeBehavior
     protected override void OnWatch(ProjectTree attached)
     {
         tree = attached;
-        tree.PropertyChanged += OnTreePropertyChanged;
+        tree.Selection.PropertyChanged += OnTreePropertyChanged;
         Context.Entries.LayoutUpdated += OnLayoutUpdated;
     }
 
@@ -30,20 +30,20 @@ internal sealed class TreeCursorFocus : TreeBehavior
     {
         Context.Entries.LayoutUpdated -= OnLayoutUpdated;
         if (tree is not null)
-            tree.PropertyChanged -= OnTreePropertyChanged;
+            tree.Selection.PropertyChanged -= OnTreePropertyChanged;
         tree = null;
     }
 
     // The entry of a new item is made after the change, so the focus moves later.
     private void OnTreePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ProjectTree.TargetNode))
+        if (e.PropertyName == nameof(TreeSelection.TargetNode))
             Context.Lifetime.Post(FocusCursorEntry, DispatcherPriority.Input);
     }
 
     private void FocusCursorEntry()
     {
-        if (tree?.TargetNode is not { } node || !IsFocusOnEntryOrScroller())
+        if (tree?.Selection.TargetNode is not { } node || !IsFocusOnEntryOrScroller())
             return;
 
         if (Context.Entries.EntryOf(node) is { IsFocused: false } entry)

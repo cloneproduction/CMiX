@@ -61,7 +61,7 @@ internal sealed class TreeScreenRequests : TreeBehavior
         if (tree is not { } active)
             return null;
 
-        if (active.TargetNode is { } target && Entries.EntryOf(target) is { } entry)
+        if (active.Selection.TargetNode is { } target && Entries.EntryOf(target) is { } entry)
             return entry;
 
         if (Entries.ShownNodes().FirstOrDefault() is { } first)
@@ -73,7 +73,7 @@ internal sealed class TreeScreenRequests : TreeBehavior
     // The first entry in view cannot be the anchor, because it can close away under a parent.
     public void CollapseOthers()
     {
-        if (tree is not { } active || active.TargetNode is not { } target)
+        if (tree is not { } active || active.Selection.TargetNode is not { } target)
             return;
 
         if (ScrollAnchor.CaptureEntry(target) is { } anchor)

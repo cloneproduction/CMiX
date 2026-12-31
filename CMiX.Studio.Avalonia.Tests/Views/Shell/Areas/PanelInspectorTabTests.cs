@@ -158,7 +158,7 @@ public class PanelInspectorTabTests : IDisposable
         screen.Window.Click(CenterOfEntry(screen, screen.LayerNode));
 
         Assert.Equal("Settings", RightChoice(screen));
-        Assert.Same(screen.Layer, screen.Tree.SelectedNode!.Item);
+        Assert.Same(screen.Layer, screen.Tree.Selection.SelectedNode!.Item);
     }
 
     // The layer view is also a tab. It has no scroll viewer of its own, so only the inspector scrolls.
@@ -200,7 +200,7 @@ public class PanelInspectorTabTests : IDisposable
         }
 
         var tree = viewModel.ProjectTree;
-        tree.SelectedNode = null;
+        tree.Selection.SelectedNode = null;
         TestServiceProviderFactory.ShowChoice(window, PanelChoice.Inspector, PanelSidePosition.Right);
         var inspector = window.GetVisualDescendants().OfType<PanelInspector>().Single();
         TestServiceProviderFactory.Pump();
@@ -219,7 +219,7 @@ public class PanelInspectorTabTests : IDisposable
         foreach (var step in steps)
         {
             var before = inspector.EditorViewsBuilt;
-            tree.SelectedNode = step.Node;
+            tree.Selection.SelectedNode = step.Node;
             TestServiceProviderFactory.Pump();
             window.UpdateLayout();
             TestServiceProviderFactory.Pump();

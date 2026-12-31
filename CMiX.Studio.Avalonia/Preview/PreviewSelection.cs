@@ -24,7 +24,7 @@ public sealed partial class PreviewSelection : ObservableObject
         this.project = project;
         this.tree = tree;
         this.repository = repository;
-        tree.PropertyChanged += OnTreeChanged;
+        tree.Selection.PropertyChanged += OnTreeChanged;
         project.PreviewItem.PropertyChanged += OnPreviewItemChanged;
         repository.Controls.CollectionChanged += OnControlsChanged;
     }
@@ -44,13 +44,13 @@ public sealed partial class PreviewSelection : ObservableObject
 
     private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ProjectTree.SelectedNode) && !IsPinned)
+        if (e.PropertyName == nameof(TreeSelection.SelectedNode) && !IsPinned)
             WriteSelected();
     }
 
     private void WriteSelected()
     {
-        if (tree.SelectedNode?.Item is { } item)
+        if (tree.Selection.SelectedNode?.Item is { } item)
             project.PreviewItem.Value = item.ID;
     }
 

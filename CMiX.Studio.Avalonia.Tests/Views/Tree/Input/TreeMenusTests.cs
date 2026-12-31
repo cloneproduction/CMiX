@@ -68,7 +68,7 @@ public class TreeMenusTests : IDisposable
     {
         KeyHintPointer.Start();
         screen = new Scene(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
-        screen.Tree.SelectedNode = screen.LayerNode(0);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(0);
         Settle(screen.Window);
         screen.EntryOf(screen.LayerNode(0)).Focus();
         Settle(screen.Window);
@@ -87,8 +87,8 @@ public class TreeMenusTests : IDisposable
     {
         screen.Window.MouseMove(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(2))));
         screen.Window.Press(PhysicalKey.ArrowDown);
-        var cursor = screen.Tree.CursorNode!;
-        Assert.NotSame(screen.Tree.SelectedNode, cursor);
+        var cursor = screen.Tree.Selection.CursorNode!;
+        Assert.NotSame(screen.Tree.Selection.SelectedNode, cursor);
         Assert.NotSame(screen.LayerNode(2), cursor);
         return cursor;
     }
@@ -180,7 +180,7 @@ public class TreeMenusTests : IDisposable
         screen.Window.Click(AddEntry(screen, "Entity"));
         Settle(screen.Window);
         Assert.False(screen.View.MenuAddPanel.IsOpen);
-        screen.Tree.SelectedNode = screen.LayerNode(0);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(0);
         Settle(screen.Window);
         var pointer = PointOnTree(screen);
 
@@ -204,7 +204,7 @@ public class TreeMenusTests : IDisposable
         Settle(screen.Window);
 
         Assert.True(screen.View.MenuAddPanel.IsOpen);
-        var middle = TreeEntryAnchor.CenterOf(screen.EntryOf(screen.Tree.TargetNode!), screen.Window)!.Value;
+        var middle = TreeEntryAnchor.CenterOf(screen.EntryOf(screen.Tree.Selection.TargetNode!), screen.Window)!.Value;
         var field = SearchFieldMiddle(screen);
         Assert.Equal(middle.X, field.X, 1.5);
         Assert.Equal(middle.Y, field.Y, 1.5);
@@ -218,7 +218,7 @@ public class TreeMenusTests : IDisposable
 
         screen.Window.Press(PhysicalKey.W);
 
-        AssertMenuOnPoint(screen, screen.Tree.TargetNode!, pointer);
+        AssertMenuOnPoint(screen, screen.Tree.Selection.TargetNode!, pointer);
     }
 
     [AvaloniaFact]
@@ -230,7 +230,7 @@ public class TreeMenusTests : IDisposable
 
         screen.Window.Press(PhysicalKey.W);
 
-        AssertMenuOnEntry(screen, screen.Tree.TargetNode!);
+        AssertMenuOnEntry(screen, screen.Tree.Selection.TargetNode!);
     }
 
     [AvaloniaFact]
@@ -251,7 +251,7 @@ public class TreeMenusTests : IDisposable
         var screen = Show();
         screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
         Settle(screen.Window);
-        var copy = screen.Tree.SelectedNode!;
+        var copy = screen.Tree.Selection.SelectedNode!;
         Assert.Same(screen.LayerNode(1), copy);
 
         screen.Window.Press(PhysicalKey.ContextMenu);
@@ -265,21 +265,21 @@ public class TreeMenusTests : IDisposable
 
         Assert.Equal(5, screen.Composition.LayerManager.ManagerData.Items.Count);
         Assert.Same(copy, screen.LayerNode(1));
-        Assert.Same(screen.LayerNode(2), screen.Tree.SelectedNode);
+        Assert.Same(screen.LayerNode(2), screen.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
     public void RightClick_SelectedEntryAfterDown_OpensTheMenuAtThePointerAndMovesTheCursorThere()
     {
         var screen = Show();
-        var selected = screen.Tree.SelectedNode!;
+        var selected = screen.Tree.Selection.SelectedNode!;
         MoveCursorDown(screen);
         var point = screen.Window.CenterOf(screen.EntryOf(selected));
 
         screen.Window.RightClick(point);
 
-        Assert.Same(selected, screen.Tree.CursorNode);
-        Assert.Same(selected, screen.Tree.SelectedNode);
+        Assert.Same(selected, screen.Tree.Selection.CursorNode);
+        Assert.Same(selected, screen.Tree.Selection.SelectedNode);
         Assert.True(screen.Menu?.IsOpen);
         Assert.Equal(selected.Header, MenuTitle(screen));
         Assert.True(MenuBox(screen).Contains(point));
@@ -309,8 +309,8 @@ public class TreeMenusTests : IDisposable
 
         screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(2))));
 
-        Assert.Same(third, screen.Tree.SelectedNode!.Item);
-        Assert.Equal(new[] { screen.LayerNode(2) }, screen.Tree.SelectedNodes);
+        Assert.Same(third, screen.Tree.Selection.SelectedNode!.Item);
+        Assert.Equal(new[] { screen.LayerNode(2) }, screen.Tree.Selection.SelectedNodes);
         Assert.Equal(screen.LayerNode(2).Header, MenuTitle(screen));
 
         PrefabEntries(screen).Single(item => Equals(item.Header, "Group")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -320,7 +320,7 @@ public class TreeMenusTests : IDisposable
         Assert.Equal(3, stack.Count);
         Assert.Same(first, stack[0]);
         Assert.Same(second, stack[1]);
-        var group = screen.Tree.SelectedNode!;
+        var group = screen.Tree.Selection.SelectedNode!;
         Assert.Same(stack[2], group.Item);
         Assert.NotSame(third, group.Item);
         Assert.Contains(group.Children, row => ReferenceEquals(row.Item, third));
@@ -345,7 +345,7 @@ public class TreeMenusTests : IDisposable
         Settle(screen.Window);
         Assert.Equal(5, stack.Count);
         Assert.Same(stack[4], screen.Tree.InspectedNode!.Item);
-        Assert.Same(stack[4], screen.Tree.SelectedNode!.Item);
+        Assert.Same(stack[4], screen.Tree.Selection.SelectedNode!.Item);
     }
 
     [AvaloniaFact]
@@ -353,20 +353,20 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         var (first, third) = (screen.LayerNode(0), screen.LayerNode(2));
-        screen.Tree.AddToSelection(third);
+        screen.Tree.Selection.AddToSelection(third);
         Settle(screen.Window);
 
         screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(third)));
 
-        Assert.Equal(new[] { first, third }, screen.Tree.SelectedNodes);
-        Assert.Same(third, screen.Tree.SelectedNode);
+        Assert.Equal(new[] { first, third }, screen.Tree.Selection.SelectedNodes);
+        Assert.Same(third, screen.Tree.Selection.SelectedNode);
         screen.Menu!.Close();
 
         screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(first)));
 
-        Assert.Equal(new[] { first, third }, screen.Tree.SelectedNodes);
-        Assert.Same(third, screen.Tree.SelectedNode);
-        Assert.Same(first, screen.Tree.CursorNode);
+        Assert.Equal(new[] { first, third }, screen.Tree.Selection.SelectedNodes);
+        Assert.Same(third, screen.Tree.Selection.SelectedNode);
+        Assert.Same(first, screen.Tree.Selection.CursorNode);
         Assert.Equal(first.Header, MenuTitle(screen));
     }
 
@@ -651,7 +651,7 @@ public class TreeMenusTests : IDisposable
     // The Add menu opens on the pointer over the tree, with the row as the target.
     private static void OpenAddAt(Scene screen, TreeNode? row)
     {
-        screen.Tree.SelectedNode = row;
+        screen.Tree.Selection.SelectedNode = row;
         Settle(screen.Window);
         PointOnTree(screen);
         PressShiftA(screen);
@@ -718,13 +718,13 @@ public class TreeMenusTests : IDisposable
 
         TypeAndEnter(screen, "blur", RawInputModifiers.Control);
         AssertOpenWithAnEmptyField(screen);
-        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
+        Assert.IsType<Blur>(screen.Tree.Selection.SelectedNode!.Item);
         Assert.Equal(1, screen.Undo.StepCount);
         Assert.Equal(place, PanelPlace(screen));
 
         TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
         AssertOpenWithAnEmptyField(screen);
-        Assert.IsType<Mosaic>(screen.Tree.SelectedNode!.Item);
+        Assert.IsType<Mosaic>(screen.Tree.Selection.SelectedNode!.Item);
         Assert.Equal(2, screen.Undo.StepCount);
         Assert.Equal(place, PanelPlace(screen));
 
@@ -776,7 +776,7 @@ public class TreeMenusTests : IDisposable
 
         Assert.False(screen.View.MenuAddPanel.IsOpen);
         Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
-        Assert.Same(screen.Layer(0).TextureModifierManager.ManagerData.Items[0], screen.Tree.SelectedNode!.Item);
+        Assert.Same(screen.Layer(0).TextureModifierManager.ManagerData.Items[0], screen.Tree.Selection.SelectedNode!.Item);
         Assert.Equal(1, screen.Undo.StepCount);
     }
 
@@ -788,7 +788,7 @@ public class TreeMenusTests : IDisposable
         screen.View.ViewSettings!.ShowsFilters = false;
         Settle(screen.Window);
         var cursor = MoveCursorDown(screen);
-        var selected = screen.Tree.SelectedNode;
+        var selected = screen.Tree.Selection.SelectedNode;
         PressShiftA(screen);
         Settle(screen.Window);
         SearchBoxOf(screen).Text = "blur";
@@ -797,11 +797,11 @@ public class TreeMenusTests : IDisposable
         HoldEnter(screen, RawInputModifiers.None);
 
         Assert.Equal(1, screen.Undo.StepCount);
-        Assert.Same(cursor, screen.Tree.CursorNode);
-        Assert.Same(selected, screen.Tree.SelectedNode);
+        Assert.Same(cursor, screen.Tree.Selection.CursorNode);
+        Assert.Same(selected, screen.Tree.Selection.SelectedNode);
 
         screen.Window.Press(PhysicalKey.Enter);
-        Assert.Same(cursor, screen.Tree.SelectedNode);
+        Assert.Same(cursor, screen.Tree.Selection.SelectedNode);
     }
 
     // The second add goes next to the first new row, not to the end of the list.
@@ -861,7 +861,7 @@ public class TreeMenusTests : IDisposable
         OpenAddAt(screen, screen.LayerNode(0));
         TypeAndEnter(screen, "blur", RawInputModifiers.None);
         Assert.False(screen.View.MenuAddPanel.IsOpen);
-        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
+        Assert.IsType<Blur>(screen.Tree.Selection.SelectedNode!.Item);
 
         PressShiftA(screen);
         Settle(screen.Window);
@@ -888,8 +888,8 @@ public class TreeMenusTests : IDisposable
             OpenAddAt(screen, row);
             TypeAndEnter(screen, "mosaic", modifiers);
 
-            Assert.IsType<Mosaic>(screen.Tree.SelectedNode!.Item);
-            Assert.Same(row, screen.Tree.SelectedNode.Parent);
+            Assert.IsType<Mosaic>(screen.Tree.Selection.SelectedNode!.Item);
+            Assert.Same(row, screen.Tree.Selection.SelectedNode.Parent);
             screen.View.MenuAddPanel.Close();
             Settle(screen.Window);
         }
@@ -912,8 +912,8 @@ public class TreeMenusTests : IDisposable
         Assert.Same(shown, screen.Tree.InspectedNode);
 
         Assert.Single(screen.Layer(0).ModifierManager.ManagerData.Items);
-        Assert.Same(row, screen.Tree.SelectedNode);
-        Assert.Same(row, screen.Tree.TargetNode);
+        Assert.Same(row, screen.Tree.Selection.SelectedNode);
+        Assert.Same(row, screen.Tree.Selection.TargetNode);
         Assert.Equal(1, screen.Undo.StepCount);
 
         // The next add starts from that row.
@@ -932,7 +932,7 @@ public class TreeMenusTests : IDisposable
 
         TypeAndEnter(screen, "alpha modifier", RawInputModifiers.None);
 
-        Assert.Same(screen.Layer(0).ModifierManager.ManagerData.Items[0], screen.Tree.SelectedNode!.Item);
+        Assert.Same(screen.Layer(0).ModifierManager.ManagerData.Items[0], screen.Tree.Selection.SelectedNode!.Item);
     }
 
     [AvaloniaFact]
@@ -967,7 +967,7 @@ public class TreeMenusTests : IDisposable
         AssertOpenWithAnEmptyField(screen);
         Assert.Equal("Existing Entity", list.OpenedItem!.Text);
         Assert.Equal(["Tree"], list.VisibleTexts);
-        Assert.Same(rock, screen.Tree.SelectedNode!.Item);
+        Assert.Same(rock, screen.Tree.Selection.SelectedNode!.Item);
 
         TypeAndEnter(screen, string.Empty, RawInputModifiers.Control);
         Assert.Empty(list.VisibleTexts);
@@ -1056,7 +1056,7 @@ public class TreeMenusTests : IDisposable
     // Another shortcut can open the menu with no Shift down.
     private static void OpenAddWithNoShift(Scene screen, TreeNode row)
     {
-        screen.Tree.SelectedNode = row;
+        screen.Tree.Selection.SelectedNode = row;
         Settle(screen.Window);
         MenusOf(screen).OpenAddAtTarget(screen.Tree);
         Settle(screen.Window);
@@ -1116,7 +1116,7 @@ public class TreeMenusTests : IDisposable
         Assert.False(screen.View.MenuAddPanel.IsOpen);
         Assert.Empty(FiltersOf(screen.Layer(1)));
         Assert.Equal([typeof(Blur), typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
-        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
+        Assert.IsType<Blur>(screen.Tree.Selection.SelectedNode!.Item);
         Assert.Equal(1, screen.Undo.StepCount);
 
         screen.Undo.Undo();
@@ -1323,13 +1323,13 @@ public class TreeMenusTests : IDisposable
 
         ControlZ(screen);
         Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
-        Assert.Same(blur, screen.Tree.SelectedNode!.Item);
+        Assert.Same(blur, screen.Tree.Selection.SelectedNode!.Item);
         AssertOpenWithAnEmptyField(screen);
 
         ControlZ(screen);
         Assert.Empty(FiltersOf(screen.Layer(0)));
-        Assert.Same(screen.LayerNode(0), screen.Tree.SelectedNode);
-        Assert.Same(screen.LayerNode(0), screen.Tree.CursorNode);
+        Assert.Same(screen.LayerNode(0), screen.Tree.Selection.SelectedNode);
+        Assert.Same(screen.LayerNode(0), screen.Tree.Selection.CursorNode);
         AssertOpenWithAnEmptyField(screen);
         Assert.True(screen.View.Entries.Surfaces.AddLine.IsVisible);
 
@@ -1406,7 +1406,7 @@ public class TreeMenusTests : IDisposable
 
             ControlZ(screen);
             Assert.Equal(rows, RowsOf(screen));
-            Assert.Same(screen.CompositionNode, screen.Tree.SelectedNode);
+            Assert.Same(screen.CompositionNode, screen.Tree.Selection.SelectedNode);
         }
     }
 
@@ -1415,15 +1415,15 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         OpenAddAt(screen, null);
-        Assert.Null(screen.Tree.TargetNode);
+        Assert.Null(screen.Tree.Selection.TargetNode);
         TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
-        Assert.NotNull(screen.Tree.SelectedNode);
+        Assert.NotNull(screen.Tree.Selection.SelectedNode);
 
         ControlZ(screen);
 
         Assert.IsType<Composition>(Assert.Single(screen.ViewModel.Project.CompositionManager.ManagerData.Items));
-        Assert.Null(screen.Tree.SelectedNode);
-        Assert.Null(screen.Tree.TargetNode);
+        Assert.Null(screen.Tree.Selection.SelectedNode);
+        Assert.Null(screen.Tree.Selection.TargetNode);
         AssertOpenWithAnEmptyField(screen);
     }
 
@@ -1436,9 +1436,9 @@ public class TreeMenusTests : IDisposable
         filters.AddItem(typeof(Ascii));
         filters.AddItem(typeof(Blur));
         Settle(screen.Window);
-        screen.Tree.SelectedNode = RowOf(screen, filters.ManagerData.Items[0]);
+        screen.Tree.Selection.SelectedNode = RowOf(screen, filters.ManagerData.Items[0]);
         var target = RowOf(screen, filters.ManagerData.Items[1]);
-        screen.Tree.CursorNode = target;
+        screen.Tree.Selection.CursorNode = target;
         PointOnTree(screen);
         PressShiftA(screen);
         Settle(screen.Window);
@@ -1450,8 +1450,8 @@ public class TreeMenusTests : IDisposable
 
             ControlZ(screen);
             Assert.DoesNotContain(typeof(Mosaic), FiltersOf(screen.Layer(0)));
-            Assert.Same(target, screen.Tree.SelectedNode);
-            Assert.Same(target, screen.Tree.CursorNode);
+            Assert.Same(target, screen.Tree.Selection.SelectedNode);
+            Assert.Same(target, screen.Tree.Selection.CursorNode);
             Assert.Equal(steps, screen.Undo.StepCount);
             Assert.Equal(1, screen.Undo.RedoStepCount);
         }
@@ -1534,7 +1534,7 @@ public class TreeMenusTests : IDisposable
         ControlZ(screen);
 
         Assert.Empty(entity.ModifierManager.ManagerData.Items);
-        Assert.Same(entity, screen.Tree.SelectedNode!.Item);
+        Assert.Same(entity, screen.Tree.Selection.SelectedNode!.Item);
         AssertOpenWithAnEmptyField(screen);
     }
 
@@ -1556,7 +1556,7 @@ public class TreeMenusTests : IDisposable
         Assert.Equal("Existing Entity", list.OpenedItem!.Text);
         Assert.Equal(["Rock", "Tree"], list.VisibleTexts);
         Assert.Empty(screen.Layer(0).ModelEntityManager.ManagerData.Items);
-        Assert.Same(screen.LayerNode(0), screen.Tree.SelectedNode);
+        Assert.Same(screen.LayerNode(0), screen.Tree.Selection.SelectedNode);
         AssertOpenWithAnEmptyField(screen);
     }
 
@@ -1576,7 +1576,7 @@ public class TreeMenusTests : IDisposable
         ControlZ(screen);
 
         Assert.Equal([typeof(Layer), typeof(Layer)], RowsOf(screen));
-        Assert.Same(screen.CompositionNode, screen.Tree.SelectedNode);
+        Assert.Same(screen.CompositionNode, screen.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -1688,9 +1688,9 @@ public class TreeMenusTests : IDisposable
 
         Assert.Equal("", screen.Tree.SearchText);
         Assert.False(screen.Tree.IsSearchActive);
-        var row = screen.Tree.SelectedNode!;
+        var row = screen.Tree.Selection.SelectedNode!;
         Assert.IsType<Mosaic>(row.Item);
-        Assert.Same(row, screen.Tree.CursorNode);
+        Assert.Same(row, screen.Tree.Selection.CursorNode);
         AssertRowInView(screen, row);
         if (modifiers == RawInputModifiers.Control)
             AssertOpenWithAnEmptyField(screen);
@@ -1712,9 +1712,9 @@ public class TreeMenusTests : IDisposable
         TypeAndEnter(screen, "blur glow", modifiers);
 
         Assert.Equal("blur", screen.Tree.SearchText);
-        var row = screen.Tree.SelectedNode!;
+        var row = screen.Tree.Selection.SelectedNode!;
         Assert.IsType<BlurGlow>(row.Item);
-        Assert.Same(row, screen.Tree.CursorNode);
+        Assert.Same(row, screen.Tree.Selection.CursorNode);
         AssertRowInView(screen, row);
         if (modifiers == RawInputModifiers.Control)
             AssertOpenWithAnEmptyField(screen);
@@ -1734,10 +1734,10 @@ public class TreeMenusTests : IDisposable
 
         TypeAndEnter(screen, "camera", RawInputModifiers.Control);
 
-        var row = screen.Tree.SelectedNode!;
+        var row = screen.Tree.Selection.SelectedNode!;
         Assert.IsType<Camera>(row.Item);
         Assert.IsType<Layer>(row.Parent!.Item);
-        Assert.Same(row, screen.Tree.CursorNode);
+        Assert.Same(row, screen.Tree.Selection.CursorNode);
         Assert.Equal(expected, screen.Tree.SearchText);
         AssertRowInView(screen, row);
     }
@@ -1758,7 +1758,7 @@ public class TreeMenusTests : IDisposable
         Assert.Single(entity.ModifierManager.ManagerData.Items);
         Assert.False(settings.ShowsModifiers);
         Assert.Equal("", screen.Tree.SearchText);
-        Assert.Same(entity, screen.Tree.CursorNode!.Item);
+        Assert.Same(entity, screen.Tree.Selection.CursorNode!.Item);
         AssertOpenWithAnEmptyField(screen);
     }
 
@@ -1777,7 +1777,7 @@ public class TreeMenusTests : IDisposable
 
         Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
         Assert.Equal("", screen.Tree.SearchText);
-        Assert.Same(blur, screen.Tree.SelectedNode);
+        Assert.Same(blur, screen.Tree.Selection.SelectedNode);
         AssertOpenWithAnEmptyField(screen);
     }
 

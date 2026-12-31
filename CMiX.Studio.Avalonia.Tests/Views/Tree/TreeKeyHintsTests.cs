@@ -109,7 +109,7 @@ public class TreeKeyHintsTests : IDisposable
     public void OpenMenu_TheMenuOfAnEntry_ShowsNoHintsThenTheIdleHintsAgain()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Pump(screen);
         FocusEntry(screen, scene.NodeA);
         PointAt(screen, scene.NodeA);
@@ -141,7 +141,7 @@ public class TreeKeyHintsTests : IDisposable
     public void Rename_AnEntry_ShowsTheConfirmAndCancelHints()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Pump(screen);
         FocusEntry(screen, scene.NodeA);
 

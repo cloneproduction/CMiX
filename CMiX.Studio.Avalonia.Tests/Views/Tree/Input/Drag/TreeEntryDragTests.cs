@@ -180,7 +180,7 @@ public class TreeEntryDragTests : IDisposable
         MoveTo(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(scene.Rows<ModifiersGroup>(0)[0]))!.Y + 16);
 
         Assert.DoesNotContain(Panel.RealizedEntries, entry => entry.IsPointerOver);
-        Assert.NotNull(scene.Tree.SelectedNode);
+        Assert.NotNull(scene.Tree.Selection.SelectedNode);
         Assert.DoesNotContain(Panel.RealizedEntries, entry => entry.IsSelected);
     }
 
@@ -239,7 +239,7 @@ public class TreeEntryDragTests : IDisposable
     public void CursorFrame_DuringAnEntryDrag_Hides()
     {
         Start(Entity(0));
-        scene.Tree.CursorNode = Entity(1);
+        scene.Tree.Selection.CursorNode = Entity(1);
         TreeDragMouse.Render(window);
         var bright = Assert.IsType<EntryTree>(Panel.EntryOf(Entity(1)));
 
@@ -254,7 +254,7 @@ public class TreeEntryDragTests : IDisposable
     public void Escape_DuringADrag_ClearsTheDraggingClassAndShowsTheCursorFrame()
     {
         Start(Entity(0));
-        scene.Tree.CursorNode = Entity(1);
+        scene.Tree.Selection.CursorNode = Entity(1);
 
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         TreeTestScreen.Settle(window);
@@ -275,7 +275,7 @@ public class TreeEntryDragTests : IDisposable
 
         Assert.False(scene.Tree.IsDragging);
         Assert.Contains(entity, scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
-        Assert.Same(entity, scene.Tree.SelectedNode?.Item);
+        Assert.Same(entity, scene.Tree.Selection.SelectedNode?.Item);
         AssertEntriesAt(Panel.Layout);
 
         scene.Undo.Undo();

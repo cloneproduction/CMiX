@@ -40,7 +40,7 @@ public class PopupMoveInputTests : IDisposable
     private TreeMainScreen Show()
     {
         screen = TreeMainScreen.Show(windows, panel: PanelChoice.Tree);
-        screen.Tree.SelectedNode = screen.LayerNode(0);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(0);
         Settle(screen.Window);
         return screen;
     }

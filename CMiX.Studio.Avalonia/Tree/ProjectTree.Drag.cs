@@ -63,7 +63,7 @@ public sealed partial class ProjectTree
                 move = drop.Move(root, source, target, position);
                 if (move.MovedNode is { } moved)
                 {
-                    Select(moved, SelectionOrigin.Program);
+                    Selection.Select(moved, SelectionOrigin.Program);
                     if (inspected)
                         Inspect(moved);
                 }
@@ -96,7 +96,7 @@ public sealed partial class ProjectTree
                 }
                 else if (move.MovedNodes.Count > 0)
                 {
-                    SelectBlock(MovedNodeOf(move, pressedItem) ?? move.MovedNodes[^1], move.MovedNodes);
+                    Selection.SelectBlock(MovedNodeOf(move, pressedItem) ?? move.MovedNodes[^1], move.MovedNodes);
                     if (inspected is not null && MovedNodeOf(move, inspected) is { } moved)
                         Inspect(moved);
                 }

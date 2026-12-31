@@ -43,7 +43,7 @@ public class BadgesKindCountTests : IDisposable
             AddKinds(s.Layer);
             more?.Invoke(s);
         });
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         (window, view) = TreeTestScreen.Show(scene.Tree, 500, 800);
     }
 
@@ -193,7 +193,7 @@ public class BadgesKindCountTests : IDisposable
         badges.IsHovered = true;
         Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
 
-        scene!.Tree.SelectedNode = Layer;
+        scene!.Tree.Selection.SelectedNode = Layer;
         window!.Settle();
         Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
     }
@@ -213,7 +213,7 @@ public class BadgesKindCountTests : IDisposable
         Assert.All(KindBadgesOf(badges), badge => Assert.Equal(Token("ActiveForegroundBrush"), CountColorOf(badge)));
 
         badges.IsHovered = false;
-        scene!.Tree.SelectedNode = Layer;
+        scene!.Tree.Selection.SelectedNode = Layer;
         window!.Settle();
         Assert.All(KindBadgesOf(badges), badge => Assert.Equal(Token("ActiveForegroundBrush"), CountColorOf(badge)));
     }
@@ -224,7 +224,7 @@ public class BadgesKindCountTests : IDisposable
         Show();
         Close(Layer);
 
-        scene!.Tree.SelectedNode = Layer;
+        scene!.Tree.Selection.SelectedNode = Layer;
         window!.Settle();
 
         Assert.True(BadgesOf(Layer).IsSelected);

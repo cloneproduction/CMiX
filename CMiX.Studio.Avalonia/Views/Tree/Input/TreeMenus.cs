@@ -92,12 +92,12 @@ internal sealed class TreeMenus : TreeBehavior
     public void OpenAddAtTarget(ProjectTree target)
     {
         EntryTree? entry = null;
-        if (target.TargetNode is { } node)
+        if (target.Selection.TargetNode is { } node)
             entry = Reveal.ShownEntryOf(node);
 
         var anchor = PopupAnchor.Point(ShortcutPoint(entry), null, Host);
         addTree = target;
-        addTarget = target.TargetNode;
+        addTarget = target.Selection.TargetNode;
         PanelAdd.Open(anchor, target.GetAddGroups(addTarget), new PanelAddOptions(PanelAdd.Title) { StaysOpenWithControl = true, Add = AddItem });
         StopFollowingAdd();
         if (PanelAdd.IsOpen)
@@ -200,14 +200,14 @@ internal sealed class TreeMenus : TreeBehavior
             return;
 
         addSteps.Pop();
-        addTarget = active.TargetNode;
+        addTarget = active.Selection.TargetNode;
         PanelAdd.ShowGroups(active.GetAddGroups(addTarget));
     }
 
     // A target entry that is not shown opens no menu.
     public void OpenMenuAtTarget(ProjectTree target)
     {
-        if (target.TargetNode is not { } node)
+        if (target.Selection.TargetNode is not { } node)
             OpenMenu(null, ShortcutPoint(null));
         else if (Reveal.ShownEntryOf(node) is { } entry)
             OpenMenu(entry, ShortcutPoint(entry));
@@ -235,14 +235,14 @@ internal sealed class TreeMenus : TreeBehavior
         if (e.TryGetPosition(Host, out _))
         {
             if (EntryTree.Of(e.Source)?.DataContext is TreeNode node && tree is not null)
-                tree.SelectByRightClick(node);
+                tree.Selection.SelectByRightClick(node);
 
             if (OpenMenu(EntryTree.Of(e.Source), CursorPoint.Of(e, Host, null)))
                 e.Handled = true;
             return;
         }
 
-        var entry = EntryTree.Of(e.Source) ?? (tree?.TargetNode is { } target ? Reveal.ShownEntryOf(target) : null);
+        var entry = EntryTree.Of(e.Source) ?? (tree?.Selection.TargetNode is { } target ? Reveal.ShownEntryOf(target) : null);
         if (OpenMenu(entry, PointWithoutPointer(entry)))
             e.Handled = true;
     }

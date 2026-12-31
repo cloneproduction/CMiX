@@ -519,7 +519,7 @@ public class ProjectTreeAddGroupsTests
     public void CanExecute_NothingSelected_EnablesNoKey()
     {
         var scene = CreateFocusedScene();
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
 
         Assert.Equal([false, false, false, false], KeysEnabled(scene.Tree));
     }
@@ -554,7 +554,7 @@ public class ProjectTreeAddGroupsTests
     public void AddAtTargetCommand_NothingSelected_AddsNothingAtOnce()
     {
         var scene = TreeFixtures.CreateScene();
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
 
         scene.Tree.AddAtTargetCommand.Execute(null);
@@ -575,9 +575,9 @@ public class ProjectTreeAddGroupsTests
     public void Add_WithACompositionSelected_AddsALayerToIt()
     {
         var scene = TreeFixtures.CreateScene();
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[1];
+        scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[1];
 
-        EntryOf(scene.Tree, scene.Tree.SelectedNode, TreeAddIds.Layer).Execute!.Invoke();
+        EntryOf(scene.Tree, scene.Tree.Selection.SelectedNode, TreeAddIds.Layer).Execute!.Invoke();
 
         Assert.Equal(2, scene.B.LayerManager.ManagerData.Items.Count);
         Assert.Equal(2, scene.A.LayerManager.ManagerData.Items.Count);
@@ -588,10 +588,10 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = CreateFocusedScene();
 
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[0];
+        scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[0];
         Assert.Equal([true, false, true, true], KeysEnabled(scene.Tree));
 
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[1];
+        scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[1];
         Assert.Equal([true, true, false, true], KeysEnabled(scene.Tree));
     }
 
@@ -620,10 +620,10 @@ public class ProjectTreeAddGroupsTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entities = scene.Rows<EntitiesGroup>(0);
 
-        scene.Tree.SelectedNode = entities[0];
+        scene.Tree.Selection.SelectedNode = entities[0];
         Assert.Equal([true, false, true, true], KeysEnabled(scene.Tree));
 
-        scene.Tree.SelectedNode = entities[1];
+        scene.Tree.Selection.SelectedNode = entities[1];
         Assert.Equal([true, true, false, true], KeysEnabled(scene.Tree));
     }
 
@@ -632,7 +632,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = TreeFixtures.CreateScene();
         var original = scene.LayerOfA(0);
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
 
         scene.Tree.DuplicateItemCommand.Execute(null);
 
@@ -645,11 +645,11 @@ public class ProjectTreeAddGroupsTests
     public void MoveDownAndMoveUp_AComposition_MoveIt()
     {
         var scene = TreeFixtures.CreateScene();
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[0];
+        scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[0];
 
         scene.Tree.MoveItemDownByKeyCommand.Execute(null);
         Assert.Equal(new IControl[] { scene.B, scene.A }, scene.Project.CompositionManager.ManagerData.Items);
-        Assert.Same(scene.A, scene.Tree.SelectedNode!.Item);
+        Assert.Same(scene.A, scene.Tree.Selection.SelectedNode!.Item);
 
         scene.Tree.MoveItemUpByKeyCommand.Execute(null);
         Assert.Equal(new IControl[] { scene.A, scene.B }, scene.Project.CompositionManager.ManagerData.Items);
@@ -660,7 +660,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = TreeFixtures.CreateScene();
         var second = scene.LayerOfA(1);
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
 
         scene.Tree.RemoveItemByKeyCommand.Execute(null);
 
@@ -674,7 +674,7 @@ public class ProjectTreeAddGroupsTests
         var raised = 0;
         scene.Tree.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
 
-        scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[0];
+        scene.Tree.Selection.SelectedNode = scene.Tree.CompositionNodes()[0];
 
         Assert.True(raised > 0);
     }
@@ -683,7 +683,7 @@ public class ProjectTreeAddGroupsTests
     public void CanExecute_AChangeOfTheLists_FollowsTheTree()
     {
         var scene = CreateFocusedScene();
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
         Assert.True(scene.Tree.MoveItemDownByKeyCommand.CanExecute(null));
         var raised = 0;
         scene.Tree.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
@@ -699,14 +699,14 @@ public class ProjectTreeAddGroupsTests
     public void CanExecute_TheCursorOnAnotherEntry_FollowsTheCursorEntry()
     {
         var scene = CreateFocusedScene();
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
         var raised = 0;
         scene.Tree.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
 
-        scene.Tree.CursorNode = scene.LayerNodeOfA(1);
+        scene.Tree.Selection.CursorNode = scene.LayerNodeOfA(1);
 
         Assert.True(raised > 0);
-        Assert.Same(scene.LayerNodeOfA(1), scene.Tree.TargetNode);
+        Assert.Same(scene.LayerNodeOfA(1), scene.Tree.Selection.TargetNode);
         Assert.Equal([true, true, false, true], KeysEnabled(scene.Tree));
     }
 
@@ -718,8 +718,8 @@ public class ProjectTreeAddGroupsTests
         project.CompositionManager.AddItem(typeof(Composition));
         var tree = TreeFixtures.CreateTree(provider);
 
-        tree.SelectedNode = tree.CompositionNodes()[0];
+        tree.Selection.SelectedNode = tree.CompositionNodes()[0];
 
-        Assert.Same(tree.CompositionNodes()[0], tree.TargetNode);
+        Assert.Same(tree.CompositionNodes()[0], tree.Selection.TargetNode);
     }
 }

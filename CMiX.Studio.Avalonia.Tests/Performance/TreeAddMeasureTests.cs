@@ -237,7 +237,7 @@ public class TreeAddMeasureTests
             Assert.Equal(before, list.ManagerData.Items.Where(other => !ReferenceEquals(other, item)));
 
             var node = screen.NodeOf(item);
-            Assert.Same(node, screen.Tree.SelectedNode);
+            Assert.Same(node, screen.Tree.Selection.SelectedNode);
             Assert.Same(node, screen.Tree.InspectedNode);
             Assert.NotNull(screen.View.Entries.EntryOf(node));
             screen.AssertShowsTheProject();

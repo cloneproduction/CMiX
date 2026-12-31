@@ -87,7 +87,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
  |  ProjectTree  (state hub)    | --------------------------> |  PanelProjectTree (screen hub) |
  |  Tree                        | <-------------------------- |  Views/Tree                    |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,              |
- |  seven partial files         |      one set per view)      |  behaviors in Views/Tree/Input |
+ |  six partial files           |      one set per view)      |  behaviors in Views/Tree/Input |
  +------------------------------+                             +-------------------------------+
             |  owns                                                       |  owns
             v                                                             v
@@ -115,14 +115,13 @@ An entry has small types: `EntryCounts` (the kind counts, the hidden count and t
 - `FileDrop`: the rules of the files from disk (`TreeFileDropRules`). The behavior, `TreeFileDropInput`, is in `Views/Tree/Input`.
 - `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Shell/Menus`: the Add panel.
 
-The hub, `ProjectTree`, in seven partial files:
+The hub, `ProjectTree`, in six partial files:
 
 | File | Holds |
 |---|---|
 | `ProjectTree.cs` | The constructor, the root entry, the parts, `Roots`, `Shortcuts`, `Interface`, the hook queries, `Dispose`. |
 | `ProjectTree.Commands.cs` | Every command as a `[RelayCommand]` method with its `Can...` method, `CanRunTreeKey`, `RefreshCommands`, `FocusTree`, `SearchFocusRequested`. |
-| `ProjectTree.Cursor.cs` | `CursorNode`, `TargetNode`, `InspectedNode`, `EnsureCursor`, `ShownEntries`, and the order rule: the selection raises first, then the cursor goes to the selected entry. |
-| `ProjectTree.Selection.cs` | `SelectedNode`, `Origin`, `Select`, `SelectByClick`, `SelectByRightClick`, `SelectChain`, and the entries that Ctrl and Shift clicks add (`SelectedNodes`). |
+| `ProjectTree.Cursor.cs` | `InspectedNode`, `VisibleNodes`, `ShownEntries`, and the order when an entry leaves the tree: the selected entries, the inspector, the cursor, the selected entry. |
 | `ProjectTree.Search.cs` | `SearchText`, `IsSearchActive`, `SearchMatches`, the calls into `TreeSearch`. |
 | `ProjectTree.Drag.cs` | `IsDragging`, `BeginDrag`, `EndDrag`, `CanDrag`, `CanDrop`, `Drop`, `DropBlock`. |
 | `ProjectTree.Inspector.cs` | What the inspector shows for the place of the inspected item: `InspectedOutput` (its Output setting) and `IsInspectedItemWorn` (its Worn by section). |
@@ -131,6 +130,7 @@ The parts of the hub, by what the user does:
 
 | Group | Part | One job |
 |---|---|---|
+| Navigate | `TreeSelection` | The selected entries (`SelectedNode`, `SelectedNodes`), the origin, the clicks that select, and the cursor (`CursorNode`, `TargetNode`). The selection raises first, then the cursor goes to the selected entry. The hub holds it as `Selection`. |
 | Navigate | `TreeWalk` | Walks the entries: all entries, visible entries, parents, depth, find. |
 | Navigate | `TreeOpenState` | Expands a branch, opens or closes a level, collapses all, collapses others, opens the parents of an entry. |
 | Navigate | `TreeSearch` | The matches in tree order, the search marks of the entries, the move to the next or previous match. |
@@ -213,7 +213,7 @@ The shared rule of an entry header is `EntryPressRules` in CMiX.UI. The keys of 
 - A click on the chevron of a card opens or closes the card. A double click on the icon of a card opens or closes it. Neither changes the selection. The icons of an item are a part of the empty area.
 - A double click on the name, or `List.Rename` (Ctrl+R), renames in place.
 - A middle click selects and inspects.
-- A right click on an entry outside the selection selects only that entry, then its menu opens (`ProjectTree.SelectByRightClick`). A right click on an entry of the selection keeps the selection and moves the cursor to the entry. So the entry Group of the menu always takes the clicked entry. The menu closes when its item leaves the project.
+- A right click on an entry outside the selection selects only that entry, then its menu opens (`TreeSelection.SelectByRightClick`). A right click on an entry of the selection keeps the selection and moves the cursor to the entry. So the entry Group of the menu always takes the clicked entry. The menu closes when its item leaves the project.
 
 ## Where to go
 
@@ -262,7 +262,7 @@ The keys of the tree are key bindings of `MainWindow`, not of the tree, so a cli
 - `CanRunTreeKey` is the condition of the tree keys of the window: `List.Add`, `Tree.Menu`, `Tree.Expand`, `Tree.CollapseOthers`, `Tree.Search` and the keys of the target entry. It is true when no drag runs (`IsDragging`), no text box has the focus (`IsTextBoxFocused`), and the panel of a tree has the focus (`IsPanelFocused`). The view gives the answers through `TreeViewHooks`. The panel under the pointer gets the focus (`PanelFocusCycle`), so a key acts in the tree that the user points at. With two views, one view whose panel has the focus is enough. During a drag, only `Tree.Expand` runs, with the focus anywhere but in a text box. A key binding checks the command at each key press, so no change event is needed.
 - `List.Add` opens the Add panel in the active view.
 - `Tree.Open` stays in the view, with Enter and the arrow keys (`TreeKeyInput`). They need the focus in the tree.
-- `Tree.CollapseOthers` (Alt+E) runs `CollapseOthersCommand` with the same conditions and a target. The target is `ProjectTree.TargetNode`: the cursor entry, else the selected entry. The edit commands, `List.Add`, `Tree.Menu` and `Tree.Expand` use the same target (`TargetPlace`). The command calls the hook `CollapseOthers` of the active view. The view runs `CloseOtherEntries` itself (`TreeOpenState.CollapseOthers`). It opens the parents of the target (`TreeWalk.ParentsOf`), closes every other open entry that has children, and returns the closed entries. The target keeps its state. `TreeScreenRequests` calls `TreeScrollAnchor.CaptureEntry` for the target. When the entry is fully in view, `KeepStill` keeps it at its place while the entries close. Else `RevealEntry` runs after the close.
+- `Tree.CollapseOthers` (Alt+E) runs `CollapseOthersCommand` with the same conditions and a target. The target is `TreeSelection.TargetNode`: the cursor entry, else the selected entry. The edit commands, `List.Add`, `Tree.Menu` and `Tree.Expand` use the same target (`TargetPlace`). The command calls the hook `CollapseOthers` of the active view. The view runs `CloseOtherEntries` itself (`TreeOpenState.CollapseOthers`). It opens the parents of the target (`TreeWalk.ParentsOf`), closes every other open entry that has children, and returns the closed entries. The target keeps its state. `TreeScreenRequests` calls `TreeScrollAnchor.CaptureEntry` for the target. When the entry is fully in view, `KeepStill` keeps it at its place while the entries close. Else `RevealEntry` runs after the close.
 - `TreeCursorFocus` keeps the focus on the cursor entry while the focus is in the entries: when the target entry changes, the focus goes to it. A text box keeps the focus. Only an empty tree takes the focus on its scroller. `PanelFocusCycle` gives a lost focus back: `PanelProjectTree` is an `IFocusTarget` and gives the cursor entry, else the first entry, else the scroller. `TreePressFocus` gives the focus back after a press on a toggle, and a press beside the entries focuses the cursor entry.
 - `Tree.Expand` (E) during a drag runs `ProjectTree.ToggleExpandTargetCommand`, as outside a drag. While `ProjectTree.IsDragging` is true, the command calls `ProjectTree.ToggleDragEntry`, which the view sets to `TreeDragSession.ToggleNearCard`. It opens the closed card next to the landing place at once, or it closes the card of the landing place when this drag opened it. A card open before the drag stays open. A card that the drag opened stays open after the drop and after a cancel.
 

@@ -467,7 +467,7 @@ public class MainWindowLayoutTests : IDisposable
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         var layerNode = viewModel.ProjectTree.CompositionNodes()[0].Children[0];
-        viewModel.ProjectTree.SelectedNode = layerNode;
+        viewModel.ProjectTree.Selection.SelectedNode = layerNode;
         Settle(window);
         var sides = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);
         var layerItem = sides[0].GetVisualDescendants().OfType<PanelProjectTree>().Single().Entries.EntryOf(layerNode)!;

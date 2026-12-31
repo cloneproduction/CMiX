@@ -38,10 +38,10 @@ public class ProjectTreeSearchEditTests
         var first = ItemsOf(scene, 0);
         var second = ItemsOf(scene, 1);
         scene.Tree.SearchText = "Echo";
-        scene.Tree.SelectByClick(NodeOf(scene, second[2]));
+        scene.Tree.Selection.SelectByClick(NodeOf(scene, second[2]));
 
         RemoveAtCursor(scene);
-        Assert.True(scene.Tree.CursorNode!.IsSearchMatch);
+        Assert.True(scene.Tree.Selection.CursorNode!.IsSearchMatch);
         RemoveAtCursor(scene);
 
         Assert.Equal(first, ItemsOf(scene, 0));
@@ -56,9 +56,9 @@ public class ProjectTreeSearchEditTests
         var scene = WithFilters([typeof(Echo)], [typeof(Echo), typeof(Echo), typeof(Echo)]);
         var first = ItemsOf(scene, 0);
         var second = ItemsOf(scene, 1);
-        scene.Tree.SelectByClick(NodeOf(scene, first[0]));
+        scene.Tree.Selection.SelectByClick(NodeOf(scene, first[0]));
         scene.Tree.SearchText = "Echo";
-        scene.Tree.CursorNode = NodeOf(scene, second[0]);
+        scene.Tree.Selection.CursorNode = NodeOf(scene, second[0]);
 
         RemoveAtCursor(scene);
         RemoveAtCursor(scene);
@@ -73,11 +73,11 @@ public class ProjectTreeSearchEditTests
         var scene = WithFilters([typeof(Echo)], [typeof(Echo)], [typeof(Blur)], [typeof(Echo)]);
         var nearest = NodeOf(scene, ItemsOf(scene, 1)[0]);
         scene.Tree.SearchText = "Echo";
-        scene.Tree.SelectByClick(NodeOf(scene, ItemsOf(scene, 3)[0]));
+        scene.Tree.Selection.SelectByClick(NodeOf(scene, ItemsOf(scene, 3)[0]));
 
         RemoveAtCursor(scene);
 
-        Assert.Same(nearest, scene.Tree.CursorNode);
+        Assert.Same(nearest, scene.Tree.Selection.CursorNode);
     }
 
     [Fact]
@@ -86,11 +86,11 @@ public class ProjectTreeSearchEditTests
         var scene = WithFilters([typeof(Echo), typeof(Echo)], [typeof(Echo)]);
         var cursor = NodeOf(scene, ItemsOf(scene, 1)[0]);
         scene.Tree.SearchText = "Echo";
-        scene.Tree.SelectByClick(cursor);
+        scene.Tree.Selection.SelectByClick(cursor);
 
         FiltersOf(scene, 0).RemoveItem(ItemsOf(scene, 0)[0]);
 
-        Assert.Same(cursor, scene.Tree.CursorNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }
 
     [Fact]
@@ -99,11 +99,11 @@ public class ProjectTreeSearchEditTests
         var scene = WithFilters([typeof(Blur)], [typeof(Echo)]);
         var cursor = NodeOf(scene, ItemsOf(scene, 1)[0]);
         scene.Tree.SearchText = "Echo";
-        Assert.Same(cursor, scene.Tree.CursorNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
 
         ((IPrefab)ItemsOf(scene, 0)[0]).Name.Value = "Echo too";
 
         Assert.Equal(2, scene.Tree.SearchMatchCount);
-        Assert.Same(cursor, scene.Tree.CursorNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }
 }

@@ -161,36 +161,36 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Enter_InTheField_MovesTheCursorThroughTheMatchesAndGoesRound()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Search(screen, "Scene");
         var matches = scene.Tree.SearchMatches.ToList();
         Assert.True(matches.Count >= 3);
-        Assert.Same(matches[0], scene.Tree.CursorNode);
+        Assert.Same(matches[0], scene.Tree.Selection.CursorNode);
 
         screen.Window.Press(PhysicalKey.Enter);
-        Assert.Same(matches[1], scene.Tree.CursorNode);
+        Assert.Same(matches[1], scene.Tree.Selection.CursorNode);
 
         for (var i = 2; i < matches.Count; i++)
             screen.Window.Press(PhysicalKey.Enter);
-        Assert.Same(matches[^1], scene.Tree.CursorNode);
+        Assert.Same(matches[^1], scene.Tree.Selection.CursorNode);
 
         screen.Window.Press(PhysicalKey.Enter);
-        Assert.Same(matches[0], scene.Tree.CursorNode);
+        Assert.Same(matches[0], scene.Tree.Selection.CursorNode);
     }
 
     [AvaloniaFact]
     public void ShiftEnter_InTheField_MovesTheCursorToTheMatchBefore()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Search(screen, "Scene");
         var matches = scene.Tree.SearchMatches.ToList();
 
         screen.Window.Press(PhysicalKey.Enter, RawInputModifiers.Shift);
-        Assert.Same(matches[^1], scene.Tree.CursorNode);
+        Assert.Same(matches[^1], scene.Tree.Selection.CursorNode);
 
         screen.Window.Press(PhysicalKey.Enter, RawInputModifiers.Shift);
-        Assert.Same(matches[^2], scene.Tree.CursorNode);
+        Assert.Same(matches[^2], scene.Tree.Selection.CursorNode);
     }
 
     // D4: the search moves the cursor only. The selection, and so the Inspector, does not change, and no undo step is recorded.
@@ -201,16 +201,16 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
         scene.ClearUndo();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Search(screen, "Scene");
         var before = scene.Undo.CanUndo;
 
         screen.Window.Press(PhysicalKey.Enter, modifiers);
         screen.Window.Press(PhysicalKey.Enter, modifiers);
 
-        Assert.NotSame(scene.NodeA, scene.Tree.CursorNode);
-        Assert.Contains(scene.Tree.CursorNode!, scene.Tree.SearchMatches);
-        Assert.Same(scene.NodeA, scene.Tree.SelectedNode);
+        Assert.NotSame(scene.NodeA, scene.Tree.Selection.CursorNode);
+        Assert.Contains(scene.Tree.Selection.CursorNode!, scene.Tree.SearchMatches);
+        Assert.Same(scene.NodeA, scene.Tree.Selection.SelectedNode);
         Assert.Equal(before, scene.Undo.CanUndo);
         Assert.True(screen.Input.IsFocused);
         Assert.Equal("Scene", scene.Tree.SearchText);
@@ -220,19 +220,19 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Enter_OnAMatchUnderACollapsedEntry_MovesTheCursorToItsShownEntry()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         var layer = scene.LayerNodeOfA(2);
         layer.Parent!.IsExpanded = false;
         screen.Window.Settle();
         Search(screen, layer.Header);
         Assert.Contains(layer, scene.Tree.SearchMatches);
 
-        while (!ReferenceEquals(scene.Tree.CursorNode, layer))
+        while (!ReferenceEquals(scene.Tree.Selection.CursorNode, layer))
             screen.Window.Press(PhysicalKey.Enter);
 
         Assert.False(layer.Parent!.IsExpanded);
         Assert.NotNull(screen.View.Entries.EntryOf(layer));
-        Assert.Null(scene.Tree.SelectedNode);
+        Assert.Null(scene.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaTheory]
@@ -241,14 +241,14 @@ public class TextBoxSearchTreeTests : IDisposable
     public void F3_InTheField_DoesNothing(RawInputModifiers modifiers)
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Search(screen, "Scene");
-        var cursor = scene.Tree.CursorNode;
+        var cursor = scene.Tree.Selection.CursorNode;
 
         screen.Window.Press(PhysicalKey.F3, modifiers);
 
-        Assert.Same(cursor, scene.Tree.CursorNode);
-        Assert.Same(scene.NodeA, scene.Tree.SelectedNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
+        Assert.Same(scene.NodeA, scene.Tree.Selection.SelectedNode);
     }
 
     // Down puts the focus on the entry of the match that Enter found. Enter there selects that entry.
@@ -256,21 +256,21 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Down_InTheFieldAfterEnter_FocusesTheTreeOnTheMatch()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Search(screen, "Scene");
         screen.Window.Press(PhysicalKey.Enter);
         screen.Window.Press(PhysicalKey.Enter);
-        var match = scene.Tree.CursorNode!;
+        var match = scene.Tree.Selection.CursorNode!;
 
         screen.Window.Press(PhysicalKey.ArrowDown);
 
         Assert.False(screen.Input.IsFocused);
         Assert.Same(screen.View.Entries.EntryOf(match), screen.Window.FocusManager!.GetFocusedElement());
-        Assert.Same(match, scene.Tree.CursorNode);
-        Assert.Same(scene.NodeA, scene.Tree.SelectedNode);
+        Assert.Same(match, scene.Tree.Selection.CursorNode);
+        Assert.Same(scene.NodeA, scene.Tree.Selection.SelectedNode);
 
         scene.Tree.OpenSelectedCommand.Execute(null);
-        Assert.Same(match, scene.Tree.SelectedNode);
+        Assert.Same(match, scene.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -291,13 +291,13 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Click_TheClearButton_OpensTheParentsOfTheCursorEntry()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         var layers = scene.LayerNodeOfA(0).Parent!;
         layers.IsExpanded = false;
         screen.Window.Settle();
         Search(screen, scene.LayerNodeOfA(2).Header);
         Assert.False(layers.IsExpanded);
-        var cursor = scene.Tree.CursorNode!;
+        var cursor = scene.Tree.Selection.CursorNode!;
 
         screen.Window.Click(TreeLook.ClearButtonOf(screen.Box));
         screen.Window.Settle();
@@ -317,7 +317,7 @@ public class TextBoxSearchTreeTests : IDisposable
         layers.IsExpanded = false;
         screen.Window.Settle();
         Search(screen, layer.Header);
-        scene.Tree.SelectedNode = layer;
+        scene.Tree.Selection.SelectedNode = layer;
         screen.Window.Settle();
         screen.Box.Field.FocusInput();
         screen.Window.Settle();
@@ -379,17 +379,17 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Enter_InTheFieldDuringADrag_DoesNotMoveTheCursor()
     {
         var (screen, scene) = Show();
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         Search(screen, "Scene");
-        var cursor = scene.Tree.CursorNode;
+        var cursor = scene.Tree.Selection.CursorNode;
         scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
         screen.Window.Press(PhysicalKey.Enter);
         scene.Tree.MoveCursorToNextMatch();
 
-        Assert.Same(cursor, scene.Tree.CursorNode);
-        Assert.Same(scene.NodeA, scene.Tree.SelectedNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
+        Assert.Same(scene.NodeA, scene.Tree.Selection.SelectedNode);
         scene.Tree.EndDrag();
     }
 

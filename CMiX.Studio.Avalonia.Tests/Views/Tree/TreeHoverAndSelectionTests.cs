@@ -28,7 +28,7 @@ public class TreeHoverAndSelectionTests : IDisposable
 
     public TreeHoverAndSelectionTests()
     {
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
         view = screen.View;
         window = screen.Window;
@@ -51,7 +51,7 @@ public class TreeHoverAndSelectionTests : IDisposable
 
     private void Select(TreeNode node)
     {
-        scene.Tree.SelectedNode = node;
+        scene.Tree.Selection.SelectedNode = node;
         window.Settle();
     }
 
@@ -263,8 +263,8 @@ public class TreeHoverAndSelectionTests : IDisposable
     {
         window.Click(BlankOf(EntryOf(Entity)));
 
-        Assert.Same(Entity, scene.Tree.SelectedNode);
-        Assert.Same(Entity, scene.Tree.CursorNode);
+        Assert.Same(Entity, scene.Tree.Selection.SelectedNode);
+        Assert.Same(Entity, scene.Tree.Selection.CursorNode);
         Assert.True(EntryOf(Entity).IsSelected);
     }
 
@@ -273,7 +273,7 @@ public class TreeHoverAndSelectionTests : IDisposable
     {
         window.Click(EntryOf(Entity).IconHit);
 
-        Assert.Same(Entity, scene.Tree.SelectedNode);
+        Assert.Same(Entity, scene.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -282,7 +282,7 @@ public class TreeHoverAndSelectionTests : IDisposable
         window.Click(EntryOf(Layer).IconHit);
 
         Assert.True(Layer.IsExpanded);
-        Assert.Null(scene.Tree.SelectedNode);
+        Assert.Null(scene.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -294,6 +294,6 @@ public class TreeHoverAndSelectionTests : IDisposable
         window.Click(visibility);
 
         Assert.NotEqual(before, visibility.IsChecked);
-        Assert.Null(scene.Tree.SelectedNode);
+        Assert.Null(scene.Tree.Selection.SelectedNode);
     }
 }

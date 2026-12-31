@@ -25,17 +25,17 @@ public class PreviewSelectionTests : IDisposable
         var changes = screen.Provider.GetRequiredService<UnsavedChanges>();
         var preview = screen.ViewModel.Project.PreviewItem;
         var selectedLayer = screen.Composition.LayerManager.ManagerData.SelectedIndex;
-        screen.Tree.SelectedNode = screen.CompositionNode;
+        screen.Tree.Selection.SelectedNode = screen.CompositionNode;
         TestServiceProviderFactory.Pump();
         changes.MarkSaved();
 
-        screen.Tree.SelectedNode = screen.LayerNode(selectedLayer);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(selectedLayer);
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(screen.Layer(selectedLayer).ID, preview.Value);
         Assert.False(changes.HasChanges);
 
-        screen.Tree.SelectedNode = screen.CompositionNode;
+        screen.Tree.Selection.SelectedNode = screen.CompositionNode;
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(screen.Composition.ID, preview.Value);
@@ -48,7 +48,7 @@ public class PreviewSelectionTests : IDisposable
         var screen = TreeMainScreen.Show(windows, layers: 2);
         var selection = screen.ViewModel.PreviewSelection;
         var preview = screen.ViewModel.Project.PreviewItem;
-        screen.Tree.SelectedNode = screen.LayerNode(0);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(0);
         TestServiceProviderFactory.Pump();
         selection.IsPinned = true;
         Assert.Same(screen.Layer(0), selection.Item);
@@ -61,7 +61,7 @@ public class PreviewSelectionTests : IDisposable
 
         // The second call pins the next item, so the Preview shows an item again before the remove.
         selection.IsPinned = false;
-        screen.Tree.SelectedNode = screen.LayerNode(0);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(0);
         TestServiceProviderFactory.Pump();
         selection.IsPinned = true;
         Assert.Equal(screen.Layer(0).ID, preview.Value);

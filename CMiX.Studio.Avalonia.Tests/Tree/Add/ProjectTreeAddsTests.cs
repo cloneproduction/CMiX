@@ -91,7 +91,7 @@ public class ProjectTreeAddsTests : IDisposable
         var node = screen.LayerNode;
         var model = screen.Tree.GetAddGroups(node).SelectMany(group => group.Header == "Content" ? group.Items : group.Leaves).Where(add => add.Enabled).Select(add => add.Id).ToHashSet();
 
-        screen.Tree.SelectedNode = node;
+        screen.Tree.Selection.SelectedNode = node;
         screen.OpenAdd();
 
         Assert.NotEmpty(model);
@@ -115,7 +115,7 @@ public class ProjectTreeAddsTests : IDisposable
     public void OpenAddAtTarget_NothingSelected_OpensThePanelAndAddsNothing()
     {
         var screen = Show();
-        screen.Tree.SelectedNode = null;
+        screen.Tree.Selection.SelectedNode = null;
 
         screen.OpenAdd();
 

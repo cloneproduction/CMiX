@@ -235,7 +235,7 @@ public class PanelTreeEntriesDragTests : IDisposable
     [AvaloniaFact]
     public void ShowDrag_ASelectedEntry_HidesTheSelectionMark()
     {
-        scene.Tree.SelectByClick(Entity(1));
+        scene.Tree.Selection.SelectByClick(Entity(1));
         window.Settle();
 
         Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
@@ -247,7 +247,7 @@ public class PanelTreeEntriesDragTests : IDisposable
     public void ShowLiveTree_AfterADrag_PutsEveryEntryBackAtRest()
     {
         var selected = Entity(1);
-        scene.Tree.SelectByClick(selected);
+        scene.Tree.Selection.SelectByClick(selected);
         Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
 
         Panel.ShowLiveTree();

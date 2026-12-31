@@ -24,20 +24,20 @@ public class ProjectTreeCursorCloseTests
         scene.All().Single(node => node.Item is Echo && ReferenceEquals(node.Item, scene.LayerOfA(layer).TextureModifierManager.ManagerData.Items[0]));
 
     private static void AssertCursorShows(Scene scene) =>
-        Assert.Contains(scene.Tree.CursorNode!, scene.Tree.VisibleNodes());
+        Assert.Contains(scene.Tree.Selection.CursorNode!, scene.Tree.VisibleNodes());
 
     [Fact]
     public void Collapse_CursorUnder_MovesCursorToTheEntry()
     {
         var scene = Scene();
         var selected = scene.LayerNodeOfA(0);
-        scene.Tree.SelectedNode = selected;
-        scene.Tree.CursorNode = EchoOf(scene, 1);
+        scene.Tree.Selection.SelectedNode = selected;
+        scene.Tree.Selection.CursorNode = EchoOf(scene, 1);
 
         scene.LayerNodeOfA(1).IsExpanded = false;
 
-        Assert.Same(scene.LayerNodeOfA(1), scene.Tree.CursorNode);
-        Assert.Same(selected, scene.Tree.SelectedNode);
+        Assert.Same(scene.LayerNodeOfA(1), scene.Tree.Selection.CursorNode);
+        Assert.Same(selected, scene.Tree.Selection.SelectedNode);
     }
 
     [Fact]
@@ -45,11 +45,11 @@ public class ProjectTreeCursorCloseTests
     {
         var scene = Scene();
         var cursor = EchoOf(scene, 0);
-        scene.Tree.CursorNode = cursor;
+        scene.Tree.Selection.CursorNode = cursor;
 
         scene.LayerNodeOfA(1).IsExpanded = false;
 
-        Assert.Same(cursor, scene.Tree.CursorNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }
 
     [Fact]
@@ -57,11 +57,11 @@ public class ProjectTreeCursorCloseTests
     {
         var scene = Scene();
         var cursor = scene.LayerNodeOfA(1);
-        scene.Tree.CursorNode = cursor;
+        scene.Tree.Selection.CursorNode = cursor;
 
         cursor.IsExpanded = false;
 
-        Assert.Same(cursor, scene.Tree.CursorNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }
 
     // Two parents of the cursor close, in either order. The cursor ends on the higher one, the entry that shows.
@@ -75,12 +75,12 @@ public class ProjectTreeCursorCloseTests
         var inner = scene.LayerNodeOfA(1);
         var outer = scene.NodeA;
         Assert.NotSame(inner, outer);
-        scene.Tree.CursorNode = echo;
+        scene.Tree.Selection.CursorNode = echo;
 
         foreach (var entry in innerFirst ? new[] { inner, outer } : [outer, inner])
             entry.IsExpanded = false;
 
-        Assert.Same(outer, scene.Tree.CursorNode);
+        Assert.Same(outer, scene.Tree.Selection.CursorNode);
         AssertCursorShows(scene);
     }
 
@@ -91,16 +91,16 @@ public class ProjectTreeCursorCloseTests
         var scene = Scene();
         foreach (var node in scene.All())
             node.IsExpanded = false;
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         scene.Tree.SearchText = "Echo";
         var echo = EchoOf(scene, 1);
-        scene.Tree.CursorNode = echo;
+        scene.Tree.Selection.CursorNode = echo;
 
         scene.Tree.SearchText = string.Empty;
 
-        Assert.Same(echo, scene.Tree.CursorNode);
+        Assert.Same(echo, scene.Tree.Selection.CursorNode);
         AssertCursorShows(scene);
-        Assert.Null(scene.Tree.SelectedNode);
+        Assert.Null(scene.Tree.Selection.SelectedNode);
     }
 
     // CollapseOthers keeps the path to the cursor open, so the cursor stays on its entry. A cursor under the selected entry does
@@ -110,15 +110,15 @@ public class ProjectTreeCursorCloseTests
     {
         var scene = Scene();
         var selected = EchoOf(scene, 0);
-        scene.Tree.SelectedNode = selected;
+        scene.Tree.Selection.SelectedNode = selected;
         var cursor = EchoOf(scene, 1);
-        scene.Tree.CursorNode = cursor;
+        scene.Tree.Selection.CursorNode = cursor;
 
         var closed = scene.Tree.CloseOtherEntries();
 
         Assert.NotEmpty(closed);
-        Assert.Same(cursor, scene.Tree.CursorNode);
-        Assert.Same(selected, scene.Tree.SelectedNode);
+        Assert.Same(cursor, scene.Tree.Selection.CursorNode);
+        Assert.Same(selected, scene.Tree.Selection.SelectedNode);
         AssertCursorShows(scene);
     }
 }

@@ -26,7 +26,7 @@ internal sealed class MeasuredTreeDuplicate(MeasuredScreen screen)
                     Assert.Equal(before.ToList().IndexOf(item) + 1, list.ManagerData.Items.IndexOf(copy));
                     Assert.Equal(before, list.ManagerData.Items.Where(other => !ReferenceEquals(other, copy)));
                     assertIsCopy(item, copy);
-                    Assert.Same(screen.NodeOf(copy), screen.Tree.SelectedNode);
+                    Assert.Same(screen.NodeOf(copy), screen.Tree.Selection.SelectedNode);
                     Assert.Same(screen.NodeOf(copy), screen.Tree.InspectedNode);
                     screen.AssertShowsTheProject();
                 }),

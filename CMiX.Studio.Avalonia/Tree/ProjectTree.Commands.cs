@@ -20,7 +20,7 @@ public sealed partial class ProjectTree
             return;
 
         ListEdit.DuplicateItem(place);
-        Inspect(selectedNode);
+        Inspect(Selection.SelectedNode);
     }
 
     private bool CanMoveItemUp() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemUp(place);
@@ -36,25 +36,25 @@ public sealed partial class ProjectTree
         if (!CanGroupItems())
             return;
 
-        var stack = selectedNode!.Owner!;
-        var items = selectedNodes.Select(node => node.Item!).ToList();
-        if (stackRules.GroupItems(stack, items, selectedNode.Item) is not { } group)
+        var stack = Selection.SelectedNode!.Owner!;
+        var items = Selection.SelectedNodes.Select(node => node.Item!).ToList();
+        if (stackRules.GroupItems(stack, items, Selection.SelectedNode.Item) is not { } group)
             return;
 
         if (TreeWalk.FindNode(Roots, node => ReferenceEquals(node.Item, group)) is not { } groupNode)
             return;
 
-        Select(groupNode, SelectionOrigin.Program);
+        Selection.Select(groupNode, SelectionOrigin.Program);
         Inspect(groupNode);
     }
 
-    private bool CanGroupItems() => !IsDragging && GroupItemsRules.RefusalOf(selectedNodes, selectedNode) is null;
+    private bool CanGroupItems() => !IsDragging && GroupItemsRules.RefusalOf(Selection.SelectedNodes, Selection.SelectedNode) is null;
 
     // The key writes to the Log why the rows cannot go into a group.
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     private void GroupItemsByKey()
     {
-        if (GroupItemsRules.RefusalOf(selectedNodes, selectedNode) is { } refusal)
+        if (GroupItemsRules.RefusalOf(Selection.SelectedNodes, Selection.SelectedNode) is { } refusal)
         {
             log.Warning(refusal);
             return;
@@ -66,11 +66,11 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanRenameSelected))]
     private void RenameSelected()
     {
-        if (TargetNode is { Item: not null } node)
+        if (Selection.TargetNode is { Item: not null } node)
             Views.ActiveView()?.StartRename(node);
     }
 
-    private bool CanRenameSelected() => TargetNode?.Item is not null;
+    private bool CanRenameSelected() => Selection.TargetNode?.Item is not null;
 
     [RelayCommand(CanExecute = nameof(CanRenameSelectedByKey))]
     private void RenameSelectedByKey() => RenameSelected();
@@ -137,62 +137,62 @@ public sealed partial class ProjectTree
     [RelayCommand(CanExecute = nameof(CanCollapseOthers))]
     private void CollapseOthers() => Views.ActiveView()?.CollapseOthers();
 
-    private bool CanCollapseOthers() => CanRunTreeKey() && TargetNode is not null;
+    private bool CanCollapseOthers() => CanRunTreeKey() && Selection.TargetNode is not null;
 
     [RelayCommand(CanExecute = nameof(CanGrabTarget))]
     private void GrabTarget()
     {
-        if (TargetNode is { } node && CanDrag(node))
+        if (Selection.TargetNode is { } node && CanDrag(node))
             Views.ActiveView()?.StartGrab(node);
     }
 
-    private bool CanGrabTarget() => CanRunTreeKey() && TargetNode is { } node && CanDrag(node);
+    private bool CanGrabTarget() => CanRunTreeKey() && Selection.TargetNode is { } node && CanDrag(node);
 
     [RelayCommand(CanExecute = nameof(CanRevealSelected))]
     public void RevealSelected()
     {
-        if (IsDragging || selectedNode is not { } node)
+        if (IsDragging || Selection.SelectedNode is not { } node)
             return;
 
         openState.OpenParents(node);
-        CursorNode = node;
+        Selection.CursorNode = node;
         Views.ActiveView()?.RevealEntry(node);
     }
 
-    private bool CanRevealSelected() => CanRunTreeKey() && selectedNode is not null;
+    private bool CanRevealSelected() => CanRunTreeKey() && Selection.SelectedNode is not null;
 
     [RelayCommand(CanExecute = nameof(CanInspectCursor))]
-    private void InspectCursor() => Inspect(CursorNode);
+    private void InspectCursor() => Inspect(Selection.CursorNode);
 
-    private bool CanInspectCursor() => CursorNode is not null && CanRunTreeKey();
+    private bool CanInspectCursor() => Selection.CursorNode is not null && CanRunTreeKey();
 
     // Enter during a drag or a grab places the entry, so it selects nothing then.
     [RelayCommand(CanExecute = nameof(CanOpenSelected))]
-    private void OpenSelected() => Select(CursorNode, SelectionOrigin.Keyboard);
+    private void OpenSelected() => Selection.Select(Selection.CursorNode, SelectionOrigin.Keyboard);
 
-    private bool CanOpenSelected() => CursorNode is not null && !IsDragging;
+    private bool CanOpenSelected() => Selection.CursorNode is not null && !IsDragging;
 
     [RelayCommand(CanExecute = nameof(CanToggleExpandTarget))]
     private void ToggleExpandTarget()
     {
         if (IsDragging)
             Views.ToggleDragEntry();
-        else if (TargetNode is { Children.Count: > 0 } node)
+        else if (Selection.TargetNode is { Children.Count: > 0 } node)
             node.IsExpanded = !node.IsExpanded;
     }
 
-    private bool CanToggleExpandTarget() => IsDragging ? !Views.IsTextBoxFocused() : CanRunTreeKey() && TargetNode is { Children.Count: > 0 };
+    private bool CanToggleExpandTarget() => IsDragging ? !Views.IsTextBoxFocused() : CanRunTreeKey() && Selection.TargetNode is { Children.Count: > 0 };
 
     [RelayCommand(CanExecute = nameof(CanExpandBranch))]
     public void ExpandBranch()
     {
-        if (IsDragging || TargetNode is not { Children.Count: > 0 } target)
+        if (IsDragging || Selection.TargetNode is not { Children.Count: > 0 } target)
             return;
 
         openState.ExpandBranch(target);
     }
 
-    private bool CanExpandBranch() => CanRunTreeKey() && TargetNode is { Children.Count: > 0 };
+    private bool CanExpandBranch() => CanRunTreeKey() && Selection.TargetNode is { Children.Count: > 0 };
 
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void CloseLevel()
@@ -200,7 +200,7 @@ public sealed partial class ProjectTree
         if (IsDragging)
             return;
 
-        openState.CloseLevel(ShownEntries(), TargetNode);
+        openState.CloseLevel(ShownEntries(), Selection.TargetNode);
     }
 
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
@@ -218,20 +218,20 @@ public sealed partial class ProjectTree
         if (IsDragging)
             return;
 
-        openState.CollapseAll(Roots, TargetNode);
+        openState.CollapseAll(Roots, Selection.TargetNode);
     }
 
     // These keys write TreeNode.HiddenValue as the eye does, so they make the same undo step and wire message.
     [RelayCommand(CanExecute = nameof(CanToggleHideTarget))]
     public void ToggleHideTarget()
     {
-        if (IsDragging || TargetNode is not { } node)
+        if (IsDragging || Selection.TargetNode is not { } node)
             return;
 
         edit.ToggleHide(node);
     }
 
-    private bool CanToggleHideTarget() => CanRunTreeKey() && TargetNode?.HiddenValue is not null;
+    private bool CanToggleHideTarget() => CanRunTreeKey() && Selection.TargetNode?.HiddenValue is not null;
 
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     public void ShowAll()

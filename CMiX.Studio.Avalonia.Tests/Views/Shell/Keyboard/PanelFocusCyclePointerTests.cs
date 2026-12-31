@@ -56,7 +56,7 @@ public class PanelFocusCyclePointerTests : IDisposable
     {
         screen = TreeMainScreen.Show(windows, layers, panel: PanelChoice.Tree);
         TestServiceProviderFactory.ShowChoice(screen.Window, choice, PanelSidePosition.Right);
-        screen.Tree.SelectedNode = screen.LayerNode(1);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(1);
         screen.Tree.Inspect(screen.LayerNode(1));
         screen.Window.Settle();
         left = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Left);
@@ -86,7 +86,7 @@ public class PanelFocusCyclePointerTests : IDisposable
         Assert.DoesNotContain("active", right.Classes);
         Assert.Same(screen.View.Entries.EntryOf(screen.LayerNode(1)), Focused);
         screen.Window.Press(PhysicalKey.ArrowDown);
-        Assert.Same(screen.LayerNode(2), screen.Tree.CursorNode);
+        Assert.Same(screen.LayerNode(2), screen.Tree.Selection.CursorNode);
     }
 
     // Space on the first item of the inspector must not hide the inspected item in a show.

@@ -46,7 +46,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
         screen = TreeMainScreen.Show(windows, panel: PanelChoice.Tree,
             fill: composition => ((CMiX.Core.Compositing.Layer)composition.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity)));
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
-        screen.Tree.SelectedNode = screen.LayerNode(1);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(1);
         screen.Tree.Inspect(screen.LayerNode(1));
         screen.Window.Settle();
         RowOf(screen.LayerNode(1)).Focus();
@@ -235,11 +235,11 @@ public class PanelFocusCycleLostFocusTests : IDisposable
     // Down moves the cursor, else the cursor is on the last row and Up moves it.
     private void AssertTheArrowsMove()
     {
-        var cursor = screen.Tree.CursorNode;
+        var cursor = screen.Tree.Selection.CursorNode;
         screen.Window.Press(PhysicalKey.ArrowDown);
-        if (ReferenceEquals(cursor, screen.Tree.CursorNode))
+        if (ReferenceEquals(cursor, screen.Tree.Selection.CursorNode))
             screen.Window.Press(PhysicalKey.ArrowUp);
-        Assert.NotSame(cursor, screen.Tree.CursorNode);
+        Assert.NotSame(cursor, screen.Tree.Selection.CursorNode);
     }
 
     [AvaloniaFact]
@@ -249,8 +249,8 @@ public class PanelFocusCycleLostFocusTests : IDisposable
 
         Run("add, Enter");
 
-        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
-        Assert.Same(RowOf(screen.Tree.SelectedNode), Focused);
+        Assert.IsType<Blur>(screen.Tree.Selection.SelectedNode!.Item);
+        Assert.Same(RowOf(screen.Tree.Selection.SelectedNode), Focused);
     }
 
     [AvaloniaFact]
@@ -316,7 +316,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
     public void Add_ToAnEmptyTree_FocusesTheNewRow()
     {
         Show();
-        screen.Tree.SelectedNode = screen.CompositionNode;
+        screen.Tree.Selection.SelectedNode = screen.CompositionNode;
         screen.Window.Settle();
         screen.Window.Press(PhysicalKey.Delete);
         Assert.Empty(screen.Tree.Roots);
@@ -334,7 +334,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
     public void Escape_AddMenuOfATreeThatWasEmpty_FocusesTheRow()
     {
         Show();
-        screen.Tree.SelectedNode = screen.CompositionNode;
+        screen.Tree.Selection.SelectedNode = screen.CompositionNode;
         screen.Window.Settle();
         screen.Window.Press(PhysicalKey.Delete);
         screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
@@ -392,7 +392,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
         screen.Tree.SearchText = "Trail";
         screen.Window.Settle();
 
-        Assert.Same(screen.LayerNode(2), screen.Tree.CursorNode);
+        Assert.Same(screen.LayerNode(2), screen.Tree.Selection.CursorNode);
         Assert.Same(RowOf(screen.LayerNode(2)), Focused);
     }
 }

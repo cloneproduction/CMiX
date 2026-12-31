@@ -117,7 +117,7 @@ public class TreeMeasureTests
         // Each letter is one action. Escape ends the search, and the tree is as it was.
         private void MeasureSearch()
         {
-            screen.Tree.SelectedNode = screen.NodeOf(composition);
+            screen.Tree.Selection.SelectedNode = screen.NodeOf(composition);
             screen.Tree.FocusSearch();
             TestServiceProviderFactory.Pump();
             Assert.True(SearchField.IsFocused);
@@ -139,7 +139,7 @@ public class TreeMeasureTests
                 {
                     Assert.False(screen.Tree.IsSearchActive);
                     screen.AssertShowsTheProject();
-                    screen.Tree.SelectedNode = screen.NodeOf(composition);
+                    screen.Tree.Selection.SelectedNode = screen.NodeOf(composition);
                     screen.CloseEveryLayer();
                 });
             run([.. letters, end]);
@@ -197,7 +197,7 @@ public class TreeMeasureTests
                     clicked = screen.NodeOf(layers[number % 2].ModelEntityManager.ManagerData.Items[1]);
                     screen.UndoManager.Clear();
                     point = screen.PointAt(clicked);
-                    Assert.NotSame(clicked, screen.Tree.SelectedNode);
+                    Assert.NotSame(clicked, screen.Tree.Selection.SelectedNode);
                 },
                 () =>
                 {
@@ -206,8 +206,8 @@ public class TreeMeasureTests
                 },
                 () =>
                 {
-                    Assert.Same(clicked, screen.Tree.SelectedNode);
-                    Assert.Equal([clicked], screen.Tree.SelectedNodes);
+                    Assert.Same(clicked, screen.Tree.Selection.SelectedNode);
+                    Assert.Equal([clicked], screen.Tree.Selection.SelectedNodes);
                     Assert.Same(screen.NodeOf(composition), screen.Tree.InspectedNode);
                 })]);
         }
@@ -220,17 +220,17 @@ public class TreeMeasureTests
             run([Measure($"Select {entries.Count} entries",
                 _ =>
                 {
-                    screen.Tree.SelectByClick(entries[0]);
+                    screen.Tree.Selection.SelectByClick(entries[0]);
                     screen.UndoManager.Clear();
                     point = screen.PointAt(entries[^1]);
-                    Assert.Equal([entries[0]], screen.Tree.SelectedNodes);
+                    Assert.Equal([entries[0]], screen.Tree.Selection.SelectedNodes);
                 },
                 () =>
                 {
                     screen.Input.ShiftClick(point);
                     TestServiceProviderFactory.Pump();
                 },
-                () => Assert.Equal(entries, screen.Tree.SelectedNodes))]);
+                () => Assert.Equal(entries, screen.Tree.Selection.SelectedNodes))]);
         }
 
         private IReadOnlyList<TreeNode> Entries() => TreeWalk.AllEntries(screen.Tree.Roots).ToList();

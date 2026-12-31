@@ -42,8 +42,8 @@ public class TreeDragTests
     [Fact]
     public void Start_APressOnAnEntryOfASet_TakesTheSetAndMakesTheCandidates()
     {
-        scene.Tree.SelectByClick(EntityAt(0));
-        scene.Tree.AddToSelection(EntityAt(2));
+        scene.Tree.Selection.SelectByClick(EntityAt(0));
+        scene.Tree.Selection.AddToSelection(EntityAt(2));
 
         var drag = DragOf(EntityAt(2));
 
@@ -57,8 +57,8 @@ public class TreeDragTests
     [Fact]
     public void Start_APressOnAnEntryOutOfTheSet_TakesOnlyThatEntry()
     {
-        scene.Tree.SelectByClick(EntityAt(0));
-        scene.Tree.AddToSelection(EntityAt(2));
+        scene.Tree.Selection.SelectByClick(EntityAt(0));
+        scene.Tree.Selection.AddToSelection(EntityAt(2));
 
         var drag = DragOf(EntityAt(1));
 

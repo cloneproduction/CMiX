@@ -36,19 +36,19 @@ public class TreeAddCatalogueTests
     }
 
     private void Select(IControl item) =>
-        scene.Tree.SelectedNode = scene.All().Single(row => ReferenceEquals(row.Item, item));
+        scene.Tree.Selection.SelectedNode = scene.All().Single(row => ReferenceEquals(row.Item, item));
 
     private TreeAdd EntryOf(Type type)
     {
         var id = TreeKinds.Of(type)?.AddId ?? TreeAddIds.ForType(type);
-        return scene.Tree.GetAddGroups(scene.Tree.TargetNode).SelectMany(group => group.Leaves).Single(entry => entry.Id == id);
+        return scene.Tree.GetAddGroups(scene.Tree.Selection.TargetNode).SelectMany(group => group.Leaves).Single(entry => entry.Id == id);
     }
 
     // Adds from the selected row, and gives the row that is selected after the add.
     private IControl AddFromTheSelectedRow(Type type)
     {
         EntryOf(type).Execute!();
-        return scene.Tree.SelectedNode!.Item!;
+        return scene.Tree.Selection.SelectedNode!.Item!;
     }
 
     [Theory]
@@ -109,7 +109,7 @@ public class TreeAddCatalogueTests
 
         scene.Undo.Undo();
         Assert.DoesNotContain(added, ItemsOf(list));
-        Assert.Same(blur, scene.Tree.SelectedNode!.Item);
+        Assert.Same(blur, scene.Tree.Selection.SelectedNode!.Item);
     }
 
     // The bottom filter of a stack runs first. The top own filter of a scene runs first.

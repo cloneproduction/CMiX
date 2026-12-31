@@ -61,7 +61,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var main = TreeMainScreen.Show(windows);
         var screen = new HideScreen(main.Provider, main.Window, main.ViewModel, main.View);
-        screen.Tree.SelectedNode = screen.LayerNode(0);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(0);
         Settle(main.Window);
         screen.Undo.Clear();
         return screen;
@@ -69,7 +69,7 @@ public class TreeKeyCommandsTests : IDisposable
 
     private static void Focus(HideScreen screen, TreeNode node)
     {
-        screen.Tree.CursorNode = node;
+        screen.Tree.Selection.CursorNode = node;
         Settle(screen.Window);
         screen.View.Entries.EntryOf(node)!.Focus();
         Settle(screen.Window);
@@ -88,12 +88,12 @@ public class TreeKeyCommandsTests : IDisposable
         Focus(screen, screen.LayerNode(0));
 
         screen.Window.Press(PhysicalKey.ArrowDown);
-        Assert.Same(screen.LayerNode(1), screen.Tree.CursorNode);
+        Assert.Same(screen.LayerNode(1), screen.Tree.Selection.CursorNode);
         screen.Window.Press(PhysicalKey.H);
 
         Assert.True(screen.LayerNode(1).IsHidden);
         Assert.False(screen.LayerNode(0).IsHidden);
-        Assert.Same(screen.LayerNode(0), screen.Tree.SelectedNode);
+        Assert.Same(screen.LayerNode(0), screen.Tree.Selection.SelectedNode);
         Assert.Equal(1, screen.UndoSteps);
 
         screen.Undo.Undo();
@@ -210,7 +210,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var screen = ShowHide();
         screen.LayerNode(2).HiddenValue!.Value = true;
-        screen.Tree.CursorNode = screen.LayerNode(1);
+        screen.Tree.Selection.CursorNode = screen.LayerNode(1);
         Settle(screen.Window);
         var box = screen.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().First().GetVisualDescendants().OfType<TextBox>().First();
         box.Focus();
@@ -245,7 +245,7 @@ public class TreeKeyCommandsTests : IDisposable
     private static object FocusLayer(HideScreen screen, int index)
     {
         var node = screen.LayerNode(index);
-        screen.Tree.SelectedNode = node;
+        screen.Tree.Selection.SelectedNode = node;
         Settle(screen.Window);
         screen.Undo.Clear();
         Focus(screen, node);
@@ -264,7 +264,7 @@ public class TreeKeyCommandsTests : IDisposable
 
         Assert.Same(moved, screen.LayerNode(0).Item);
         Assert.Same(first, screen.LayerNode(1).Item);
-        Assert.Same(moved, screen.Tree.SelectedNode?.Item);
+        Assert.Same(moved, screen.Tree.Selection.SelectedNode?.Item);
         Assert.Equal(1, screen.UndoSteps);
         Assert.False(screen.Tree.MoveItemToTopByKeyCommand.CanExecute(null));
 
@@ -285,7 +285,7 @@ public class TreeKeyCommandsTests : IDisposable
 
         Assert.Same(moved, screen.LayerNode(2).Item);
         Assert.Same(last, screen.LayerNode(1).Item);
-        Assert.Same(moved, screen.Tree.SelectedNode?.Item);
+        Assert.Same(moved, screen.Tree.Selection.SelectedNode?.Item);
         Assert.Equal(1, screen.UndoSteps);
         Assert.False(screen.Tree.MoveItemToBottomByKeyCommand.CanExecute(null));
 
@@ -306,7 +306,7 @@ public class TreeKeyCommandsTests : IDisposable
     }
 
     private static void AssertCursorShows(ProjectTree tree) =>
-        Assert.Contains(tree.CursorNode!, tree.VisibleNodes());
+        Assert.Contains(tree.Selection.CursorNode!, tree.VisibleNodes());
 
     // One composition with three layers, each with an Echo filter. Every entry is open. The composition is selected.
     private (MainWindow Window, Main ViewModel, PanelProjectTree View) ShowLevels()
@@ -324,14 +324,14 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         var view = mainWindow.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-        viewModel.ProjectTree.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
+        viewModel.ProjectTree.Selection.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
         Settle(mainWindow);
         return (mainWindow, viewModel, view);
     }
 
     private static void FocusTheCursorEntry(MainWindow mainWindow, PanelProjectTree view, ProjectTree tree)
     {
-        view.Entries.EntryOf(tree.CursorNode!)!.Focus();
+        view.Entries.EntryOf(tree.Selection.CursorNode!)!.Focus();
         Settle(mainWindow);
         Assert.True(view.IsKeyboardFocusWithin);
     }
@@ -472,7 +472,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         var layer = viewModel.ProjectTree.CompositionNodes()[0].Children[0];
-        viewModel.ProjectTree.SelectedNode = layer;
+        viewModel.ProjectTree.Selection.SelectedNode = layer;
         TestServiceProviderFactory.Pump();
         window.Focus();
         PointOnTree(window);
@@ -497,7 +497,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
-        viewModel.ProjectTree.SelectedNode = null;
+        viewModel.ProjectTree.Selection.SelectedNode = null;
         var before = viewModel.Project.CompositionManager.ManagerData.Items.Count;
         window.PanelFocus!.FocusPanel(TestServiceProviderFactory.SidePanelsFromLeftToRight(window)[1]);
         PointBesideTree(window);
@@ -513,7 +513,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
-        viewModel.ProjectTree.SelectedNode = null;
+        viewModel.ProjectTree.Selection.SelectedNode = null;
         var before = viewModel.Project.CompositionManager.ManagerData.Items.Count;
         window.Focus();
         PointOnTree(window);
@@ -568,7 +568,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         var layer = viewModel.ProjectTree.CompositionNodes()[0].Children[0];
-        viewModel.ProjectTree.SelectedNode = layer;
+        viewModel.ProjectTree.Selection.SelectedNode = layer;
         TestServiceProviderFactory.Pump();
         window.Focus();
         PointOnTree(window);
@@ -587,7 +587,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
-        viewModel.ProjectTree.SelectedNode = null;
+        viewModel.ProjectTree.Selection.SelectedNode = null;
         window.Focus();
         PointOnTree(window);
 
@@ -622,7 +622,7 @@ public class TreeKeyCommandsTests : IDisposable
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         var node = viewModel.ProjectTree.CompositionNodes()[0];
-        viewModel.ProjectTree.SelectedNode = node;
+        viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         PointOnTree(window);
         viewModel.ProjectTree.RenameSelectedCommand.Execute(null);
@@ -644,7 +644,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var node = viewModel.ProjectTree.CompositionNodes()[0];
-        viewModel.ProjectTree.SelectedNode = node;
+        viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         window.Focus();
         PointOnTree(window);
@@ -665,7 +665,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var node = viewModel.ProjectTree.CompositionNodes()[0];
-        viewModel.ProjectTree.SelectedNode = node;
+        viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         window.PanelFocus!.FocusPanel(TestServiceProviderFactory.SidePanelsFromLeftToRight(window)[1]);
         PointBesideTree(window);
@@ -684,7 +684,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var node = viewModel.ProjectTree.CompositionNodes()[0];
-        viewModel.ProjectTree.SelectedNode = node;
+        viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         PointOnTree(window);
         viewModel.ProjectTree.RenameSelectedCommand.Execute(null);
@@ -704,7 +704,7 @@ public class TreeKeyCommandsTests : IDisposable
         var (_, window, viewModel) = windows.ShowMainWindow();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
-        viewModel.ProjectTree.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
+        viewModel.ProjectTree.Selection.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
         viewModel.Shortcuts.Set("List.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
         TestServiceProviderFactory.Pump();
         window.Focus();

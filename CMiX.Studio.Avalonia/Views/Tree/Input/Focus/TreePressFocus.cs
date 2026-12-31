@@ -41,7 +41,7 @@ internal sealed class TreePressFocus : TreeBehavior
         if (pressWasBesideEntries)
         {
             pressWasBesideEntries = false;
-            if (tree?.CursorNode is { } cursor)
+            if (tree?.Selection.CursorNode is { } cursor)
                 Part<TreeCursorFocus>().FocusEntryLater(cursor, DispatcherPriority.Input);
             return;
         }
@@ -56,7 +56,7 @@ internal sealed class TreePressFocus : TreeBehavior
 
         if (before.Control is InputElement { IsEffectivelyVisible: true } control && focus.IsInPanel(control) && control.GetVisualRoot() is not null)
             control.Focus(control is EntryTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
-        else if (tree?.CursorNode is { } cursor)
+        else if (tree?.Selection.CursorNode is { } cursor)
             Context.Entries.EntryOf(cursor)?.Focus(NavigationMethod.Tab);
     }
 }

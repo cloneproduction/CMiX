@@ -30,7 +30,7 @@ public class ProjectTreeInspectTests
     public void AddItemAndSelect_ANewRow_ShowsItInTheInspector()
     {
         var scene = CreateScene();
-        scene.Tree.SelectedNode = scene.LayerNode;
+        scene.Tree.Selection.SelectedNode = scene.LayerNode;
         scene.Tree.Inspect(scene.LayerNode);
 
         var blur = Add(scene.Tree, scene.LayerNode, typeof(Blur));
@@ -43,8 +43,8 @@ public class ProjectTreeInspectTests
     public void GroupItems_TwoRows_ShowsTheGroup()
     {
         var scene = CreateScene();
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
-        scene.Tree.AddToSelection(scene.LayerNodeOfA(1));
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
+        scene.Tree.Selection.AddToSelection(scene.LayerNodeOfA(1));
         scene.Tree.Inspect(scene.LayerNodeOfA(0));
 
         scene.Tree.GroupItemsCommand.Execute(null);
@@ -60,12 +60,12 @@ public class ProjectTreeInspectTests
         var scene = CreateScene([3]);
         var row = scene.LayerNodeOfA(1);
         var neighbor = scene.LayerNodeOfA(0);
-        scene.Tree.SelectedNode = row;
+        scene.Tree.Selection.SelectedNode = row;
         scene.Tree.Inspect(row);
 
         scene.Tree.RemoveItemByKeyCommand.Execute(null);
 
-        Assert.Same(neighbor, scene.Tree.SelectedNode);
+        Assert.Same(neighbor, scene.Tree.Selection.SelectedNode);
         Assert.Same(neighbor, scene.Tree.InspectedNode);
     }
 
@@ -75,12 +75,12 @@ public class ProjectTreeInspectTests
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
         var entity = Assert.Single(scene.Rows<EntitiesGroup>(0));
-        scene.Tree.SelectedNode = entity;
+        scene.Tree.Selection.SelectedNode = entity;
         scene.Tree.Inspect(entity);
 
         scene.Tree.RemoveItemByKeyCommand.Execute(null);
 
-        Assert.Same(scene.LayerNode, scene.Tree.SelectedNode);
+        Assert.Same(scene.LayerNode, scene.Tree.Selection.SelectedNode);
         Assert.Same(scene.LayerNode, scene.Tree.InspectedNode);
     }
 
@@ -92,14 +92,14 @@ public class ProjectTreeInspectTests
 
         for (var time = 0; time < 2; time++)
         {
-            scene.Tree.SelectedNode = row;
+            scene.Tree.Selection.SelectedNode = row;
             scene.Tree.Inspect(row);
             var added = Add(scene.Tree, row, typeof(Layer));
             Assert.Same(added, scene.Tree.InspectedNode);
 
             scene.Undo.Undo();
 
-            Assert.Same(row, scene.Tree.SelectedNode);
+            Assert.Same(row, scene.Tree.Selection.SelectedNode);
             Assert.Same(row, scene.Tree.InspectedNode);
         }
     }
@@ -108,16 +108,16 @@ public class ProjectTreeInspectTests
     public void Undo_AGroup_ShowsTheSelectedRow()
     {
         var scene = CreateScene();
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
-        scene.Tree.AddToSelection(scene.LayerNodeOfA(1));
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(0);
+        scene.Tree.Selection.AddToSelection(scene.LayerNodeOfA(1));
         scene.Tree.Inspect(scene.LayerNodeOfA(0));
         scene.Tree.GroupItemsCommand.Execute(null);
 
         scene.Undo.Undo();
 
         Assert.Equal(2, scene.NodeA.Children.Count);
-        Assert.IsType<Layer>(scene.Tree.SelectedNode!.Item);
-        Assert.Same(scene.Tree.SelectedNode, scene.Tree.InspectedNode);
+        Assert.IsType<Layer>(scene.Tree.Selection.SelectedNode!.Item);
+        Assert.Same(scene.Tree.Selection.SelectedNode, scene.Tree.InspectedNode);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public class ProjectTreeInspectTests
     public void Redo_ARemoveOfTheShownRow_ShowsTheSelectedRow()
     {
         var scene = CreateScene([3]);
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(1);
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(1);
         scene.Tree.RemoveItemByKeyCommand.Execute(null);
         scene.Tree.Inspect(scene.NodeA);
 
@@ -148,7 +148,7 @@ public class ProjectTreeInspectTests
 
         scene.Tree.Inspect(scene.LayerNodeOfA(1));
         scene.Undo.Redo();
-        Assert.Same(scene.LayerNodeOfA(0), scene.Tree.SelectedNode);
+        Assert.Same(scene.LayerNodeOfA(0), scene.Tree.Selection.SelectedNode);
         Assert.Same(scene.LayerNodeOfA(0), scene.Tree.InspectedNode);
     }
 
@@ -161,7 +161,7 @@ public class ProjectTreeInspectTests
         scene.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
         scene.Layer.LightManager.AddItem(typeof(LightEntity));
         var modifiers = scene.Rows<ModifiersGroup>(0);
-        scene.Tree.SelectedNode = modifiers[0];
+        scene.Tree.Selection.SelectedNode = modifiers[0];
         scene.Tree.Inspect(modifiers[0]);
 
         scene.Tree.DropBlock(modifiers, modifiers[0], scene.Rows<LightsGroup>(0)[0], DropPosition.Inside);
@@ -169,9 +169,9 @@ public class ProjectTreeInspectTests
         Assert.Equal(2, scene.Layer.ModifierManager.ManagerData.Items.Count);
         var shown = scene.Tree.InspectedNode;
         Assert.NotNull(shown);
-        Assert.Same(scene.Tree.SelectedNode, shown);
+        Assert.Same(scene.Tree.Selection.SelectedNode, shown);
 
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         scene.A.Name.Value = "Changed";
         Assert.Same(shown, scene.Tree.InspectedNode);
     }

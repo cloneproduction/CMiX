@@ -107,7 +107,7 @@ public class PanelTreeEntriesTests : IDisposable
 
         window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(lower).Y - 0.5));
 
-        Assert.Same(lower.DataContext, scene.Tree.SelectedNode);
+        Assert.Same(lower.DataContext, scene.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -117,7 +117,7 @@ public class PanelTreeEntriesTests : IDisposable
 
         window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(upper).Bottom + 0.5));
 
-        Assert.Same(upper.DataContext, scene.Tree.SelectedNode);
+        Assert.Same(upper.DataContext, scene.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaTheory]
@@ -158,7 +158,7 @@ public class PanelTreeEntriesTests : IDisposable
         var places = Panel.Layout.Places;
         var above = EntryOf(places[1]);
         var entry = EntryOf(places[2]);
-        scene.Tree.CursorNode = (TreeNode)entry.DataContext!;
+        scene.Tree.Selection.CursorNode = (TreeNode)entry.DataContext!;
         window.Settle();
 
         var frame = Named<Border>(entry, "cursorFrame");
@@ -175,7 +175,7 @@ public class PanelTreeEntriesTests : IDisposable
     public void CursorFrame_TheFirstEntry_StaysInsideTheBox()
     {
         var entry = EntryOf(Panel.Layout.Places[0]);
-        scene.Tree.CursorNode = (TreeNode)entry.DataContext!;
+        scene.Tree.Selection.CursorNode = (TreeNode)entry.DataContext!;
         window.Settle();
 
         var frame = Named<Border>(entry, "cursorFrame");
@@ -395,12 +395,12 @@ public class PanelTreeEntriesTests : IDisposable
     [AvaloniaFact]
     public void OnEntryTapped_TheChevronOfACard_KeepsTheSelection()
     {
-        scene.Tree.SelectedNode = scene.NodeB;
+        scene.Tree.Selection.SelectedNode = scene.NodeB;
         window.Settle();
 
         window.Click(EntryOf(scene.NodeA).ChevronHit);
 
-        Assert.Same(scene.NodeB, scene.Tree.SelectedNode);
+        Assert.Same(scene.NodeB, scene.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -485,7 +485,7 @@ public class PanelTreeEntriesTests : IDisposable
         scene.NodeB.IsExpanded = false;
         window.Settle();
         var layerOfA = scene.LayerNodeOfA(0);
-        scene.Tree.CursorNode = layerOfA;
+        scene.Tree.Selection.CursorNode = layerOfA;
         window.Settle();
         var entriesOfA = Panel.Children.OfType<EntryTree>().Where(entry => entry.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
         Assert.Contains("cursor", EntryOf(layerOfA).Classes);
@@ -495,7 +495,7 @@ public class PanelTreeEntriesTests : IDisposable
         scene.NodeB.IsExpanded = true;
         window.Settle();
         var layerOfB = scene.LayerNodeOfB(0);
-        scene.Tree.CursorNode = layerOfB;
+        scene.Tree.Selection.CursorNode = layerOfB;
         window.Settle();
 
         var reused = EntryOf(layerOfB);
@@ -521,8 +521,8 @@ public class PanelTreeEntriesTests : IDisposable
     public void Entry_AtRest_HasTheBandAtFullWidthAndTheContentFromItsIndent()
     {
         var layer = scene.LayerNodeOfA(0);
-        scene.Tree.SelectedNode = null;
-        scene.Tree.CursorNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = null;
+        scene.Tree.Selection.CursorNode = scene.NodeA;
         window.Settle();
         var entry = EntryOf(layer);
         var band = Named<Border>(entry, "band");
@@ -541,8 +541,8 @@ public class PanelTreeEntriesTests : IDisposable
     public void Entry_TheCursorEntry_HasTheBandAtFullWidth()
     {
         var layer = scene.LayerNodeOfA(0);
-        scene.Tree.SelectedNode = null;
-        scene.Tree.CursorNode = layer;
+        scene.Tree.Selection.SelectedNode = null;
+        scene.Tree.Selection.CursorNode = layer;
         window.Settle();
         var entry = EntryOf(layer);
 

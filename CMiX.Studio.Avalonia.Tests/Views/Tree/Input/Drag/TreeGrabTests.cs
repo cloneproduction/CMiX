@@ -53,7 +53,7 @@ public class TreeGrabTests : IDisposable
             panelCollapse.Duration = TimeSpan.Zero;
         for (var i = 0; i < 3; i++)
             screen.LayerNode(i).IsExpanded = false;
-        screen.Tree.SelectedNode = screen.CompositionNode;
+        screen.Tree.Selection.SelectedNode = screen.CompositionNode;
         Settle(screen.Window);
         screen.Undo.Clear();
         return screen;
@@ -87,7 +87,7 @@ public class TreeGrabTests : IDisposable
     private void GrabFirstLayer(Scene screen)
     {
         screen.Window.MouseMove(On(screen, screen.CompositionNode));
-        screen.Tree.CursorNode = screen.LayerNode(0);
+        screen.Tree.Selection.CursorNode = screen.LayerNode(0);
         Settle(screen.Window);
         View.Entries.EntryOf(screen.LayerNode(0))!.Focus();
         Settle(screen.Window);
@@ -165,7 +165,7 @@ public class TreeGrabTests : IDisposable
         screen.Tree.SearchText = "Layer";
         Settle(screen.Window);
 
-        screen.Tree.CursorNode = screen.LayerNode(0);
+        screen.Tree.Selection.CursorNode = screen.LayerNode(0);
         View.Grab.Start(screen.LayerNode(0));
 
         Assert.False(View.Grab.IsGrabbing);
@@ -177,7 +177,7 @@ public class TreeGrabTests : IDisposable
     {
         var screen = ShowNewTree();
         screen.Window.MouseMove(On(screen, screen.CompositionNode));
-        screen.Tree.CursorNode = screen.LayerNode(0);
+        screen.Tree.Selection.CursorNode = screen.LayerNode(0);
         View.Entries.EntryOf(screen.LayerNode(0))!.Focus();
         Settle(screen.Window);
         Assert.True(screen.Tree.GrabTargetCommand.CanExecute(null));
@@ -278,7 +278,7 @@ public class TreeGrabTests : IDisposable
         Assert.False(View.Grab.IsGrabbing);
         Assert.NotEqual(before, screen.Layers);
         Assert.Equal(1, screen.UndoSteps);
-        Assert.Same(grabbed, screen.Tree.SelectedNode!.Item);
+        Assert.Same(grabbed, screen.Tree.Selection.SelectedNode!.Item);
         screen.Undo.Undo();
         Assert.Equal(before, screen.Layers);
     }
@@ -295,7 +295,7 @@ public class TreeGrabTests : IDisposable
         Assert.False(View.Grab.IsGrabbing);
         Assert.Equal(before, screen.Layers);
         Assert.Equal(0, screen.UndoSteps);
-        Assert.Same(screen.CompositionNode, screen.Tree.SelectedNode);
+        Assert.Same(screen.CompositionNode, screen.Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -409,8 +409,8 @@ public class TreeGrabTests : IDisposable
 
         Assert.False(View.Grab.IsGrabbing);
         Assert.Equal(1, screen.UndoSteps);
-        Assert.Same(grabbed, screen.Tree.SelectedNode!.Item);
-        Assert.DoesNotContain(screen.Tree.SelectedNodes, node => ReferenceEquals(node.Item, under));
+        Assert.Same(grabbed, screen.Tree.Selection.SelectedNode!.Item);
+        Assert.DoesNotContain(screen.Tree.Selection.SelectedNodes, node => ReferenceEquals(node.Item, under));
     }
 
     [AvaloniaFact]

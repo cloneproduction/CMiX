@@ -20,13 +20,13 @@ internal sealed class TreeEntryReveal : TreeBehavior
     protected override void OnWatch(ProjectTree watched)
     {
         tree = watched;
-        watched.PropertyChanged += OnTreeChanged;
+        watched.Selection.PropertyChanged += OnTreeChanged;
     }
 
     protected override void OnUnwatch()
     {
         if (tree is not null)
-            tree.PropertyChanged -= OnTreeChanged;
+            tree.Selection.PropertyChanged -= OnTreeChanged;
         tree = null;
     }
 
@@ -95,7 +95,7 @@ internal sealed class TreeEntryReveal : TreeBehavior
 
     private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(ProjectTree.SelectedNode) || tree?.SelectedNode is not { } node || !tree.RevealsSelection)
+        if (e.PropertyName != nameof(TreeSelection.SelectedNode) || tree?.Selection.SelectedNode is not { } node || !tree.Selection.RevealsSelection)
             return;
 
         Context.Lifetime.Post(() => RevealSelected(node), DispatcherPriority.Loaded);
@@ -104,7 +104,7 @@ internal sealed class TreeEntryReveal : TreeBehavior
     // Only the entry that is still selected comes into view.
     private void RevealSelected(TreeNode node)
     {
-        if (ReferenceEquals(tree?.SelectedNode, node))
+        if (ReferenceEquals(tree?.Selection.SelectedNode, node))
             RevealEntry(node);
     }
 }

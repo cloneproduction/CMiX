@@ -223,7 +223,7 @@ public class ItemNameViewTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Right);
-        screen.Tree.SelectedNode = screen.LayerNode;
+        screen.Tree.Selection.SelectedNode = screen.LayerNode;
         TestServiceProviderFactory.Pump();
         var panel = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Right);
         var header = panel.GetVisualDescendants().OfType<Control>().Single(part => part.Name == "headerContent");

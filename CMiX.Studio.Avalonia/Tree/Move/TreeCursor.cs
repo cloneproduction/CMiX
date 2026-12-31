@@ -34,45 +34,45 @@ public sealed class TreeCursor
         if (nodes.Count == 0)
             return;
 
-        var index = tree.CursorNode is null ? -1 : TreeWalk.IndexOf(nodes, tree.CursorNode);
+        var index = tree.Selection.CursorNode is null ? -1 : TreeWalk.IndexOf(nodes, tree.Selection.CursorNode);
         var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
-        tree.CursorNode = nodes[next];
+        tree.Selection.CursorNode = nodes[next];
     }
 
     public void MoveToFirst()
     {
         var nodes = ShownNodes();
         if (nodes.Count > 0)
-            tree.CursorNode = nodes[0];
+            tree.Selection.CursorNode = nodes[0];
     }
 
     public void MoveToLast()
     {
         var nodes = ShownNodes();
         if (nodes.Count > 0)
-            tree.CursorNode = nodes[^1];
+            tree.Selection.CursorNode = nodes[^1];
     }
 
     public void MoveOut()
     {
-        if (tree.CursorNode is not { } node)
+        if (tree.Selection.CursorNode is not { } node)
             return;
 
         if (node.IsExpanded && ShownChildrenOf(node).Count > 0)
             node.IsExpanded = false;
         else if (node.Parent is { Parent: not null } parent)
-            tree.CursorNode = parent;
+            tree.Selection.CursorNode = parent;
     }
 
     public void MoveIn()
     {
-        if (tree.CursorNode is not { } node || ShownChildrenOf(node) is not { Count: > 0 } children)
+        if (tree.Selection.CursorNode is not { } node || ShownChildrenOf(node) is not { Count: > 0 } children)
             return;
 
         if (!node.IsExpanded)
             node.IsExpanded = true;
         else
-            tree.CursorNode = children[0];
+            tree.Selection.CursorNode = children[0];
     }
 
     private IReadOnlyList<TreeNode> ShownNodes() => shownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();

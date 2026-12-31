@@ -86,7 +86,7 @@ public class FrameTreeAddTests : IDisposable
 
     private void OpenAt(string? row)
     {
-        screen.Tree.SelectedNode = row is null ? null : Row(row);
+        screen.Tree.Selection.SelectedNode = row is null ? null : Row(row);
         Settle(screen.Window);
         var view = screen.View;
         screen.Window.MouseMove(view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), screen.Window)!.Value);
@@ -359,7 +359,7 @@ public class FrameTreeAddTests : IDisposable
         Assert.False(Line.IsVisible);
 
         Entries.InvalidateMeasure();
-        screen.Tree.SelectedNode = Row("Image");
+        screen.Tree.Selection.SelectedNode = Row("Image");
         Settle(screen.Window);
         Assert.False(Line.IsVisible);
     }
@@ -376,7 +376,7 @@ public class FrameTreeAddTests : IDisposable
         Enter(RawInputModifiers.Control);
         Type("mosaic");
 
-        var added = screen.Tree.SelectedNode!;
+        var added = screen.Tree.Selection.SelectedNode!;
         Assert.IsType<Mosaic>(added.Item);
         Assert.Equal(first.Y + Entries.Sizes.Pitch, Line.Bounds.Y);
         AssertLine(BoxTopOf(added) + Entries.Sizes.Pitch);
@@ -490,7 +490,7 @@ public class FrameTreeAddTests : IDisposable
     {
         Show();
         AddManyScenes();
-        screen.Tree.SelectedNode = Row("Scene 59");
+        screen.Tree.Selection.SelectedNode = Row("Scene 59");
         Settle(screen.Window);
         screen.View.Scroller.Offset = default;
         Settle(screen.Window);

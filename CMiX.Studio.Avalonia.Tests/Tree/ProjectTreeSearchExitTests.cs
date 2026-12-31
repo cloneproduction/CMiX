@@ -50,7 +50,7 @@ public class ProjectTreeSearchExitTests : IDisposable
         view = main.View;
         var box = main.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
         var screen = new Scene(main.Window, main.ViewModel, main.View, box);
-        screen.Tree.SelectedNode = main.CompositionNode;
+        screen.Tree.Selection.SelectedNode = main.CompositionNode;
         Settle(main.Window);
         return screen;
     }
@@ -80,8 +80,8 @@ public class ProjectTreeSearchExitTests : IDisposable
 
     private static void AssertFocusOnCursorEntry(Scene screen)
     {
-        Assert.NotNull(screen.Tree.CursorNode);
-        Assert.Same(screen.View.Entries.EntryOf(screen.Tree.CursorNode!), screen.Focused);
+        Assert.NotNull(screen.Tree.Selection.CursorNode);
+        Assert.Same(screen.View.Entries.EntryOf(screen.Tree.Selection.CursorNode!), screen.Focused);
     }
 
     private static Color BorderColorOf(Scene screen) =>
@@ -98,13 +98,13 @@ public class ProjectTreeSearchExitTests : IDisposable
         SearchOneLayer(screen);
         screen.Window.Press(PhysicalKey.ArrowDown);
         Assert.False(screen.Input.IsFocused);
-        var cursor = screen.Tree.CursorNode;
+        var cursor = screen.Tree.Selection.CursorNode;
         Assert.Contains(screen.Tree.Roots, root => !root.IsSearchMatch);
 
         screen.Window.Press(PhysicalKey.Escape);
 
         AssertNoSearch(screen);
-        Assert.Same(cursor, screen.Tree.CursorNode);
+        Assert.Same(cursor, screen.Tree.Selection.CursorNode);
         AssertFocusOnCursorEntry(screen);
     }
 
@@ -120,14 +120,14 @@ public class ProjectTreeSearchExitTests : IDisposable
         Assert.False(layers.IsExpanded);
 
         screen.Window.Click(screen.View.Entries.EntryOf(layer)!);
-        Assert.Same(layer, screen.Tree.CursorNode);
+        Assert.Same(layer, screen.Tree.Selection.CursorNode);
         Assert.Equal(layer.Header, screen.Tree.SearchText);
 
         screen.Window.Press(PhysicalKey.Escape);
 
         AssertNoSearch(screen);
         Assert.True(layers.IsExpanded);
-        Assert.Same(layer, screen.Tree.CursorNode);
+        Assert.Same(layer, screen.Tree.Selection.CursorNode);
         AssertFocusOnCursorEntry(screen);
     }
 
@@ -136,17 +136,17 @@ public class ProjectTreeSearchExitTests : IDisposable
     {
         var screen = Show();
         var layer = screen.LayerNode(1);
-        screen.Tree.CursorNode = layer;
+        screen.Tree.Selection.CursorNode = layer;
         Settle(screen.Window);
         screen.View.Entries.EntryOf(layer)!.Focus(NavigationMethod.Tab);
         Settle(screen.Window);
         var expanded = All(screen.Tree.Roots).Select(node => node.IsExpanded).ToList();
-        var selected = screen.Tree.SelectedNode;
+        var selected = screen.Tree.Selection.SelectedNode;
 
         screen.Window.Press(PhysicalKey.Escape);
 
-        Assert.Same(layer, screen.Tree.CursorNode);
-        Assert.Same(selected, screen.Tree.SelectedNode);
+        Assert.Same(layer, screen.Tree.Selection.CursorNode);
+        Assert.Same(selected, screen.Tree.Selection.SelectedNode);
         AssertFocusOnCursorEntry(screen);
         Assert.Equal(expanded, All(screen.Tree.Roots).Select(node => node.IsExpanded).ToList());
         Assert.Equal(string.Empty, screen.Tree.SearchText);
@@ -190,7 +190,7 @@ public class ProjectTreeSearchExitTests : IDisposable
     public void AltF_DuringAGrab_DoesNothing()
     {
         var screen = Show();
-        screen.Tree.CursorNode = screen.LayerNode(1);
+        screen.Tree.Selection.CursorNode = screen.LayerNode(1);
         Settle(screen.Window);
         screen.View.Entries.EntryOf(screen.LayerNode(1))!.Focus(NavigationMethod.Tab);
         Settle(screen.Window);

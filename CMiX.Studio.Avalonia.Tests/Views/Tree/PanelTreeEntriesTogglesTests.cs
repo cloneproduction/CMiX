@@ -89,13 +89,13 @@ public class PanelTreeEntriesTogglesTests
         screen.View.ViewSettings = new TreeViewSettings { ShowsFilters = false };
         screen.Settle();
         var layer = scene.LayerNodeOfA(0);
-        scene.Tree.CursorNode = layer;
+        scene.Tree.Selection.CursorNode = layer;
         screen.View.Entries.EntryOf(layer)!.Focus();
         screen.Settle();
 
         screen.Window.Press(PhysicalKey.ArrowDown);
 
-        Assert.Same(scene.Rows<EntitiesGroup>(0)[0], scene.Tree.CursorNode);
+        Assert.Same(scene.Rows<EntitiesGroup>(0)[0], scene.Tree.Selection.CursorNode);
         screen.Window.Close();
     }
 
@@ -110,10 +110,10 @@ public class PanelTreeEntriesTogglesTests
         screen.Window.Click(BlankOf(screen, scene.LayerNodeOfA(0)));
         screen.Window.Click(BlankOf(screen, scene.LayerNodeOfA(1)), modifiers: RawInputModifiers.Shift);
 
-        Assert.Contains(scene.LayerNodeOfA(1), scene.Tree.SelectedNodes);
-        Assert.Contains(scene.Rows<EntitiesGroup>(0)[0], scene.Tree.SelectedNodes);
-        Assert.DoesNotContain(Blur(scene), scene.Tree.SelectedNodes);
-        Assert.DoesNotContain(scene.Tree.SelectedNodes, node => node.Item is IModifier);
+        Assert.Contains(scene.LayerNodeOfA(1), scene.Tree.Selection.SelectedNodes);
+        Assert.Contains(scene.Rows<EntitiesGroup>(0)[0], scene.Tree.Selection.SelectedNodes);
+        Assert.DoesNotContain(Blur(scene), scene.Tree.Selection.SelectedNodes);
+        Assert.DoesNotContain(scene.Tree.Selection.SelectedNodes, node => node.Item is IModifier);
         screen.Window.Close();
     }
 

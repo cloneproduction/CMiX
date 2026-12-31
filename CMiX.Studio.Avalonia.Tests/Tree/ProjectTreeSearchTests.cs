@@ -118,7 +118,7 @@ public class ProjectTreeSearchTests
     {
         var (scene, echo, trail) = WithTwoFilters();
         Rename(trail.Item!, "残影 2");
-        scene.Tree.SelectedNode = trail;
+        scene.Tree.Selection.SelectedNode = trail;
         var countChanges = 0;
         scene.Tree.PropertyChanged += (_, e) => countChanges += e.PropertyName == nameof(ProjectTree.SearchMatchCount) ? 1 : 0;
         Assert.Equal([trail], MatchesOf(scene, "残影"));
@@ -127,16 +127,16 @@ public class ProjectTreeSearchTests
             () =>
             {
                 Assert.Equal([echo, trail], scene.Tree.SearchMatches);
-                Assert.Same(trail, scene.Tree.CursorNode);
-                scene.Tree.CursorNode = echo;
+                Assert.Same(trail, scene.Tree.Selection.CursorNode);
+                scene.Tree.Selection.CursorNode = echo;
             },
             () =>
             {
                 Assert.Equal([trail], scene.Tree.SearchMatches);
-                Assert.Same(trail, scene.Tree.CursorNode);
+                Assert.Same(trail, scene.Tree.Selection.CursorNode);
             });
 
-        Assert.Same(trail, scene.Tree.SelectedNode);
+        Assert.Same(trail, scene.Tree.Selection.SelectedNode);
         Assert.Equal(3, countChanges);
     }
 
@@ -460,11 +460,11 @@ public class ProjectTreeSearchTests
         var first = NodeOf(scene, scene.LayerOfA(0).TextureModifierManager.ManagerData.Items[0]);
         var second = NodeOf(scene, scene.LayerOfA(1).TextureModifierManager.ManagerData.Items[0]);
         scene.Tree.SearchText = "echo";
-        scene.Tree.CursorNode = second;
+        scene.Tree.Selection.CursorNode = second;
 
         scene.Tree.MoveCursorToPreviousMatch();
 
-        Assert.Same(first, scene.Tree.CursorNode);
+        Assert.Same(first, scene.Tree.Selection.CursorNode);
     }
 
     [Fact]

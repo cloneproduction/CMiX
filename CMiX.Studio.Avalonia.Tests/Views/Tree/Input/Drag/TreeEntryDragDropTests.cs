@@ -104,7 +104,7 @@ public class TreeEntryDragDropTests : IDisposable
 
         DropInside(Entity(0), scene.LayerNodeOfA(1));
 
-        var dropped = scene.Tree.SelectedNode!;
+        var dropped = scene.Tree.Selection.SelectedNode!;
         Assert.Same(entity, dropped.Item);
         Assert.True(dropped.IsExpanded);
         Assert.False(TextureOf(dropped).IsExpanded);
@@ -118,7 +118,7 @@ public class TreeEntryDragDropTests : IDisposable
 
         DropInside(Entity(1), scene.LayerNodeOfA(1));
 
-        var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.SelectedNode!));
+        var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.Selection.SelectedNode!));
         Assert.Contains(EntryTree.FlashClass, entry.Classes);
         Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("AccentBrush")!).Color, ((ISolidColorBrush)entry.FlashSurface.Background!).Color);
     }
@@ -146,9 +146,9 @@ public class TreeEntryDragDropTests : IDisposable
         TreeTestScreen.Settle(window);
         DropInside(scene.Rows<FiltersGroup>(0)[0], scene.LayerNodeOfB(0));
 
-        var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.SelectedNode!));
+        var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.Selection.SelectedNode!));
         var top = Panel.Bounds.Y + PanelTreeEntries.GetTop(entry) - Scroller.Offset.Y;
-        Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.TextureModifierManager.ManagerData.Items);
+        Assert.Contains(scene.Tree.Selection.SelectedNode!.Item!, LayerOfB.TextureModifierManager.ManagerData.Items);
         Assert.True(Scroller.Offset.Y > 0);
         Assert.InRange(top, 0, Scroller.Viewport.Height - entry.Box.Bounds.Height);
     }

@@ -76,7 +76,7 @@ public class TreeScreenRequestsTests : IDisposable
     public void RevealSelected_AnEntryUnderClosedCardsFarBelow_ScrollsTheEntryToTheMiddle()
     {
         var target = EchoOf(8);
-        Tree.SelectedNode = target;
+        Tree.Selection.SelectedNode = target;
         CloseTheParentsUnderTheComposition(target);
         ScrollTo(0);
 
@@ -93,7 +93,7 @@ public class TreeScreenRequestsTests : IDisposable
     public void CollapseOthers_ATargetInView_StaysAtItsPlaceWhileTheEntriesAboveClose()
     {
         var target = scene.LayerNodeOfA(8);
-        Tree.SelectedNode = target;
+        Tree.Selection.SelectedNode = target;
         ScrollEntryTo(target, 120);
         var before = TopOf(target);
         Assert.InRange(before, 0, Scroller.Viewport.Height - 24);
@@ -109,7 +109,7 @@ public class TreeScreenRequestsTests : IDisposable
     public void CollapseOthers_ATargetOutOfView_BringsItIntoView()
     {
         var target = EchoOf(11);
-        Tree.SelectedNode = target;
+        Tree.Selection.SelectedNode = target;
         ScrollTo(0);
         Assert.True(TopOf(target) > Scroller.Viewport.Height);
 
@@ -123,10 +123,10 @@ public class TreeScreenRequestsTests : IDisposable
     public void ClearSearch_ACursorEntryFarBelow_BringsItIntoView()
     {
         var target = EchoOf(11);
-        Tree.Select(scene.NodeA, SelectionOrigin.Pointer);
+        Tree.Selection.Select(scene.NodeA, SelectionOrigin.Pointer);
         Tree.SearchText = "Echo";
         Settle();
-        Tree.CursorNode = target;
+        Tree.Selection.CursorNode = target;
         ScrollTo(0);
 
         Tree.SearchText = string.Empty;
@@ -139,10 +139,10 @@ public class TreeScreenRequestsTests : IDisposable
     public void Select_ByAProgramAnEntryFarBelow_BringsTheEntryIntoView()
     {
         var target = EchoOf(11);
-        Tree.Select(scene.NodeA, SelectionOrigin.Pointer);
+        Tree.Selection.Select(scene.NodeA, SelectionOrigin.Pointer);
         ScrollTo(0);
 
-        Tree.Select(target, SelectionOrigin.Program);
+        Tree.Selection.Select(target, SelectionOrigin.Program);
         Settle();
 
         Assert.InRange(TopOf(target), 0, Scroller.Viewport.Height - 1);
@@ -152,10 +152,10 @@ public class TreeScreenRequestsTests : IDisposable
     public void Select_ByThePointerAnEntryFarBelow_DoesNotScroll()
     {
         var target = EchoOf(11);
-        Tree.Select(scene.NodeA, SelectionOrigin.Pointer);
+        Tree.Selection.Select(scene.NodeA, SelectionOrigin.Pointer);
         ScrollTo(0);
 
-        Tree.Select(target, SelectionOrigin.Pointer);
+        Tree.Selection.Select(target, SelectionOrigin.Pointer);
         Settle();
 
         Assert.Equal(0, Scroller.Offset.Y);

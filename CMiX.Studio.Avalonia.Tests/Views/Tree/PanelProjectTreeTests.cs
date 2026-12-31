@@ -157,7 +157,7 @@ public class PanelProjectTreeTests : IDisposable
     {
         var scene = CreateScene();
         var (first, second) = Show(scene);
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         TreeTestScreen.Settle(window!);
         FocusView(Pick(first, second, active), scene.NodeA);
 
@@ -177,7 +177,7 @@ public class PanelProjectTreeTests : IDisposable
     {
         var scene = CreateScene();
         var (first, second) = Show(scene);
-        scene.Tree.SelectedNode = scene.NodeA;
+        scene.Tree.Selection.SelectedNode = scene.NodeA;
         TreeTestScreen.Settle(window!);
         FocusView(Pick(first, second, active), scene.NodeA);
 
@@ -215,7 +215,7 @@ public class PanelProjectTreeTests : IDisposable
             node.IsExpanded = true;
         var (first, second) = Show(scene, firstHeight: 150, secondHeight: 880);
         var target = scene.All().Last(node => node.Item is Echo);
-        scene.Tree.SelectedNode = target;
+        scene.Tree.Selection.SelectedNode = target;
         TreeTestScreen.Settle(window!);
         var scroller = first.Scroller;
         scroller.Offset = scroller.Offset.WithY(0);

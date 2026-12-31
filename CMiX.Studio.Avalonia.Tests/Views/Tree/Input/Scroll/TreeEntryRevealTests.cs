@@ -61,7 +61,7 @@ public class TreeEntryRevealTests : IDisposable
         reveals = 0;
 
         foreach (var node in nodes)
-            scene.Tree.Select(node, SelectionOrigin.Program);
+            scene.Tree.Selection.Select(node, SelectionOrigin.Program);
         TreeTestScreen.Settle(window);
 
         Assert.Equal(1, reveals);

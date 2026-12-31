@@ -1,7 +1,9 @@
 using CMiX.Core.Compositing;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drop;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -30,12 +32,12 @@ public class ProjectTreeSelectionTests
     {
         var tree = CreateTree();
         var layer = tree.CompositionNodes()[0].Children[1];
-        tree.Select(tree.CompositionNodes()[0], SelectionOrigin.Program);
+        tree.Selection.Select(tree.CompositionNodes()[0], SelectionOrigin.Program);
 
-        tree.SelectedNode = layer;
+        tree.Selection.SelectedNode = layer;
 
-        Assert.Same(layer, tree.SelectedNode);
-        Assert.Equal(SelectionOrigin.Pointer, tree.Origin);
+        Assert.Same(layer, tree.Selection.SelectedNode);
+        Assert.Equal(SelectionOrigin.Pointer, tree.Selection.Origin);
     }
 
     [Fact]
@@ -43,19 +45,90 @@ public class ProjectTreeSelectionTests
     {
         var tree = CreateTree();
         var layer = tree.CompositionNodes()[0].Children[1];
-        tree.SelectedNode = tree.CompositionNodes()[0];
+        tree.Selection.SelectedNode = tree.CompositionNodes()[0];
         SelectionOrigin? originAtTheChange = null;
-        tree.PropertyChanged += (_, e) =>
+        tree.Selection.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ProjectTree.SelectedNode))
-                originAtTheChange = tree.Origin;
+            if (e.PropertyName == nameof(TreeSelection.SelectedNode))
+                originAtTheChange = tree.Selection.Origin;
         };
 
-        tree.Select(layer, SelectionOrigin.Program);
+        tree.Selection.Select(layer, SelectionOrigin.Program);
 
-        Assert.Same(layer, tree.SelectedNode);
-        Assert.Equal(SelectionOrigin.Program, tree.Origin);
+        Assert.Same(layer, tree.Selection.SelectedNode);
+        Assert.Equal(SelectionOrigin.Program, tree.Selection.Origin);
         Assert.Equal(SelectionOrigin.Program, originAtTheChange);
+    }
+
+    // The changes of the selection and of the commands, in the order in which a listener gets them.
+    private static List<string> EventsOf(ProjectTree tree)
+    {
+        var events = new List<string>();
+        void Log(IRelayCommand command, string name) => command.CanExecuteChanged += (_, _) => events.Add(name);
+
+        tree.Selection.PropertyChanged += (_, e) => events.Add(e.PropertyName!);
+        Log(tree.DuplicateItemCommand, "Duplicate");
+        Log(tree.RenameSelectedCommand, "Rename");
+        Log(tree.OpenSelectedCommand, "Open");
+        return events;
+    }
+
+    [Fact]
+    public void Select_ARow_RaisesTheSelectionThenTheSetThenTheTargetThenTheCommands()
+    {
+        var tree = CreateTree();
+        tree.Selection.SelectedNode = tree.CompositionNodes()[0];
+        var events = EventsOf(tree);
+
+        tree.Selection.SelectedNode = tree.CompositionNodes()[0].Children[1];
+
+        Assert.Equal(["SelectedNode", "SelectedNodes", "TargetNode", "Duplicate", "Rename", "CursorNode", "Open"], events);
+    }
+
+    [Fact]
+    public void Select_ARow_MovesTheCursorAfterTheChangeOfTheSelectedNode()
+    {
+        var tree = CreateTree();
+        var first = tree.CompositionNodes()[0];
+        var second = first.Children[1];
+        tree.Selection.SelectedNode = first;
+        var cursors = new Dictionary<string, object?>();
+        tree.Selection.PropertyChanged += (_, e) => cursors[e.PropertyName!] = tree.Selection.CursorNode;
+
+        tree.Selection.SelectedNode = second;
+
+        Assert.Same(first, cursors["SelectedNode"]);
+        Assert.Same(first, cursors["SelectedNodes"]);
+        Assert.Same(second, cursors["TargetNode"]);
+    }
+
+    [Fact]
+    public void Select_NoRowWithNoCursor_RaisesTheTargetAndRefreshesTheCommands()
+    {
+        var tree = CreateTree();
+        tree.Selection.SelectedNode = tree.CompositionNodes()[0];
+        tree.Selection.CursorNode = null;
+        var events = EventsOf(tree);
+
+        tree.Selection.SelectedNode = null;
+
+        Assert.Equal(["SelectedNode", "SelectedNodes", "TargetNode", "Duplicate", "Rename"], events);
+    }
+
+    [Fact]
+    public void SelectedItem_SetByAPeer_SelectsTheRowWithNoUndoStepAndRevealsIt()
+    {
+        var scene = TreeFixtures.CreateScene();
+        scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(1);
+        scene.ClearUndo();
+
+        using (scene.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
+            scene.A.LayerManager.SelectedItem = scene.LayerOfA(0);
+
+        Assert.Same(scene.LayerNodeOfA(0), scene.Tree.Selection.SelectedNode);
+        Assert.Same(scene.LayerNodeOfA(0), scene.Tree.Selection.CursorNode);
+        Assert.True(scene.Tree.Selection.RevealsSelection);
+        Assert.False(scene.Undo.CanUndo);
     }
 
     [Fact]
@@ -63,13 +136,13 @@ public class ProjectTreeSelectionTests
     {
         var tree = CreateTree();
         var layer = tree.CompositionNodes()[0].Children[0];
-        tree.SelectedNode = layer;
-        Assert.Equal(SelectionOrigin.Pointer, tree.Origin);
+        tree.Selection.SelectedNode = layer;
+        Assert.Equal(SelectionOrigin.Pointer, tree.Selection.Origin);
 
         tree.Drop(layer, tree.CompositionNodes()[1], DropPosition.Inside);
 
-        Assert.Same(layer.Item, tree.SelectedNode?.Item);
-        Assert.Equal(SelectionOrigin.Program, tree.Origin);
+        Assert.Same(layer.Item, tree.Selection.SelectedNode?.Item);
+        Assert.Equal(SelectionOrigin.Program, tree.Selection.Origin);
     }
 
     [Fact]
@@ -78,9 +151,9 @@ public class ProjectTreeSelectionTests
         var tree = CreateTree();
         var layer = tree.CompositionNodes()[0].Children[1];
 
-        tree.Select(layer, SelectionOrigin.Program);
+        tree.Selection.Select(layer, SelectionOrigin.Program);
 
-        Assert.True(tree.RevealsSelection);
+        Assert.True(tree.Selection.RevealsSelection);
     }
 
     [Fact]
@@ -89,9 +162,9 @@ public class ProjectTreeSelectionTests
         var tree = CreateTree();
         var layer = tree.CompositionNodes()[0].Children[1];
 
-        tree.SelectedNode = layer;
+        tree.Selection.SelectedNode = layer;
 
-        Assert.False(tree.RevealsSelection);
+        Assert.False(tree.Selection.RevealsSelection);
     }
 
     [Fact]
@@ -100,8 +173,8 @@ public class ProjectTreeSelectionTests
         var tree = CreateTree();
         var layer = tree.CompositionNodes()[0].Children[1];
 
-        tree.Select(layer, SelectionOrigin.Peer);
+        tree.Selection.Select(layer, SelectionOrigin.Peer);
 
-        Assert.True(tree.RevealsSelection);
+        Assert.True(tree.Selection.RevealsSelection);
     }
 }

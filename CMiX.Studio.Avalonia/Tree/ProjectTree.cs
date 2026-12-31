@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Assets;
@@ -74,6 +75,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         drop = new TreeDrop(dropRules, log, stackRules, transactions);
         search = new TreeSearch();
         openState = new TreeOpenState(Views);
+        Selection = new TreeSelection(transactions, () => root);
+        Selection.AfterPropertyChanged += OnSelectionChanged;
         // The rows under the root are the items of the root stack: no Project row.
         root = new TreeNode(this, null, null, null, "Project", TreeGroup.GroupsOf(project));
         repository.ListsChanged += OnListsChanged;
@@ -85,7 +88,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public IReadOnlyList<TreeNode> CloseOtherEntries()
     {
-        if (IsDragging || TargetNode is not { } target)
+        if (IsDragging || Selection.TargetNode is not { } target)
             return [];
 
         return openState.CollapseOthers(Roots, target);
@@ -99,6 +102,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     public bool IsActiveView(TreeViewHooks view) => Views.IsActiveView(view);
 
     public TreeViewSet Views { get; }
+
+    public TreeSelection Selection { get; }
 
     public ShortcutMap Shortcuts { get; }
 
@@ -120,8 +125,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         if (ActionAt(add, place) is not { } execute)
             return null;
 
-        var selected = SelectedNode;
-        var cursor = CursorNode;
+        var selected = Selection.SelectedNode;
+        var cursor = Selection.CursorNode;
         var rowsBefore = place.Owner.Children.ToHashSet();
         using (transactions.Begin())
         {
@@ -131,16 +136,16 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
             if (!isHidden(row))
             {
-                Select(row, SelectionOrigin.Program);
+                Selection.Select(row, SelectionOrigin.Program);
                 // The search can move the cursor to a match during the add.
-                CursorNode = row;
+                Selection.CursorNode = row;
                 Inspect(row);
                 ClearSearchThatHides(row);
                 return row;
             }
 
-            Select(selected, SelectionOrigin.Program);
-            CursorNode = cursor;
+            Selection.Select(selected, SelectionOrigin.Program);
+            Selection.CursorNode = cursor;
             ClearSearchThatHides(row);
             return null;
         }
@@ -164,8 +169,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
         // A selection can be an undo step. This one is a part of the undo.
         using (transactions.Suspend())
-            Select(target, SelectionOrigin.Program);
-        CursorNode = target;
+            Selection.Select(target, SelectionOrigin.Program);
+        Selection.CursorNode = target;
         if (!ReferenceEquals(shown, inspectedNode))
             Inspect(target);
         return true;
@@ -189,7 +194,17 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         return added?.Children.FirstOrDefault(row => row.Item?.GetType() == add.Type);
     }
 
-    private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
+    private TargetPlace? PlaceOfTarget() => TargetPlace.Of(Selection.TargetNode?.Owner, Selection.TargetNode?.Item);
+
+    private void OnSelectionChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TreeSelection.TargetNode))
+            RefreshCommands();
+        else if (e.PropertyName == nameof(TreeSelection.CursorNode))
+            OpenSelectedCommand.NotifyCanExecuteChanged();
+    }
+
+    void ITreeNodeOwner.SelectFromModel(TreeNode node) => Selection.SelectFromModel(node);
 
     void ITreeNodeOwner.ListChanged()
     {

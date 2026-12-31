@@ -61,7 +61,7 @@ public class TreeGroupMeasureTests
                         var group = Assert.IsType<Composition>(Assert.Single(stack.ManagerData.Items.Except(layers)));
                         Assert.Equal([layers[0], group, .. layers.Skip(1).Except(grouped)], stack.ManagerData.Items);
                         Assert.Equal(grouped, group.LayerManager.ManagerData.Items);
-                        Assert.Same(screen.NodeOf(group), screen.Tree.SelectedNode);
+                        Assert.Same(screen.NodeOf(group), screen.Tree.Selection.SelectedNode);
                         Assert.Same(screen.NodeOf(group), screen.Tree.InspectedNode);
                         screen.AssertShowsTheProject();
                     }),
@@ -76,10 +76,10 @@ public class TreeGroupMeasureTests
         private void Select(IReadOnlyList<Layer> items)
         {
             new MeasuredTreeAdd(screen).Select(items[^1]);
-            screen.Tree.SelectByClick(screen.NodeOf(items[0]));
-            screen.Tree.SelectRange(screen.NodeOf(items[^1]), screen.View.Entries.ShownNodes());
+            screen.Tree.Selection.SelectByClick(screen.NodeOf(items[0]));
+            screen.Tree.Selection.SelectRange(screen.NodeOf(items[^1]), screen.View.Entries.ShownNodes());
             TestServiceProviderFactory.Pump();
-            Assert.Equal(items, screen.Tree.SelectedNodes.Select(node => node.Item));
+            Assert.Equal(items, screen.Tree.Selection.SelectedNodes.Select(node => node.Item));
             screen.UndoManager.Clear();
             screen.Settle();
         }

@@ -19,7 +19,7 @@ public class ProjectTreeSelectionSetTests
     public ProjectTreeSelectionSetTests()
     {
         TestServiceProviderFactory.ExpandAll(scene.Tree);
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
     }
 
     private static void AddEntities(Scene scene)
@@ -35,10 +35,10 @@ public class ProjectTreeSelectionSetTests
     private List<int> CountsOfSelectedNodes()
     {
         var counts = new List<int>();
-        Tree.PropertyChanged += (_, e) =>
+        Tree.Selection.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ProjectTree.SelectedNodes))
-                counts.Add(Tree.SelectedNodes.Count);
+            if (e.PropertyName == nameof(TreeSelection.SelectedNodes))
+                counts.Add(Tree.Selection.SelectedNodes.Count);
         };
         return counts;
     }
@@ -46,60 +46,71 @@ public class ProjectTreeSelectionSetTests
     [Fact]
     public void AddToSelection_AnEntry_ShowsTheNewSetOnce()
     {
-        Tree.SelectByClick(EntityAt(0));
+        Tree.Selection.SelectByClick(EntityAt(0));
         var counts = CountsOfSelectedNodes();
 
-        Tree.AddToSelection(EntityAt(2));
+        Tree.Selection.AddToSelection(EntityAt(2));
 
         Assert.Equal(new[] { 2 }, counts);
-        Assert.Same(EntityAt(2), Tree.SelectedNode);
+        Assert.Same(EntityAt(2), Tree.Selection.SelectedNode);
     }
 
     [Fact]
     public void SelectByClick_AnEntryOfASet_LeavesOnlyThatEntry()
     {
-        Tree.SelectByClick(EntityAt(0));
-        Tree.AddToSelection(EntityAt(2));
+        Tree.Selection.SelectByClick(EntityAt(0));
+        Tree.Selection.AddToSelection(EntityAt(2));
 
-        Tree.SelectByClick(EntityAt(1));
+        Tree.Selection.SelectByClick(EntityAt(1));
 
-        Assert.Equal([EntityAt(1)], Tree.SelectedNodes);
+        Assert.Equal([EntityAt(1)], Tree.Selection.SelectedNodes);
     }
 
     [Fact]
     public void AddOrRemoveFromSelection_AnEntryTwice_AddsItAndTakesItOut()
     {
-        Tree.SelectByClick(EntityAt(0));
+        Tree.Selection.SelectByClick(EntityAt(0));
 
-        Tree.AddOrRemoveFromSelection(EntityAt(1));
-        var added = Tree.SelectedNodes.ToArray();
-        Tree.AddOrRemoveFromSelection(EntityAt(1));
+        Tree.Selection.AddOrRemoveFromSelection(EntityAt(1));
+        var added = Tree.Selection.SelectedNodes.ToArray();
+        Tree.Selection.AddOrRemoveFromSelection(EntityAt(1));
 
         Assert.Equal([EntityAt(0), EntityAt(1)], added);
-        Assert.Equal([EntityAt(0)], Tree.SelectedNodes);
+        Assert.Equal([EntityAt(0)], Tree.Selection.SelectedNodes);
+    }
+
+    [Fact]
+    public void SelectRange_WithNoFirstRow_SelectsOnlyTheRow()
+    {
+        Tree.Selection.SelectRange(EntityAt(2), Tree.VisibleNodes());
+
+        Assert.Equal([EntityAt(2)], Tree.Selection.SelectedNodes);
+        Assert.Same(EntityAt(2), Tree.Selection.SelectedNode);
+        Assert.Same(EntityAt(2), Tree.Selection.CursorNode);
+        Assert.Equal(SelectionOrigin.Pointer, Tree.Selection.Origin);
     }
 
     [Fact]
     public void IsOneOfSeveralSelected_AnEntryOfASetAndTheOnlySelectedEntry_IsTrueOnlyInTheSet()
     {
-        Tree.SelectByClick(EntityAt(0));
-        var alone = Tree.IsOneOfSeveralSelected(EntityAt(0));
+        Tree.Selection.SelectByClick(EntityAt(0));
+        var alone = Tree.Selection.IsOneOfSeveralSelected(EntityAt(0));
 
-        Tree.AddToSelection(EntityAt(1));
+        Tree.Selection.AddToSelection(EntityAt(1));
 
         Assert.False(alone);
-        Assert.True(Tree.IsOneOfSeveralSelected(EntityAt(0)));
-        Assert.False(Tree.IsOneOfSeveralSelected(EntityAt(2)));
+        Assert.True(Tree.Selection.IsOneOfSeveralSelected(EntityAt(0)));
+        Assert.False(Tree.Selection.IsOneOfSeveralSelected(EntityAt(2)));
     }
 
     [Fact]
     public void SelectedNodesOf_TheItemsOfTheSelectedNode_GivesTheSelectedNodesOfTheItems()
     {
-        Tree.SelectByClick(EntityAt(0));
-        Tree.AddToSelection(EntityAt(1));
-        Tree.AddToSelection(EntityAt(2));
+        Tree.Selection.SelectByClick(EntityAt(0));
+        Tree.Selection.AddToSelection(EntityAt(1));
+        Tree.Selection.AddToSelection(EntityAt(2));
 
-        var nodes = Tree.SelectedNodesOf([EntityAt(2).Item, EntityAt(0).Item]);
+        var nodes = Tree.Selection.SelectedNodesOf([EntityAt(2).Item, EntityAt(0).Item]);
 
         Assert.Equal([EntityAt(0), EntityAt(2)], nodes);
     }
@@ -107,10 +118,10 @@ public class ProjectTreeSelectionSetTests
     [Fact]
     public void SelectedNodesOf_ItemsWithoutTheSelectedNode_IsEmpty()
     {
-        Tree.SelectByClick(EntityAt(0));
-        Tree.AddToSelection(EntityAt(1));
+        Tree.Selection.SelectByClick(EntityAt(0));
+        Tree.Selection.AddToSelection(EntityAt(1));
 
-        var nodes = Tree.SelectedNodesOf([EntityAt(0).Item]);
+        var nodes = Tree.Selection.SelectedNodesOf([EntityAt(0).Item]);
 
         Assert.Empty(nodes);
     }

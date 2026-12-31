@@ -70,9 +70,9 @@ public class TreeKeysTests : IDisposable
         foreach (var parent in TreeWalk.ParentsOf(FirstChild))
             parent.IsExpanded = true;
         Layer.IsExpanded = start != Start.ClosedLayer;
-        Tree.SelectedNode = Composition;
+        Tree.Selection.SelectedNode = Composition;
         Tree.Inspect(null);
-        Tree.CursorNode = start == Start.FirstChild ? FirstChild : Layer;
+        Tree.Selection.CursorNode = start == Start.FirstChild ? FirstChild : Layer;
         window.Settle();
     }
 
@@ -112,13 +112,13 @@ public class TreeKeysTests : IDisposable
     public void Press_AKey_GivesTheCursorTheSelectionAndTheOpenEntries(Start start, PhysicalKey key, Entry cursor, Entry selected, Entry inspected, bool layerOpen)
     {
         Begin(start);
-        EntryOf(Tree.CursorNode!).Focus();
+        EntryOf(Tree.Selection.CursorNode!).Focus();
         window!.Settle();
 
         window!.Press(key);
 
-        Assert.Same(NodeOf(cursor), Tree.CursorNode);
-        Assert.Same(NodeOf(selected), Tree.SelectedNode);
+        Assert.Same(NodeOf(cursor), Tree.Selection.CursorNode);
+        Assert.Same(NodeOf(selected), Tree.Selection.SelectedNode);
         Assert.Same(NodeOf(inspected), Tree.InspectedNode);
         Assert.Equal(layerOpen, Layer.IsExpanded);
         Assert.All(TreeWalk.ParentsOf(Layer), parent => Assert.True(parent.IsExpanded));
@@ -133,7 +133,7 @@ public class TreeKeysTests : IDisposable
 
         window!.Press(PhysicalKey.ArrowDown);
 
-        Assert.Same(FirstChild, Tree.CursorNode);
+        Assert.Same(FirstChild, Tree.Selection.CursorNode);
         Assert.Same(EntryOf(FirstChild), Focused());
     }
 
@@ -147,7 +147,7 @@ public class TreeKeysTests : IDisposable
         window!.Press(PhysicalKey.End);
 
         var last = TreeSnapshot.Of(Tree.Roots).VisibleEntries()[^1].Node;
-        Assert.Same(last, Tree.CursorNode);
+        Assert.Same(last, Tree.Selection.CursorNode);
         Assert.NotNull(newView!.Entries.EntryOf(last!));
     }
 
@@ -163,7 +163,7 @@ public class TreeKeysTests : IDisposable
         for (var i = 0; i < shown.Length; i++)
         {
             window!.Press(PhysicalKey.ArrowDown);
-            Assert.Contains(Tree.CursorNode, shown);
+            Assert.Contains(Tree.Selection.CursorNode, shown);
         }
     }
 
@@ -177,7 +177,7 @@ public class TreeKeysTests : IDisposable
         window!.Press(PhysicalKey.ArrowRight);
 
         Assert.False(newView!.MenuAddPanel.IsOpen);
-        Assert.Same(FirstChild, Tree.CursorNode);
+        Assert.Same(FirstChild, Tree.Selection.CursorNode);
     }
 
     [AvaloniaFact]
@@ -207,7 +207,7 @@ public class TreeKeysTests : IDisposable
             layer.IsExpanded = false;
         window.Settle();
 
-        tree.SelectedNode = tree.CompositionNodes()[0].Children[0];
+        tree.Selection.SelectedNode = tree.CompositionNodes()[0].Children[0];
         window.Settle();
         view.Entries.EntryOf(tree.CompositionNodes()[0].Children[0])!.Focus();
         window.Settle();
@@ -225,8 +225,8 @@ public class TreeKeysTests : IDisposable
 
         window!.Press(PhysicalKey.ArrowDown);
 
-        Assert.Same(second, layers.Tree.CursorNode);
-        Assert.Same(first, layers.Tree.SelectedNode);
+        Assert.Same(second, layers.Tree.Selection.CursorNode);
+        Assert.Same(first, layers.Tree.Selection.SelectedNode);
         Assert.Same(selectedLayer, layers.Composition.LayerManager.SelectedItem);
         Assert.False(layers.Undo.CanUndo);
     }
@@ -240,8 +240,8 @@ public class TreeKeysTests : IDisposable
 
         window!.Press(PhysicalKey.Enter);
 
-        Assert.Same(second, layers.Tree.SelectedNode);
-        Assert.Equal(SelectionOrigin.Keyboard, layers.Tree.Origin);
+        Assert.Same(second, layers.Tree.Selection.SelectedNode);
+        Assert.Equal(SelectionOrigin.Keyboard, layers.Tree.Selection.Origin);
         Assert.Same(second.Item, layers.Composition.LayerManager.SelectedItem);
     }
 
@@ -282,7 +282,7 @@ public class TreeKeysTests : IDisposable
     {
         var screen = new WindowScreen(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
         window = screen.Window;
-        screen.Tree.SelectedNode = screen.LayerNode(0);
+        screen.Tree.Selection.SelectedNode = screen.LayerNode(0);
         screen.Window.Settle();
         screen.View.Entries.EntryOf(screen.LayerNode(0))!.Focus();
         screen.Window.Settle();
@@ -329,7 +329,7 @@ public class TreeKeysTests : IDisposable
         screen.Window.Press(PhysicalKey.ArrowDown, RawInputModifiers.Alt);
 
         Assert.Same(first, screen.Layers[1]);
-        Assert.Same(screen.View.Entries.EntryOf(screen.Tree.SelectedNode!), screen.Window.FocusManager!.GetFocusedElement());
+        Assert.Same(screen.View.Entries.EntryOf(screen.Tree.Selection.SelectedNode!), screen.Window.FocusManager!.GetFocusedElement());
     }
 
     [AvaloniaFact]
@@ -337,7 +337,7 @@ public class TreeKeysTests : IDisposable
     {
         var screen = ShowMainWindow();
         var composition = screen.Tree.CompositionNodes()[0];
-        screen.Tree.CursorNode = composition;
+        screen.Tree.Selection.CursorNode = composition;
 
         screen.Window.Press(PhysicalKey.E);
 
@@ -351,7 +351,7 @@ public class TreeKeysTests : IDisposable
         var target = screen.LayerNode(0);
         var other = screen.LayerNode(1);
         ((Layer)other.Item!).TextureModifierManager.AddItem(typeof(Echo));
-        screen.Tree.SelectedNode = target;
+        screen.Tree.Selection.SelectedNode = target;
         screen.Window.Settle();
         screen.View.Entries.EntryOf(target)!.Focus();
         screen.Window.Settle();

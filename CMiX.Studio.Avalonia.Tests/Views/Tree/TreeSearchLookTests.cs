@@ -37,7 +37,7 @@ public class TreeSearchLookTests : IDisposable
 
     public TreeSearchLookTests()
     {
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
         view = screen.View;
         window = screen.Window;
@@ -152,7 +152,7 @@ public class TreeSearchLookTests : IDisposable
     public void Entry_AMatch_KeepsItsNormalLook()
     {
         Search("Trail");
-        scene.Tree.CursorNode = Layer;
+        scene.Tree.Selection.CursorNode = Layer;
         window.Settle();
         var entry = EntryOf(Match);
 
@@ -166,7 +166,7 @@ public class TreeSearchLookTests : IDisposable
     public void Entry_ASelectedParentOfAMatch_KeepsTheSelectedLook()
     {
         Search("Trail");
-        scene.Tree.SelectedNode = Layer;
+        scene.Tree.Selection.SelectedNode = Layer;
         window.Settle();
         var entry = EntryOf(Layer);
 
@@ -192,7 +192,7 @@ public class TreeSearchLookTests : IDisposable
     public void Cursor_OnASearchParent_KeepsTheDimmedLook()
     {
         Search("Trail");
-        scene.Tree.CursorNode = Layer;
+        scene.Tree.Selection.CursorNode = Layer;
         window.Settle();
         var entry = EntryOf(Layer);
 

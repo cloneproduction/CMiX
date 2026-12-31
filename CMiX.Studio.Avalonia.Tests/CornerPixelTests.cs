@@ -463,12 +463,12 @@ public class CornerPixelTests
         TestServiceProviderFactory.ExpandAll(tree);
         tree.Interface.ShowKeyHints = false;
         var layerNode = tree.CompositionNodes()[0].Children[0];
-        tree.SelectedNode = layerNode;
+        tree.Selection.SelectedNode = layerNode;
         tree.Inspect(layerNode);
         if (choice == PanelChoice.Tree)
         {
             foreach (var node in AllNodes(tree.Roots))
-                tree.AddToSelection(node);
+                tree.Selection.AddToSelection(node);
         }
 
         return new PanelSide { Width = 200, Height = 140, Choices = PanelChoice.All, Choice = choice, Context = viewModel };

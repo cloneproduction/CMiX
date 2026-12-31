@@ -179,7 +179,7 @@ public class ProjectTreeGroupsTests
         entity.ModifierManager.AddItem(typeof(ScaleModifier));
         var node = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNode)[0])[0];
 
-        scene.Tree.SelectedNode = node;
+        scene.Tree.Selection.SelectedNode = node;
 
         Assert.Same(scene.Composition, scene.Project.CompositionManager.SelectedItem);
         Assert.Same(scene.Layer, scene.Composition.LayerManager.SelectedItem);

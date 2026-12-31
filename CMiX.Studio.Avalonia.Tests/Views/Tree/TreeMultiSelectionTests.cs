@@ -31,7 +31,7 @@ public class TreeMultiSelectionTests : IDisposable
     {
         foreach (var node in scene.All())
             node.IsExpanded = true;
-        scene.Tree.SelectedNode = null;
+        scene.Tree.Selection.SelectedNode = null;
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
         view = screen.View;
         window = screen.Window;
@@ -77,9 +77,9 @@ public class TreeMultiSelectionTests : IDisposable
         Click(EntityAt(2), RawInputModifiers.Control);
         Click(EntityOfLayer2, RawInputModifiers.Control);
 
-        Assert.Equal([EntityAt(0), EntityAt(2), EntityOfLayer2], Tree.SelectedNodes);
-        Assert.Same(EntityOfLayer2, Tree.SelectedNode);
-        Assert.Same(EntityOfLayer2, Tree.CursorNode);
+        Assert.Equal([EntityAt(0), EntityAt(2), EntityOfLayer2], Tree.Selection.SelectedNodes);
+        Assert.Same(EntityOfLayer2, Tree.Selection.SelectedNode);
+        Assert.Same(EntityOfLayer2, Tree.Selection.CursorNode);
     }
 
     [AvaloniaFact]
@@ -91,8 +91,8 @@ public class TreeMultiSelectionTests : IDisposable
 
         Click(EntityAt(3), RawInputModifiers.Control);
 
-        Assert.Equal([EntityAt(0), EntityAt(1)], Tree.SelectedNodes);
-        Assert.Same(EntityAt(1), Tree.SelectedNode);
+        Assert.Equal([EntityAt(0), EntityAt(1)], Tree.Selection.SelectedNodes);
+        Assert.Same(EntityAt(1), Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -102,9 +102,9 @@ public class TreeMultiSelectionTests : IDisposable
 
         Click(EntityAt(1), RawInputModifiers.Control);
 
-        Assert.Equal([EntityAt(1)], Tree.SelectedNodes);
-        Assert.Same(EntityAt(1), Tree.SelectedNode);
-        Assert.Same(EntityAt(1), Tree.CursorNode);
+        Assert.Equal([EntityAt(1)], Tree.Selection.SelectedNodes);
+        Assert.Same(EntityAt(1), Tree.Selection.SelectedNode);
+        Assert.Same(EntityAt(1), Tree.Selection.CursorNode);
     }
 
     [AvaloniaFact]
@@ -114,8 +114,8 @@ public class TreeMultiSelectionTests : IDisposable
 
         Click(EntityAt(1), RawInputModifiers.Shift);
 
-        Assert.Equal([EntityAt(1), EntityAt(2), EntityAt(3)], Tree.SelectedNodes);
-        Assert.Same(EntityAt(1), Tree.SelectedNode);
+        Assert.Equal([EntityAt(1), EntityAt(2), EntityAt(3)], Tree.Selection.SelectedNodes);
+        Assert.Same(EntityAt(1), Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -126,8 +126,8 @@ public class TreeMultiSelectionTests : IDisposable
 
         Click(EntityAt(3), RawInputModifiers.Shift);
 
-        Assert.Equal([EntityAt(1), EntityAt(2), EntityAt(3)], Tree.SelectedNodes);
-        Assert.Same(EntityAt(3), Tree.SelectedNode);
+        Assert.Equal([EntityAt(1), EntityAt(2), EntityAt(3)], Tree.Selection.SelectedNodes);
+        Assert.Same(EntityAt(3), Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -138,8 +138,8 @@ public class TreeMultiSelectionTests : IDisposable
 
         Click(EntityAt(0));
 
-        Assert.Equal([EntityAt(0)], Tree.SelectedNodes);
-        Assert.Same(EntityAt(0), Tree.SelectedNode);
+        Assert.Equal([EntityAt(0)], Tree.Selection.SelectedNodes);
+        Assert.Same(EntityAt(0), Tree.Selection.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -150,7 +150,7 @@ public class TreeMultiSelectionTests : IDisposable
 
         window.Click(EntryOf(scene.LayerNodeOfA(1)).IconHit);
 
-        Assert.Equal([EntityAt(0), EntityAt(2)], Tree.SelectedNodes);
+        Assert.Equal([EntityAt(0), EntityAt(2)], Tree.Selection.SelectedNodes);
     }
 
     [AvaloniaFact]
@@ -171,7 +171,7 @@ public class TreeMultiSelectionTests : IDisposable
         ClickTheName(Layer);
         Click(EntityOfLayer2, RawInputModifiers.Control);
 
-        Assert.Same(EntityOfLayer2, Tree.SelectedNode);
+        Assert.Same(EntityOfLayer2, Tree.Selection.SelectedNode);
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(EntryOf(Layer).Background));
         Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(EntityAt(0))));
@@ -183,10 +183,10 @@ public class TreeMultiSelectionTests : IDisposable
         Click(EntityAt(0));
         Click(EntityAt(2), RawInputModifiers.Control);
 
-        Tree.SelectedNode = EntityAt(3);
+        Tree.Selection.SelectedNode = EntityAt(3);
         window.Settle();
 
-        Assert.Equal([EntityAt(3)], Tree.SelectedNodes);
+        Assert.Equal([EntityAt(3)], Tree.Selection.SelectedNodes);
         Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(EntryOf(EntityAt(0)).Background));
     }
 
@@ -198,6 +198,6 @@ public class TreeMultiSelectionTests : IDisposable
 
         scene.Layer.ModelEntityManager.SelectedItem = EntityAt(1).Item;
 
-        Assert.Equal([EntityAt(1)], Tree.SelectedNodes);
+        Assert.Equal([EntityAt(1)], Tree.Selection.SelectedNodes);
     }
 }
