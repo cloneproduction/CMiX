@@ -68,7 +68,6 @@ public class ProjectTreeSelectionTests
 
         tree.Selection.PropertyChanged += (_, e) => events.Add(e.PropertyName!);
         Log(tree.ItemCommands.DuplicateItemCommand, "Duplicate");
-        Log(tree.ItemCommands.RenameSelectedCommand, "Rename");
         Log(tree.ViewCommands.OpenSelectedCommand, "Open");
         return events;
     }
@@ -82,7 +81,7 @@ public class ProjectTreeSelectionTests
 
         tree.Selection.SelectedNode = tree.CompositionNodes()[0].Children[1];
 
-        Assert.Equal(["SelectedNode", "SelectedNodes", "TargetNode", "Duplicate", "Rename", "CursorNode", "Open"], events);
+        Assert.Equal(["SelectedNode", "SelectedNodes", "TargetNode", "Duplicate", "CursorNode", "Open"], events);
     }
 
     [Fact]
@@ -112,7 +111,7 @@ public class ProjectTreeSelectionTests
 
         tree.Selection.SelectedNode = null;
 
-        Assert.Equal(["SelectedNode", "SelectedNodes", "TargetNode", "Duplicate", "Rename"], events);
+        Assert.Equal(["SelectedNode", "SelectedNodes", "TargetNode", "Duplicate"], events);
     }
 
     [Fact]

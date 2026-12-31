@@ -251,7 +251,8 @@ public class TreeKeysTests : IDisposable
         var layers = ShowLayers();
 
         // The key of the rename is a binding of the main window (see the window key tests below), so the test starts the rename itself.
-        layers.Tree.ItemCommands.RenameSelectedCommand.Execute(null);
+        Assert.True(layers.Tree.ItemCommands.RenameSelectedByKeyCommand.CanExecute(null));
+        layers.Tree.ItemCommands.RenameSelectedByKeyCommand.Execute(null);
         window!.Settle();
         Assert.Empty(layers.View.KeyBindings);
 

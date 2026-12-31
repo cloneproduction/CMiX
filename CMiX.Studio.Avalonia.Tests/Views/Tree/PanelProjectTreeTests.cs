@@ -181,7 +181,8 @@ public class PanelProjectTreeTests : IDisposable
         TreeTestScreen.Settle(window!);
         FocusView(Pick(first, second, active), scene.NodeA);
 
-        scene.Tree.ItemCommands.RenameSelectedCommand.Execute(null);
+        Assert.True(scene.Tree.ItemCommands.RenameSelectedByKeyCommand.CanExecute(null));
+        scene.Tree.ItemCommands.RenameSelectedByKeyCommand.Execute(null);
         TreeTestScreen.Settle(window!);
 
         Assert.True(NameBoxOf(Pick(first, second, active), scene.NodeA).IsEditing);

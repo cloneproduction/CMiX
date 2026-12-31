@@ -625,7 +625,8 @@ public class TreeKeyCommandsTests : IDisposable
         viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         PointOnTree(window);
-        viewModel.ProjectTree.ItemCommands.RenameSelectedCommand.Execute(null);
+        Assert.True(viewModel.ProjectTree.ItemCommands.RenameSelectedByKeyCommand.CanExecute(null));
+        viewModel.ProjectTree.ItemCommands.RenameSelectedByKeyCommand.Execute(null);
         TestServiceProviderFactory.Pump();
         Assert.IsAssignableFrom<TextBox>(window.FocusManager!.GetFocusedElement());
 
@@ -687,7 +688,8 @@ public class TreeKeyCommandsTests : IDisposable
         viewModel.ProjectTree.Selection.SelectedNode = node;
         TestServiceProviderFactory.Pump();
         PointOnTree(window);
-        viewModel.ProjectTree.ItemCommands.RenameSelectedCommand.Execute(null);
+        Assert.True(viewModel.ProjectTree.ItemCommands.RenameSelectedByKeyCommand.CanExecute(null));
+        viewModel.ProjectTree.ItemCommands.RenameSelectedByKeyCommand.Execute(null);
         TestServiceProviderFactory.Pump();
         Assert.IsAssignableFrom<TextBox>(window.FocusManager!.GetFocusedElement());
 

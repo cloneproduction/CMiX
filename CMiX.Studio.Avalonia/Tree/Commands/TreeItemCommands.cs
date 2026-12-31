@@ -42,11 +42,7 @@ public sealed partial class TreeItemCommands
     }
 
     // The tree also calls it when a list changes, before the search refreshes.
-    public void RefreshCommands()
-    {
-        DuplicateItemCommand.NotifyCanExecuteChanged();
-        RenameSelectedCommand.NotifyCanExecuteChanged();
-    }
+    internal void RefreshCommands() => DuplicateItemCommand.NotifyCanExecuteChanged();
 
     // The copy is selected.
     [RelayCommand(CanExecute = nameof(HasTargetPlace))]
@@ -99,19 +95,14 @@ public sealed partial class TreeItemCommands
         GroupItems();
     }
 
-    [RelayCommand(CanExecute = nameof(CanRenameSelected))]
-    private void RenameSelected()
+    [RelayCommand(CanExecute = nameof(CanRenameSelectedByKey))]
+    private void RenameSelectedByKey()
     {
         if (selection.TargetNode is { Item: not null } node)
             views.ActiveView()?.StartRename(node);
     }
 
-    private bool CanRenameSelected() => selection.TargetNode?.Item is not null;
-
-    [RelayCommand(CanExecute = nameof(CanRenameSelectedByKey))]
-    private void RenameSelectedByKey() => RenameSelected();
-
-    private bool CanRenameSelectedByKey() => CanRunTreeKey() && CanRenameSelected();
+    private bool CanRenameSelectedByKey() => CanRunTreeKey() && selection.TargetNode?.Item is not null;
 
     [RelayCommand(CanExecute = nameof(CanRemoveItemByKey))]
     private void RemoveItemByKey()
