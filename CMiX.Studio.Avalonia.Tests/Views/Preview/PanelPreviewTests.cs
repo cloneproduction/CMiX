@@ -255,20 +255,22 @@ public class PanelPreviewTests : IDisposable
     [AvaloniaFact]
     public void GuidesAndZoom_Changed_ReachTheGuidesOverTheImage()
     {
-        var first = new PreviewViewSettings();
-        var second = new PreviewViewSettings();
-        var panel = new PanelPreview { Guides = first.Guides, Zoom = first.Zoom };
+        var firstGuides = new PreviewGuides();
+        var firstZoom = new PreviewZoom();
+        var secondGuides = new PreviewGuides();
+        var secondZoom = new PreviewZoom();
+        var panel = new PanelPreview { Guides = firstGuides, Zoom = firstZoom };
         windows.Add(new Window { Content = panel, Width = 400, Height = 300 }).Show();
         var guides = panel.FindControl<FrameGuides>("guides")!;
-        Assert.Same(first.Guides, guides.Guides);
-        Assert.Same(first.Zoom, guides.Zoom);
+        Assert.Same(firstGuides, guides.Guides);
+        Assert.Same(firstZoom, guides.Zoom);
 
-        panel.Guides = second.Guides;
-        panel.Zoom = second.Zoom;
+        panel.Guides = secondGuides;
+        panel.Zoom = secondZoom;
 
         var layers = ((Panel)guides.Parent!).Children;
-        Assert.Same(second.Guides, guides.Guides);
-        Assert.Same(second.Zoom, guides.Zoom);
+        Assert.Same(secondGuides, guides.Guides);
+        Assert.Same(secondZoom, guides.Zoom);
         Assert.Equal(new Size(400, 300), guides.Bounds.Size);
         Assert.True(guides.ClipToBounds);
         Assert.False(guides.IsHitTestVisible);
@@ -362,13 +364,13 @@ public class PanelPreviewTests : IDisposable
         var right = ShowPreview(screen);
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Left);
         var left = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Left);
-        var zoom = right.PreviewViewSettings.Zoom;
-        var receiver = right.ShownPreviewReceiver;
+        var zoom = right.PreviewArea!.Zoom;
+        var receiver = right.PreviewArea!.Receiver;
 
         right.Source = screen.ViewModel.PreviewSources.Outputs.First(output => output.IsUsed).Text;
         TestServiceProviderFactory.Pump();
 
-        Assert.NotSame(receiver, right.ShownPreviewReceiver);
+        Assert.NotSame(receiver, right.PreviewArea!.Receiver);
         Assert.Same(zoom, PreviewIn(right).Zoom);
         Assert.NotNull(PreviewIn(left).Zoom);
         Assert.NotSame(zoom, PreviewIn(left).Zoom);

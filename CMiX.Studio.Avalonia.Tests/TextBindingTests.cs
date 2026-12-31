@@ -63,7 +63,7 @@ public class TextBindingTests
             ("CMiX.UI/Themes/ControlThemes/ProgressBar.axaml", "MultiBinding {StaticResource ProgressText}"),
             ("CMiX.Studio.Avalonia/Shell/Themes/Styles/OutputNumberStyles.axaml", "{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}"),
             (Views + "Modulation/Modulators/Timed/PanelBeat.axaml", "{Binding BPM, StringFormat=F2}"),
-            (Views + "Preview/ToolbarPreview.axaml", "{Binding PreviewViewSettings.Zoom.Scale, StringFormat='{}{0:0%;;#}'}"),
+            (Views + "Preview/ToolbarPreview.axaml", "{Binding Zoom.Scale, StringFormat='{}{0:0%;;#}'}"),
             (Views + "Shell/Logs/ListLog.axaml", "{Binding Count, StringFormat='× {0}'}"),
             (Views + "Shell/Logs/PanelLog.axaml", "{Binding Latest.Count, StringFormat='× {0}'}"),
             (Views + "Shell/Networking/EntryEngine.axaml", "{Binding SlowestFrameText}"),

@@ -32,6 +32,7 @@ using CMiX.UI.Entries;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 
@@ -542,7 +543,7 @@ public class PanelSideTests : IDisposable
 
     private static void SetChannel(PanelSide panel, PreviewChannel channel)
     {
-        panel.PreviewViewSettings.Channel = channel;
+        panel.PreviewArea!.Channel = channel;
         TestServiceProviderFactory.Pump();
     }
 
@@ -560,7 +561,7 @@ public class PanelSideTests : IDisposable
         var alpha = ReceiverIn(screen.Left);
         Assert.NotSame(all, alpha);
         Assert.Same(all, ReceiverIn(right));
-        Assert.Equal(PreviewChannel.All, right.PreviewViewSettings.Channel);
+        Assert.Equal(PreviewChannel.All, right.PreviewArea!.Channel);
         Assert.Equal(1, all.AttachedCount);
         Assert.Equal(1, alpha.AttachedCount);
 
@@ -595,14 +596,14 @@ public class PanelSideTests : IDisposable
     public void Choice_Preview_GivesTheGuidesAndTheZoomToItsViews()
     {
         var screen = Show(PanelChoice.Preview);
-        var settings = screen.Left.PreviewViewSettings;
+        var area = screen.Left.PreviewArea!;
         var view = PreviewOf(screen.Left);
         var guides = view.GetVisualDescendants().OfType<FrameGuides>().Single();
 
-        Assert.Same(settings.Guides, view.Guides);
-        Assert.Same(settings.Zoom, view.Zoom);
-        Assert.Same(settings.Guides, guides.Guides);
-        Assert.Same(settings.Zoom, guides.Zoom);
+        Assert.Same(area.Guides, view.Guides);
+        Assert.Same(area.Zoom, view.Zoom);
+        Assert.Same(area.Guides, guides.Guides);
+        Assert.Same(area.Zoom, guides.Zoom);
     }
 
     // The new receiver has no image yet, so the zoom shows no scale until an image comes.
@@ -610,7 +611,7 @@ public class PanelSideTests : IDisposable
     public void Channel_Changed_KeepsTheZoom()
     {
         var screen = Show(PanelChoice.Preview);
-        var zoom = screen.Left.PreviewViewSettings.Zoom;
+        var zoom = screen.Left.PreviewArea!.Zoom;
         void GiveImage() => zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
         GiveImage();
         zoom.SetScale(3);
@@ -643,29 +644,30 @@ public class PanelSideTests : IDisposable
             screen.Left.Source = output;
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(PreviewChannel.Blue, screen.Left.PreviewViewSettings.Channel);
+            Assert.Equal(PreviewChannel.Blue, screen.Left.PreviewArea!.Channel);
             Assert.Same(screen.ViewModel.PreviewReceivers.ChannelReceiverOf("CMiX " + output, PreviewChannel.Blue), ReceiverIn(screen.Left));
         }
     }
 
     [AvaloniaFact]
-    public void Channel_ChangedOutsideTheWindow_ShowsWhenThePanelComesBack()
+    public void Channel_ChangedOutsideTheWindow_ShowsAtOnceAndWhenThePanelComesBack()
     {
         var screen = Show(PanelChoice.Preview);
         var panel = new PanelSide { Context = screen.ViewModel, Choice = PanelChoice.Preview };
         var window = windows.Add(new Window { Content = panel, Width = 600, Height = 400 });
         window.Show();
         TestServiceProviderFactory.Pump();
-        var all = panel.ShownPreviewReceiver;
+        var alpha = screen.ViewModel.PreviewReceivers.ChannelReceiverOf("CMiX Preview", PreviewChannel.Alpha);
+        Assert.NotSame(alpha, ReceiverIn(panel));
 
         window.Content = null;
         TestServiceProviderFactory.Pump();
         SetChannel(panel, PreviewChannel.Alpha);
-        Assert.Same(all, panel.ShownPreviewReceiver);
+        Assert.Same(alpha, panel.PreviewArea!.Receiver);
 
         window.Content = panel;
         TestServiceProviderFactory.Pump();
-        Assert.Same(screen.ViewModel.PreviewReceivers.ChannelReceiverOf("CMiX Preview", PreviewChannel.Alpha), panel.ShownPreviewReceiver);
+        Assert.Same(alpha, ReceiverIn(panel));
     }
 
     private static AreaLeaf LeafOf(Scene screen) => screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left];
@@ -685,7 +687,7 @@ public class PanelSideTests : IDisposable
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
         var toggles = screen.Left.TreeViewSettings;
-        var guides = screen.Left.PreviewViewSettings.Guides;
+        var guides = screen.Left.PreviewArea!.Guides;
 
         toggles.ShowsFilters = false;
         guides.Shown.Add(PreviewGuide.Thirds);
@@ -707,7 +709,7 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
-        var guides = screen.Left.PreviewViewSettings.Guides;
+        var guides = screen.Left.PreviewArea!.Guides;
 
         guides.Shown.Add(PreviewGuide.Grid);
         guides.GridCells = 8;
@@ -731,11 +733,11 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
-        var settings = screen.Left.PreviewViewSettings;
+        var area = screen.Left.PreviewArea!;
         ChangeZoomAndChannel(PreviewChannel.Red, 3);
         Assert.Null(leaf.PanelSettings);
 
-        settings.Guides.Shown.Add(PreviewGuide.Thirds);
+        area.Guides.Shown.Add(PreviewGuide.Thirds);
         var text = leaf.PanelSettings!;
         Assert.DoesNotContain("Zoom", text);
         Assert.DoesNotContain("Channel", text);
@@ -747,9 +749,9 @@ public class PanelSideTests : IDisposable
         void ChangeZoomAndChannel(PreviewChannel channel, double scale)
         {
             SetChannel(screen.Left, channel);
-            settings.Zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
-            settings.Zoom.SetScale(scale);
-            Assert.Equal(scale, settings.Zoom.Scale);
+            area.Zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
+            area.Zoom.SetScale(scale);
+            Assert.Equal(scale, area.Zoom.Scale);
         }
     }
 
@@ -758,14 +760,14 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
-        screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Thirds);
-        screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Grid);
-        screen.Left.PreviewViewSettings.Guides.GridCells = 32;
+        screen.Left.PreviewArea!.Guides.Shown.Add(PreviewGuide.Thirds);
+        screen.Left.PreviewArea!.Guides.Shown.Add(PreviewGuide.Grid);
+        screen.Left.PreviewArea!.Guides.GridCells = 32;
 
         var split = screen.ViewModel.Areas.SplitArea(leaf, SplitDirection.Vertical);
         TestServiceProviderFactory.Pump();
-        var first = PanelOf(leaf).PreviewViewSettings.Guides;
-        var second = PanelOf((AreaLeaf)split.Second).PreviewViewSettings.Guides;
+        var first = PanelOf(leaf).PreviewArea!.Guides;
+        var second = PanelOf((AreaLeaf)split.Second).PreviewArea!.Guides;
 
         Assert.NotSame(first, second);
         Assert.Equal([PreviewGuide.Thirds, PreviewGuide.Grid], first.Shown.Order());
@@ -790,13 +792,13 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Preview);
         var leaf = LeafOf(screen);
-        screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Thirds);
+        screen.Left.PreviewArea!.Guides.Shown.Add(PreviewGuide.Thirds);
         var text = new CMiX.Studio.Avalonia.Tree.TreeViewSettings { ShowsFilters = false }.Write();
 
         leaf.PanelSettings = text;
         TestServiceProviderFactory.Pump();
 
-        Assert.Empty(screen.Left.PreviewViewSettings.Guides.Shown);
+        Assert.Empty(screen.Left.PreviewArea!.Guides.Shown);
         Assert.False(screen.Left.TreeViewSettings.ShowsFilters);
         Assert.Same(text, leaf.PanelSettings);
     }
@@ -812,7 +814,7 @@ public class PanelSideTests : IDisposable
         {
             TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Preview, PanelSidePosition.Left);
             if (round == 0)
-                screen.Left.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Radial);
+                screen.Left.PreviewArea!.Guides.Shown.Add(PreviewGuide.Radial);
             AssertBoth();
 
             TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Tree, PanelSidePosition.Left);
@@ -824,7 +826,7 @@ public class PanelSideTests : IDisposable
             Assert.True(TogglesIn(leaf.PanelSettings).ShowsModifiers);
             Assert.Equal([PreviewGuide.Radial], GuidesIn(leaf.PanelSettings).Shown);
             Assert.True(screen.Left.TreeViewSettings.ShowsModifiers);
-            Assert.Equal([PreviewGuide.Radial], screen.Left.PreviewViewSettings.Guides.Shown);
+            Assert.Equal([PreviewGuide.Radial], screen.Left.PreviewArea!.Guides.Shown);
         }
     }
 
@@ -841,10 +843,10 @@ public class PanelSideTests : IDisposable
         window.Content = panel;
         window.Show();
         TestServiceProviderFactory.Pump();
-        panel.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Grid);
-        panel.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Radial);
-        panel.PreviewViewSettings.Guides.GridCells = 32;
-        panel.PreviewViewSettings.Guides.IsHidden = true;
+        panel.PreviewArea!.Guides.Shown.Add(PreviewGuide.Grid);
+        panel.PreviewArea!.Guides.Shown.Add(PreviewGuide.Radial);
+        panel.PreviewArea!.Guides.GridCells = 32;
+        panel.PreviewArea!.Guides.IsHidden = true;
         var text = leaf.PanelSettings;
 
         for (var round = 0; round < 2; round++)
@@ -878,9 +880,154 @@ public class PanelSideTests : IDisposable
         void AssertGuides(PanelSide side)
         {
             Assert.Same(text, leaf.PanelSettings);
-            Assert.Equal([PreviewGuide.Grid, PreviewGuide.Radial], side.PreviewViewSettings.Guides.Shown.Order());
-            Assert.Equal(32, side.PreviewViewSettings.Guides.GridCells);
-            Assert.True(side.PreviewViewSettings.Guides.IsHidden);
+            Assert.Equal([PreviewGuide.Grid, PreviewGuide.Radial], side.PreviewArea!.Guides.Shown.Order());
+            Assert.Equal(32, side.PreviewArea!.Guides.GridCells);
+            Assert.True(side.PreviewArea!.Guides.IsHidden);
         }
+    }
+
+    private Window ShowAlone(PanelSide panel)
+    {
+        var window = windows.Add(new Window { Content = panel, Width = 600, Height = 400 });
+        window.Show();
+        TestServiceProviderFactory.Pump();
+        return window;
+    }
+
+    [AvaloniaFact]
+    public void PreviewArea_WithNoContext_IsNullAndGivesNoError()
+    {
+        var panel = new PanelSide { Choice = PanelChoice.Preview, Source = "Output 2" };
+        var window = ShowAlone(panel);
+
+        for (var round = 0; round < 2; round++)
+        {
+            Assert.Null(panel.PreviewArea);
+            Assert.Null(PreviewOf(panel).Zoom);
+            window.Click(window.CenterOf(PreviewToggleOf(panel)));
+            panel.PanelSettings = $"{{\"PreviewGridCells\":{8 + 8 * round}}}";
+            Assert.Equal("Output 2", panel.Source);
+
+            window.Content = null;
+            TestServiceProviderFactory.Pump();
+            window.Content = panel;
+            TestServiceProviderFactory.Pump();
+        }
+    }
+
+    [AvaloniaFact]
+    public void PreviewArea_PanelSettingsAndSourceBeforeTheContext_ReadsBothAndWritesNothing()
+    {
+        var saved = new PreviewGuides { GridCells = 32 };
+        saved.Shown.Add(PreviewGuide.Grid);
+        var text = saved.WriteInto(null);
+        var main = Show(PanelChoice.Tabs).ViewModel;
+        AddRootGroup(main, 2);
+        var panel = new PanelSide { Choice = PanelChoice.Preview, PanelSettings = text, Source = "Output 2" };
+        ShowAlone(panel);
+
+        panel.Context = main;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([PreviewGuide.Grid], panel.PreviewArea!.Guides.Shown);
+        Assert.Equal(32, panel.PreviewArea.Guides.GridCells);
+        Assert.Same(main.PreviewSources.Outputs[1], NumbersOf(panel).SelectedItem);
+        Assert.Same(text, panel.PanelSettings);
+        Assert.Equal("Output 2", panel.Source);
+    }
+
+    // As in the main window, each binding gives null while the panel is out of the window, also the one of the Context.
+    [AvaloniaFact]
+    public void PreviewArea_ThePanelLeavesTheWindowTwoTimes_StaysWithItsValuesAndTheSavedArea()
+    {
+        var main = Show(PanelChoice.Tabs).ViewModel;
+        var leaf = new AreaLeaf(PanelChoice.Preview.Key) { Source = "Output 2" };
+        var panel = new PanelSide { Choice = PanelChoice.Preview };
+        panel.Bind(PanelSide.SourceProperty, new Binding(nameof(AreaLeaf.Source)) { Mode = BindingMode.TwoWay });
+        panel.Bind(PanelSide.PanelSettingsProperty, new Binding(nameof(AreaLeaf.PanelSettings)) { Mode = BindingMode.TwoWay });
+        panel.Bind(PanelSide.ContextProperty, new Binding(nameof(Window.Tag)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(Window) } });
+        var window = windows.Add(new Window { DataContext = leaf, Tag = main, Content = panel, Width = 600, Height = 400 });
+        window.Show();
+        TestServiceProviderFactory.Pump();
+        var area = panel.PreviewArea!;
+        area.Guides.Shown.Add(PreviewGuide.Thirds);
+        area.Channel = PreviewChannel.Blue;
+        area.Zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
+        area.Zoom.SetScale(3);
+        var text = leaf.PanelSettings;
+        Assert.NotNull(text);
+
+        for (var round = 0; round < 2; round++)
+        {
+            window.Content = null;
+            TestServiceProviderFactory.Pump();
+            Assert.Null(panel.Context);
+            Assert.Null(panel.Source);
+            Assert.Same(area, panel.PreviewArea);
+            AssertSaved();
+
+            window.Content = panel;
+            TestServiceProviderFactory.Pump();
+            Assert.Same(area, panel.PreviewArea);
+            Assert.Equal(PreviewChannel.Blue, area.Channel);
+            Assert.Equal([PreviewGuide.Thirds], area.Guides.Shown);
+            Assert.Equal("Output 2", area.Source);
+            AssertSaved();
+            area.Zoom.Update(new Size(400, 300), new PixelSize(200, 100), 1);
+            Assert.Equal(PreviewZoomMode.Free, area.Zoom.Mode);
+            Assert.Equal(3, area.Zoom.Scale);
+        }
+
+        AddRootGroup(main, 2);
+        Assert.Same(main.PreviewSources.Outputs[1], area.ShownOutput);
+
+        area.ShowPreview();
+        Assert.Null(leaf.Source);
+
+        void AssertSaved()
+        {
+            Assert.Equal("Output 2", leaf.Source);
+            Assert.Same(text, leaf.PanelSettings);
+        }
+    }
+
+    [AvaloniaFact]
+    public void PreviewArea_AnotherContext_IsNewAndTheOldOneIsNoLongerHeard()
+    {
+        var main = Show(PanelChoice.Tabs).ViewModel;
+        var other = TestServiceProviderFactory.Create().GetRequiredService<Main>();
+        var panel = new PanelSide { Context = main, Choice = PanelChoice.Preview, Source = "Output 2" };
+        ShowAlone(panel);
+        var old = panel.PreviewArea!;
+        old.Guides.Shown.Add(PreviewGuide.Thirds);
+        var text = panel.PanelSettings;
+
+        panel.Context = other;
+        TestServiceProviderFactory.Pump();
+
+        var area = panel.PreviewArea!;
+        Assert.NotSame(old, area);
+        Assert.Same(other.PreviewSources, area.Sources);
+        Assert.Equal([PreviewGuide.Thirds], area.Guides.Shown);
+        Assert.Same(area.Receiver, PreviewOf(panel).DataContext);
+        Assert.Same(area.Zoom, PreviewOf(panel).Zoom);
+
+        old.Guides.GridCells = 8;
+        old.Source = "Output 3";
+        Assert.Same(text, panel.PanelSettings);
+        Assert.Equal("Output 2", panel.Source);
+
+        old.Source = "Output 2";
+        AddRootGroup(main, 2);
+        Assert.True(old.ShowsPreview);
+        Assert.True(area.ShowsPreview);
+
+        AddRootGroup(other, 2);
+        Assert.Same(other.PreviewSources.Outputs[1], NumbersOf(panel).SelectedItem);
+
+        area.Guides.GridCells = 32;
+        Assert.Equal(32, GuidesIn(panel.PanelSettings).GridCells);
+        area.ShowPreview();
+        Assert.Null(panel.Source);
     }
 }

@@ -58,12 +58,12 @@ public sealed class PreviewKeyInputTests : IDisposable
             return;
 
         view.DataContext = null;
-        panel.PreviewViewSettings.Zoom.Update(PanelSize, Image, 1);
-        panel.PreviewViewSettings.Zoom.Fit();
-        Assert.Equal(0.4, panel.PreviewViewSettings.Zoom.Scale, 1e-9);
+        panel.PreviewArea!.Zoom.Update(PanelSize, Image, 1);
+        panel.PreviewArea!.Zoom.Fit();
+        Assert.Equal(0.4, panel.PreviewArea!.Zoom.Scale, 1e-9);
     }
 
-    private PreviewZoom Zoom => right.PreviewViewSettings.Zoom;
+    private PreviewZoom Zoom => right.PreviewArea!.Zoom;
 
     private void Press(PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None) => screen.Window.Press(key, modifiers);
 
@@ -123,7 +123,7 @@ public sealed class PreviewKeyInputTests : IDisposable
         {
             Press(PhysicalKey.Digit2);
             Assert.Equal("Output 2", right.Source);
-            Assert.Equal(2, right.ShownOutputSource?.Output);
+            Assert.Equal(2, right.PreviewArea!.ShownOutput?.Output);
 
             foreach (var unused in new[] { PhysicalKey.Digit1, PhysicalKey.Digit3, PhysicalKey.Digit9 })
             {
@@ -133,7 +133,7 @@ public sealed class PreviewKeyInputTests : IDisposable
 
             Press(PhysicalKey.Digit0);
             Assert.Null(right.Source);
-            Assert.True(right.ShowsPreview);
+            Assert.True(right.PreviewArea!.ShowsPreview);
         }
     }
 
@@ -152,7 +152,7 @@ public sealed class PreviewKeyInputTests : IDisposable
             screen.Composition.SelectedOutput.Value = output;
             TestServiceProviderFactory.Pump();
             Press(keys[output - 1]);
-            Assert.Equal(output, right.ShownOutputSource?.Output);
+            Assert.Equal(output, right.PreviewArea!.ShownOutput?.Output);
         }
     }
 
@@ -194,14 +194,14 @@ public sealed class PreviewKeyInputTests : IDisposable
             {
                 panel.Source = null;
                 GiveImage(panel);
-                panel.PreviewViewSettings.Zoom.SetScale(3);
+                panel.PreviewArea!.Zoom.SetScale(3);
             }
 
             screen.Window.Hover(active);
 
             Press(PhysicalKey.NumPad1);
-            Assert.Equal(1, active.PreviewViewSettings.Zoom.Scale);
-            Assert.Equal(3, other.PreviewViewSettings.Zoom.Scale);
+            Assert.Equal(1, active.PreviewArea!.Zoom.Scale);
+            Assert.Equal(3, other.PreviewArea!.Zoom.Scale);
 
             Press(PhysicalKey.Digit2);
             Assert.Equal("Output 2", active.Source);
@@ -295,7 +295,7 @@ public sealed class PreviewKeyInputTests : IDisposable
         {
             PressZ();
             Press(letter);
-            Assert.Equal(expected, right.PreviewViewSettings.Channel);
+            Assert.Equal(expected, right.PreviewArea!.Channel);
             Assert.False(ViewPopupOf(right).IsOpen);
         }
     }
@@ -317,7 +317,7 @@ public sealed class PreviewKeyInputTests : IDisposable
         }
 
         Press(PhysicalKey.A);
-        Assert.Equal(PreviewChannel.Alpha, right.PreviewViewSettings.Channel);
+        Assert.Equal(PreviewChannel.Alpha, right.PreviewArea!.Channel);
         Assert.False(ViewPopupOf(right).IsOpen);
     }
 
@@ -325,14 +325,14 @@ public sealed class PreviewKeyInputTests : IDisposable
     public void Press_Escape_ClosesTheViewAndKeepsTheChannel()
     {
         Show(PanelChoice.Tree);
-        right.PreviewViewSettings.Channel = PreviewChannel.Green;
+        right.PreviewArea!.Channel = PreviewChannel.Green;
 
         for (var round = 0; round < 2; round++)
         {
             PressZ();
             Press(PhysicalKey.Escape);
             Assert.False(ViewPopupOf(right).IsOpen);
-            Assert.Equal(PreviewChannel.Green, right.PreviewViewSettings.Channel);
+            Assert.Equal(PreviewChannel.Green, right.PreviewArea!.Channel);
         }
 
         PressZ();
@@ -344,11 +344,11 @@ public sealed class PreviewKeyInputTests : IDisposable
         Show(PanelChoice.Tree);
         PressZ();
         PopupMouse.ClickEntry(ViewPopupOf(right).Child!.GetVisualDescendants().OfType<ListBoxItem>().ElementAt(1));
-        Assert.Equal(PreviewChannel.Red, right.PreviewViewSettings.Channel);
+        Assert.Equal(PreviewChannel.Red, right.PreviewArea!.Channel);
         Assert.True(ViewPopupOf(right).IsOpen);
 
         Press(PhysicalKey.B);
-        Assert.Equal(PreviewChannel.Blue, right.PreviewViewSettings.Channel);
+        Assert.Equal(PreviewChannel.Blue, right.PreviewArea!.Channel);
         Assert.False(ViewPopupOf(right).IsOpen);
     }
 
@@ -360,19 +360,19 @@ public sealed class PreviewKeyInputTests : IDisposable
     public void Press_ShiftAltZTwoTimes_HidesAndShowsTheGuidesAndKeepsTheView(bool isViewOpen)
     {
         Show(PanelChoice.Preview);
-        right.PreviewViewSettings.Guides.Shown.Add(PreviewGuide.Thirds);
+        right.PreviewArea!.Guides.Shown.Add(PreviewGuide.Thirds);
         if (isViewOpen)
             PressZ();
 
         foreach (var hides in new[] { true, false, true, false })
         {
             Press(PhysicalKey.Z, ShiftAlt);
-            Assert.Equal(hides, right.PreviewViewSettings.Guides.IsHidden);
-            Assert.False(left.PreviewViewSettings.Guides.IsHidden);
+            Assert.Equal(hides, right.PreviewArea!.Guides.IsHidden);
+            Assert.False(left.PreviewArea!.Guides.IsHidden);
             Assert.Equal(isViewOpen, ViewPopupOf(right).IsOpen);
         }
 
-        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides.Shown);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewArea!.Guides.Shown);
     }
 
     [AvaloniaFact]
@@ -381,11 +381,11 @@ public sealed class PreviewKeyInputTests : IDisposable
         Show(PanelChoice.Tree);
 
         Press(PhysicalKey.Z, ShiftAlt);
-        Assert.True(right.PreviewViewSettings.Guides.IsHidden);
+        Assert.True(right.PreviewArea!.Guides.IsHidden);
 
         screen.Window.Hover(left);
         Press(PhysicalKey.Z, ShiftAlt);
-        Assert.True(right.PreviewViewSettings.Guides.IsHidden);
+        Assert.True(right.PreviewArea!.Guides.IsHidden);
     }
 
     [AvaloniaTheory]
@@ -398,31 +398,31 @@ public sealed class PreviewKeyInputTests : IDisposable
         PressZ();
         var guides = ViewPopupOf(right).Child!.GetVisualDescendants().OfType<ListBox>().Single(list => list.Name == "guideList");
         PopupMouse.ClickEntry(guides.ContainerFromIndex((int)PreviewGuide.Thirds)!);
-        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides.Shown);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewArea!.Guides.Shown);
 
         // A list with the focus moves its selection with an arrow, and Ctrl+A selects each entry.
         Press(PhysicalKey.ArrowDown);
         Press(PhysicalKey.A, RawInputModifiers.Control);
         Press(PhysicalKey.Z, ShiftAlt);
-        Assert.True(right.PreviewViewSettings.Guides.IsHidden);
+        Assert.True(right.PreviewArea!.Guides.IsHidden);
         Assert.True(ViewPopupOf(right).IsOpen);
 
         Press(key);
-        Assert.Equal(channel, right.PreviewViewSettings.Channel);
+        Assert.Equal(channel, right.PreviewArea!.Channel);
         Assert.False(ViewPopupOf(right).IsOpen);
-        Assert.Equal([PreviewGuide.Thirds], right.PreviewViewSettings.Guides.Shown);
+        Assert.Equal([PreviewGuide.Thirds], right.PreviewArea!.Guides.Shown);
     }
 
     [AvaloniaFact]
     public void Press_ALetterWithTheViewClosed_ChangesNothing()
     {
         Show(PanelChoice.Tree);
-        right.PreviewViewSettings.Channel = PreviewChannel.Green;
+        right.PreviewArea!.Channel = PreviewChannel.Green;
 
         foreach (var letter in new[] { PhysicalKey.R, PhysicalKey.G, PhysicalKey.B, PhysicalKey.A })
         {
             Press(letter);
-            Assert.Equal(PreviewChannel.Green, right.PreviewViewSettings.Channel);
+            Assert.Equal(PreviewChannel.Green, right.PreviewArea!.Channel);
         }
     }
 
@@ -437,7 +437,7 @@ public sealed class PreviewKeyInputTests : IDisposable
 
         Press(PhysicalKey.B, modifiers);
 
-        Assert.Equal(PreviewChannel.All, right.PreviewViewSettings.Channel);
+        Assert.Equal(PreviewChannel.All, right.PreviewArea!.Channel);
         Assert.True(ViewPopupOf(right).IsOpen);
     }
 
@@ -463,7 +463,7 @@ public sealed class PreviewKeyInputTests : IDisposable
 
         foreach (var (active, other) in new[] { (left, right), (right, left) })
         {
-            left.PreviewViewSettings.Channel = right.PreviewViewSettings.Channel = PreviewChannel.All;
+            left.PreviewArea!.Channel = right.PreviewArea!.Channel = PreviewChannel.All;
             screen.Window.Hover(active);
 
             Press(PhysicalKey.Z);
@@ -471,8 +471,8 @@ public sealed class PreviewKeyInputTests : IDisposable
             Assert.False(ViewPopupOf(other).IsOpen);
 
             Press(PhysicalKey.R);
-            Assert.Equal(PreviewChannel.Red, active.PreviewViewSettings.Channel);
-            Assert.Equal(PreviewChannel.All, other.PreviewViewSettings.Channel);
+            Assert.Equal(PreviewChannel.Red, active.PreviewArea!.Channel);
+            Assert.Equal(PreviewChannel.All, other.PreviewArea!.Channel);
         }
     }
 
@@ -486,8 +486,8 @@ public sealed class PreviewKeyInputTests : IDisposable
 
         Press(PhysicalKey.R);
 
-        Assert.Equal(PreviewChannel.All, left.PreviewViewSettings.Channel);
-        Assert.Equal(PreviewChannel.All, right.PreviewViewSettings.Channel);
+        Assert.Equal(PreviewChannel.All, left.PreviewArea!.Channel);
+        Assert.Equal(PreviewChannel.All, right.PreviewArea!.Channel);
         Assert.True(ViewPopupOf(left).IsOpen);
     }
 

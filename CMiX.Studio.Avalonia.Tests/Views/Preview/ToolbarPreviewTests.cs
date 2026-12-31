@@ -12,6 +12,7 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
@@ -20,11 +21,12 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Entries;
 using CMiX.UI.Popups.Frames;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Preview;
 
-// ToolbarPreview: the bar shows only for the choice Preview, its data is the panel around it, and its buttons change the zoom and the channel of that panel.
+// ToolbarPreview: the bar shows only for the choice Preview, its data is the PreviewArea of the panel around it, and its buttons change the zoom and the channel of that area.
 public class ToolbarPreviewTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -34,7 +36,7 @@ public class ToolbarPreviewTests : IDisposable
     private static ToolbarPreview[] BarsOf(PanelSide panel) => panel.GetVisualDescendants().OfType<ToolbarPreview>().ToArray();
 
     [AvaloniaFact]
-    public void Choice_FromPreviewToTreeAndBack_GivesTheBarOnlyThePanel()
+    public void Choice_FromPreviewToTreeAndBack_GivesTheBarOnlyTheAreaOfThePanel()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         var panel = TestServiceProviderFactory.PanelSideAt(window, PanelSidePosition.Left);
@@ -42,21 +44,22 @@ public class ToolbarPreviewTests : IDisposable
 
         void OnDataContextChanged(AvaloniaPropertyChangedEventArgs change)
         {
-            if (change.Sender is ToolbarPreview && change.NewValue is { } data and not PanelSide)
+            if (change.Sender is ToolbarPreview && change.NewValue is { } data and not PreviewArea)
                 otherData.Add(data);
         }
 
         using var subscription = StyledElement.DataContextProperty.Changed.Subscribe(new DataContextObserver(OnDataContextChanged));
 
         TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Preview, PanelSidePosition.Left);
-        Assert.Same(panel, Assert.Single(BarsOf(panel)).DataContext);
+        var area = Assert.IsType<PreviewArea>(panel.PreviewArea);
+        Assert.Same(area, Assert.Single(BarsOf(panel)).DataContext);
 
         TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Left);
         Assert.Empty(BarsOf(panel));
 
         TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Preview, PanelSidePosition.Left);
         var bar = Assert.Single(BarsOf(panel));
-        Assert.Same(panel, bar.DataContext);
+        Assert.Same(area, bar.DataContext);
         var header = bar.GetVisualDescendants().OfType<EntryContent>().Single(entry => entry.Name == "headerContent");
         Assert.Same(viewModel.PreviewSelection, header.DataContext);
         Assert.Empty(otherData);
@@ -68,12 +71,12 @@ public class ToolbarPreviewTests : IDisposable
     // The bar alone. No PanelPreview updates the zoom, so the test gives the image.
     private (Window Window, ToolbarPreview Bar, PreviewZoom Zoom) ShowBar()
     {
-        var side = new PanelSide();
-        var bar = new ToolbarPreview { DataContext = side, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top };
+        var area = TestServiceProviderFactory.Create().GetRequiredService<Main>().CreatePreviewArea();
+        var bar = new ToolbarPreview { DataContext = area, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top };
         var window = windows.Add(new Window { Content = bar, Width = 442, Height = 400 });
         window.Show();
         window.Settle();
-        return (window, bar, side.PreviewViewSettings.Zoom);
+        return (window, bar, area.Zoom);
     }
 
     private (Window Window, ToolbarPreview Bar, PreviewZoom Zoom) ShowBarWithImage()
@@ -111,7 +114,7 @@ public class ToolbarPreviewTests : IDisposable
     {
         var (window, bar, zoom) = ShowBarWithImage();
         var previewToggle = Part<RadioButton>(bar, "previewToggle");
-        previewToggle.IsChecked = true;
+        Assert.True(previewToggle.IsChecked);
         Assert.True(IsFitOn(bar));
 
         for (var round = 0; round < 2; round++)
@@ -253,7 +256,7 @@ public class ToolbarPreviewTests : IDisposable
 
     private static string? TextOf(ListBoxItem item) => item.GetVisualDescendants().OfType<TextBlock>().Single().Text;
 
-    private static PreviewViewSettings SettingsOf(ToolbarPreview bar) => ((PanelSide)bar.DataContext!).PreviewViewSettings;
+    private static PreviewArea AreaOf(ToolbarPreview bar) => (PreviewArea)bar.DataContext!;
 
     [AvaloniaFact]
     public void View_Opened_ShowsTheChannelsUnderItsTitle()
@@ -282,7 +285,7 @@ public class ToolbarPreviewTests : IDisposable
         foreach (var channel in new[] { PreviewChannel.Alpha, PreviewChannel.Red, PreviewChannel.Green, PreviewChannel.Blue, PreviewChannel.All })
         {
             PopupMouse.ClickEntry(ChannelsOf(popup)[(int)channel]);
-            Assert.Equal(channel, SettingsOf(bar).Channel);
+            Assert.Equal(channel, AreaOf(bar).Channel);
             Assert.True(popup.IsOpen);
         }
     }
@@ -291,13 +294,13 @@ public class ToolbarPreviewTests : IDisposable
     public void Channel_SetFromTheCode_IsTheSelectedOne()
     {
         var (window, bar, _) = ShowBar();
-        SettingsOf(bar).Channel = PreviewChannel.Green;
+        AreaOf(bar).Channel = PreviewChannel.Green;
         var popup = OpenView(window, bar);
 
         AssertSelected(PreviewChannel.Green);
         foreach (var channel in Enum.GetValues<PreviewChannel>())
         {
-            SettingsOf(bar).Channel = channel;
+            AreaOf(bar).Channel = channel;
             window.Settle();
             AssertSelected(channel);
         }

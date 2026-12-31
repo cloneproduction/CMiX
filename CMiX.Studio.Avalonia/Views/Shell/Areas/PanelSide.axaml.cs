@@ -6,6 +6,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
@@ -75,65 +76,18 @@ public partial class PanelSide : UserControl
         private set => SetAndRaise(TreeViewSettingsProperty, ref treeViewSettings, value);
     }
 
-    public static readonly DirectProperty<PanelSide, bool> ShowsPreviewProperty =
-        AvaloniaProperty.RegisterDirect<PanelSide, bool>(nameof(ShowsPreview), panel => panel.ShowsPreview,
-                                                         (panel, value) => panel.ShowsPreview = value,
-                                                         defaultBindingMode: BindingMode.TwoWay);
+    public static readonly DirectProperty<PanelSide, PreviewArea?> PreviewAreaProperty =
+        AvaloniaProperty.RegisterDirect<PanelSide, PreviewArea?>(nameof(PreviewArea), panel => panel.PreviewArea);
 
-    // True while the panel shows the Preview source. An output of the Source that no visible root item uses gives Preview and keeps
-    // the Source, so the output shows again when it comes back. A click on the Preview toggle picks Preview.
-    public bool ShowsPreview
+    // The state of the Preview. It is null before the first Context. It stays while the panel is out of the window.
+    public PreviewArea? PreviewArea
     {
-        get => shownPreviewSource?.IsPreview == true;
-        set
-        {
-            if (value)
-                ShowPreview();
-        }
+        get => previewArea;
+        private set => SetAndRaise(PreviewAreaProperty, ref previewArea, value);
     }
 
-    // The toggle is already on while an unused output shows Preview, so its binding writes nothing. The click calls this to remove the kept output.
-    public void ShowPreview() => Source = null;
-
-    public static readonly DirectProperty<PanelSide, PreviewSource?> ShownOutputSourceProperty =
-        AvaloniaProperty.RegisterDirect<PanelSide, PreviewSource?>(nameof(ShownOutputSource), panel => panel.ShownOutputSource,
-                                                                   (panel, value) => panel.ShownOutputSource = value,
-                                                                   defaultBindingMode: BindingMode.TwoWay);
-
-    // The output that the panel shows, or null while it shows Preview. A pick of a used output writes the Source. A null from the
-    // list and an unused output write nothing: the list gives null when it loses the selected output.
-    public PreviewSource? ShownOutputSource
-    {
-        get
-        {
-            if (shownPreviewSource is null || shownPreviewSource.IsPreview)
-                return null;
-
-            return shownPreviewSource;
-        }
-        set
-        {
-            if (value is { IsUsed: true })
-                Source = value.Text;
-        }
-    }
-
-    public static readonly DirectProperty<PanelSide, PreviewReceiver?> ShownPreviewReceiverProperty =
-        AvaloniaProperty.RegisterDirect<PanelSide, PreviewReceiver?>(nameof(ShownPreviewReceiver), panel => panel.ShownPreviewReceiver);
-
-    // The receiver of the shown source and channel. The panels on one source and one channel share it.
-    public PreviewReceiver? ShownPreviewReceiver
-    {
-        get => shownPreviewReceiver;
-        private set => SetAndRaise(ShownPreviewReceiverProperty, ref shownPreviewReceiver, value);
-    }
-
-    // The zoom, the channel and the guides of the Preview panel. They stay when the source changes. Only the guides are in PanelSettings.
-    public PreviewViewSettings PreviewViewSettings { get; } = new();
-
-    private PreviewSource? shownPreviewSource;
-    private PreviewReceiver? shownPreviewReceiver;
-    private PreviewSources? listenedSources;
+    private PreviewArea? previewArea;
+    private Main? previewAreaContext;
     private TreeViewSettings treeViewSettings = new();
     private bool isReadingGuides;
 
@@ -146,11 +100,12 @@ public partial class PanelSide : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ContextProperty && listenedSources is not null)
-            ListenToSources();
+        // The Context is null while the panel is out of the window. The same Context then comes back and keeps the area.
+        if (change.Property == ContextProperty && Context != previewAreaContext)
+            CreatePreviewArea();
 
-        if (change.Property == SourceProperty || change.Property == ContextProperty)
-            ShowSource();
+        if (change.Property == SourceProperty && PreviewArea is not null)
+            PreviewArea.Source = Source;
 
         if (change.Property == PanelSettingsProperty)
         {
@@ -179,7 +134,7 @@ public partial class PanelSide : UserControl
         isReadingGuides = true;
         try
         {
-            PreviewViewSettings.Guides.ReadFrom(PanelSettings);
+            PreviewArea?.Guides.ReadFrom(PanelSettings);
         }
         finally
         {
@@ -187,62 +142,64 @@ public partial class PanelSide : UserControl
         }
     }
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        ListenToSources();
-        PreviewViewSettings.PropertyChanged += OnPreviewViewSettingChanged;
-        PreviewViewSettings.Guides.PropertyChanged += OnGuidesChanged;
-        ShowSource();
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        PreviewViewSettings.Guides.PropertyChanged -= OnGuidesChanged;
-        PreviewViewSettings.PropertyChanged -= OnPreviewViewSettingChanged;
-        StopListeningToSources();
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    private void ListenToSources()
-    {
-        StopListeningToSources();
-        listenedSources = Context?.PreviewSources;
-        if (listenedSources is not null)
-            listenedSources.Changed += ShowSource;
-    }
-
-    private void StopListeningToSources()
-    {
-        if (listenedSources is not null)
-            listenedSources.Changed -= ShowSource;
-
-        listenedSources = null;
-    }
-
-    private void OnPreviewViewSettingChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(PreviewViewSettings.Channel))
-            ShowSource();
-    }
-
-    private void OnGuidesChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (!isReadingGuides)
-            PanelSettings = PreviewViewSettings.Guides.WriteInto(PanelSettings);
-    }
-
-    private void ShowSource()
+    private void CreatePreviewArea()
     {
         if (Context is null)
             return;
 
-        var showedPreview = ShowsPreview;
-        var shownOutput = ShownOutputSource;
-        shownPreviewSource = Context.PreviewSources.SourceOf(Source);
-        RaisePropertyChanged(ShowsPreviewProperty, showedPreview, ShowsPreview);
-        RaisePropertyChanged(ShownOutputSourceProperty, shownOutput, ShownOutputSource);
-        ShownPreviewReceiver = Context.PreviewReceivers.ChannelReceiverOf(shownPreviewSource.SenderName, PreviewViewSettings.Channel);
+        StopListeningToPreviewArea();
+        previewAreaContext = Context;
+        PreviewArea = Context.CreatePreviewArea();
+        PreviewArea.Source = Source;
+        ReadGuides();
+        if (this.IsAttachedToVisualTree())
+            ListenToPreviewArea();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ListenToPreviewArea();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        StopListeningToPreviewArea();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void ListenToPreviewArea()
+    {
+        StopListeningToPreviewArea();
+        if (PreviewArea is null)
+            return;
+
+        PreviewArea.Source = Source;
+        PreviewArea.PropertyChanged += OnPreviewAreaChanged;
+        PreviewArea.Guides.PropertyChanged += OnGuidesChanged;
+        PreviewArea.Attach();
+    }
+
+    private void StopListeningToPreviewArea()
+    {
+        if (PreviewArea is null)
+            return;
+
+        PreviewArea.Detach();
+        PreviewArea.Guides.PropertyChanged -= OnGuidesChanged;
+        PreviewArea.PropertyChanged -= OnPreviewAreaChanged;
+    }
+
+    private void OnPreviewAreaChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PreviewArea.Source) && PreviewArea is not null && PreviewArea.Source != Source)
+            Source = PreviewArea.Source;
+    }
+
+    private void OnGuidesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!isReadingGuides && PreviewArea is not null)
+            PanelSettings = PreviewArea.Guides.WriteInto(PanelSettings);
     }
 
     // The area of the panel is never lower than the bar and the outline around it. The bar is measured with no

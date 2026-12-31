@@ -99,7 +99,7 @@
                                 </DockPanel>
                             </DataTemplate>
                             <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
-                                <ViewsPreview:ToolbarPreview DataContext="{Binding ElementName=panelSide}" />
+                                <ViewsPreview:ToolbarPreview DataContext="{Binding PreviewArea, ElementName=panelSide}" />
                             </DataTemplate>
                             <DataTemplate DataType="{x:Type StudioAreas:NetworkPanelChoice}">
                                 <ViewsNetworking:ToolbarNetwork DataContext="{Binding Context.NetworkStatus, ElementName=panelSide}" />
@@ -167,9 +167,9 @@
 
                 <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
                     <ViewsPreview:PanelPreview
-                        DataContext="{Binding ShownPreviewReceiver, ElementName=panelSide}"
-                        Guides="{Binding PreviewViewSettings.Guides, ElementName=panelSide}"
-                        Zoom="{Binding PreviewViewSettings.Zoom, ElementName=panelSide}" />
+                        DataContext="{Binding PreviewArea.Receiver, ElementName=panelSide}"
+                        Guides="{Binding PreviewArea.Guides, ElementName=panelSide}"
+                        Zoom="{Binding PreviewArea.Zoom, ElementName=panelSide}" />
                 </DataTemplate>
 
             </ContentControl.DataTemplates>

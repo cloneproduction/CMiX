@@ -77,7 +77,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
 
     private static void AssertOn(PanelSide panel, Control content, params PreviewGuide[] guides)
     {
-        Assert.Equal(guides, panel.PreviewViewSettings.Guides.Shown.Order());
+        Assert.Equal(guides, panel.PreviewArea!.Guides.Shown.Order());
         Assert.Equal(guides, SelectedIn(content));
     }
 
@@ -155,7 +155,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
         for (var round = 0; round < 2; round++)
         {
             Close(right);
-            Assert.Equal([PreviewGuide.GoldenRatio, PreviewGuide.Grid], right.PreviewViewSettings.Guides.Shown);
+            Assert.Equal([PreviewGuide.GoldenRatio, PreviewGuide.Grid], right.PreviewArea!.Guides.Shown);
             content = Open(right);
             AssertOn(right, content, PreviewGuide.GoldenRatio, PreviewGuide.Grid);
         }
@@ -184,7 +184,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
                 Close(side);
             window.Content = null;
             window.Settle();
-            Assert.Equal([PreviewGuide.GoldenRatio, PreviewGuide.Grid], side.PreviewViewSettings.Guides.Shown);
+            Assert.Equal([PreviewGuide.GoldenRatio, PreviewGuide.Grid], side.PreviewArea!.Guides.Shown);
 
             window.Content = side;
             window.Settle();
@@ -203,7 +203,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
 
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Log, PanelSidePosition.Right);
         screen.Window.Settle();
-        Assert.Equal([PreviewGuide.GoldenRatio, PreviewGuide.Grid], right.PreviewViewSettings.Guides.Shown);
+        Assert.Equal([PreviewGuide.GoldenRatio, PreviewGuide.Grid], right.PreviewArea!.Guides.Shown);
 
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Right);
         screen.Window.Settle();
@@ -239,7 +239,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
             AssertShown("gridCellsList", "gridGapList");
             Click(content, PreviewGuide.Radial);
             AssertShown("gridCellsList", "gridGapList", "radialPartsList");
-            right.PreviewViewSettings.Guides.IsHidden = true;
+            right.PreviewArea!.Guides.IsHidden = true;
             screen.Window.Settle();
             AssertShown("gridCellsList", "gridGapList", "radialPartsList");
             Click(content, PreviewGuide.Grid);
@@ -255,7 +255,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
     public void Options_EachValue_ReachesTheSettings()
     {
         Show();
-        var guides = right.PreviewViewSettings.Guides;
+        var guides = right.PreviewArea!.Guides;
         var content = Open(right);
         Click(content, PreviewGuide.Grid);
         Click(content, PreviewGuide.Radial);
@@ -279,7 +279,7 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
     public void Eye_HidesThenAPick_ShowsTheGuidesAgain()
     {
         Show();
-        var guides = right.PreviewViewSettings.Guides;
+        var guides = right.PreviewArea!.Guides;
         var content = Open(right);
         var eye = Part<ToggleButton>(content, "guidesEye");
         var list = ListOf(content);
@@ -318,9 +318,9 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
         Close(right);
 
         AssertOn(left, Open(left), PreviewGuide.Thirds);
-        Assert.False(left.PreviewViewSettings.Guides.IsHidden);
-        Assert.Equal(6, left.PreviewViewSettings.Guides.RadialParts);
-        Assert.Equal([PreviewGuide.Radial], right.PreviewViewSettings.Guides.Shown);
+        Assert.False(left.PreviewArea!.Guides.IsHidden);
+        Assert.Equal(6, left.PreviewArea!.Guides.RadialParts);
+        Assert.Equal([PreviewGuide.Radial], right.PreviewArea!.Guides.Shown);
     }
 
     [AvaloniaTheory]

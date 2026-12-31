@@ -75,7 +75,7 @@ public partial class PanelPreview : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ZoomProperty &&this.IsAttachedToVisualTree())
+        if (change.Property == ZoomProperty && this.IsAttachedToVisualTree())
             ListenToZoom();
     }
 

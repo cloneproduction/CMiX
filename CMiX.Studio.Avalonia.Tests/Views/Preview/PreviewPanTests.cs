@@ -32,7 +32,7 @@ public sealed class PreviewPanTests : IDisposable
     private readonly FakePreviewImage image = new() { ReadInteropResult = false };
     private readonly PreviewReceiver receiver;
     private readonly IDisposable sender;
-    private readonly PreviewViewSettings settings = new();
+    private readonly PreviewGuides guides = new();
     private readonly PanelPreview panel;
     private readonly Window window;
 
@@ -42,11 +42,11 @@ public sealed class PreviewPanTests : IDisposable
         var senderName = Guid.NewGuid().ToString();
         receiver = new PreviewReceiver(new Log(time), time, image, senderName);
         sender = SpoutTestMap.Create(senderName, FormatUnorm);
-        panel = new PanelPreview { DataContext = receiver, Guides = settings.Guides, Zoom = settings.Zoom };
+        panel = new PanelPreview { DataContext = receiver, Guides = guides, Zoom = Zoom };
         window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
     }
 
-    private PreviewZoom Zoom => settings.Zoom;
+    private PreviewZoom Zoom { get; } = new();
 
     private Panel ImageHost => panel.FindControl<Panel>("imageHost")!;
 
@@ -194,7 +194,7 @@ public sealed class PreviewPanTests : IDisposable
     public void Drag_FromALineOfAGuide_MovesTheImage()
     {
         ShowImage();
-        settings.Guides.Shown.Add(PreviewGuide.Center);
+        guides.Shown.Add(PreviewGuide.Center);
         var middle = Zoom.ImageRect.Center;
 
         Press(middle);

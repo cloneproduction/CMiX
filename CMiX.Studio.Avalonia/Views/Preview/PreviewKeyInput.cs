@@ -20,29 +20,29 @@ namespace CMiX.Studio.Avalonia.Views.Preview;
 // The keys of the Preview. They act on the active panel, and only while it shows the Preview.
 internal sealed class PreviewKeyInput
 {
-    private static readonly (string Name, Action<PanelSide> Run)[] actions =
+    private static readonly (string Name, Action<PanelSide, PreviewArea> Run)[] actions =
     [
-        (ShortcutCommands.PreviewFit, panel => ZoomOf(panel).Fit()),
-        (ShortcutCommands.PreviewFill, panel => ZoomOf(panel).Fill()),
-        (ShortcutCommands.PreviewZoomIn, panel => ZoomBy(panel, PanelPreview.ZoomStep)),
-        (ShortcutCommands.PreviewZoomOut, panel => ZoomBy(panel, 1 / PanelPreview.ZoomStep)),
-        (ShortcutCommands.PreviewZoom100, panel => ZoomOf(panel).SetScale(1)),
-        (ShortcutCommands.PreviewZoom50, panel => ZoomOf(panel).SetScale(0.5)),
-        (ShortcutCommands.PreviewZoom25, panel => ZoomOf(panel).SetScale(0.25)),
-        (ShortcutCommands.PreviewZoom200, panel => ZoomOf(panel).SetScale(2)),
-        (ShortcutCommands.PreviewZoom400, panel => ZoomOf(panel).SetScale(4)),
-        (ShortcutCommands.PreviewShowPreview, panel => panel.ShowPreview()),
-        (ShortcutCommands.PreviewShowOutput1, panel => ShowOutput(panel, 1)),
-        (ShortcutCommands.PreviewShowOutput2, panel => ShowOutput(panel, 2)),
-        (ShortcutCommands.PreviewShowOutput3, panel => ShowOutput(panel, 3)),
-        (ShortcutCommands.PreviewShowOutput4, panel => ShowOutput(panel, 4)),
-        (ShortcutCommands.PreviewShowOutput5, panel => ShowOutput(panel, 5)),
-        (ShortcutCommands.PreviewShowOutput6, panel => ShowOutput(panel, 6)),
-        (ShortcutCommands.PreviewShowOutput7, panel => ShowOutput(panel, 7)),
-        (ShortcutCommands.PreviewShowOutput8, panel => ShowOutput(panel, 8)),
-        (ShortcutCommands.PreviewShowOutput9, panel => ShowOutput(panel, 9)),
-        (ShortcutCommands.PreviewOpenView, panel => ToolbarOf(panel)?.OpenView()),
-        (ShortcutCommands.PreviewShowGuides, ShowOrHideGuides),
+        (ShortcutCommands.PreviewFit, (_, area) => area.Zoom.Fit()),
+        (ShortcutCommands.PreviewFill, (_, area) => area.Zoom.Fill()),
+        (ShortcutCommands.PreviewZoomIn, (_, area) => ZoomBy(area.Zoom, PanelPreview.ZoomStep)),
+        (ShortcutCommands.PreviewZoomOut, (_, area) => ZoomBy(area.Zoom, 1 / PanelPreview.ZoomStep)),
+        (ShortcutCommands.PreviewZoom100, (_, area) => area.Zoom.SetScale(1)),
+        (ShortcutCommands.PreviewZoom50, (_, area) => area.Zoom.SetScale(0.5)),
+        (ShortcutCommands.PreviewZoom25, (_, area) => area.Zoom.SetScale(0.25)),
+        (ShortcutCommands.PreviewZoom200, (_, area) => area.Zoom.SetScale(2)),
+        (ShortcutCommands.PreviewZoom400, (_, area) => area.Zoom.SetScale(4)),
+        (ShortcutCommands.PreviewShowPreview, (_, area) => area.ShowPreview()),
+        (ShortcutCommands.PreviewShowOutput1, (_, area) => area.ShowOutput(1)),
+        (ShortcutCommands.PreviewShowOutput2, (_, area) => area.ShowOutput(2)),
+        (ShortcutCommands.PreviewShowOutput3, (_, area) => area.ShowOutput(3)),
+        (ShortcutCommands.PreviewShowOutput4, (_, area) => area.ShowOutput(4)),
+        (ShortcutCommands.PreviewShowOutput5, (_, area) => area.ShowOutput(5)),
+        (ShortcutCommands.PreviewShowOutput6, (_, area) => area.ShowOutput(6)),
+        (ShortcutCommands.PreviewShowOutput7, (_, area) => area.ShowOutput(7)),
+        (ShortcutCommands.PreviewShowOutput8, (_, area) => area.ShowOutput(8)),
+        (ShortcutCommands.PreviewShowOutput9, (_, area) => area.ShowOutput(9)),
+        (ShortcutCommands.PreviewOpenView, (panel, _) => ToolbarOf(panel)?.OpenView()),
+        (ShortcutCommands.PreviewShowGuides, (_, area) => ShowOrHideGuides(area.Guides)),
     ];
 
     // The letters of the open View popup. They are fixed, so the Keymap page does not show them.
@@ -66,12 +66,12 @@ internal sealed class PreviewKeyInput
     // Runs the action of the gesture and handles the key.
     public void Run(KeyEventArgs e)
     {
-        if (e.Handled || panelFocus.Active is not { Choice: PreviewPanelChoice } panel)
+        if (e.Handled || panelFocus.Active is not { Choice: PreviewPanelChoice, PreviewArea: { } area } panel)
             return;
 
         if (ToolbarOf(panel) is { IsViewOpen: true } toolbar)
         {
-            RunInView(panel, toolbar, e);
+            RunInView(area, toolbar, e);
             return;
         }
 
@@ -83,7 +83,7 @@ internal sealed class PreviewKeyInput
             if (shortcuts[name]?.Matches(e) != true)
                 continue;
 
-            run(panel);
+            run(panel, area);
             e.Handled = true;
             return;
         }
@@ -91,11 +91,11 @@ internal sealed class PreviewKeyInput
 
     // A letter shows its channel and closes the popup. The letter of the channel that shows gives all the channels.
     // The shortcut gives the popup no focus, so Escape does not reach the popup and closes it here.
-    private void RunInView(PanelSide panel, ToolbarPreview toolbar, KeyEventArgs e)
+    private void RunInView(PreviewArea area, ToolbarPreview toolbar, KeyEventArgs e)
     {
         if (shortcuts[ShortcutCommands.PreviewShowGuides]?.Matches(e) == true)
         {
-            ShowOrHideGuides(panel);
+            ShowOrHideGuides(area.Guides);
             e.Handled = true;
             return;
         }
@@ -115,11 +115,10 @@ internal sealed class PreviewKeyInput
             if (key != e.Key)
                 continue;
 
-            var settings = panel.PreviewViewSettings;
-            if (settings.Channel == channel)
-                settings.Channel = PreviewChannel.All;
+            if (area.Channel == channel)
+                area.Channel = PreviewChannel.All;
             else
-                settings.Channel = channel;
+                area.Channel = channel;
 
             toolbar.CloseView();
             e.Handled = true;
@@ -139,18 +138,7 @@ internal sealed class PreviewKeyInput
 
     private static ToolbarPreview? ToolbarOf(PanelSide panel) => panel.GetVisualDescendants().OfType<ToolbarPreview>().FirstOrDefault();
 
-    private static PreviewZoom ZoomOf(PanelSide panel) => panel.PreviewViewSettings.Zoom;
+    private static void ShowOrHideGuides(PreviewGuides guides) => guides.IsHidden = !guides.IsHidden;
 
-    private static void ShowOrHideGuides(PanelSide panel) =>
-        panel.PreviewViewSettings.Guides.IsHidden = !panel.PreviewViewSettings.Guides.IsHidden;
-
-    private static void ZoomBy(PanelSide panel, double factor)
-    {
-        var zoom = ZoomOf(panel);
-        zoom.SetScale(zoom.Scale * factor);
-    }
-
-    // The panel ignores an output that is not used.
-    private static void ShowOutput(PanelSide panel, int output) =>
-        panel.ShownOutputSource = panel.Context?.PreviewSources.Outputs.FirstOrDefault(source => source.Output == output);
+    private static void ZoomBy(PreviewZoom zoom, double factor) => zoom.SetScale(zoom.Scale * factor);
 }
