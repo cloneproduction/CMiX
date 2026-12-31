@@ -52,8 +52,10 @@ come from the value editors of vvvv:
 
 `NumberKind` holds the rules that differ between a decimal number and a whole number: `NumberKind.Decimal` and
 `NumberKind.Integer`. The `Kind` of a `DragValue` is read only. A view that needs a whole number uses `ui:DragValueInteger`.
-The `ShownValue` of a `DragValue` is a number that the text shows in place of `Value`. It never changes `Value`. When it is null,
-the text shows `Value`.
+`DragValue`, `SliderCMiX`, `ToggleButtonCMiX` and `ButtonMomentary` have a `ShownValue`, which the control shows in place
+of the stored value. It never changes the stored value: `Value`, or `IsChecked` of the toggle. When it is null, the control
+shows the stored value. The `DisplayValue` of a `SliderCMiX` is the number for the fill and the text. Outside the limits, the
+fill stops at the end and the text shows the real number.
 
 ## Attached properties and behaviors
 

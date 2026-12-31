@@ -238,23 +238,24 @@ The tests skip when no server answers.
 
 ## The outputs of the modulators
 
-The Studio shows the number that the engine plays for a modulated number field. This path is not the sync: it changes no
-project data, and nothing is stored.
+The Studio shows the value that the engine plays for a modulated control: a number field, a whole number, a slider, a
+toggle and a held button. This path is not the sync: it changes no project data, and nothing is stored.
 
 1. The primary engine publishes each output of a `Bound` modulator on its own channel. The message is the MessagePack
-   bytes of the time of the engine and the list of numbers.
+   bytes of the time of the engine and the list of values.
 2. `RedisLatestMessages` has its own connection to Redis, for the outputs and the messages of the engine. It
    subscribes to two narrow prefixes, `{prefix}:modulators:ModulatorOutput:` and `{prefix}:engine:`, and keeps only the
    newest message of each channel. It counts the messages: the Network panel shows them as Received.
 3. `EngineMessages` is the shared reader. It starts the subscription again when the `Options` of the peer change, for
    example with Connect in Preferences. `Attach` takes the peer that it follows. Only the Studio calls `Attach`, so an
    engine opens no connection for these messages. `Fresh` gives the newest message of a name, or null when it is older than 0.5 s.
-4. `ModulatorOutputReader` gives the first number of an output, or null when there is no fresh message.
-5. `DragValueModulatable` reads that number once per frame while it is in the window, and shows it. With no number it
-   shows the stored value.
+4. `ModulatorOutputReader` gives the first value of an output, of the kind that the control asks for: a number, a whole
+   number, or an on or off. It gives null when no fresh message holds a value of that kind.
+5. `ModulatorOutputFollower` reads that value once per frame while the control is in the window, and sets the
+   `ShownValue` of the control. With null, the control shows its stored value.
 
 The Studio must use the server and the prefix of the engine. FFT, Tracking, VisitorData and the Redis modulators are not
-`Bound`, so the engine does not publish them. Two primary engines on one prefix make the number jump, see Primary in The
+`Bound`, so the engine does not publish them. Two primary engines on one prefix make the value jump, see Primary in The
 engines in the Network panel.
 
 ## The playheads of the engine

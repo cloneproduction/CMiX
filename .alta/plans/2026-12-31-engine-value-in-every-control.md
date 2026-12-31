@@ -130,7 +130,7 @@ PseudoClasses.Set(":held", ShownValue ?? Value);
 The owner checks: an LFO `Gate` on Visible and on Play.
 Commit: `Shows the state of the engine in a modulated toggle and a held button`
 
-### Step 6. Documents. Complexity 1
+### Step 6. Documents. Complexity 1 (done)
 Files: `docs/sync.md`, `ARCHITECTURE.md`, `docs/ui-library.md`. "A modulated number field" becomes "a modulated control".
 Commit: `Documents the value of the engine in each modulated control`
 
