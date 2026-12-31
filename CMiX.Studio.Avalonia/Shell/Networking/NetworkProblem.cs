@@ -22,7 +22,7 @@ public sealed class NetworkProblem : ObservableObject
     // True for red, false for orange.
     public bool IsDanger => Kind is NetworkProblemKind.SyncError or NetworkProblemKind.Lost;
 
-    // One engine shows its name: 1 late: DL-WALL-08.
+    // One engine shows its name: 1 late: DL-WALL-08. Two or more primaries show all their names.
     public string Text
     {
         get => text;

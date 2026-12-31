@@ -272,11 +272,12 @@ public class NetworkStatusTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
-    public void Problems_WithTwoPrimaries_ShowTheNumber()
+    public void Problems_WithTwoPrimaries_ShowTheirNames()
     {
         Read(Engine("DL-WALL-03"), PrimaryEngine("DL-WALL-02"), PrimaryEngine("DL-WALL-01"));
 
-        Assert.Equal(["2 primaries"], ShownProblems());
+        Assert.Equal(["2 primaries: DL-WALL-01, DL-WALL-02"], ShownProblems());
+        Assert.Equal("2 primaries", Problem(NetworkProblemKind.Primary).ShortText);
         Assert.False(Problem(NetworkProblemKind.Primary).IsDanger);
         Assert.Equal("DL-WALL-01", Problem(NetworkProblemKind.Primary).Target?.Name);
     }
@@ -335,13 +336,13 @@ public class NetworkStatusTests : IAsyncLifetime
         var other = Engine("DL-WALL-12") with { Protocol = SyncProtocol.Version + 1 };
         var primaries = new[] { AtTheEnd(PrimaryEngine("DL-WALL-01")), AtTheEnd(PrimaryEngine("DL-WALL-02")) };
         ReadLate(5, [.. primaries, Engine("DL-WALL-08"), other, AtTheEnd(Engine("DL-WALL-23"))]);
-        Assert.Equal(["1 late: DL-WALL-08", "1 other version: DL-WALL-12", "2 primaries"], ShownProblems());
+        Assert.Equal(["1 late: DL-WALL-08", "1 other version: DL-WALL-12", "2 primaries: DL-WALL-01, DL-WALL-02"], ShownProblems());
 
         ReadLate(1, [.. primaries, Engine("DL-WALL-08"), other, FrozenEngine("DL-WALL-07")]);
         peer.ErrorMessage = "The project is broken.";
         status.Tick();
 
-        Assert.Equal(["Sync error", "1 lost: DL-WALL-23", "1 frozen: DL-WALL-07", "1 late: DL-WALL-08", "1 other version: DL-WALL-12", "2 primaries"], ShownProblems());
+        Assert.Equal(["Sync error", "1 lost: DL-WALL-23", "1 frozen: DL-WALL-07", "1 late: DL-WALL-08", "1 other version: DL-WALL-12", "2 primaries: DL-WALL-01, DL-WALL-02"], ShownProblems());
     }
 
     [AvaloniaFact]

@@ -186,7 +186,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
             AssertBar(screen, "In sync", "StatusSuccessBrush", "No primary");
 
             screen.Read(With(engines, 2, engine => Primary(engine.Name)));
-            AssertBar(screen, "In sync", "StatusSuccessBrush", "2 primaries");
+            AssertBar(screen, "In sync", "StatusSuccessBrush", "2 primaries: DL-WALL-01, DL-WALL-02");
             screen.Read(With(engines, 4, OfOtherVersion));
             AssertBar(screen, "In sync", "StatusSuccessBrush", "1 other version: DL-WALL-04");
             screen.Read(engines);

@@ -193,6 +193,9 @@ machine with no NVIDIA card gives no GPU number and no VRAM number.
 
 **Primary.** `EngineHost.IsPrimary` says that the engine is the primary. The patch sets it, and it is false until then.
 When engines run and none says primary, the panel shows `No primary`.
+A show has one primary. All the other engines are `replica`. CMiX does not refuse a second primary: it is an error of the
+setup, and the panel shows the names, for example `2 primaries: DL-WALL-01, DL-WALL-02`. In the show patch, the role is
+`assignment.role` in the settings of each machine. A machine with no role is primary, so set `replica` on the others.
 
 **Late.** `EngineLateness` measures, on the clock of the Studio, the age of the first stream position above the position
 of the engine. An engine is late after two readings in a row with an age above two times the store check interval. An
@@ -250,8 +253,8 @@ project data, and nothing is stored.
    shows the stored value.
 
 The Studio must use the server and the prefix of the engine. FFT, Tracking, VisitorData and the Redis modulators are not
-`Bound`, so the engine does not publish them. Two primary engines on one prefix make the number jump, because a message
-does not name its sender.
+`Bound`, so the engine does not publish them. Two primary engines on one prefix make the number jump, see Primary in The
+engines in the Network panel.
 
 ## The playheads of the engine
 

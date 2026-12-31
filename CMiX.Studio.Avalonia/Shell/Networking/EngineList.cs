@@ -40,7 +40,6 @@ public sealed partial class EngineList : ObservableObject
     private TimeSpan graceEnd;
 
     private EngineRow? primary;
-    private int primaryCount;
     private int? runningCount;
 
     public EngineList(SyncTimings timings, TimeProvider time)
@@ -66,12 +65,10 @@ public sealed partial class EngineList : ObservableObject
         }
     }
 
-    // How many engines are primary. A lost primary that stays counts.
-    public int PrimaryCount
-    {
-        get => primaryCount;
-        private set => SetProperty(ref primaryCount, value);
-    }
+    // The engines that say primary, by name. A lost primary that stays is one of them.
+    public IReadOnlyList<EngineRow> Primaries { get; private set; } = [];
+
+    public int PrimaryCount => Primaries.Count;
 
     // How many engines run. Null when the Studio does not know it: no reading, an old one, or every engine can still come back.
     public int? RunningCount
@@ -321,12 +318,12 @@ public sealed partial class EngineList : ObservableObject
 
     private void ShowPrimary()
     {
-        var primaries = Primaries();
+        var primaries = FindPrimaries();
         if (primaries.Count == 0 && Primary is not null && Rows.Contains(Primary) && !IsInLastReading(Primary))
             primaries.Add(Primary);
 
+        Primaries = primaries;
         Primary = primaries.FirstOrDefault();
-        PrimaryCount = primaries.Count;
     }
 
     private void ShowRunning()
@@ -339,7 +336,7 @@ public sealed partial class EngineList : ObservableObject
     }
 
     // The engines of the last reading that say primary, by name. The old key of an engine that restarted does not count.
-    private List<EngineRow> Primaries()
+    private List<EngineRow> FindPrimaries()
     {
         var primaries = new List<EngineRow>();
         var candidates = Rows.Where(row => row.IsPrimary)

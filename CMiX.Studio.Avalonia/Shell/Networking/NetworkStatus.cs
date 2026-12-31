@@ -412,12 +412,18 @@ public sealed partial class NetworkStatus : ObservableObject
         if (IsPrimaryMissing)
             Show(primary, NoPrimaryText);
         else
-            Show(primary, UiText.Format("{0} primaries", Engines.PrimaryCount), Engines.Primary);
+            ShowPrimaries();
+    }
+
+    // A show has one primary, so the user must know which engines to correct.
+    private void ShowPrimaries()
+    {
+        var count = UiText.Format("{0} primaries", Engines.PrimaryCount);
+        var names = string.Join(", ", Engines.Primaries.Select(row => row.ShownName));
+        Show(primary, $"{count}: {names}", count, Engines.Primary);
     }
 
     private void Show(NetworkProblem problem, string text) => Show(problem, text, text, null);
-
-    private void Show(NetworkProblem problem, string text, EngineRow? target) => Show(problem, text, text, target);
 
     private void Show(NetworkProblem problem, string text, string shortText, EngineRow? target)
     {
