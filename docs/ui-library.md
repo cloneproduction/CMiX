@@ -190,8 +190,11 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   of that type (`BodyHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300. The keys and the mouse work between two bodies.
   While the bodies come, the highest part in view stays in its place: the scroll follows it (`BodyScrollPlace`). At the end of the content, the content keeps the height that the scroll needs until every body is in.
   A closed card builds no body. A card that the user opens, adds or moves shows its body at once.
+  A body that is farther from the view than 0.35 of the window height leaves the window (`BodyStay`). It stays a logical child, so its bindings go on, and its place keeps its height.
+  At 0.1 of the window height the same body comes back, in the layout pass of the scroll. A body stays while it has the focus, a pressed button or an open popup.
   Until the bodies are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
   scroll place stays. A test that reads a body runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`).
+  A test that reads every body makes its window high enough and calls `CardBodies.AssertEveryOneIsInTheWindow`.
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
   `EntryContent`, as an entry of the tree and the header of `Card` do: the `Chevron` in the disclosure cell,
   the name (`Header`, a string), the `Suffix` after the name and the `Toggles` at the right end. `Suffix` and

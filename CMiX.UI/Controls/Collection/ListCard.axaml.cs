@@ -207,7 +207,20 @@ public partial class ListCard : UserControl, IFocusTarget
     }
 
     // False while every card is new, as in the first layout after a change of ItemsSource.
-    internal bool ShowsACard => Cards().Any(card => card.IsLoaded);
+    private bool ShowsACard => Cards().Any(card => card.IsLoaded);
+
+    // True when the list of the card shows a card already: the card itself, that the user opens, or the cards beside a new one.
+    // A list in the body of a new card comes with that card.
+    internal static bool IsInAShownList(Card card)
+    {
+        if (card.FindAncestorOfType<ListCard>() is not { } list)
+            return false;
+
+        if (list.ShowsACard)
+            return true;
+
+        return list.FindAncestorOfType<Card>() is { IsLoaded: false } outer && IsInAShownList(outer);
+    }
 
     // The bodies of the new cards come in turn (ContentControlInTurn). The list keeps its height until they are in, so the panel around it keeps its scroll place.
     // ApplicationIdle is below the priority of the bodies.

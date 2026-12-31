@@ -39,6 +39,9 @@ namespace CMiX.Studio.Avalonia.Tests;
 // To open every view takes long, so TextShadowRuleTests checks the shadows of the same views here.
 public class GapRuleTests : IDisposable
 {
+    // Higher than every list of cards here, so the body of every card is near the view.
+    private const double HeightForEveryBody = 20000;
+
     private readonly TestWindows windows = new();
 
     public void Dispose() => windows.Dispose();
@@ -83,6 +86,7 @@ public class GapRuleTests : IDisposable
         var closed = DrawnGaps.MistakesIn(view);
         DrawnGaps.OpenEverySection(view);
         TextShadowRuleTests.AssertShadows(name, view);
+        CardBodies.AssertEveryOneIsInTheWindow(view);
         return closed.Union(DrawnGaps.MistakesIn(view)).Select(mistake => $"{name}: {mistake}").ToList();
     }
 
@@ -116,6 +120,7 @@ public class GapRuleTests : IDisposable
 
     private static List<string> MistakesInTheInspector(PanelInspectorScreen screen, IReadOnlyList<object> items)
     {
+        screen.Window.Height = HeightForEveryBody;
         TestServiceProviderFactory.Pump();
         var found = new List<string>();
         foreach (var item in items)

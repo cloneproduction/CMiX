@@ -9,7 +9,6 @@ using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Collection;
 
@@ -18,28 +17,28 @@ namespace CMiX.UI.Controls.Collection;
 // What the user sees keeps its place while a body comes in its turn (BodyScrollPlace).
 // In a card that the user opens, adds or moves, the content shows at once: only the bodies of a new list wait.
 // The control has no template: it makes the body of its content itself and keeps it. Content with no view has no body.
+// A body that is not near the view and not in use leaves the window and stays a logical child, so its bindings go on. Its place keeps its height.
 public class ContentControlInTurn : ContentControl
 {
-    // The part of the window height above and below the view that is near the view.
-    private const double NearTheView = 0.1;
-
-    static ContentControlInTurn()
-    {
-        TemplateProperty.OverrideDefaultValue<ContentControlInTurn>(null);
-    }
+    static ContentControlInTurn() => TemplateProperty.OverrideDefaultValue<ContentControlInTurn>(null);
 
     public ContentControlInTurn()
     {
         EffectiveViewportChanged += OnEffectiveViewportChanged;
+        stay = new BodyStay(this, PostLeave);
     }
+
+    private readonly BodyStay stay;
 
     private Control? body;
     private IDisposable? dataOfBody;
     private BodyHeights heights = new();
-    private Rect viewport;
     // Not null while the body waits. A job of an older turn does nothing.
     private object? turn;
     private bool wasShown;
+    // The height of the place of a body that is out of the window.
+    private double keptHeight;
+    private bool leaveIsPosted;
     // The control around this one, while it counts this one as waiting.
     private ContentControlInTurn? outer;
     // The number of controls directly inside the body that wait, or that have a control that waits inside.
@@ -51,7 +50,10 @@ public class ContentControlInTurn : ContentControl
     {
         heights = BodyHeights.Around(this);
         base.OnAttachedToVisualTree(e);
-        if (wasShown || this.FindAncestorOfType<Card>() is { } card && IsInAShownList(card))
+        if (IsBodyKept)
+            return;
+
+        if (wasShown || this.FindAncestorOfType<Card>() is { } card && ListCard.IsInAShownList(card))
         {
             ShowBody();
             return;
@@ -63,27 +65,18 @@ public class ContentControlInTurn : ContentControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         EndTurn();
+        stay.Stop();
         base.OnDetachedFromVisualTree(e);
-    }
-
-    // True when the list shows a card already: the card itself, that the user opens, or the cards beside a new one.
-    // A list in the body of a new card comes with that card.
-    private static bool IsInAShownList(Card card)
-    {
-        if (card.FindAncestorOfType<ListCard>() is not { } list)
-            return false;
-
-        if (list.ShowsACard)
-            return true;
-
-        return list.FindAncestorOfType<Card>() is { IsLoaded: false } outer && IsInAShownList(outer);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == BoundsProperty)
+        {
             ComeSoonerNearTheView();
+            PostLeave();
+        }
 
         if (change.Property != ContentProperty && change.Property != ContentTemplateProperty)
             return;
@@ -106,19 +99,13 @@ public class ContentControlInTurn : ContentControl
         if (turn is not null)
             return new Size(0, heights.HeightFor(Content!));
 
+        if (IsBodyKept)
+            return new Size(0, keptHeight);
+
         var size = LayoutHelper.MeasureChild(body, availableSize, Padding);
         if (body is not null && waitingInside == 0)
-            heights.Keep(Content!, size.Height - SpaceOfLastSection());
+            heights.Keep(Content!, BodyHeights.OfPlaceOf(this, size.Height));
         return size;
-    }
-
-    // The space that the body of the card does not give below the last section. A place has no section, so its height is smaller by this space.
-    private double SpaceOfLastSection()
-    {
-        if (this.GetVisualParent() is PanelSectionBody around && StackPanelSections.LastPartOf(this) is ExpanderIndented last)
-            return around.SpaceOf(last);
-
-        return 0;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -127,28 +114,24 @@ public class ContentControlInTurn : ContentControl
         return finalSize;
     }
 
-    private bool IsNearTheView
-    {
-        get
-        {
-            if (viewport.Height <= 0 || TopLevel.GetTopLevel(this) is not { } window)
-                return false;
+    private bool IsBodyInTheWindow => body is not null && VisualChildren.Contains(body);
 
-            var margin = new Thickness(0, NearTheView * window.Bounds.Height);
-            return viewport.Inflate(margin).Intersects(new Rect(Bounds.Size));
-        }
-    }
+    private bool IsBodyKept => body is not null && !VisualChildren.Contains(body);
 
+    // Runs inside the layout pass, so a kept body is back in the same frame as the scroll that shows it.
     private void OnEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
     {
-        viewport = e.EffectiveViewport;
+        stay.Viewport = e.EffectiveViewport;
         ComeSoonerNearTheView();
+        if (IsBodyKept && stay.IsNearTheView)
+            ReturnBody();
+        PostLeave();
     }
 
     // A place comes near the view by a scroll, or because it grows.
     private void ComeSoonerNearTheView()
     {
-        if (turn is not null && IsNearTheView)
+        if (turn is not null && stay.IsNearTheView)
             Dispatcher.UIThread.Post(ShowWhenNear, turn, DispatcherPriority.Background);
     }
 
@@ -194,21 +177,22 @@ public class ContentControlInTurn : ContentControl
         if (left.waitingInside > 0)
             return;
 
+        left.PostLeave();
         MeasureAgainUpTo(left);
         left.LeaveOuter();
     }
 
     // The parts between are measured again too, so the outer control never keeps a height with an old place in it.
-    private void MeasureAgainUpTo(ContentControlInTurn around)
+    private void MeasureAgainUpTo(Layoutable around)
     {
-        for (var part = this.GetVisualParent(); part is not null && part != around; part = part.GetVisualParent())
+        for (Visual? part = this; part is not null && part != around; part = part.GetVisualParent())
             (part as Layoutable)?.InvalidateMeasure();
         around.InvalidateMeasure();
     }
 
     private void ShowWhenNear(object? turnOfJob)
     {
-        if (turnOfJob == turn && IsNearTheView)
+        if (turnOfJob == turn && stay.IsNearTheView)
             ShowBodyInTurn();
     }
 
@@ -248,6 +232,43 @@ public class ContentControlInTurn : ContentControl
         if (!LogicalChildren.Contains(body))
             LogicalChildren.Add(body);
         VisualChildren.Add(body);
+        PostLeave();
+    }
+
+    private void ReturnBody()
+    {
+        BodyScrollPlace.KeepInThisLayout(this);
+        VisualChildren.Add(body!);
+        MeasureAgainUpTo((Layoutable)this.GetVisualParent()!);
+    }
+
+    // The job comes after the frame, so a body that comes at once gives its height first.
+    private void PostLeave()
+    {
+        if (leaveIsPosted || !IsBodyInTheWindow || !stay.IsFarFromTheView)
+            return;
+
+        leaveIsPosted = true;
+        Dispatcher.UIThread.Post(LeaveWhenFar, DispatcherPriority.Background);
+    }
+
+    private bool CanLeave => IsBodyInTheWindow && waitingInside == 0 && stay.IsFarFromTheView && !stay.IsInUse();
+
+    private void LeaveWhenFar()
+    {
+        leaveIsPosted = false;
+        if (!CanLeave)
+            return;
+
+        // The height and the view of now.
+        UpdateLayout();
+        if (!CanLeave || !IsMeasureValid)
+            return;
+
+        keptHeight = BodyHeights.OfPlaceOf(this, DesiredSize.Height);
+        VisualChildren.Remove(body!);
+        // The body of the card reads the last section again.
+        MeasureAgainUpTo((Layoutable)this.GetVisualParent()!);
     }
 
     private Control? MakeBody()

@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Modulation;
@@ -82,16 +83,18 @@ public class PanelInspectorCardsTests : IDisposable
 
     private static void RunFirstFrame() => Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
 
-    private static List<Card> Cards(PanelInspectorScreen screen) => screen.Editor.GetVisualDescendants().OfType<Card>().ToList();
+    // Also the cards in a body that is out of the window.
+    private static List<Card> Cards(PanelInspectorScreen screen) => CardBodies.CardsIn(screen.Editor);
 
     private static List<object?> CardItems(PanelInspectorScreen screen) => Cards(screen).Select(card => card.DataContext).ToList();
 
+    // The items whose body is made. A body that is not near the view is a logical child only.
     private static List<object?> BodyItems(PanelInspectorScreen screen) =>
         Cards(screen).Where(card => BodyOf(card) is { IsEffectivelyVisible: true } body && ViewIn(body) is { Bounds.Height: > 0 }).Select(card => card.DataContext).ToList();
 
     private static ContentControlInTurn? BodyOf(Card card) => card.GetVisualDescendants().OfType<ContentControlInTurn>().FirstOrDefault();
 
-    private static Control? ViewIn(ContentControlInTurn body) => body.GetVisualChildren().OfType<Control>().SingleOrDefault();
+    private static Control? ViewIn(ContentControlInTurn body) => body.GetLogicalChildren().OfType<Control>().SingleOrDefault();
 
     private static void ScrollTo(PanelInspectorScreen screen, double place)
     {
@@ -453,6 +456,59 @@ public class PanelInspectorCardsTests : IDisposable
             Assert.Equal(place, scroller.Offset.Y);
             Assert.Equal(height, scroller.Extent.Height);
         }
+    }
+
+    private static bool IsInTheWindow(Card card) => BodyOf(card)!.GetVisualChildren().Any();
+
+    // Shows the filter of a new layer, with these modulators.
+    private PanelInspectorScreen ShowModulators(IEnumerable<Type> types)
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        screen.Layer.TextureModifierManager.AddItem(typeof(Wave));
+        foreach (var type in types)
+            ((IModulatable)FiltersOf(screen.Layer)[0]).ModulatorManager.AddItem(type);
+        TestServiceProviderFactory.Pump();
+        screen.Window.Height = 500;
+        screen.Select(screen.LayerNode.Rows<FiltersGroup>()[0]);
+        return screen;
+    }
+
+    [AvaloniaFact]
+    public void Inspect_AFilterWithManyModulators_KeepsOnlyTheBodiesNearTheViewInTheWindow()
+    {
+        const int modulators = 100;
+        const int mostControls = 15000;
+        var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), modulators));
+
+        Assert.Equal(modulators, BodyItems(screen).Count);
+        screen.Scroller.Offset = new Vector(0, Cards(screen)[3].TranslatePoint(default, (Visual)screen.Scroller.Content!)!.Value.Y);
+        TestServiceProviderFactory.Pump();
+        Assert.InRange(Cards(screen).Count(IsInTheWindow), 1, 5);
+        var controls = screen.Window.GetVisualDescendants().Count();
+        Assert.True(controls < mostControls, $"The window has {controls} controls.");
+    }
+
+    // Every header is in the window, so the arrows go over the cards whose body is out of it.
+    [AvaloniaFact]
+    public void Press_TheArrowsOverCardsOutOfView_GoesToEachHeader()
+    {
+        var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), 8));
+        var input = new MeasuredInput(screen.Window);
+        var cards = Cards(screen);
+        cards[0].HeaderToggle!.Focus(NavigationMethod.Tab);
+
+        foreach (var card in cards.Skip(1))
+        {
+            input.PressKey(Key.Down, PhysicalKey.ArrowDown);
+            TestServiceProviderFactory.Pump();
+            Assert.True(card.HeaderToggle!.IsFocused);
+        }
+
+        input.PressKey(Key.Tab, PhysicalKey.Tab);
+        var focused = Assert.IsAssignableFrom<Control>(screen.Window.FocusManager!.GetFocusedElement());
+        Assert.Same(cards[^1], focused.FindAncestorOfType<Card>());
+        Assert.False(IsInTheWindow(cards[0]));
+        Assert.True(IsInTheWindow(cards[^1]));
     }
 
     // The filters of the layer of a scroll test: some have a list of modulators in the body.

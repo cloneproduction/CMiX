@@ -15,6 +15,10 @@ namespace CMiX.UI.Controls.Collection;
 // When the content is too short for this scroll, it gets a MinHeight until every body is in.
 internal sealed class BodyScrollPlace
 {
+    // The place that waits for the end of the running layout pass, on the ScrollViewer.
+    private static readonly AttachedProperty<BodyScrollPlace?> PendingProperty =
+        AvaloniaProperty.RegisterAttached<BodyScrollPlace, ScrollViewer, BodyScrollPlace?>("Pending");
+
     private readonly ScrollViewer scroller;
     private readonly Control content;
     private readonly Visual part;
@@ -41,6 +45,28 @@ internal sealed class BodyScrollPlace
             return null;
 
         return new BodyScrollPlace(scroller, content, found.Visual);
+    }
+
+    // For a body that comes back inside a layout pass: the scroll follows at the end of the pass, before the frame. One place serves every body of the pass.
+    public static void KeepInThisLayout(Control control)
+    {
+        if (control.FindAncestorOfType<ScrollViewer>() is not { } scroller || scroller.GetValue(PendingProperty) is not null)
+            return;
+
+        if (Around(control) is not { } place)
+            return;
+
+        scroller.SetValue(PendingProperty, place);
+        scroller.LayoutUpdated += place.OnLayoutUpdated;
+    }
+
+    private void OnLayoutUpdated(object? sender, EventArgs e)
+    {
+        scroller.LayoutUpdated -= OnLayoutUpdated;
+        scroller.ClearValue(PendingProperty);
+        Restore();
+        // The new offset can show more kept bodies.
+        scroller.UpdateLayout();
     }
 
     // The layout is done before the call.

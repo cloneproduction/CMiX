@@ -23,6 +23,9 @@ namespace CMiX.Studio.Avalonia.Tests;
 // The expected list is SectionColorTests.expected.txt, next to this file.
 public class SectionColorTests : IDisposable
 {
+    // Higher than the cards of every filter with open sections, so the body of every card is near the view.
+    private const double HeightForEveryBody = 50000;
+
     private readonly TestWindows windows = new();
 
     public void Dispose() => windows.Dispose();
@@ -84,6 +87,7 @@ public class SectionColorTests : IDisposable
     private static void Record(Visual root, SortedSet<string> colors)
     {
         OpenAll(root);
+        CardBodies.AssertEveryOneIsInTheWindow(root);
         foreach (var section in root.GetVisualDescendants().OfType<ExpanderIndented>())
             colors.Add(PathOf(section) + " = " + ColorName(section.Background));
     }
@@ -104,6 +108,7 @@ public class SectionColorTests : IDisposable
         var colors = new SortedSet<string>(StringComparer.Ordinal);
 
         var (_, window, viewModel) = windows.ShowMainWindow();
+        var height = window.Height;
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
         composition.LayerManager.AddItem(typeof(Layer));
@@ -122,10 +127,13 @@ public class SectionColorTests : IDisposable
         var inspector = window.GetVisualDescendants().OfType<PanelInspector>().Single();
         foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())
         {
+            // Only the layer has cards. A window of this height is slow.
+            window.Height = node.Item is Layer ? HeightForEveryBody : height;
             viewModel.ProjectTree.Inspector.Inspect(node);
             TestServiceProviderFactory.Pump();
             Record(inspector, colors);
         }
+        window.Height = height;
 
         foreach (var choice in PanelChoice.All.Where(choice => choice != PanelChoice.Inspector && choice != PanelChoice.Tree))
         {

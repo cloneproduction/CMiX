@@ -7,6 +7,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Collection;
 
@@ -36,6 +37,15 @@ internal sealed class BodyHeights
         var made = new BodyHeights();
         scroller.SetValue(InstanceProperty, made);
         return made;
+    }
+
+    // The height of the place of a body of this height. The body of the card does not give the space below the last section, but a place has no section.
+    public static double OfPlaceOf(Control control, double height)
+    {
+        if (control.GetVisualParent() is PanelSectionBody around && StackPanelSections.LastPartOf(control) is ExpanderIndented last)
+            return height - around.SpaceOf(last);
+
+        return height;
     }
 
     public void Keep(object item, double height)

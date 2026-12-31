@@ -5,13 +5,21 @@ using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Drag;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -33,6 +41,11 @@ public class ContentControlInTurnTests
     private static void RunFirstFrame() => Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
 
     private static Control? BodyIn(ContentControlInTurn control) => control.GetVisualChildren().OfType<Control>().SingleOrDefault();
+
+    // The body that the control made, in the window or out of it.
+    private static Control? MadeBodyOf(ContentControlInTurn control) => control.GetLogicalChildren().OfType<Control>().SingleOrDefault();
+
+    private static bool IsKept(ContentControlInTurn control) => BodyIn(control) is null && MadeBodyOf(control) is not null;
 
     private static bool ShowsContent(ContentControlInTurn control) => control.IsEffectivelyVisible && BodyIn(control) is Border { Bounds.Height: BodyHeight };
 
@@ -503,7 +516,9 @@ public class ContentControlInTurnTests
         Assert.DoesNotContain("last", first);
 
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(14, ShownBodies(list).Count);
+        var controls = list.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+        Assert.Equal(14, controls.Count);
+        Assert.All(controls, control => Assert.NotNull(MadeBodyOf(control)));
         window.Close();
     }
 
@@ -819,7 +834,7 @@ public class ContentControlInTurnTests
         Dispatcher.UIThread.RunJobs();
         outer.LayoutUpdated -= OnLayoutUpdated;
 
-        Assert.All(ControlsIn(outer), control => Assert.NotNull(BodyIn(control)));
+        Assert.All(ControlsIn(outer), control => Assert.NotNull(MadeBodyOf(control)));
         var bound = outer.Bounds.Height + items.Length * PlaceOfAnUnknownBody;
         Assert.True(largest <= bound, $"The largest height is {largest}, the bound is {bound}.");
         Assert.Equal(outer.Bounds.Height, KeptHeightOf(outer));
@@ -842,7 +857,7 @@ public class ContentControlInTurnTests
         Assert.Equal(height, KeptHeightOf(outer));
 
         Dispatcher.UIThread.RunJobs();
-        Assert.NotNull(BodyIn(ControlsIn(outer)[^1]));
+        Assert.NotNull(MadeBodyOf(ControlsIn(outer)[^1]));
         Assert.Equal(3 * height, outer.Bounds.Height);
         Assert.Equal(3 * height, KeptHeightOf(outer));
         window.Close();
@@ -992,7 +1007,7 @@ public class ContentControlInTurnTests
         var (window, scroller, lines) = ShowPlaces(lineInView, ItemsOf(kind));
 
         Assert.Equal(0, LargestMoveWhileBodiesCome(scroller, lines[lineInView]));
-        Assert.All(((StackPanel)scroller.Content!).Children.OfType<ContentControlInTurn>(), control => Assert.NotNull(BodyIn(control)));
+        Assert.All(((StackPanel)scroller.Content!).Children.OfType<ContentControlInTurn>(), control => Assert.NotNull(MadeBodyOf(control)));
         window.Close();
     }
 
@@ -1090,7 +1105,7 @@ public class ContentControlInTurnTests
         var (window, scroller, lines) = ShowPlaces(10, [.. Enumerable.Range(0, 12).Select(_ => new Item(40))]);
         var top = TopInView(scroller, lines[10]);
         Dispatcher.UIThread.RunJobs(DispatcherPriority.ContextIdle);
-        Assert.All(((StackPanel)scroller.Content!).Children.OfType<ContentControlInTurn>(), control => Assert.NotNull(BodyIn(control)));
+        Assert.All(((StackPanel)scroller.Content!).Children.OfType<ContentControlInTurn>(), control => Assert.NotNull(MadeBodyOf(control)));
         Assert.Equal(top, TopInView(scroller, lines[10]));
         return (window, scroller, lines);
     }
@@ -1149,5 +1164,525 @@ public class ContentControlInTurnTests
         Assert.Equal(height, lowest);
         Assert.Equal(height, content.MinHeight);
         window.Close();
+    }
+
+    // The window is 300 high: near is 30 above and below the view, and a body leaves at 105.
+    private const double WindowHeight = 300;
+
+    // Every body is made, and the scroll is at the top.
+    private static (Window Window, ScrollViewer Scroller, List<ContentControlInTurn> Controls) ShowControls(params ContentControlInTurn[] controls)
+    {
+        var stack = new StackPanel();
+        stack.Children.AddRange(controls);
+        var scroller = new ScrollViewer { Content = stack };
+        var window = TestWindow.Show(scroller, 400, WindowHeight);
+        return (window, scroller, [.. controls]);
+    }
+
+    private static (Window Window, ScrollViewer Scroller, List<ContentControlInTurn> Controls) ShowItems(params object[] items) =>
+        ShowControls([.. items.Select(ControlOf)]);
+
+    private static ContentControlInTurn ControlWith(Control view) => new() { Content = "text", ContentTemplate = new FuncDataTemplate<string>((_, _) => view) };
+
+    private static void ScrollTo(ScrollViewer scroller, double place)
+    {
+        scroller.Offset = new Vector(0, place);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(place, scroller.Offset.Y);
+    }
+
+    // One layout and no job.
+    private static void ScrollInOneLayout(ScrollViewer scroller, double place)
+    {
+        scroller.Offset = new Vector(0, place);
+        scroller.UpdateLayout();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ABodyOutOfTheView_TakesItOutOfTheWindowAndBringsTheSameOneBack()
+    {
+        var (window, scroller, controls) = ShowItems(new Item(410), new Item(420), new Item(430), new Item(440));
+        var bodies = controls.Select(MadeBodyOf).ToList();
+        Assert.All(bodies, Assert.NotNull);
+
+        for (var call = 0; call < 2; call++)
+        {
+            ScrollTo(scroller, 0);
+            Assert.Equal([true, false, false, false], controls.Select(control => BodyIn(control) is not null));
+            ScrollTo(scroller, scroller.Extent.Height - scroller.Viewport.Height);
+            Assert.Equal([false, false, false, true], controls.Select(control => BodyIn(control) is not null));
+
+            Assert.Equal(bodies, controls.Select(MadeBodyOf));
+            Assert.Equal([410, 420, 430, 440], controls.Select(control => control.Bounds.Height));
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ByASmallStep_DoesNotTakeABodyOutAndIn()
+    {
+        var (window, scroller, controls) = ShowItems(new Item(400), new Item(2000));
+
+        foreach (var (place, isIn) in new[] { (500, true), (510, false), (440, false), (425, true), (500, true), (510, false) })
+        {
+            ScrollTo(scroller, place);
+            Assert.True(isIn == BodyIn(controls[0]) is not null, $"At {place} the body is in the window: {!isIn}.");
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ToAKeptBody_ShowsItInTheSameLayout()
+    {
+        var (window, scroller, controls) = ShowItems(new Item(410), new Item(420), new Item(430), new Item(440));
+        Assert.True(IsKept(controls[2]));
+
+        ScrollInOneLayout(scroller, 900);
+
+        Assert.Equal(new Rect(0, 0, controls[2].Bounds.Width, 430), BodyIn(controls[2])!.Bounds);
+        Assert.Equal(900, scroller.Offset.Y);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_OverBodiesOfOtherHeights_NeverMovesTheContent()
+    {
+        var (window, scroller, controls) = ShowItems(ItemsOfOneType());
+        var places = controls.Select(control => control.Bounds).ToList();
+        var end = scroller.Extent.Height - scroller.Viewport.Height;
+        var changes = 0;
+        void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            if (!places.SequenceEqual(controls.Select(control => control.Bounds)))
+                changes++;
+        }
+
+        scroller.LayoutUpdated += OnLayoutUpdated;
+        for (var place = 0d; place < end; place += 70)
+            ScrollTo(scroller, place);
+        for (var place = end; place > 0; place -= 310)
+            ScrollTo(scroller, place);
+        scroller.LayoutUpdated -= OnLayoutUpdated;
+
+        Assert.Equal(0, changes);
+        Assert.Contains(controls, IsKept);
+        window.Close();
+    }
+
+    // A value changes the height while the body is out. It comes back above the view, so all below it would move.
+    [AvaloniaTheory]
+    [InlineData(700)]
+    [InlineData(150)]
+    public void Scroll_ToAKeptBodyWithAnotherHeightAboveTheView_KeepsWhatTheUserSeesInTheSameLayout(double newHeight)
+    {
+        var (window, scroller, controls) = ShowItems([.. Enumerable.Range(0, 6).Select(_ => new Item(400))]);
+        ScrollTo(scroller, 1400);
+        Assert.True(IsKept(controls[1]));
+        Assert.True(IsKept(controls[0]));
+        MadeBodyOf(controls[0])!.Height = newHeight;
+        MadeBodyOf(controls[1])!.Height = newHeight;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(400, controls[1].Bounds.Height);
+        var top = TopInView(scroller, controls[2]);
+
+        ScrollInOneLayout(scroller, 820);
+
+        Assert.NotNull(BodyIn(controls[1]));
+        Assert.Equal(newHeight, controls[1].Bounds.Height);
+        Assert.Equal(top + 1400 - 820, TopInView(scroller, controls[2]));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(top + 1400 - 820, TopInView(scroller, controls[2]));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ToAKeptBodyAfterAChangeOfTheWidth_KeepsWhatTheUserSeesInTheSameLayout()
+    {
+        var (window, scroller, controls) = ShowControls([.. Enumerable.Range(0, 6).Select(_ => ControlWith(new PanelThatWraps(160000)))]);
+        ScrollTo(scroller, 1400);
+        var height = controls[1].Bounds.Height;
+        window.Width = 200;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(height, controls[1].Bounds.Height);
+
+        ScrollInOneLayout(scroller, controls[2].Bounds.Y + 20);
+
+        Assert.True(controls[1].Bounds.Height > 1.5 * height, $"The body is {controls[1].Bounds.Height} high.");
+        Assert.Equal(-20, TopInView(scroller, controls[2]));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Idle_ABodyOutOfTheView_IsInTheWindowForOneLayoutThenLeaves()
+    {
+        var steps = new List<string>();
+        var body = NewBody();
+        body.AttachedToVisualTree += (_, _) => steps.Add("in");
+        body.SizeChanged += (_, _) => steps.Add("layout");
+        body.DetachedFromVisualTree += (_, _) => steps.Add("out");
+
+        var (window, _, controls) = ShowControls(ControlOf(new Item(2000)), ControlWith(body));
+
+        Assert.Equal(["in", "layout", "out"], steps);
+        Assert.Same(body, MadeBodyOf(controls[1]));
+        Assert.Equal(BodyHeight, controls[1].Bounds.Height);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Idle_ABodyWithBodiesOutOfTheView_LeavesWhenEachOneIsMadeAndComesBackWithThem(bool threeLevels)
+    {
+        object items = new ItemOfItems(new Item(500), new Item(600), new Item(700));
+        if (threeLevels)
+            items = new ItemOfAnItem((ItemOfItems)items);
+        var (window, scroller, controls) = ShowItems(new Item(3000), items);
+        var outer = controls[1];
+        Assert.True(IsKept(outer));
+        Assert.Equal(1800, outer.Bounds.Height);
+        var inner = MadeBodyOf(outer)!.GetLogicalDescendants().OfType<ContentControlInTurn>().ToList();
+        Assert.Equal(threeLevels ? 4 : 3, inner.Count);
+        Assert.All(inner, control => Assert.NotNull(MadeBodyOf(control)));
+        var made = inner.Select(MadeBodyOf).ToList();
+
+        for (var call = 0; call < 2; call++)
+        {
+            ScrollInOneLayout(scroller, 3000);
+            Assert.NotNull(BodyIn(outer));
+            Assert.NotNull(BodyIn(inner[^3]));
+            Dispatcher.UIThread.RunJobs();
+            Assert.Null(BodyIn(inner[^1]));
+            Assert.Equal(1800, outer.Bounds.Height);
+            ScrollTo(scroller, 0);
+            Assert.True(IsKept(outer));
+        }
+        Assert.Equal(made, inner.Select(MadeBodyOf));
+
+        // The count of the bodies that wait is right: the outer body waits for the new one, then leaves with it.
+        ScrollTo(scroller, 3000);
+        ((StackPanel)inner[^1].Parent!).Children.Add(ControlOf(new Item(800)));
+        scroller.Offset = default;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(IsKept(outer));
+        Assert.Equal(2600, outer.Bounds.Height);
+        Assert.Equal(2600, KeptHeightOf(outer));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Focus_InABodyOutOfTheView_KeepsItInTheWindowUntilTheFocusGoes()
+    {
+        var box = new TextBox { Height = 400 };
+        var other = new Button();
+        var (window, scroller, controls) = ShowControls(ControlWith(box), ControlOf(new Item(2000)));
+        ((StackPanel)scroller.Content!).Children.Add(other);
+        box.Focus();
+
+        ScrollTo(scroller, 1500);
+        Assert.True(box.IsFocused);
+        Assert.Same(box, BodyIn(controls[0]));
+
+        other.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(IsKept(controls[0]));
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Press_ThatStartedInABodyOutOfTheView_KeepsItInTheWindowUntilTheButtonIsUp(bool windowLosesThePointer)
+    {
+        var body = new Border { Height = 400, Background = Brushes.Gray };
+        var (window, scroller, controls) = ShowControls(ControlWith(body), ControlOf(new Item(2000)));
+        TestWindow.Render();
+        var pointer = PointerInput.WatchPressedPointer(controls[0]);
+        window.MouseMove(new Point(50, 50));
+        window.MouseDown(new Point(50, 50), MouseButton.Left);
+
+        PointerInput.Wheel(window, new Point(50, 50), new Vector(0, -40), RawInputModifiers.LeftMouseButton);
+        Assert.True(scroller.Offset.Y > 510, $"The wheel scrolls to {scroller.Offset.Y}.");
+        Assert.Same(body, BodyIn(controls[0]));
+
+        if (windowLosesThePointer)
+        {
+            pointer()!.Capture(null);
+            window.MouseMove(new Point(60, 60));
+        }
+        else
+        {
+            window.MouseUp(new Point(50, 50), MouseButton.Left);
+        }
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(IsKept(controls[0]));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Drag_OfAValueInABodyOutOfTheView_GoesOnUntilTheRelease()
+    {
+        var value = new NumberValue();
+        var drag = new DragValue { DataContext = value, Height = 24, VerticalAlignment = VerticalAlignment.Top };
+        drag.Bind(DragValue.ValueProperty, new Avalonia.Data.Binding(nameof(NumberValue.Value)) { Mode = Avalonia.Data.BindingMode.TwoWay });
+        var (window, scroller, controls) = ShowControls(ControlWith(new Border { Height = 400, Child = drag }), ControlOf(new Item(2000)));
+        TestWindow.Render();
+        var at = PointerInput.CenterOf(window, drag);
+        window.MouseMove(at);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseMove(at + new Vector(20, 0), RawInputModifiers.LeftMouseButton);
+        Dispatcher.UIThread.RunJobs();
+        var before = drag.Value;
+
+        ScrollTo(scroller, 1500);
+        window.MouseMove(at + new Vector(60, 0), RawInputModifiers.LeftMouseButton);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(BodyIn(controls[0]));
+        Assert.True(drag.Value > before, $"The drag goes from {before} to {drag.Value}.");
+
+        window.MouseUp(at + new Vector(60, 0), MouseButton.Left);
+        window.FocusManager!.ClearFocus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(IsKept(controls[0]));
+        window.Close();
+    }
+
+    private sealed class RecordingReorder : IReorderTarget
+    {
+        public bool DragHandleIsPressed { get; set; } = true;
+        public List<(int Source, int Insert)> Drops { get; } = [];
+        public bool CanDrop(int sourceIndex, int insertIndex) => true;
+        public void Dropped(int sourceIndex, int insertIndex) => Drops.Add((sourceIndex, insertIndex));
+    }
+
+    [AvaloniaFact]
+    public void Drag_OfACardInABodyOutOfTheView_GoesOnUntilTheDrop()
+    {
+        var reorder = new RecordingReorder();
+        var inner = new ListCard
+        {
+            ReorderTarget = reorder,
+            ItemsSource = new[] { "one", "two", "three" },
+            ItemTemplate = new FuncDataTemplate<string>((name, _) => new Border { Height = 100, Background = Brushes.Gray, Tag = name })
+        };
+        var (window, scroller, controls) = ShowControls(ControlWith(inner), ControlOf(new Item(2000)));
+        TestWindow.Render();
+        window.MouseMove(new Point(50, 50));
+        window.MouseDown(new Point(50, 50), MouseButton.Left);
+        window.MouseMove(new Point(50, 80), RawInputModifiers.LeftMouseButton);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(inner.IsDragging);
+
+        ScrollTo(scroller, 1500);
+        Assert.Same(inner, BodyIn(controls[0]));
+        Assert.True(inner.IsDragging);
+
+        window.MouseUp(new Point(50, 80), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([(0, 3)], reorder.Drops);
+        Assert.True(IsKept(controls[0]));
+        window.Close();
+    }
+
+    // The popups of a body: a dropdown, the wheel of a color and a context menu.
+    private static Control OpenerOf(string kind) => kind switch
+    {
+        "dropdown" => new ToggleButtonPopup { PopupContent = new Border { Width = 100, Height = 100 } },
+        "color" => new SelectorColor { DataContext = new StringValue() },
+        _ => new Border { Background = Brushes.Gray, ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Reset" } } } }
+    };
+
+    private static Popup OpenPopupOf(Control opener)
+    {
+        if (opener.ContextMenu is { } menu)
+        {
+            ContextMenuInput.Request(opener);
+            return (Popup)menu.Parent!;
+        }
+
+        var toggle = opener as ToggleButton ?? opener.GetVisualDescendants().OfType<ToggleButton>().First(part => part.Name == "popupToggle");
+        toggle.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        return toggle.GetLogicalDescendants().OfType<Popup>().Single();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("dropdown")]
+    [InlineData("color")]
+    [InlineData("menu")]
+    public void Scroll_WithAnOpenPopupOfABody_KeepsThemInTheWindowUntilThePopupCloses(string kind)
+    {
+        var opener = OpenerOf(kind);
+        opener.Height = 24;
+        opener.VerticalAlignment = VerticalAlignment.Top;
+        var (window, scroller, controls) = ShowControls(ControlWith(new Border { Height = 400, Child = opener }), ControlOf(new Item(2000)));
+        TestWindow.Render();
+        var popup = OpenPopupOf(opener);
+        Assert.True(popup.IsOpen);
+
+        for (var i = 0; i < 20; i++)
+            PointerInput.Wheel(window, new Point(5, 290), new Vector(0, -1), RawInputModifiers.None);
+        // A menu takes the wheel outside it, so only the application can scroll.
+        Assert.Equal(kind != "menu", scroller.Offset.Y > 510);
+        ScrollTo(scroller, 1500);
+        Assert.True(popup.IsOpen);
+        Assert.NotNull(BodyIn(controls[0]));
+
+        popup.Close();
+        window.FocusManager!.ClearFocus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(IsKept(controls[0]));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Change_ACardOutOfView_TakesItsBodyOutAfterTheFrameAndKeepsItsHeight()
+    {
+        var names = Names(20);
+        var bodies = new MadeBodies(names);
+        names.Add("new");
+        RunFirstFrame();
+        var card = CardIn(bodies.List, "new");
+        var control = (ContentControlInTurn)card.Content!;
+        Assert.NotNull(BodyIn(control));
+        var height = card.Bounds.Height;
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(IsKept(control));
+        Assert.Equal(BodyHeight, control.Bounds.Height);
+        Assert.Equal(height, card.Bounds.Height);
+
+        bodies.Scroller.ScrollToEnd();
+        bodies.Scroller.UpdateLayout();
+        Assert.NotNull(BodyIn(control));
+        Assert.Contains("new", bodies.InView());
+        bodies.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Open_AgainACardWithAKeptBody_ShowsTheSameBody()
+    {
+        var bodies = new MadeBodies(Names(20));
+        var card = CardIn(bodies.List, "name 0");
+        var control = (ContentControlInTurn)card.Content!;
+        var body = MadeBodyOf(control);
+        var height = card.Bounds.Height;
+        foreach (var collapse in card.GetVisualDescendants().OfType<PanelCollapse>())
+            collapse.Transitions = null;
+        bodies.Scroller.ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(IsKept(control));
+
+        for (var call = 0; call < 2; call++)
+        {
+            card.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+            bodies.Scroller.Offset = default;
+            Dispatcher.UIThread.RunJobs();
+            card.IsExpanded = true;
+            bodies.Scroller.UpdateLayout();
+
+            Assert.Same(body, BodyIn(control));
+            Assert.Equal(height, card.Bounds.Height);
+        }
+        bodies.Window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("out of the window")]
+    [InlineData("hidden")]
+    public void Show_AgainAPanelWithKeptBodies_LosesNoBodyAndHasNoEmptyPlace(string change)
+    {
+        var (window, scroller, controls) = ShowItems([.. Enumerable.Range(0, 8).Select(_ => new Item(200))]);
+        var made = controls.Select(MadeBodyOf).ToList();
+
+        foreach (var place in new[] { 700d, 0 })
+        {
+            ScrollTo(scroller, place);
+            var before = controls.Select(control => BodyIn(control) is not null).ToList();
+            if (change == "hidden")
+                scroller.IsVisible = false;
+            else
+                window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(before, controls.Select(control => BodyIn(control) is not null));
+            Assert.Equal(made, controls.Select(MadeBodyOf));
+
+            scroller.IsVisible = true;
+            window.Content = scroller;
+            window.UpdateLayout();
+            Assert.Equal(place, scroller.Offset.Y);
+            Assert.Equal(before, controls.Select(control => BodyIn(control) is not null));
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_WhileThePanelIsHidden_ShowsTheBodiesInViewAgainWithNoEmptyPlace()
+    {
+        var (window, scroller, controls) = ShowItems([.. Enumerable.Range(0, 8).Select(_ => new Item(200))]);
+
+        scroller.IsVisible = false;
+        scroller.Offset = new Vector(0, 900);
+        Dispatcher.UIThread.RunJobs();
+        scroller.IsVisible = true;
+        window.UpdateLayout();
+
+        var view = new Rect(scroller.Bounds.Size);
+        var inView = controls.Where(control => view.Intersects(new Rect(control.TranslatePoint(default, scroller)!.Value, control.Bounds.Size))).ToList();
+        Assert.True(inView.Count >= 2);
+        Assert.All(inView, control => Assert.NotNull(BodyIn(control)));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Content_AnotherWhileTheBodyIsKept_DropsItAndShowsTheNewOne()
+    {
+        var (window, scroller, controls) = ShowItems(new Item(2000), new Item(500));
+        var old = MadeBodyOf(controls[1])!;
+        Assert.True(IsKept(controls[1]));
+
+        controls[1].Content = new Item(600);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(old.Parent);
+        Assert.Null(old.DataContext);
+        Assert.NotSame(old, MadeBodyOf(controls[1]));
+        Assert.Equal(600, controls[1].Bounds.Height);
+
+        controls[1].Content = null;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(controls[1].GetLogicalChildren());
+        Assert.Equal(0, controls[1].Bounds.Height);
+        ScrollTo(scroller, 1700);
+        Assert.Null(BodyIn(controls[1]));
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Remove_AnItemWhileItsBodyIsKept_LetsGoOfTheBody(bool becauseOfNewContent)
+    {
+        var (window, scroller, controls) = ShowItems(new Item(2000), new Item(500));
+        var kept = RemoveKept((StackPanel)scroller.Content!, controls, becauseOfNewContent);
+
+        Dispatcher.UIThread.RunJobs();
+        ScrollTo(scroller, 1700);
+
+        TestWindow.AssertCollected(kept, "The kept body is still in memory.");
+        window.Close();
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RemoveKept(StackPanel stack, List<ContentControlInTurn> controls, bool becauseOfNewContent)
+    {
+        Assert.True(IsKept(controls[1]));
+        var kept = new WeakReference(MadeBodyOf(controls[1]));
+        if (becauseOfNewContent)
+            controls[1].Content = new Item(600);
+        else
+            stack.Children.Remove(controls[1]);
+        controls.Clear();
+        return kept;
     }
 }
