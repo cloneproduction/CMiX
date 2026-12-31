@@ -781,6 +781,7 @@ The bar of the panel (`ToolbarPreview`) holds the sources: the Preview toggle, t
 inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
 the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
+At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%.
 
 The image fits the panel, and a checkerboard shows behind its transparent parts. Each side panel has its own zoom (`PreviewZoom` in `PreviewViewSettings`), which stays when the source changes and is not saved. The wheel zooms at the pointer, the middle drag moves the image, and Ctrl with the middle drag zooms at the point of the press (`PreviewPan`).
 

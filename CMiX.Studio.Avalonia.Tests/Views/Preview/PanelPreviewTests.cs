@@ -144,16 +144,16 @@ public class PanelPreviewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Pin_InTheHeader_IsAtTheRightEnd()
+    public void Pin_InTheHeader_IsNextToTheFitButton()
     {
         var screen = TreeMainScreen.Show(windows, layers: 1);
         var panel = ShowPreview(screen);
-        var header = panel.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "bar");
+        var fit = panel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "fitToggle");
         var pin = panel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "pinToggle");
 
-        var right = pin.TranslatePoint(new Point(pin.Bounds.Width, 0), header)!.Value.X;
+        var gap = -pin.TranslatePoint(new Point(pin.Bounds.Width, 0), fit)!.Value.X;
 
-        Assert.True(header.Bounds.Width - right < pin.Bounds.Width, $"The pin ends at {right} in a header of {header.Bounds.Width}.");
+        Assert.InRange(gap, 0, pin.Bounds.Width);
     }
 
     [AvaloniaFact]

@@ -10,8 +10,8 @@
     x:DataType="Areas:PanelSide">
 
     <!-- The source of the preview: the Preview toggle, then the numbers of the outputs, as the Output setting of the
-         inspector. An output that no visible root item uses is greyed. Then the name of the item and the pin at the
-         right end. The name and the pin show only for the Preview source. -->
+         inspector. An output that no visible root item uses is greyed. Then the name of the item and the pin, which show
+         only for the Preview source. The Fit button and the zoom menu are at the right end. -->
     <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
         <!-- A RadioButton: a click picks Preview and never turns it off. The wheel does not step it for the same reason. -->
         <RadioButton
@@ -41,6 +41,75 @@
                 </Style>
             </ListBox.Styles>
         </ListBox>
+        <!-- The Fit button is a RadioButton in a panel of its own: a click never turns it off, and the Preview toggle is in another group. -->
+        <StackPanel
+            DockPanel.Dock="Right"
+            Orientation="Horizontal"
+            Spacing="{DynamicResource SpacingSM}">
+            <RadioButton
+                x:Name="fitToggle"
+                Width="{DynamicResource ControlHeightMD}"
+                ui:ToggleButtonWheel.IsSteppable="False"
+                Click="OnFitToggleClick"
+                Focusable="False"
+                IsChecked="{Binding PreviewViewSettings.Zoom.Mode, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static preview:PreviewZoomMode.Fit}}"
+                Theme="{DynamicResource ToggleButtonIconBoxed}"
+                ToolTip.Tip="{ui:Text Fit}">
+                <ui:AppIcon IconKey="Fit" />
+            </RadioButton>
+            <Button
+                x:Name="zoomButton"
+                Focusable="False"
+                ToolTip.Tip="{ui:Text Zoom}">
+                <Button.Flyout>
+                    <MenuFlyout
+                        ItemContainerTheme="{StaticResource MenuItemContext}"
+                        ui:PopupAnchoring.Alignment="End"
+                        ui:PopupAnchoring.Place="UnderButton"
+                        ui:PopupTip.Shows="True"
+                        ui:PopupTitle.Text="{ui:Text Zoom}">
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.Fit}" Header="{ui:Text Fit}" />
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.Fill}" Header="{ui:Text Fill}" />
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="25%">
+                            <MenuItem.CommandParameter>
+                                <x:Double>0.25</x:Double>
+                            </MenuItem.CommandParameter>
+                        </MenuItem>
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="50%">
+                            <MenuItem.CommandParameter>
+                                <x:Double>0.5</x:Double>
+                            </MenuItem.CommandParameter>
+                        </MenuItem>
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="100%">
+                            <MenuItem.CommandParameter>
+                                <x:Double>1</x:Double>
+                            </MenuItem.CommandParameter>
+                        </MenuItem>
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="200%">
+                            <MenuItem.CommandParameter>
+                                <x:Double>2</x:Double>
+                            </MenuItem.CommandParameter>
+                        </MenuItem>
+                        <MenuItem Command="{Binding PreviewViewSettings.Zoom.SetScale}" Header="400%">
+                            <MenuItem.CommandParameter>
+                                <x:Double>4</x:Double>
+                            </MenuItem.CommandParameter>
+                        </MenuItem>
+                    </MenuFlyout>
+                </Button.Flyout>
+                <Border Width="{DynamicResource TempoTapMinWidth}" Padding="{DynamicResource PaddingContent}">
+                    <ui:DockPanelContent>
+                        <ui:Chevron
+                            VerticalAlignment="Center"
+                            ClosedAngle="90"
+                            DockPanel.Dock="Right"
+                            IsOpen="{Binding #zoomButton.Flyout.IsOpen}" />
+                        <!-- The third part of the format is for 0: no image, no number. -->
+                        <ui:TextBlockShadowed x:Name="zoomText" Text="{Binding PreviewViewSettings.Zoom.Scale, StringFormat='{}{0:0%;;#}'}" />
+                    </ui:DockPanelContent>
+                </Border>
+            </Button>
+        </StackPanel>
         <ui:EntryContent
             x:Name="headerContent"
             DataContext="{Binding Context.PreviewSelection}"

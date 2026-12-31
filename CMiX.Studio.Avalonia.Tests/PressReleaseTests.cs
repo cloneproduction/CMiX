@@ -15,12 +15,15 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Prefabs;
+using CMiX.Studio.Avalonia.Views.Preview;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.Studio.Avalonia.Views.Tree;
@@ -75,7 +78,7 @@ public class PressReleaseTests : IDisposable
     private static readonly string[] OpenerNames =
     [
         "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ComboBox", "PanelSelector", "ColorPicker",
-        "ToggleButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu",
+        "ToggleButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu", "PreviewZoom",
     ];
 
     public static IEnumerable<object[]> Openers => OpenerNames.Select(name => new object[] { name });
@@ -189,6 +192,7 @@ public class PressReleaseTests : IDisposable
         "Ramp" => ShowRamp(),
         "MenuMain" => ShowMenuMain(),
         "ContextMenu" => ShowContextMenu(),
+        "PreviewZoom" => ShowPreviewZoom(),
         _ => throw new ArgumentException(opener),
     };
 
@@ -409,6 +413,26 @@ public class PressReleaseTests : IDisposable
             IsOpen = () => edit.IsSubMenuOpen,
             Entries = () => [preferences],
             Picked = () => TestWindows.PreferencesOf(window) is not null,
+        };
+    }
+
+    // The zoom button of the bar of the Preview, with an image. A pick of 100% leaves Fit.
+    private Shown ShowPreviewZoom()
+    {
+        var side = new PanelSide();
+        var zoom = side.PreviewViewSettings.Zoom;
+        zoom.Update(new Size(400, 300), new PixelSize(1000, 500), 1);
+        var bar = new ToolbarPreview { DataContext = side, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top };
+        var window = ShowWindow(bar, 442, 400);
+        var button = bar.FindControl<Button>("zoomButton")!;
+
+        return new Shown
+        {
+            Window = window,
+            Opener = button,
+            IsOpen = () => button.Flyout!.IsOpen,
+            Entries = () => ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Where(entry => (string?)entry.Header == "100%"),
+            Picked = () => zoom.Mode == PreviewZoomMode.Free && zoom.Scale == 1,
         };
     }
 

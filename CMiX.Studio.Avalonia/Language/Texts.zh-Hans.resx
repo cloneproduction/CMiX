@@ -1020,6 +1020,9 @@
   <data name="Files" xml:space="preserve">
     <value>文件</value>
   </data>
+  <data name="Fill" xml:space="preserve">
+    <value>填满</value>
+  </data>
   <data name="Filmic ALU" xml:space="preserve">
     <value>胶片 ALU</value>
   </data>
@@ -1031,6 +1034,9 @@
   </data>
   <data name="Finer Grid" xml:space="preserve">
     <value>更细的网格</value>
+  </data>
+  <data name="Fit" xml:space="preserve">
+    <value>适应</value>
   </data>
   <data name="Flat" xml:space="preserve">
     <value>平直</value>

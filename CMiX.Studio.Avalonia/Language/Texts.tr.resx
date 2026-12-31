@@ -1020,6 +1020,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Files" xml:space="preserve">
     <value>Dosyalar</value>
   </data>
+  <data name="Fill" xml:space="preserve">
+    <value>Doldur</value>
+  </data>
   <data name="Filmic ALU" xml:space="preserve">
     <value>Film ALU</value>
   </data>
@@ -1031,6 +1034,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Finer Grid" xml:space="preserve">
     <value>Daha Sık Izgara</value>
+  </data>
+  <data name="Fit" xml:space="preserve">
+    <value>Sığdır</value>
   </data>
   <data name="Flat" xml:space="preserve">
     <value>Düz</value>
