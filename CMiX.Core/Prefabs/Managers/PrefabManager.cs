@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Windows.Input;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Foundation;
@@ -14,7 +12,6 @@ using CMiX.Foundation.Persistence;
 using CMiX.Foundation.Prefabs;
 using CMiX.Foundation.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Prefabs.Managers;
 
@@ -44,9 +41,6 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         _listFor = listFor;
         _list = listFor(collection);
         collection.ManagerData.PropertyChanged += OnManagerDataChanged;
-        collection.ManagerData.Items.CollectionChanged += OnItemsChanged;
-
-        _duplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item), CanDuplicateItem);
     }
 
     private readonly ControlFactory _controlFactory;
@@ -85,26 +79,9 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
 
     private void OnManagerDataChanged(object sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(ManagerData.SelectedItem))
-            return;
-        OnPropertyChanged(nameof(SelectedItem));
-        NotifyItemCommands();
+        if (e.PropertyName == nameof(ManagerData.SelectedItem))
+            OnPropertyChanged(nameof(SelectedItem));
     }
-
-    private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e) => NotifyItemCommands();
-
-    // The commands of an item ask again if they can act on it.
-    private void NotifyItemCommands()
-    {
-        _duplicateItemCommand.NotifyCanExecuteChanged();
-        MoveItemUpCommand.NotifyCanExecuteChanged();
-        MoveItemDownCommand.NotifyCanExecuteChanged();
-        RemoveItemCommand.NotifyCanExecuteChanged();
-    }
-
-    private readonly RelayCommand<IControl> _duplicateItemCommand;
-
-    public ICommand DuplicateItemCommand => _duplicateItemCommand;
 
     public bool CanDuplicateItem(IControl item) => item is not null;
 
@@ -141,7 +118,6 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
 
     public void ClearItems() => _list.ClearItems();
 
-    [RelayCommand]
     public void AddItem(Type type) => AddItem(type, _ => { });
 
     public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
@@ -198,7 +174,6 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         }
     }
 
-    [RelayCommand]
     public void AddExistingItem(IControl control)
     {
         EnsureItemInCollection(control);
@@ -207,7 +182,6 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
             SelectAt(index);
     }
 
-    [RelayCommand(CanExecute = nameof(CanRemoveItem))]
     public void RemoveItem(IControl control) => RemoveFrom(Collection, control);
 
     public bool CanRemoveItem(IControl control) => Collection.ManagerData.Items.Contains(control);
@@ -224,12 +198,10 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
     {
         Collection.ManagerData.IdChanged -= OnManagerIdChanged;
         Collection.ManagerData.PropertyChanged -= OnManagerDataChanged;
-        Collection.ManagerData.Items.CollectionChanged -= OnItemsChanged;
         using (_origins.Enter(ChangeOrigin.Load))
             ClearItems();
     }
 
-    [RelayCommand]
     public void RemoveEverywhere(IControl control)
     {
         control ??= SelectedItem;
@@ -244,10 +216,8 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
     public void MoveItemTo(IControl item, int newIndex) =>
         MoveItem(ManagerData.Items.IndexOf(item), newIndex);
 
-    [RelayCommand(CanExecute = nameof(CanMoveItemUp))]
     public void MoveItemUp(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) - 1);
 
-    [RelayCommand(CanExecute = nameof(CanMoveItemDown))]
     public void MoveItemDown(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) + 1);
 
     public bool CanMoveItemUp(IControl item) => ManagerData.Items.IndexOf(item) > 0;
@@ -301,7 +271,6 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         return MoveResult.Done;
     }
 
-    [RelayCommand]
     public void ClearSelection()
     {
         if (ManagerData.SelectedIndex < 0) { _list.ClearSelection(); return; }

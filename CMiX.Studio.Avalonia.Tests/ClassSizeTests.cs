@@ -38,7 +38,7 @@ public class ClassSizeTests
         ("CMiX.UI/Controls/ColorRamp/EditorRamp", 375),
         ("CMiX.Studio.Avalonia/Views/Shell/Menus/PanelAdd", 375),
         ("CMiX.Studio.Avalonia/Views/Shell/Keyboard/PanelFocusCycle", 375),
-        ("CMiX.Core/Prefabs/Managers/PrefabManager", 375),
+        ("CMiX.Core/Prefabs/Managers/PrefabManager", 350),
         ("CMiX.UI/Controls/Curves/CurveEdit", 350),
         ("CMiX.Studio.Avalonia/Views/Tree/Input/TreeMenus", 325),
         ("CMiX.UI/Controls/Number/DragValue", 325),

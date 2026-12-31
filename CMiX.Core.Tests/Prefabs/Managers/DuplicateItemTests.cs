@@ -549,22 +549,6 @@ public class DuplicateItemTests
     }
 
     [Fact]
-    public void DuplicateItemCommand_OfAnItem_PutsTheCopyRightAfterTheSource()
-    {
-        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(Entity));
-        manager.AddItem(typeof(Entity));
-        var source = manager.ManagerData.Items[0];
-
-        manager.DuplicateItemCommand.Execute(source);
-
-        Assert.Equal(3, manager.ManagerData.Items.Count);
-        Assert.NotSame(source, manager.ManagerData.Items[1]);
-        Assert.IsType<Entity>(manager.ManagerData.Items[1]);
-        Assert.Same(source, manager.ManagerData.Items[0]);
-    }
-
-    [Fact]
     public void CanDuplicateItem_AnItem_IsTrue()
     {
         var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
@@ -572,16 +556,14 @@ public class DuplicateItemTests
         var source = manager.ManagerData.Items[0];
 
         Assert.True(manager.CanDuplicateItem(source));
-        Assert.True(manager.DuplicateItemCommand.CanExecute(source));
     }
 
     [Fact]
-    public void DuplicateItemCommand_CanExecuteWithNoItem_IsFalse()
+    public void CanDuplicateItem_NoItem_IsFalse()
     {
         var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
         manager.AddItem(typeof(Entity));
 
         Assert.False(manager.CanDuplicateItem(null));
-        Assert.False(manager.DuplicateItemCommand.CanExecute(null));
     }
 }

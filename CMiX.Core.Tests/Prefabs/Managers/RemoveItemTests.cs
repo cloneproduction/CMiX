@@ -221,7 +221,7 @@ public class RemoveItemTests
     }
 
     [Fact]
-    public void RemoveEverywhereCommand_OfAControlInTwoLists_RemovesItFromBothAndTheRepository()
+    public void RemoveEverywhere_OfAControlInTwoLists_RemovesItFromBothAndTheRepository()
     {
         var provider = TestServiceProviderFactory.Create();
         var undoManager = provider.GetRequiredService<UndoManager>();
@@ -301,7 +301,6 @@ public class RemoveItemTests
         var scene = ThreeItemsWithTheSelectionOn(1);
 
         Assert.All(scene.Items, item => Assert.True(scene.Manager.CanRemoveItem(item)));
-        Assert.All(scene.Items, item => Assert.True(scene.Manager.RemoveItemCommand.CanExecute(item)));
     }
 
     [Fact]
@@ -327,26 +326,10 @@ public class RemoveItemTests
     }
 
     [Fact]
-    public void RemoveItemCommand_CanExecuteWithNoItem_IsFalse()
+    public void CanRemoveItem_NoItem_IsFalse()
     {
         var scene = ThreeItemsWithTheSelectionOn(1);
 
         Assert.False(scene.Manager.CanRemoveItem(null));
-        Assert.False(scene.Manager.RemoveItemCommand.CanExecute(null));
-    }
-
-    [Fact]
-    public void RemoveItemCommand_AfterEachRemove_RaisesCanExecuteChanged()
-    {
-        var scene = ThreeItemsWithTheSelectionOn(1);
-        var raised = 0;
-        scene.Manager.RemoveItemCommand.CanExecuteChanged += (_, _) => raised++;
-
-        scene.Manager.RemoveItem(scene.Items[0]);
-        var afterTheFirst = raised;
-        scene.Manager.RemoveItem(scene.Items[2]);
-
-        Assert.True(afterTheFirst > 0);
-        Assert.True(raised > afterTheFirst);
     }
 }

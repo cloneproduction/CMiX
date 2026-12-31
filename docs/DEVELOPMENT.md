@@ -588,7 +588,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
   - `Shell/Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
     The control theme of a Studio control is next to its class, for example `Views/Assets/Mesh/FrameMeshShape.axaml`.
   - `Shell/DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
-- `Prefabs`: the edits of a list (`ListEdit`) and the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
+- `Prefabs`: the edits of a list (`ListEdit`), the commands of a list (`ListCommands`, given to a view by `ListCommand`) and the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
 - `Presets`: the preset files of the user (`PresetFiles`), the presets of each shader type (`PresetRepository`) and the preset of one filter or shader source (`ShaderPreset`).
 - `Views`: the controls and the code that reads the visual tree.
   `EnumValuesExtension` lists the values of an enum for a list (`{Views:EnumValues {x:Type P:T}}`).

@@ -75,6 +75,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | I need | The part |
 |---|---|
 | A list with add, remove and move as undo steps | `PrefabManager` |
+| A button of a view that adds, removes, moves or duplicates an item of a list | `ListCommandExtension` in the XAML, for a command of `ListCommands` |
 | A value that a modulator can move | `ModulatableValue` |
 | The time of a thing that plays: beats or seconds | `Timing`, `Timebase` |
 | The master beat | `MasterBeat` |
