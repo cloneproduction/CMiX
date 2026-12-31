@@ -32,7 +32,7 @@ public sealed class PopupAnchor
     // A point in the coordinates of the window of the placement target, such as the pointer of a right press.
     public static PopupAnchor Point(Point point, Control? anchorEntry) => new(point, null, null, anchorEntry);
 
-    // A point with the control that a flyout opens at. The target gives the screen of the popup. The card still goes on the point.
+    // A point with the control that a flyout opens at. The point is in the coordinates of the window of the target.
     public static PopupAnchor Point(Point point, Control? anchorEntry, Control target) => new(point, target, null, anchorEntry);
 
     public static PopupAnchor Button(Control button) => new(null, button, null, null);
@@ -54,8 +54,8 @@ public sealed class PopupAnchor
         return new Rect(cardRect.Left, rect.Top, cardRect.Width, rect.Height);
     }
 
-    // The control whose screen gives the bounds of the popup.
-    internal Visual ScreenOf(Visual target)
+    // The control whose window has the coordinates of the anchor.
+    internal Visual VisualOf(Visual target)
     {
         if (control is not null)
             return control;

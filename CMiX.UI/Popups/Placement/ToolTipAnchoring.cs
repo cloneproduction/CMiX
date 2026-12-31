@@ -32,7 +32,7 @@ public sealed class ToolTipAnchoring
     public Rect? Anchor { get; set; }
 
     // The room that the card may use, in the coordinates of the window. When it is null, it is the working area of the screen
-    // of the control.
+    // under the point that the card follows.
     public Rect? Bounds { get; set; }
 
     // The last result. It is null before the tooltip is placed.
@@ -56,7 +56,7 @@ public sealed class ToolTipAnchoring
             return;
 
         var anchor = Anchor ?? PopupAnchoring.RectOf(target);
-        var bounds = Bounds ?? PopupAnchoring.WorkingAreaOf(target);
+        var bounds = Bounds ?? PopupAnchoring.WorkingAreaOf(target, PointOn(anchor));
         var card = new Size(
             Math.Max(0, placement.PopupSize.Width - Shadow.Left - Shadow.Right),
             Math.Max(0, placement.PopupSize.Height - Shadow.Top - Shadow.Bottom));
@@ -65,5 +65,14 @@ public sealed class ToolTipAnchoring
         PopupAnchoring.PutAt(placement, result, Shadow);
         Last = result;
         Placed?.Invoke(result);
+    }
+
+    // The point of the anchor that the card follows: Along, else the middle.
+    private Point PointOn(Rect anchor)
+    {
+        if (Side.IsVertical())
+            return anchor.Center.WithX(Along ?? anchor.Center.X);
+
+        return anchor.Center.WithY(Along ?? anchor.Center.Y);
     }
 }

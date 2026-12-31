@@ -82,7 +82,7 @@ internal sealed class PopupSession : IDisposable
     {
         var strategy = PopupPlaceStrategy.Of(place);
         var anchorRect = strategy.AnchorRectOf(anchor, target);
-        var bounds = PopupAnchoring.WorkingAreaOf(anchor.ScreenOf(target));
+        var bounds = PopupAnchoring.WorkingAreaOf(anchor.VisualOf(target), anchorRect.Center);
         var gap = GapOf(source, strategy, target);
         return new PopupSession(source, strategy, anchor, target, anchorRect, bounds, gap, margin, shadow);
     }

@@ -1036,7 +1036,7 @@ public class PopupAnchoringTests
     public void MoveBy_PastTheEdgeOfTheScreen_KeepsTheCardInside()
     {
         var (_, owner, _, anchoring) = OpenMenuUnderCursor();
-        var area = PopupAnchoring.WorkingAreaOf(owner);
+        var area = PopupAnchoring.WorkingAreaOf(owner, default);
 
         MoveBy(anchoring, new Vector(-5000, -5000));
 
@@ -1047,7 +1047,7 @@ public class PopupAnchoringTests
     public void MoveBy_PastTheEdgeAndBack_MovesBackAtOnce()
     {
         var (_, owner, _, anchoring) = OpenMenuUnderCursor();
-        var area = PopupAnchoring.WorkingAreaOf(owner);
+        var area = PopupAnchoring.WorkingAreaOf(owner, default);
         MoveBy(anchoring, new Vector(-5000, 0));
 
         MoveBy(anchoring, new Vector(10, 0));
@@ -1159,10 +1159,54 @@ public class PopupAnchoringTests
     {
         var (_, button) = Show();
 
-        var area = PopupAnchoring.WorkingAreaOf(button);
+        var area = PopupAnchoring.WorkingAreaOf(button, PopupAnchoring.RectOf(button).Center);
 
         Assert.True(area.Contains(PopupAnchoring.RectOf(button).TopLeft));
         Assert.True(area.Width > 0 && area.Height > 0);
+    }
+
+    // The button is at 400 in its parent. Twice that distance is on the right screen.
+    [AvaloniaFact]
+    public void Open_ATooltipOfAControlFarInItsParent_StaysOnTheScreenOfTheControl()
+    {
+        var button = new Button { Width = 80, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(400, 0, 0, 0) };
+        var window = TestWindow.Show(new Panel { Children = { button } }, 1200, 400);
+        TwoScreens.SideBySide(window, 600, 400);
+        ToolTip.SetTip(button, "A tip");
+        var anchoring = ToolTipAnchoring.Use(button);
+
+        OpenTip(window, button);
+
+        Assert.InRange(anchoring.Last!.Value.Position.X, 0, 592);
+    }
+
+    [AvaloniaFact]
+    public void Open_ADropdownOfAButtonFarInItsParent_StaysOnTheScreenOfTheButton()
+    {
+        var button = new Button { Width = 80, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(400, 0, 0, 0) };
+        var window = TestWindow.Show(new Panel { Children = { button } }, 1200, 400);
+        TwoScreens.SideBySide(window, 600, 400);
+        var card = new Border { Width = 100, Height = 60 };
+
+        OpenAt(window, button, card, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+        Assert.InRange(RectIn(window, card).Right, 400, 592);
+    }
+
+    // The largest part of the owner is on the right screen. The pointer is on the left screen.
+    [AvaloniaFact]
+    public void Open_AMenuInAWindowOnTwoScreens_OpensOnTheScreenOfThePointer()
+    {
+        var menu = new ContextMenu { ItemsSource = new[] { new MenuItem { Header = "One" } } };
+        var owner = new Border { Width = 900, HorizontalAlignment = HorizontalAlignment.Right, ContextMenu = menu };
+        var window = TestWindow.Show(owner, 1200, 400);
+        TwoScreens.SideBySide(window, 600, 400);
+        var anchoring = PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(400, 100), null, owner));
+
+        menu.Open(owner);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.InRange(anchoring.Last!.Value.Position.X, 0, 400);
     }
 
     [AvaloniaFact]

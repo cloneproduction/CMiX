@@ -95,7 +95,8 @@ The rules that the shared parts keep:
 
 1. The anchor entry is placed after the layout: a second placement runs after the arrange.
 2. The side is chosen on open and held while the popup is open. A new `Use` on the same host replaces the old place.
-3. A card that does not fit gets a max height and scrolls. The bounds are the working area of the screen.
+3. A card that does not fit gets a max height and scrolls. The bounds are the working area of the screen under the middle of the anchor
+   (the point, for `UnderCursor`). `ScreenRuleTests` fails on `ScreenFromVisual`: Avalonia 11.3 gives the wrong screen there.
 4. The point under the cursor is never stale: `CursorPoint.Of` (a context request), `OfPointer` (a key while the
    pointer is over the control), `OfFocus` (a key with no pointer).
 5. A popup opened from a popup is its child: the pointer on the child is near the parent, and a pick closes the chain.
@@ -121,7 +122,7 @@ A tooltip and the Add panel use one card. A menu uses the same colors. These par
 - One entry of a context menu is a `MenuAction`: the id, the label, the icon, `Run`, `CanRun`, `Gesture` and `ReplacesData`. `ContextMenuTitled.Add` makes its `MenuItem`. A click runs it after the menu closes, and only when `CanRun` is true. The card keys (`CardMenuKeys`) run the same actions as the menu of the card.
 - `PopupSource` gives the parts of one kind of host (`PopupSourcePopup`, `PopupSourceFlyout`, `PopupSourceMenu`): the popup, the content, the opener, and the events. Every close goes through the source.
 - `PopupSessions` keeps the open popups of a window in the order that they opened. It has the one class handler of `Popup.IsOpen`. It raises `PopupSessions.OpenedEvent` and `ClosedEvent` on the window, with a `PopupEventArgs`. `OutsideClick` and `PopupPressDrag` handle them. `PopupSessions.Of(popup)` is null for a popup that `PopupAnchoring` did not place.
-- `ToolTipAnchoring` places the tooltips. Avalonia asks for the place with a callback and gives the size of the popup and the control. The class turns them into a request, runs the rule, and gives the corner of the card back. The coordinates are those of the window of the control, in device independent pixels. For a control inside a menu, the window is the popup of the menu. The room is the working area of the screen of the control. A popup is larger than its card by the room around the card (`PopupFrame.ShadowMargin`, where the tip lies), and the placement takes that room out. A popup, a flyout and a context menu use the same rule in `PopupSession`.
+- `ToolTipAnchoring` places the tooltips. Avalonia asks for the place with a callback and gives the size of the popup and the control. The class turns them into a request, runs the rule, and gives the corner of the card back. The coordinates are those of the window of the control, in device independent pixels. For a control inside a menu, the window is the popup of the menu. The room is the working area of the screen under the point that the card follows. A popup is larger than its card by the room around the card (`PopupFrame.ShadowMargin`, where the tip lies), and the placement takes that room out. A popup, a flyout and a context menu use the same rule in `PopupSession`.
 
 Avalonia asks for the place again when an offset of a tooltip or a popup changes. A change of `ToolTipAnchoring.Along` alone moves nothing. A tooltip sets `Along` from the pointer until it opens, then it stays where it opened.
 

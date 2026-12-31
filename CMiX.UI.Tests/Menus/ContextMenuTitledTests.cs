@@ -294,7 +294,7 @@ public class ContextMenuTitledTests
         builder.Action("test.wide", new MenuItem { Header = "Wide", Width = 600 });
         var menu = builder.Build();
         ContextMenuOpener.Attach(owner, () => menu);
-        var point = new Point(PopupAnchoring.WorkingAreaOf(owner).Right - 20, 200);
+        var point = new Point(PopupAnchoring.WorkingAreaOf(owner, default).Right - 20, 200);
 
         RequestAt(window, owner, point);
 

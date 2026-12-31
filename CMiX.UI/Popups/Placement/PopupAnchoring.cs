@@ -39,15 +39,17 @@ public sealed class PopupAnchoring
         return origin is { } point ? new Rect(point, visual.Bounds.Size) : default;
     }
 
-    // The working area of the screen of a control, in the coordinates of its window. A screen that is not the one of the window
-    // can have negative coordinates. Without a screen, it is the client area of the window.
-    public static Rect WorkingAreaOf(Visual visual)
+    // The working area of the screen under a point of the window of a control, in the coordinates of that window. A screen that is
+    // not the one of the window can have negative coordinates. Without a screen, it is the client area of the window.
+    // ScreenFromVisual of Avalonia 11.3 adds the position of the control in its parent twice, so the point gives the screen.
+    public static Rect WorkingAreaOf(Visual visual, Point point)
     {
         var top = TopLevel.GetTopLevel(visual);
         if (top is null)
             return default;
 
-        if (top.Screens?.ScreenFromVisual(visual) is { } screen)
+        var screen = top.Screens?.ScreenFromPoint(top.PointToScreen(point)) ?? top.Screens?.ScreenFromTopLevel(top);
+        if (screen is not null)
         {
             var area = screen.WorkingArea;
             var from = top.PointToClient(area.TopLeft);

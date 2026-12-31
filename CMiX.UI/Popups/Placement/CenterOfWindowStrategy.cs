@@ -17,7 +17,7 @@ internal sealed class CenterOfWindowStrategy : PopupPlaceStrategy
         new(ThemeResource.Get(child, "PopupMinWidth", 0d), double.PositiveInfinity);
 
     // The middle of the window of the anchor.
-    public override Rect AnchorRectOf(PopupAnchor anchor, Control target) => WindowAreaOf(anchor.ScreenOf(target));
+    public override Rect AnchorRectOf(PopupAnchor anchor, Control target) => WindowAreaOf(anchor.VisualOf(target));
 
     public override bool MovesByItsTitle => true;
 
