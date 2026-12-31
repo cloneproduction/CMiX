@@ -15,6 +15,20 @@ public sealed class TreeNodeWatch
     private readonly List<TreeNode> watchedNodes = [];
     private readonly List<INotifyCollectionChanged> watchedLists = [];
 
+    // Made one time: the name of a method makes a new delegate at each += and -=, for each row at each rebuild.
+    private readonly PropertyChangedEventHandler nodeChanged;
+    private readonly PropertyChangedEventHandler searchChanged;
+    private readonly PropertyChangedEventHandler visibilityChanged;
+    private readonly NotifyCollectionChangedEventHandler listChanged;
+
+    public TreeNodeWatch()
+    {
+        nodeChanged = OnNodeChanged;
+        searchChanged = OnSearchChanged;
+        visibilityChanged = OnVisibilityChanged;
+        listChanged = OnListChanged;
+    }
+
     public event EventHandler? Changed;
 
     // The entries under the entry get a new IsUnderHiddenParent at the same time.
@@ -30,13 +44,13 @@ public sealed class TreeNodeWatch
     {
         foreach (var node in watchedNodes)
         {
-            node.PropertyChanged -= OnNodeChanged;
-            node.Search.PropertyChanged -= OnSearchChanged;
-            node.Visibility.PropertyChanged -= OnVisibilityChanged;
+            node.PropertyChanged -= nodeChanged;
+            node.Search.PropertyChanged -= searchChanged;
+            node.Visibility.PropertyChanged -= visibilityChanged;
         }
 
         foreach (var list in watchedLists)
-            list.CollectionChanged -= OnListChanged;
+            list.CollectionChanged -= listChanged;
 
         watchedNodes.Clear();
         watchedLists.Clear();
@@ -46,15 +60,15 @@ public sealed class TreeNodeWatch
     {
         if (nodes is INotifyCollectionChanged list)
         {
-            list.CollectionChanged += OnListChanged;
+            list.CollectionChanged += listChanged;
             watchedLists.Add(list);
         }
 
         foreach (var node in nodes)
         {
-            node.PropertyChanged += OnNodeChanged;
-            node.Search.PropertyChanged += OnSearchChanged;
-            node.Visibility.PropertyChanged += OnVisibilityChanged;
+            node.PropertyChanged += nodeChanged;
+            node.Search.PropertyChanged += searchChanged;
+            node.Visibility.PropertyChanged += visibilityChanged;
             watchedNodes.Add(node);
             WatchList(node.Children);
         }
