@@ -2452,7 +2452,7 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
     <value>Radyal Katsayılar</value>
   </data>
   <data name="Radial Parts" xml:space="preserve">
-    <value>Işınsal Parçalar</value>
+    <value>Radyal Parçalar</value>
   </data>
   <data name="Radius" xml:space="preserve">
     <value>Yarıçap</value>

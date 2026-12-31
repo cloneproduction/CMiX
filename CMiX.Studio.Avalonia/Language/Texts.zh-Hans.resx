@@ -2452,7 +2452,7 @@
     <value>径向系数</value>
   </data>
   <data name="Radial Parts" xml:space="preserve">
-    <value>放射份数</value>
+    <value>径向份数</value>
   </data>
   <data name="Radius" xml:space="preserve">
     <value>半径</value>

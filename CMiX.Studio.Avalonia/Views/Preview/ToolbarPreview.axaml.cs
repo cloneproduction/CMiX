@@ -16,7 +16,7 @@ public partial class ToolbarPreview : UserControl
     public ToolbarPreview()
     {
         InitializeComponent();
-        guideList.AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
+        guideList.AddHandler(PointerPressedEvent, BlockOtherThanTogglePress, RoutingStrategies.Tunnel);
     }
 
     public bool IsViewOpen => viewToggle.IsChecked == true;
@@ -27,10 +27,10 @@ public partial class ToolbarPreview : UserControl
 
     private void OnPreviewToggleClick(object? sender, RoutedEventArgs e) => (DataContext as PanelSide)?.ShowPreview();
 
-    // In a list of Avalonia, a right press on an entry clears the other entries.
-    private void BlockOtherThanLeftPress(object? sender, PointerPressedEventArgs e)
+    // In a list of Avalonia, a right press or a Shift press on an entry clears the other entries.
+    private void BlockOtherThanTogglePress(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
             e.Handled = true;
     }
 

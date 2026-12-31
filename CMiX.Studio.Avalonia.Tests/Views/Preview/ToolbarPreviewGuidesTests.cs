@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
@@ -121,6 +122,26 @@ public sealed class ToolbarPreviewGuidesTests : IDisposable
         PopupMouse.Click(screen.Window, ListOf(content).ContainerFromIndex((int)PreviewGuide.Radial)!, MouseButton.Right);
 
         AssertOn(right, content, PreviewGuide.Center, PreviewGuide.Thirds);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.Shift, new[] { PreviewGuide.Center, PreviewGuide.Radial })]
+    [InlineData(RawInputModifiers.Control, new[] { PreviewGuide.Center, PreviewGuide.Thirds, PreviewGuide.Radial })]
+    public void Guide_AClickWithAModifier_KeepsTheOtherGuides(RawInputModifiers modifier, PreviewGuide[] expected)
+    {
+        Show();
+        var content = Open(right);
+        Click(content, PreviewGuide.Center);
+        Click(content, PreviewGuide.Radial);
+
+        var point = PopupMouse.PointOf(screen.Window, ListOf(content).ContainerFromIndex((int)PreviewGuide.Thirds)!);
+        TreeDragMouse.Render(screen.Window);
+        screen.Window.MouseMove(point, modifier);
+        screen.Window.MouseDown(point, MouseButton.Left, modifier);
+        screen.Window.MouseUp(point, MouseButton.Left, modifier);
+        screen.Window.Settle();
+
+        AssertOn(right, content, expected);
     }
 
     [AvaloniaFact]
