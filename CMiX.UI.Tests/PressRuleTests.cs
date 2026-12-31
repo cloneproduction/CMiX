@@ -30,6 +30,7 @@ public class PressRuleTests
         ("CMiX.UI/Popups/Input/PopupPressDrag.cs", "!e.GetCurrentPoint(root).Properties.IsRightButtonPressed", "the context menu opens on a right press when nothing took it"),
         ("CMiX.UI/Controls/Number/DragValue.cs", "_contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
         ("CMiX.UI/Controls/Number/SliderCMiX.cs", "_contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
+        ("CMiX.UI/Controls/Collection/BodyStay.cs", "!buttons.IsLeftButtonPressed && !buttons.IsRightButtonPressed", "a move with no button ends the use of a body when the release was lost"),
     ];
 
     // The compiler writes the path of this file into the test assembly, so the scan finds the source from any output folder.
