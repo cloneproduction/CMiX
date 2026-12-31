@@ -28,7 +28,7 @@ public class TextInCodeTests
         @"(?:\b\w*(?:Header|Text|Content|Tip|Title|Watermark|Caption|Label|Description|Reason)\s*(?:=|=>)|\b(?:SetTip|SetText)\([^;]*,|\bnew TipContent\()\s*$",
         RegexOptions.Compiled);
 
-    private static readonly Regex ForADeveloper = new(@"\w*Exception\(|\bDebug\.|\bTrace\.|\bnameof\($", RegexOptions.Compiled);
+    private static readonly Regex ForADeveloper = new(@"\w*Exception\(|\bDebug\.|\bTrace\.|\bnameof\($|\bconst string \w*Shader = $", RegexOptions.Compiled);
 
     // The file, the string, and why it is no key of the words.
     private static readonly (string File, string Text, string Reason)[] Allowed =
@@ -134,6 +134,7 @@ public class TextInCodeTests
     [InlineData("""// log.Info("No sender here");""")]
     [InlineData("""throw new ArgumentException("The sender is wrong.");""")]
     [InlineData("""Debug.WriteLine($"The drop failed. {error}");""")]
+    [InlineData("""private const string ChannelShader = "return float4(value, 1);";""")]
     [InlineData("""button.IconKey = "Channels";""")]
     [InlineData("""var text = $"{first}: {second}";""")]
     public void TextsIn_AnotherString_IsNotFound(string code)
