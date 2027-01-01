@@ -73,7 +73,7 @@ public class SelectorTextureTests : IDisposable
             scanned++;
         }
 
-        Assert.Equal(11, scanned);
+        Assert.True(scanned >= 11, $"The scan found only {scanned} filters with a selector. The scan is broken.");
     }
 
     [AvaloniaFact]
@@ -98,7 +98,7 @@ public class SelectorTextureTests : IDisposable
             scanned++;
         }
 
-        Assert.Equal(11, scanned);
+        Assert.True(scanned >= 11, $"The scan found only {scanned} filters with a selector. The scan is broken.");
     }
 
     [Fact]

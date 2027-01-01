@@ -346,6 +346,7 @@ A filter has these files. Reflection finds the filter, its model and its view by
 Add the filter by hand to these lists:
 
 - `FactoryPresets.Lists`, when it has presets.
+- `TextureRoles`, when it has a texture selector: the role of each selector. A new role needs its words (see `MissingWordTests`).
 - `CMiX.Studio.Avalonia.Tests/SectionColorTests.expected.txt`, when its view has a section.
 - `CMiX.Engine/CMiX_ENGINE.Definitions.vl`. The owner patches this file.
 

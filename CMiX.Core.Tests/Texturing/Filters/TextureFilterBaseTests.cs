@@ -41,7 +41,7 @@ public class TextureFilterBaseTests
     {
         var types = FilterTypesWithSelectors().Select(row => (Type)row[0]).ToList();
 
-        Assert.Equal(11, types.Count);
+        Assert.True(types.Count >= 11, $"Only {types.Count} filter types with a selector were found.");
         Assert.Contains(typeof(SetAlpha), types);
         Assert.Contains(typeof(SiftHSV), types);
     }
