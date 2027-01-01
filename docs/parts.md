@@ -98,6 +98,7 @@ The same code in two places. The third use makes the part shared (skill `cmix-re
 |---|---|---|---|
 | 2026-12-31 | The name of a class from its file: the text before the first dot | `OneTypePerFileTests`, `ClassSizeTests` | 2 |
 | 2026-12-31 | The JSON object of a text, empty when the text is not one | `TreeViewSettings`, `PreviewGuides` | 2 |
+| 2027-01-01 | The watch of the output of each item | `RenderStepWatcher`, `PreviewSources` | 2 |
 
 ## Refused
 

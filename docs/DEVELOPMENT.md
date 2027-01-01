@@ -880,6 +880,14 @@ The tests are in `CMiX.Studio.Avalonia.Tests/Preview`, with the same subfolders,
 
 The engine has two paths. The old path is `ComposableProcessor`. The new path is `StackProcessor`: it runs the render list of `RenderStepProcessor`, one flat list of steps for each render context.
 
+Six classes of `CMiX.Core/Engine` make the render list:
+
+- `RenderStepProcessor` keeps the list, makes it again after a change, and gives it to the patch.
+- `RenderStepWatcher` says that something the list reads has changed.
+- `StackStepWriter` writes the steps of the root stack, of the groups and of the worn composables.
+- `PreviewStepWriter` writes the steps of the preview item and of the final outputs.
+- `RenderList` holds the steps and the pictures. `RenderContexts` holds the numbers and the names of its contexts.
+
 ### The switch
 
 - `ComposableSwitch` in `CMiX_ENGINE.Definitions.vl` holds the Boolean `New Path`. Off: `ComposableProcessor` runs. On: `StackProcessor` runs. The two never run at the same time.
@@ -897,7 +905,7 @@ The engine has two paths. The old path is `ComposableProcessor`. The new path is
 | --- | --- |
 | The text of the engine equals the `.steps.txt` file, and the wall is wrong. | The patch. |
 | The text of the engine differs from the text in the Log of the Studio. | The sync. |
-| The text in the Log differs from the `.steps.txt` file of a case that did not change. | Core (`RenderStepProcessor`). |
+| The text in the Log differs from the `.steps.txt` file of a case that did not change. | Core (`StackStepWriter`, for a preview `PreviewStepWriter`). |
 
 ### The target viewer
 
