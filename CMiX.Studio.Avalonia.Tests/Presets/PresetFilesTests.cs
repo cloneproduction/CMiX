@@ -99,7 +99,7 @@ public class PresetFilesTests
     }
 
     [Fact]
-    public void AddCMiXStudio_WithThePaths_RegistersPresetFiles()
+    public void AddCMiXStudio_WithTheFolders_RegistersPresetFiles()
     {
         var provider = TestServiceProviderFactory.Create();
 

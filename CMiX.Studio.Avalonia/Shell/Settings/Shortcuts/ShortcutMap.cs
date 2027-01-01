@@ -20,9 +20,6 @@ public sealed class ShortcutMap : ObservableObject
     // The indexer name that a binding listens to.
     private const string IndexerName = "Item[]";
 
-    public static string DefaultPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CMiX", FileName);
-
     // The names of earlier versions. Load gives the gesture of an old name to its new name.
     private static readonly (string Old, string New)[] renamedNames =
     [
