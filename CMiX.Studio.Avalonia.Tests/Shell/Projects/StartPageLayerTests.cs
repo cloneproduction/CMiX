@@ -10,11 +10,11 @@ namespace CMiX.Studio.Avalonia.Tests.Shell.Projects;
 // The start page without its views: no control, no brush, and two classes that read the files.
 public class StartPageLayerTests
 {
-    private static readonly string[] Readers = ["ProjectCardReader.cs", "ProjectsFolder.cs"];
+    private static readonly string[] Readers = ["ProjectCardReader.cs", "ProjectsFolderSearch.cs"];
 
     private static readonly string Folder = Path.Combine("CMiX.Studio.Avalonia", "Shell", "Projects") + Path.DirectorySeparatorChar;
     private static readonly Regex ViewType = new(@"\bAvalonia\.(Controls|Media|Views)\b|\bViews\.");
-    private static readonly Regex FileRead = new(@"\b(File|Directory|ProjectArchive)\.|\b(FileInfo|DirectoryInfo|FileStream|StreamReader)\b");
+    private static readonly Regex FileRead = new(@"\b(File|Directory|ProjectArchive)\.|\b(FileInfo|DirectoryInfo|FileStream|FileSystemEnumerable|StreamReader)\b");
 
     [Fact]
     public void SourceFiles_OfTheStartPage_NameNoView()
