@@ -60,47 +60,32 @@ internal sealed class RenderContexts
         return -count;
     }
 
-    // A context with no step starts no other context, so its number is the last one and goes back.
     public void EndWorn(ComposableBase worn, int context, int target)
     {
-        if (target < 0)
-        {
-            GiveBack(context);
+        if (!End(worn, context, target))
             return;
-        }
 
         wornContexts.Add(context);
         wornTargets.Add(worn.ID, target);
-        composables.Add(context, worn);
     }
 
-    // A preview item with no step gives no context, and its number goes back.
     public void EndPreview(ComposableBase composable, int context, int target)
     {
-        if (target < 0)
-        {
-            GiveBack(context);
+        if (!End(composable, context, target))
             return;
-        }
 
         PreviewContext = context;
         PreviewTarget = target;
-        composables.Add(context, composable);
     }
 
-    // An output with no step gives no final context, and its number goes back.
     public void EndFinalOutput(ComposableBase composable, int output, int context, int target)
     {
-        if (target < 0)
-        {
-            GiveBack(context);
+        if (!End(composable, context, target))
             return;
-        }
 
         finalOutputs.Add(output);
         finalContexts.Add(context);
         finalTargets.Add(output, target);
-        composables.Add(context, composable);
     }
 
     public bool SameAs(RenderContexts other) =>
@@ -112,10 +97,18 @@ internal sealed class RenderContexts
         && finalOutputs.SequenceEqual(other.finalOutputs)
         && !finalTargets.Except(other.finalTargets).Any();
 
-    // A context with no step gives its number back when it is the last number.
-    private void GiveBack(int context)
+    // False for a context with no step: it is no context of the list. Its number goes back when it is the last number.
+    private bool End(ComposableBase composable, int context, int target)
     {
+        if (target >= 0)
+        {
+            composables.Add(context, composable);
+            return true;
+        }
+
         if (context == -count)
             count--;
+
+        return false;
     }
 }

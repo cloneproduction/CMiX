@@ -29,48 +29,41 @@ public class RenderStepWatcher
     // One change of the project can raise it more than one time.
     internal event Action Changed;
 
-    // Listens to what the render list reads of a control: the stack and its Hidden, the output of a composable, the entities of
-    // a scene, and the composables that an entity wears.
     private void Listen(IControl control)
     {
-        if (control is IStack stack)
-            ListenTo(stack.Stack);
-
         if (control is IComposable composable)
             composable.SelectedOutput.PropertyChanged += OnValueChanged;
 
-        if (control is Layer scene)
-            ListenTo(scene.ModelEntityManager);
-
-        if (control is ITexturable texturable)
-            ListenTo(texturable.Texture.DiffuseTexture.TextureManager);
+        foreach (var list in ListsReadOf(control))
+        {
+            list.ManagerData.Items.CollectionChanged += OnListChanged;
+            list.Hidden.PropertyChanged += OnValueChanged;
+        }
     }
 
     private void StopListening(IControl control)
     {
-        if (control is IStack stack)
-            StopListeningTo(stack.Stack);
-
         if (control is IComposable composable)
             composable.SelectedOutput.PropertyChanged -= OnValueChanged;
 
+        foreach (var list in ListsReadOf(control))
+        {
+            list.ManagerData.Items.CollectionChanged -= OnListChanged;
+            list.Hidden.PropertyChanged -= OnValueChanged;
+        }
+    }
+
+    // The lists of a control that the render list reads: a stack, the entities of a scene, and what an entity wears.
+    private static IEnumerable<PrefabManager> ListsReadOf(IControl control)
+    {
+        if (control is IStack stack)
+            yield return stack.Stack;
+
         if (control is Layer scene)
-            StopListeningTo(scene.ModelEntityManager);
+            yield return scene.ModelEntityManager;
 
         if (control is ITexturable texturable)
-            StopListeningTo(texturable.Texture.DiffuseTexture.TextureManager);
-    }
-
-    private void ListenTo(PrefabManager list)
-    {
-        list.ManagerData.Items.CollectionChanged += OnListChanged;
-        list.Hidden.PropertyChanged += OnValueChanged;
-    }
-
-    private void StopListeningTo(PrefabManager list)
-    {
-        list.ManagerData.Items.CollectionChanged -= OnListChanged;
-        list.Hidden.PropertyChanged -= OnValueChanged;
+            yield return texturable.Texture.DiffuseTexture.TextureManager;
     }
 
     private void OnListChanged(object sender, NotifyCollectionChangedEventArgs e) => RaiseChanged();

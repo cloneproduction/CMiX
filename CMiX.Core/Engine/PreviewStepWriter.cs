@@ -76,7 +76,7 @@ public class PreviewStepWriter
     // so it shows the items below its place.
     private void AddFilterPreview(IControl filter, RenderList list)
     {
-        var group = GroupOf(filter);
+        var group = StackOwnersOf(filter).OfType<Composition>().FirstOrDefault();
         if (group is null)
         {
             AddRootFilterPreview(filter, list);
@@ -117,38 +117,20 @@ public class PreviewStepWriter
             if (current is Composition or Layer or ITextureSource)
                 return current;
 
-            if (current is ITextureFilter && IsInAStack(current))
+            if (current is ITextureFilter && StackOwnersOf(current).Any())
                 return current;
         }
 
         return null;
     }
 
-    // True for a filter row of the stack of a group or of the root stack. False for an own filter.
-    private bool IsInAStack(IControl filter)
-    {
-        foreach (var list in repository.ListsOf(filter))
-        {
-            if (list.Owner is IStack owner && ReferenceEquals(owner.Stack.Collection, list))
-                return true;
-        }
-
-        return false;
-    }
+    // The project or the groups whose stack holds the filter. Empty for an own filter.
+    private IEnumerable<IStack> StackOwnersOf(IControl filter) =>
+        repository.ListsOf(filter)
+            .Where(list => list.Owner is IStack owner && ReferenceEquals(owner.Stack.Collection, list))
+            .Select(list => (IStack)list.Owner);
 
     private IControl OwnerOf(IControl control) => repository.ListsOf(control).FirstOrDefault()?.Owner;
-
-    // The group whose stack holds the filter, or null for an own filter and for a root filter.
-    private Composition GroupOf(IControl filter)
-    {
-        foreach (var list in repository.ListsOf(filter))
-        {
-            if (list.Owner is Composition group && ReferenceEquals(((IStack)group).Stack.Collection, list))
-                return group;
-        }
-
-        return null;
-    }
 
     // The visible items of a stack from the back up to the place of the item. The item is one of them when it is visible.
     private IEnumerable<IControl> BackFirstUpTo(PrefabManager stack, IControl item)
