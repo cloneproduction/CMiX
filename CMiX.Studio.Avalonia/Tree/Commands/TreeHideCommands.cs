@@ -20,7 +20,7 @@ public sealed partial class TreeHideCommands
     private readonly Func<TreeNode> root;
 
     // The root is made after the parts, so it is read later.
-    public TreeHideCommands(TreeSelection selection, TransactionManager transactions,TreeDragState drag, TreeKeyRules keyRules, Func<TreeNode> root)
+    public TreeHideCommands(TreeSelection selection, TransactionManager transactions, TreeDragState drag, TreeKeyRules keyRules, Func<TreeNode> root)
     {
         this.selection = selection;
         this.transactions = transactions;
