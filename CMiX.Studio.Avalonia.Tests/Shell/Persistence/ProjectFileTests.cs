@@ -343,6 +343,96 @@ public class ProjectFileTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task OpenProjectFromPath_ASecondOpenAndTheFirstReadEndsFirst_OpensOnlyTheSecond()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var (first, second) = WriteTwoProjects(temp);
+        var (_, viewModel) = ShowStudio(_ => { });
+        var projectFile = viewModel.ProjectFile;
+        var replaced = new List<string?>();
+        projectFile.Replaced += () => replaced.Add(projectFile.ProjectPath);
+        var (firstRead, secondRead) = (new HeldRead(), new HeldRead());
+        var firstOpen = firstRead.Start(() => projectFile.OpenProjectFromPath(first));
+        var secondOpen = secondRead.Start(() => projectFile.OpenProjectFromPath(second));
+
+        firstRead.End();
+        await firstOpen;
+        Assert.Empty(replaced);
+        Assert.Equal(0, CompositionsOf(viewModel.Project));
+
+        secondRead.End();
+        await secondOpen;
+        Assert.Equal([second], replaced);
+        Assert.Equal(3, CompositionsOf(viewModel.Project));
+    }
+
+    [AvaloniaFact]
+    public async Task OpenProjectFromPath_ASecondOpenAndItsReadEndsFirst_DropsTheFirst()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var (first, second) = WriteTwoProjects(temp);
+        var (_, viewModel) = ShowStudio(_ => { });
+        var projectFile = viewModel.ProjectFile;
+        var replaced = new List<string?>();
+        projectFile.Replaced += () => replaced.Add(projectFile.ProjectPath);
+        var firstRead = new HeldRead();
+        var firstOpen = firstRead.Start(() => projectFile.OpenProjectFromPath(first));
+
+        await projectFile.OpenProjectFromPath(second);
+        Assert.Equal([second], replaced);
+
+        firstRead.End();
+        await firstOpen;
+        Assert.Equal([second], replaced);
+        Assert.Equal(second, projectFile.ProjectPath);
+        Assert.Equal(3, CompositionsOf(viewModel.Project));
+    }
+
+    [AvaloniaFact]
+    public async Task OpenProjectFromPath_ABrokenFileDuringASlowRead_LogsTheErrorAndKeepsTheLoadedProject()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var (slow, loaded) = WriteTwoProjects(temp);
+        var (provider, viewModel) = ShowStudio(_ => { });
+        var projectFile = viewModel.ProjectFile;
+        await projectFile.OpenProjectFromPath(loaded);
+        var slowRead = new HeldRead();
+        var slowOpen = slowRead.Start(() => projectFile.OpenProjectFromPath(slow));
+
+        await projectFile.OpenProjectFromPath(temp.File("broken.cmix", "not a project"));
+        slowRead.End();
+        await slowOpen;
+
+        Assert.StartsWith("Open Project: broken.cmix: ", provider.GetRequiredService<Log>().Latest?.Text);
+        Assert.Equal(loaded, projectFile.ProjectPath);
+        Assert.Equal(3, CompositionsOf(viewModel.Project));
+        Assert.False(projectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveProject_ABrokenFileOpenedDuringTheSave_MarksTheProjectAsSaved()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var (provider, viewModel) = ShowStudio(_ => { });
+        var projectFile = viewModel.ProjectFile;
+        await projectFile.OpenProjectFromPath(path);
+        AddFourCompositions(viewModel);
+        Assert.True(projectFile.HasUnsavedChanges);
+        var held = new TaskCompletionSource<byte[]?>();
+        provider.GetRequiredService<FakeOutputPicture>().HeldPicture = held;
+        var save = projectFile.SaveProjectCommand.ExecuteAsync(null);
+
+        await projectFile.OpenProjectFromPath(temp.File("broken.cmix", "not a project"));
+        Assert.False(save.IsCompleted);
+        held.SetResult(null);
+        await save;
+
+        Assert.False(projectFile.HasUnsavedChanges);
+        Assert.Equal(path, projectFile.ProjectPath);
+    }
+
+    [AvaloniaFact]
     public async Task Replaced_OfASaveAndASaveAs_IsNotRaised()
     {
         using var temp = TempFolder.Create("projectfile");
@@ -373,6 +463,14 @@ public class ProjectFileTests : IDisposable
         var path = temp.PathOf("project.cmix");
         ProjectFixtures.WriteProjectWithTextures(path);
         return path;
+    }
+
+    // The first has one composition, the second has three.
+    private static (string First, string Second) WriteTwoProjects(TempFolder temp)
+    {
+        var second = temp.PathOf("second.cmix");
+        ProjectFixtures.WriteProjectWithThreeCompositions(second);
+        return (WriteProject(temp), second);
     }
 
     private (IServiceProvider Provider, Main ViewModel) ShowStudio(Action<IServiceCollection> replace)
@@ -430,6 +528,31 @@ public class ProjectFileTests : IDisposable
         var snapshot = await store.ReadSnapshotAsync();
         var model = (ProjectModel)MessagePackSerialization.Deserialize<IControlModel>(new ReadOnlyMemory<byte>(snapshot.Model));
         return model.CompositionManager.ManagerData.Items.Count();
+    }
+
+    // An open whose read ends only when the test says so: what comes after the read waits for End.
+    private sealed class HeldRead : SynchronizationContext
+    {
+        private readonly SynchronizationContext _uiThread = Current!;
+        private readonly TaskCompletionSource _end = new();
+
+        public Task Start(Func<Task> open)
+        {
+            SetSynchronizationContext(this);
+            try
+            {
+                return open();
+            }
+            finally
+            {
+                SetSynchronizationContext(_uiThread);
+            }
+        }
+
+        public void End() => _end.SetResult();
+
+        public override void Post(SendOrPostCallback callback, object? state) =>
+            _end.Task.ContinueWith(_ => _uiThread.Post(callback, state), TaskScheduler.Default);
     }
 
     // A sync target that fails in the middle of a load.

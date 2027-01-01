@@ -40,8 +40,9 @@ public sealed partial class ProjectFile : ObservableObject
     private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
     private readonly Log _log;
 
-    // Another project can open while a save waits. The end of that save must not mark the new project or give it a path.
+    // Counters. The end of a save changes only the project that it saved, and only the last read that started opens its project.
     private int _openedProjects;
+    private int _lastRead;
 
     // The save before the next one. It never throws.
     private Task<bool> _lastSave = Task.FromResult(true);
@@ -156,18 +157,19 @@ public sealed partial class ProjectFile : ObservableObject
     private void ForgetFile()
     {
         _openedProjects++;
+        _lastRead++;
         ProjectPath = null;
         _picture.Clear();
     }
 
-    // Null when the file cannot be read: the log has the error. Null too when another project opened during the read. The loaded project stays.
+    // Null when the file cannot be read: the log has the error. Null too when another read started or another project opened. The loaded project stays.
     private async Task<ProjectModel?> ReadProjectGuarded(string path, string action)
     {
         try
         {
-            var project = _openedProjects;
+            var read = ++_lastRead;
             var model = await _session.ReadAsync(path);
-            return project == _openedProjects ? model : null;
+            return read == _lastRead ? model : null;
         }
         catch (Exception ex)
         {
