@@ -1,7 +1,6 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -32,8 +31,6 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     // A drag over the height of the graph changes the bend by this amount.
     private const float BendPerHeight = 2f;
 
-    internal const string PointSizeKey = "IndicatorSize";
-    private const string ReachSizeKey = "ControlHeightXS";
     private const string LineThicknessKey = "OutlineStrokeThickness";
 
     private DragGesture? _gesture;
@@ -397,91 +394,8 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         CurveGhosts.Draw(this, context, box, thickness);
         context.DrawGeometry(null, new Pen(CurveBrush, thickness), Line.GeometryOf(curve.Points, Axis, box));
         if (!IsReadOnly)
-            DrawPoints(context, curve, box, thickness);
+            CurvePointMarks.Draw(this, context, curve, box, thickness);
         CurvePlayhead.Draw(this, context, box, thickness);
-    }
-
-    // The place of the dot of the playhead on the curve, or null when the graph shows no playhead.
-    internal Point? PlayheadPlace()
-    {
-        var curve = Curve;
-        var box = GraphBox();
-        var phase = Playhead;
-        if (curve is null || !CurveAxisStrategy.Of(Axis).ShowsPlayhead || double.IsNaN(phase) || phase < 0)
-            return null;
-
-        var x = (float)Math.Min(phase, 1d);
-        return GraphFrame.PlaceOf(box, x, CurveEditMath.TimeAt(curve.Points, x));
-    }
-
-    // A selected point is filled with the brush of the curve. Another point is filled with the background.
-    private void DrawPoints(DrawingContext context, CurveEdit curve, Rect box, double thickness)
-    {
-        var half = ThemeResource.Get(this, PointSizeKey, 0d) / 2;
-        var pen = new Pen(CurveBrush, thickness);
-        for (var i = 0; i < curve.Points.Count; i++)
-        {
-            var point = curve.Points[i];
-            var fill = Background;
-            if (curve.Selection.Contains(i))
-                fill = CurveBrush;
-            DrawPoint(context, point.Shape, GraphFrame.PlaceOf(box, point.X, point.Y), half, fill, pen);
-        }
-    }
-
-    // Smooth is a circle, Corner a diamond and Hold a square.
-    private static void DrawPoint(DrawingContext context, CurvePointShape shape, Point center, double half, IBrush? fill, IPen pen)
-    {
-        if (shape == CurvePointShape.Corner)
-        {
-            context.DrawGeometry(fill, pen, Diamond(center, half * Math.Sqrt(2)));
-            return;
-        }
-
-        if (shape == CurvePointShape.Hold)
-        {
-            context.DrawRectangle(fill, pen, new Rect(center.X - half, center.Y - half, half * 2, half * 2));
-            return;
-        }
-
-        context.DrawEllipse(fill, pen, center, half, half);
-    }
-
-    private static StreamGeometry Diamond(Point center, double reach)
-    {
-        var geometry = new StreamGeometry();
-        using (var figure = geometry.Open())
-        {
-            figure.BeginFigure(new Point(center.X, center.Y - reach), true);
-            figure.LineTo(new Point(center.X + reach, center.Y));
-            figure.LineTo(new Point(center.X, center.Y + reach));
-            figure.LineTo(new Point(center.X - reach, center.Y));
-            figure.EndFigure(true);
-        }
-
-        return geometry;
-    }
-
-    // The index of the point nearest to the place, inside half of ControlHeightXS, or -1.
-    private int PointAt(CurveEdit curve, Point place)
-    {
-        var box = GraphBox();
-        var nearest = ThemeResource.Get(this, ReachSizeKey, 0d) / 2;
-        var found = -1;
-        for (var i = 0; i < curve.Points.Count; i++)
-        {
-            var point = GraphFrame.PlaceOf(box, curve.Points[i].X, curve.Points[i].Y);
-            var dx = point.X - place.X;
-            var dy = point.Y - place.Y;
-            var distance = Math.Sqrt(dx * dx + dy * dy);
-            if (distance > nearest)
-                continue;
-
-            nearest = distance;
-            found = i;
-        }
-
-        return found;
     }
 
     // A press on empty space adds a point, and Ctrl puts it on the grid. A press on a point selects it, and Shift adds it to the selection with no drag.
@@ -497,7 +411,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         Focus();
         e.Handled = true;
         var place = e.GetPosition(this);
-        var index = PointAt(curve, place);
+        var index = CurvePointMarks.PointAt(this, curve, place);
         if (index >= 0 && e.KeyModifiers.HasFlag(KeyModifiers.Shift))
         {
             curve.SelectAlso(index);

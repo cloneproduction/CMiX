@@ -690,15 +690,15 @@ public class EditorCurveTests
     }
 
     [AvaloniaFact]
-    public void Playhead_Set_IsDrawnAtItsPhase()
+    public void PlaceOf_APlayheadInTheTimeAxis_IsAtItsPhase()
     {
         var curve = CurveEdit.Identity();
         var shown = Show(curve, CurveAxis.Time);
-        Assert.Null(shown.Editor.PlayheadPlace());
+        Assert.Null(CurvePlayhead.PlaceOf(shown.Editor));
 
         shown.Editor.Playhead = 0.25;
 
-        var place = shown.Editor.PlayheadPlace();
+        var place = CurvePlayhead.PlaceOf(shown.Editor);
         var size = shown.Editor.Bounds.Size;
         Assert.NotNull(place);
         Assert.Equal(size.Width * 0.25, place.Value.X, 3);
@@ -706,13 +706,13 @@ public class EditorCurveTests
     }
 
     [AvaloniaFact]
-    public void Playhead_InTheValueAxis_IsNotDrawn()
+    public void PlaceOf_APlayheadInTheValueAxis_IsNull()
     {
         var shown = Show(CurveEdit.Identity(), CurveAxis.Value);
 
         shown.Editor.Playhead = 0.25;
 
-        Assert.Null(shown.Editor.PlayheadPlace());
+        Assert.Null(CurvePlayhead.PlaceOf(shown.Editor));
     }
 
     [AvaloniaFact]

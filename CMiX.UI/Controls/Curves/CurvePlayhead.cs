@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using Avalonia;
 using Avalonia.Media;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Curves;
@@ -16,17 +18,29 @@ internal static class CurvePlayhead
 
     public static void Draw(EditorCurve editor, DrawingContext context, Rect box, double thickness)
     {
-        var place = editor.PlayheadPlace();
+        var place = PlaceOf(editor);
         if (place is null)
             return;
 
         var at = place.Value;
-        var half = ThemeResource.Get(editor, EditorCurve.PointSizeKey, 0d) / 2;
+        var half = ThemeResource.Get(editor, CurvePointMarks.SizeKey, 0d) / 2;
         using (context.PushOpacity(Opacity(editor)))
         {
             context.DrawLine(new Pen(ThemeResource.Find<IBrush>(editor, PlayheadBrushKey), thickness), new Point(at.X, box.Top), new Point(at.X, box.Bottom));
             context.DrawEllipse(ThemeResource.Find<IBrush>(editor, PlayheadDotBrushKey), null, at, half, half);
         }
+    }
+
+    // The place of the dot of the playhead on the curve, or null when the graph shows no playhead.
+    public static Point? PlaceOf(EditorCurve editor)
+    {
+        var curve = editor.Curve;
+        var phase = editor.Playhead;
+        if (curve is null || !CurveAxisStrategy.Of(editor.Axis).ShowsPlayhead || double.IsNaN(phase) || phase < 0)
+            return null;
+
+        var x = (float)Math.Min(phase, 1d);
+        return GraphFrame.PlaceOf(GraphFrame.BoxOf(editor), x, CurveEditMath.TimeAt(curve.Points, x));
     }
 
     private static double Opacity(EditorCurve editor)
