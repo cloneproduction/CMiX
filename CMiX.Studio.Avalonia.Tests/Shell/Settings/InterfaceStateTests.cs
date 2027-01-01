@@ -140,7 +140,7 @@ public class InterfaceStateTests : IDisposable
     public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
     {
         var state = new InterfaceState();
-        var settings = new InterfaceSettings();
+        var settings = new StudioInterfaceSettings();
 
         Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
         Assert.Equal(settings.ShowStartPage, state.ShowStartPage);
@@ -325,7 +325,7 @@ public class InterfaceStateTests : IDisposable
     public void SplitArea_OfTheRoot_WritesTheNewShape()
     {
         var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        file.Save(new StudioSettings { Interface = new InterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
+        file.Save(new StudioSettings { Interface = new StudioInterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
         var state = new InterfaceState(file);
         state.Load();
 

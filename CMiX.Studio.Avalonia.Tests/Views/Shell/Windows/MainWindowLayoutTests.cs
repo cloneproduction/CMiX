@@ -335,7 +335,7 @@ public class MainWindowLayoutTests : IDisposable
     [AvaloniaFact]
     public void Show_WithSavedSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new StudioSettings
     {
-        Interface = new InterfaceSettings
+        Interface = new StudioInterfaceSettings
         {
             ShowKeyHints = false,
             EngineListCount = 3,

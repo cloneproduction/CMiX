@@ -24,8 +24,8 @@ public sealed partial class InterfaceState : ObservableObject
 
     public InterfaceState(SettingsFile<StudioSettings> file) => this.file = file;
 
-    // The default values come from InterfaceSettings.
-    private static readonly InterfaceSettings Defaults = new();
+    // The default values come from StudioInterfaceSettings.
+    private static readonly StudioInterfaceSettings Defaults = new();
 
     // The part of the height that the Tempo area takes in the default tree, from 0 to 1.
     private const double TempoRowShare = 0.12;
@@ -75,7 +75,7 @@ public sealed partial class InterfaceState : ObservableObject
         if (file is null)
             return;
 
-        var settings = file.Current.Interface ?? new InterfaceSettings();
+        var settings = file.Current.Interface ?? new StudioInterfaceSettings();
         ShowKeyHints = settings.ShowKeyHints;
         ShowStartPage = settings.ShowStartPage;
         LogRenderList = settings.LogRenderList;
@@ -88,7 +88,7 @@ public sealed partial class InterfaceState : ObservableObject
     }
 
     // A list shows at least one engine, so 0 and less say that nothing is kept.
-    private static int EngineListCountOf(InterfaceSettings settings)
+    private static int EngineListCountOf(StudioInterfaceSettings settings)
     {
         if (settings.EngineListCount > 0)
             return settings.EngineListCount;
@@ -129,11 +129,11 @@ public sealed partial class InterfaceState : ObservableObject
     partial void OnEngineListCountChanged(int value) => Change(settings => settings.EngineListCount = value);
 
     // Changes one key of the current interface settings. The other keys keep their values.
-    private void Change(Action<InterfaceSettings> change)
+    private void Change(Action<StudioInterfaceSettings> change)
     {
         if (file is null)
             return;
 
-        file.Change(settings => change(settings.Interface ??= new InterfaceSettings()));
+        file.Change(settings => change(settings.Interface ??= new StudioInterfaceSettings()));
     }
 }

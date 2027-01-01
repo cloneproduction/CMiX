@@ -7,8 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The look of the Studio, in the same file. InterfaceState reads and writes it. Example:
-// { "Interface": { "ShowKeyHints": true, "Language": "zh-Hans", "Areas": { ... } } }
+// The section Interface of preferences.json. Example: { "Interface": { "ShowKeyHints": true, "Language": "zh-Hans" } }
 public class InterfaceSettings
 {
     // The key hints in the footer of the main window (KeyHintStrip).
@@ -20,20 +19,9 @@ public class InterfaceSettings
     // The render list in the Log after each change (RenderStepLog).
     public bool LogRenderList { get; set; }
 
-    // How many engines the list of the Network panel shows.
-    public int EngineListCount { get; set; } = 10;
-
     // The code of a LanguageChoice. No key gives English.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Language { get; set; }
-
-    // The tree of areas of the window. With no tree, InterfaceState makes the default tree.
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public AreaSettings? Areas { get; set; }
-
-    // The ids of the last types that the user added, newest first. RecentAddsState reads and writes it.
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public List<string>? RecentAdds { get; set; }
 
     // The keys that this build does not know. A save writes them back.
     [JsonExtensionData]

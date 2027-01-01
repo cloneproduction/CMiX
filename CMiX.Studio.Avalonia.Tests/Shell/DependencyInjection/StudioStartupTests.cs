@@ -231,7 +231,7 @@ public class StudioStartupTests : IAsyncLifetime
     public void CreateMainWindow_ChineseInTheSettingsFile_HasTheChineseWordsBeforeTheWindowExists()
     {
         var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
-        file.Save(new StudioSettings { Interface = new InterfaceSettings { Language = "zh-Hans" } });
+        file.Save(new StudioSettings { Interface = new StudioInterfaceSettings { Language = "zh-Hans" } });
         var wordAtTheWindow = "";
         var chinese = TestServiceProviderFactory.Create(services =>
         {

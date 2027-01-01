@@ -130,6 +130,122 @@ public sealed class FirstSettingsTests : IDisposable
         Assert.Equal(JsonSettingsFile.Serialize(old), JsonSettingsFile.Serialize(moved));
     }
 
+    [Fact]
+    public void Preferences_NoOldFile_GivesNull()
+    {
+        var first = Create();
+
+        Assert.Null(first.Preferences());
+        Assert.Null(first.Preferences());
+    }
+
+    [Fact]
+    public void Preferences_OnlyTheShippedFile_GivesItsInterface()
+    {
+        Ship(Shipped);
+
+        Assert.Equal("tr", Create().Preferences()?.Interface.Language);
+    }
+
+    [Fact]
+    public void Preferences_BothFiles_GivesThePreferencesOfTheUser()
+    {
+        Ship(Shipped);
+        WriteUserFile("{ \"Interface\": { \"Language\": \"zh-Hans\" }, \"AutoSave\": { \"Minutes\": 7 } }");
+
+        var moved = Create().Preferences()!;
+
+        Assert.Equal("zh-Hans", moved.Interface.Language);
+        Assert.Equal(7, moved.AutoSave.Minutes);
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("")]
+    [InlineData("null")]
+    public void Preferences_DamagedFileOfTheUser_NeverGivesTheShippedPreferences(string text)
+    {
+        Ship(Shipped);
+        WriteUserFile(text);
+        var first = Create();
+
+        Assert.Null(first.Preferences());
+        Assert.Null(first.Preferences());
+    }
+
+    [Fact]
+    public void Preferences_TheSectionsAreNull_GivesTheDefaults()
+    {
+        WriteUserFile("{ \"Interface\": null, \"AutoSave\": null }");
+
+        Assert.Equal(JsonSettingsFile.Serialize(new PreferencesSettings()), JsonSettingsFile.Serialize(Create().Preferences()));
+    }
+
+    [Fact]
+    public void Preferences_CalledTwice_GivesAnObjectOfItsOwnToEachCall()
+    {
+        WriteUserFile("{ \"AutoSave\": { \"Minutes\": 7 } }");
+        var first = Create();
+        first.Preferences()!.AutoSave.Minutes = 8;
+
+        Assert.Equal(7, first.Preferences()?.AutoSave.Minutes);
+    }
+
+    // A new property of a section needs a value here, so nobody forgets its move.
+    [Fact]
+    public void Preferences_AFileWithEachProperty_MovesAllOfThem()
+    {
+        var look = new InterfaceSettings
+        {
+            ShowKeyHints = false,
+            ShowStartPage = false,
+            LogRenderList = true,
+            Language = "tr",
+            ExtensionData = UnknownKey()
+        };
+        var autoSave = new AutoSaveSettings
+        {
+            IsEnabled = false,
+            Minutes = 7,
+            Folder = "D:/Copies",
+            ExtensionData = UnknownKey()
+        };
+        WriteUserFile("{ \"Interface\": " + JsonSettingsFile.Serialize(look) + ", \"AutoSave\": " + JsonSettingsFile.Serialize(autoSave) + " }");
+
+        var moved = Create().Preferences()!;
+
+        AssertEachPropertyMoved(look, moved.Interface);
+        AssertEachPropertyMoved(autoSave, moved.AutoSave);
+    }
+
+    [Fact]
+    public void Preferences_AFileWithAreasRecentAddsAndEngineCount_LeavesThemInTheOldFile()
+    {
+        WriteUserFile("{ \"Later\": 1, \"Interface\": { \"EngineListCount\": 12, \"Areas\": { \"Choice\": \"Tree\" }, " +
+                      "\"RecentAdds\": [\"entry.add-text-entity\"], \"ShowKeyHints\": false } }");
+
+        var moved = Create().Preferences()!;
+
+        Assert.False(moved.Interface.ShowKeyHints);
+        Assert.Null(moved.Interface.ExtensionData);
+        Assert.Null(moved.ExtensionData);
+        var text = JsonSettingsFile.Serialize(moved);
+        Assert.DoesNotContain("Areas", text);
+        Assert.DoesNotContain("RecentAdds", text);
+        Assert.DoesNotContain("EngineListCount", text);
+    }
+
+    private static Dictionary<string, JsonElement> UnknownKey() => new() { ["Later"] = JsonSerializer.SerializeToElement("kept") };
+
+    private static void AssertEachPropertyMoved<T>(T old, T moved) where T : new()
+    {
+        foreach (var property in typeof(T).GetProperties())
+        {
+            Assert.NotEqual(property.GetValue(new T()), property.GetValue(old));
+            Assert.Equal(JsonSettingsFile.Serialize(property.GetValue(old)), JsonSettingsFile.Serialize(property.GetValue(moved)));
+        }
+    }
+
     [AvaloniaFact]
     public void Attach_AnOldFileOfTheUser_MovesItsRedisOnlyAtTheFirstStart()
     {

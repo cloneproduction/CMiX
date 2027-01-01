@@ -1116,7 +1116,7 @@ reads wrong. Example:
 
     cmdkey /generic:cmix_redis /user:alice /pass:secret
 
-`studio-settings.json` holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
+`studio-settings.json` holds an `Interface` object (`StudioInterfaceSettings`, read and written by `InterfaceState`):
 
 ```json
 { "Interface": { "ShowKeyHints": true, "ShowStartPage": true, "Language": "en", "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
@@ -1301,7 +1301,7 @@ is not saved.
 
 ### The JSON of the areas
 
-`InterfaceSettings.Areas` is an `AreaSettings`. A leaf has `Choice`. A split has `Direction` (`Horizontal` or
+`StudioInterfaceSettings.Areas` is an `AreaSettings`. A leaf has `Choice`. A split has `Direction` (`Horizontal` or
 `Vertical`), `Ratio`, `First` and `Second`. `InterfaceState` copies the tree into the settings at each `AreaTree.Changed`.
 
 ```json

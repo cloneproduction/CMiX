@@ -22,7 +22,7 @@ public class SettingsFileTests
         var settings = new StudioSettings
         {
             Redis = new RedisSettings { Ip = "10.0.0.5", Port = 6390, CredentialName = "cmix-redis" },
-            Interface = new InterfaceSettings { ShowKeyHints = false }
+            Interface = new StudioInterfaceSettings { ShowKeyHints = false }
         };
 
         file.Save(settings);

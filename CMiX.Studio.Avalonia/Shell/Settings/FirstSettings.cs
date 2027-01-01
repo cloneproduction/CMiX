@@ -30,6 +30,32 @@ public sealed class FirstSettings
         return new ConnectionSettings { Redis = old.Redis };
     }
 
+    // Reads studio-settings.json at each call. Null when it is missing or cannot be read.
+    public PreferencesSettings? Preferences()
+    {
+        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        if (old is null)
+            return null;
+
+        return new PreferencesSettings { Interface = PreferencesOf(old.Interface), AutoSave = old.AutoSave };
+    }
+
+    // The areas, the last added types and the engine count are no preferences. Null gives the defaults.
+    private static InterfaceSettings PreferencesOf(StudioInterfaceSettings? old)
+    {
+        if (old is null)
+            return new InterfaceSettings();
+
+        return new InterfaceSettings
+        {
+            ShowKeyHints = old.ShowKeyHints,
+            ShowStartPage = old.ShowStartPage,
+            LogRenderList = old.LogRenderList,
+            Language = old.Language,
+            ExtensionData = old.ExtensionData
+        };
+    }
+
     // A damaged file of the user also wins: the file next to the program can name another Redis.
     private string OldPath()
     {

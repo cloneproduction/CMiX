@@ -15,7 +15,7 @@ public class StudioSettings
     // The connection of a file from before connection.json. Only FirstSettings uses it.
     public RedisSettings Redis { get; set; } = new();
 
-    public InterfaceSettings Interface { get; set; } = new();
+    public StudioInterfaceSettings Interface { get; set; } = new();
 
     public AutoSaveSettings AutoSave { get; set; } = new();
 
