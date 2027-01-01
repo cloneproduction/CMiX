@@ -184,7 +184,7 @@ public class NetworkStatusTests : IAsyncLifetime
         Assert.Equal("2", status.DatabaseText);
         Assert.Equal("operator", status.UserText);
         Assert.False(status.IsResponseMissing);
-        Assert.False(status.IsSentWaiting);
+        Assert.False(status.Traffic.IsSentWaiting);
     }
 
     [AvaloniaFact]
@@ -392,21 +392,21 @@ public class NetworkStatusTests : IAsyncLifetime
             await UntilAsync(() => status.SyncText == "Reconnecting" && status.ResponseText == "No answer");
             SendEdits(38);
             TickFor(1);
-            Assert.Equal("38", status.SentText);
+            Assert.Equal("38", status.Traffic.SentText);
             TickFor(6);
 
             Assert.True(status.IsResponseMissing);
             Assert.False(status.CanResolveSync);
             Assert.Equal("Unknown", status.EnginesText);
             Assert.Equal(EngineState.Unknown, Assert.Single(status.Engines.Rows).State);
-            Assert.Equal("38", status.SentText);
-            Assert.True(status.IsSentWaiting);
+            Assert.Equal("38", status.Traffic.SentText);
+            Assert.True(status.Traffic.IsSentWaiting);
             AssertNoProblem();
 
             memories[FirstPort].SimulateReconnect();
             await UntilAsync(() => status.SyncText == "In sync" && status.EnginesText == "1 running" && peer.PendingMessages == 0);
             TickFor(1);
-            Assert.False(status.IsSentWaiting);
+            Assert.False(status.Traffic.IsSentWaiting);
             Assert.False(status.IsResponseMissing);
             AssertNoProblem();
         }
@@ -821,7 +821,7 @@ public class NetworkStatusTests : IAsyncLifetime
         peer.ErrorMessage = "The project is broken.";
 
         AssertNoProblem();
-        Assert.Empty(status.SentValues);
+        Assert.Empty(status.Traffic.SentValues);
     }
 
     [AvaloniaFact]
@@ -833,13 +833,13 @@ public class NetworkStatusTests : IAsyncLifetime
 
         time.FireDueTimers();
         Dispatcher.UIThread.RunJobs();
-        Assert.Empty(status.SentValues);
+        Assert.Empty(status.Traffic.SentValues);
 
         Wait(Second);
         time.FireDueTimers();
-        Assert.Empty(status.SentValues);
+        Assert.Empty(status.Traffic.SentValues);
         Dispatcher.UIThread.RunJobs();
-        Assert.Single(status.SentValues);
+        Assert.Single(status.Traffic.SentValues);
     }
 
     [AvaloniaFact]
@@ -866,7 +866,7 @@ public class NetworkStatusTests : IAsyncLifetime
         status.Detach();
         Assert.Equal(0, time.TimerCount);
         Dispatcher.UIThread.RunJobs();
-        Assert.Empty(status.SentValues);
+        Assert.Empty(status.Traffic.SentValues);
 
         var readings = 0;
         peer.PeersListed += (_, _) => readings++;
@@ -895,7 +895,7 @@ public class NetworkStatusTests : IAsyncLifetime
             status.Attach();
 
             Assert.Empty(status.Engines.Rows);
-            Assert.Empty(status.SentValues);
+            Assert.Empty(status.Traffic.SentValues);
             Assert.Equal(1, time.TimerCount);
         }
     }
@@ -922,7 +922,7 @@ public class NetworkStatusTests : IAsyncLifetime
             peer.Start(OptionsOf(port));
 
             Assert.Empty(status.Engines.Rows);
-            Assert.Empty(status.SentValues);
+            Assert.Empty(status.Traffic.SentValues);
             Assert.Equal("10.0.0.5:" + port, status.RedisText);
             await UntilAsync(() => status.Engines.Rows.Count > 0);
             Assert.Equal(["ENGINE-" + port], status.Engines.Rows.Select(row => row.Name));
@@ -933,7 +933,7 @@ public class NetworkStatusTests : IAsyncLifetime
             await UntilAsync(() => status.SyncText == "In sync");
             TickFor(1);
             // The project, with none of the old edits.
-            Assert.Equal([1], status.SentValues);
+            Assert.Equal([1], status.Traffic.SentValues);
         }
     }
 
@@ -1025,11 +1025,11 @@ public class NetworkStatusTests : IAsyncLifetime
         await UntilAsync(() => peer.PendingMessages == 0 && peer.SentMessages == 12);
 
         TickFor(1);
-        Assert.Equal("11 / s", status.SentText);
+        Assert.Equal("11 / s", status.Traffic.SentText);
 
         TickFor(1);
-        Assert.Equal("0 / s", status.SentText);
-        Assert.Equal([1, 11, 0], status.SentValues);
+        Assert.Equal("0 / s", status.Traffic.SentText);
+        Assert.Equal([1, 11, 0], status.Traffic.SentValues);
     }
 
     // The messages from before the start of the status do not count.
@@ -1042,13 +1042,13 @@ public class NetworkStatusTests : IAsyncLifetime
         for (var round = 1; round <= 2; round++)
         {
             TickFor(1);
-            Assert.Equal("0 / s", status.ReceivedText);
+            Assert.Equal("0 / s", status.Traffic.ReceivedText);
 
             messages.ReceivedMessages += 240;
             TickFor(1);
-            Assert.Equal("240 / s", status.ReceivedText);
-            Assert.Equal([0, 240], status.ReceivedValues.TakeLast(2));
-            Assert.All(status.SentValues.Skip(1), value => Assert.Equal(0, value));
+            Assert.Equal("240 / s", status.Traffic.ReceivedText);
+            Assert.Equal([0, 240], status.Traffic.ReceivedValues.TakeLast(2));
+            Assert.All(status.Traffic.SentValues.Skip(1), value => Assert.Equal(0, value));
         }
     }
 
@@ -1064,20 +1064,20 @@ public class NetworkStatusTests : IAsyncLifetime
             SendEdits(3);
             await UntilAsync(() => peer.PendingMessages == 3);
             TickFor(1);
-            Assert.False(status.IsSentWaiting);
-            Assert.Equal("0 / s", status.SentText);
+            Assert.False(status.Traffic.IsSentWaiting);
+            Assert.Equal("0 / s", status.Traffic.SentText);
 
             Wait(TimeSpan.FromMilliseconds(1));
             TickFor(1);
-            Assert.True(status.IsSentWaiting);
-            Assert.Equal("3", status.SentText);
+            Assert.True(status.Traffic.IsSentWaiting);
+            Assert.Equal("3", status.Traffic.SentText);
 
             stores[FirstPort].BeforeAppend = null;
             gate.SetResult();
             await UntilAsync(() => peer.PendingMessages == 0);
             await Task.Delay(50);
             TickFor(1);
-            Assert.False(status.IsSentWaiting);
+            Assert.False(status.Traffic.IsSentWaiting);
             TickFor(1);
         }
     }
@@ -1094,7 +1094,7 @@ public class NetworkStatusTests : IAsyncLifetime
             SendEdits(1);
             await UntilAsync(() => peer.PendingMessages == 1);
             TickFor(1);
-            Assert.False(status.IsSentWaiting);
+            Assert.False(status.Traffic.IsSentWaiting);
 
             stores[FirstPort].BeforeAppend = null;
             gate.SetResult();
@@ -1110,7 +1110,7 @@ public class NetworkStatusTests : IAsyncLifetime
         status.Attach();
         Read(Engine("DL-WALL-01"), Engine("DL-WALL-23"));
         Read(Engine("DL-WALL-01"));
-        string[] Texts() => [status.EnginesText, status.SentText, .. ShownProblems()];
+        string[] Texts() => [status.EnginesText, status.Traffic.SentText, .. ShownProblems()];
 
         LanguageScope.ChangeTwoTimes(provider.GetRequiredService<InterfaceState>(),
             () => Assert.Equal(["1 运行中", "0 条/秒", "1 个丢失: DL-WALL-23", "无主引擎"], Texts()),

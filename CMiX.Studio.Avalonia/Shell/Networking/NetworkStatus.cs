@@ -25,16 +25,10 @@ public sealed partial class NetworkStatus : ObservableObject
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
-    // Edits that wait for less time are on their way.
-    private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(2);
-
-    private readonly EngineMessages engineMessages;
     private readonly TimeProvider time;
     private readonly LanguageWatcher languageWatcher;
     private readonly Preferences preferences;
     private readonly Log log;
-    private readonly TrafficHistory sent = new();
-    private readonly TrafficHistory received = new();
     private readonly NetworkProblem syncError = new(NetworkProblemKind.SyncError);
     private readonly NetworkProblem lost = new(NetworkProblemKind.Lost);
     private readonly NetworkProblem frozen = new(NetworkProblemKind.Frozen);
@@ -46,9 +40,6 @@ public sealed partial class NetworkStatus : ObservableObject
 
     // The Redis of the engines in the list.
     private SyncOptions? options;
-
-    // The time stamp since which edits wait. Null when none waits.
-    private long? waitStart;
 
     [ObservableProperty]
     private string syncText = string.Empty;
@@ -76,25 +67,6 @@ public sealed partial class NetworkStatus : ObservableObject
     [ObservableProperty]
     private bool isResponseMissing;
 
-    [ObservableProperty]
-    private string sentText = string.Empty;
-
-    // True when edits wait for Redis.
-    [ObservableProperty]
-    private bool isSentWaiting;
-
-    // The edits of each of the last 60 seconds.
-    [ObservableProperty]
-    private IReadOnlyList<double> sentValues = [];
-
-    // The beat, the outputs and the playheads that the primary engine sends.
-    [ObservableProperty]
-    private string receivedText = string.Empty;
-
-    // The messages of each of the last 60 seconds.
-    [ObservableProperty]
-    private IReadOnlyList<double> receivedValues = [];
-
     // The text in the place of a primary that is not there.
     [ObservableProperty]
     private string noPrimaryText = string.Empty;
@@ -106,12 +78,12 @@ public sealed partial class NetworkStatus : ObservableObject
     public NetworkStatus(SyncPeer peer, EngineMessages engineMessages, TimeProvider time, LanguageWatcher languageWatcher, Preferences preferences, Log log)
     {
         Peer = peer;
-        this.engineMessages = engineMessages;
         this.time = time;
         this.languageWatcher = languageWatcher;
         this.preferences = preferences;
         this.log = log;
         Engines = new EngineList(peer.Timings, time);
+        Traffic = new NetworkTraffic(peer, engineMessages, time);
         options = peer.Options;
         Show();
     }
@@ -125,6 +97,8 @@ public sealed partial class NetworkStatus : ObservableObject
 
     // The height of the list of the engines.
     public InterfaceState Interface => preferences.Interface;
+
+    public NetworkTraffic Traffic { get; }
 
     // The problems of now, in the order of their kinds. A problem that stays is the same object.
     public ObservableCollection<NetworkProblem> Problems { get; } = [];
@@ -154,9 +128,7 @@ public sealed partial class NetworkStatus : ObservableObject
     public void Tick()
     {
         Engines.Tick();
-        sent.AddSecond(Peer.SentMessages);
-        received.AddSecond(engineMessages.ReceivedMessages);
-        ReadWait();
+        Traffic.AddSecond();
         Show();
     }
 
@@ -182,10 +154,7 @@ public sealed partial class NetworkStatus : ObservableObject
     {
         options = Peer.Options;
         Engines.Clear();
-        sent.Restart(Peer.SentMessages);
-        received.Restart(engineMessages.ReceivedMessages);
-        waitStart = null;
-        ReadWait();
+        Traffic.Restart();
         Show();
     }
 
@@ -242,7 +211,7 @@ public sealed partial class NetworkStatus : ObservableObject
         {
             // It changes at each edit, so only the tick shows it.
             case nameof(SyncPeer.PendingMessages):
-                ReadWait();
+                Traffic.ReadWait();
                 break;
             case nameof(SyncPeer.Options):
                 RestartOnOtherOptions();
@@ -272,19 +241,11 @@ public sealed partial class NetworkStatus : ObservableObject
     private static bool IsSameRedis(SyncOptions next, SyncOptions? last) =>
         last is not null && next.Ip == last.Ip && next.Port == last.Port && next.Database == last.Database && next.KeyPrefix == last.KeyPrefix;
 
-    private void ReadWait()
-    {
-        if (Peer.PendingMessages == 0)
-            waitStart = null;
-        else
-            waitStart ??= time.GetTimestamp();
-    }
-
     private void Show()
     {
         ShowSync();
         ShowFacts();
-        ShowTraffic();
+        Traffic.Show();
         ShowProblems();
     }
 
@@ -330,22 +291,6 @@ public sealed partial class NetworkStatus : ObservableObject
 
     // An answer in less than one millisecond shows 1.
     private static double MillisecondsOf(TimeSpan answer) => Math.Max(1, Math.Round(answer.TotalMilliseconds));
-
-    private void ShowTraffic()
-    {
-        var waiting = Peer.PendingMessages;
-        IsSentWaiting = waiting > 0 && (!Peer.IsConnected || IsWaitLong());
-        if (IsSentWaiting)
-            SentText = waiting.ToString(CultureInfo.InvariantCulture);
-        else
-            SentText = UiText.Format("{0} / s", sent.PerSecond);
-
-        SentValues = sent.Values;
-        ReceivedText = UiText.Format("{0} / s", received.PerSecond);
-        ReceivedValues = received.Values;
-    }
-
-    private bool IsWaitLong() => waitStart is { } start && time.GetElapsedTime(start) >= LongestWait;
 
     private void ShowProblems()
     {

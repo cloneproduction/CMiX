@@ -822,9 +822,9 @@ public class PanelNetworkTests : IDisposable
         {
             foreach (var isWaiting in new[] { true, false })
             {
-                status.IsSentWaiting = isWaiting;
-                status.SentText = isWaiting ? "99999" : UiText.Format("{0} / s", 99999);
-                status.ReceivedText = UiText.Format("{0} / s", 99999);
+                status.Traffic.IsSentWaiting = isWaiting;
+                status.Traffic.SentText = isWaiting ? "99999" : UiText.Format("{0} / s", 99999);
+                status.Traffic.ReceivedText = UiText.Format("{0} / s", 99999);
                 screen.Window.Settle();
 
                 var texts = TextsOf(screen, "messages");

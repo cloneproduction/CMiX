@@ -186,26 +186,26 @@
                             <ui:GraphHistory
                                 x:Name="sentGraph"
                                 MinimumTop="10"
-                                Values="{Binding SentValues}" />
+                                Values="{Binding Traffic.SentValues}" />
                             <DockPanel x:Name="sentFact" Grid.Column="1" Classes="fact">
                                 <ui:TextBlockShadowed
                                     Classes="muted"
-                                    IsVisible="{Binding !IsSentWaiting}"
+                                    IsVisible="{Binding !Traffic.IsSentWaiting}"
                                     Text="{ui:Text Sent}" />
                                 <ui:TextBlockShadowed
                                     Classes="warning"
-                                    IsVisible="{Binding IsSentWaiting}"
+                                    IsVisible="{Binding Traffic.IsSentWaiting}"
                                     Text="{ui:Text 'Not sent'}" />
-                                <ui:TextBlockShadowed Classes.warning="{Binding IsSentWaiting}" Text="{Binding SentText}" />
+                                <ui:TextBlockShadowed Classes.warning="{Binding Traffic.IsSentWaiting}" Text="{Binding Traffic.SentText}" />
                             </DockPanel>
                             <ui:GraphHistory
                                 x:Name="receivedGraph"
                                 Grid.Column="2"
                                 MinimumTop="10"
-                                Values="{Binding ReceivedValues}" />
+                                Values="{Binding Traffic.ReceivedValues}" />
                             <DockPanel x:Name="receivedFact" Grid.Column="3" Classes="fact">
                                 <ui:TextBlockShadowed Classes="muted" Text="{ui:Text Received}" />
-                                <ui:TextBlockShadowed Text="{Binding ReceivedText}" />
+                                <ui:TextBlockShadowed Text="{Binding Traffic.ReceivedText}" />
                             </DockPanel>
                         </Grid>
                     </Border>
