@@ -11,7 +11,6 @@ using Avalonia.Input;
 using Avalonia.Media;
 using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Themes;
@@ -19,34 +18,16 @@ using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Curves;
 
-// Edits the points of a curve in a graph. A press on empty space adds a point, a press on a point selects it,
-// and a drag moves the selection. The control draws the graph, the curve and the points in Render, with Y up.
-// In the Time axis an Alt press on a segment that starts at a Corner point bends it.
-public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptioned, IDragTarget
+// Edits the points of a curve in a graph, drawn with Y up. A press on empty space adds a point, a press on a point selects it,
+// and a drag moves the selection. In the Time axis an Alt press on a segment that starts at a Corner point bends it.
+// The control holds the curve and its settings. CurveDrag takes the pointer, CurveKeys takes the keys, and each part of the graph draws itself.
+public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptioned
 {
     private static readonly TimeGrid DefaultGrid = TimeGrid.Beats(4);
 
-    // A drag over the height of the graph changes the bend by this amount.
-    private const float BendPerHeight = 2f;
-
     private const string LineThicknessKey = "OutlineStrokeThickness";
 
-    private DragGesture? _gesture;
-    private DragKind _dragKind;
-    private global::Avalonia.Vector _dragged;
-    private Point _pressPlace;
-    private int _pressedIndex = -1;
-    private float _pressBend;
-
-    // The points and the selection at the press, for a cancel.
-    private CurvePoint[] _pressPoints = [];
-    private int[] _pressSelection = [];
-
-    private enum DragKind
-    {
-        Move,
-        Bend,
-    }
+    private readonly CurveDrag _drag;
 
     static EditorCurve()
     {
@@ -58,6 +39,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     // The default curve is made per control, so two editors never share one.
     public EditorCurve()
     {
+        _drag = new CurveDrag(this);
         SetCurrentValue(CurveProperty, CurveEdit.Identity());
         ContextMenuGuard.InstallWithEditMode(this, () => IsReadOnly);
         ShowKeyHints();
@@ -66,21 +48,8 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     // The line of the curve, as the last Render made it.
     internal CurveLine Line { get; } = new();
 
-    // The drag of a bend: Shift makes it fine. A bend does not snap.
-    private static readonly IReadOnlyList<KeyHint> BendDragHints = [ValueKeyHints.Fine, ValueKeyHints.Cancel];
-
-    // The modifiers and the cancel of the open drag. Null when no drag is open.
-    private IReadOnlyList<KeyHint>? DragHints()
-    {
-        if (_gesture is null)
-            return null;
-        if (_dragKind == DragKind.Bend)
-            return BendDragHints;
-        return ValueKeyHints.Dragging;
-    }
-
     // The control is the one writer of its key hints.
-    private void ShowKeyHints() => KeyHintSource.SetHints(this, CurveKeyHints.Of(this, DragHints()));
+    internal void ShowKeyHints() => KeyHintSource.SetHints(this, CurveKeyHints.Of(this, _drag.Hints));
 
     public static readonly StyledProperty<CurveEdit?> CurveProperty =
         AvaloniaProperty.Register<EditorCurve, CurveEdit?>(nameof(Curve), defaultBindingMode: BindingMode.TwoWay);
@@ -349,13 +318,11 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         return strategy.Aspect;
     }
 
-    private Rect GraphBox() => GraphFrame.BoxOf(this);
-
     public override void Render(DrawingContext context)
     {
         base.Render(context);
         var curve = Curve;
-        var box = GraphBox();
+        var box = GraphFrame.BoxOf(this);
         if (curve is null || box.Width <= 0 || box.Height <= 0)
             return;
 
@@ -370,163 +337,10 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         CurvePlayhead.Draw(this, context, box, thickness);
     }
 
-    // A press on empty space adds a point, and Ctrl puts it on the grid. A press on a point selects it, and Shift adds it to the selection with no drag.
-    // A drag follows the press and moves the selection.
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        var curve = Curve;
-        var box = GraphBox();
-        if (e.Handled || IsReadOnly || curve is null || box.Width <= 0 || box.Height <= 0 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            return;
-
-        Focus();
-        e.Handled = true;
-        var place = e.GetPosition(this);
-        var index = CurvePointMarks.PointAt(this, curve, place);
-        if (index >= 0 && e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-        {
-            curve.SelectAlso(index);
-            return;
-        }
-
-        if (index < 0 && CurveAxisStrategy.Of(Axis).BendsOnAlt && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
-        {
-            StartBend(curve, place, e);
-            return;
-        }
-
-        if (index < 0)
-        {
-            var x = (place.X - box.X) / box.Width;
-            var y = (box.Bottom - place.Y) / box.Height;
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
-                index = curve.AddSnapped((float)x, (float)y);
-            else
-                index = curve.Add((float)x, (float)y);
-        }
-        else if (!curve.Selection.Contains(index))
-        {
-            curve.Select(index);
-        }
-
-        if (index < 0)
-            return;
-
-        StartDrag(curve, index, e);
-    }
-
-    private void StartDrag(CurveEdit curve, int index, PointerPressedEventArgs e)
-    {
-        KeepPress(curve, DragKind.Move, index, e);
-        curve.BeginMove();
-        _gesture = DragGesture.Start(this, this, this, e);
-        ShowKeyHints();
-    }
-
-    // The drag bends the segment that starts at the point on the left of the press. Only a Corner point has a bend.
-    private void StartBend(CurveEdit curve, Point place, PointerPressedEventArgs e)
-    {
-        var box = GraphBox();
-        var index = CurveEditMath.SegmentAt(curve.Points, (float)((place.X - box.X) / box.Width));
-        if (curve.Points[index].Shape != CurvePointShape.Corner)
-            return;
-
-        curve.Select(index);
-        KeepPress(curve, DragKind.Bend, index, e);
-        _pressBend = curve.Points[index].Bend;
-        _gesture = DragGesture.Start(this, this, this, e);
-        ShowKeyHints();
-    }
-
-    // Ends a gesture that is still open and keeps the state of the press, for a cancel.
-    private void KeepPress(CurveEdit curve, DragKind kind, int index, PointerPressedEventArgs e)
-    {
-        _gesture?.CommitMode();
-        _dragKind = kind;
-        _pressedIndex = index;
-        _pressPlace = e.GetPosition(this);
-        _pressPoints = curve.Points.ToArray();
-        _pressSelection = curve.Selection.ToArray();
-        _dragged = default;
-    }
-
-    // The selection moves by the whole drag from the press. Shift makes each move fine. Ctrl snaps the selection to the grid.
-    void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
-    {
-        var curve = Curve;
-        var box = GraphBox();
-        if (curve is null || box.Width <= 0 || box.Height <= 0)
-            return;
-
-        _dragged += delta * DragStepRules.FineFactorOf(modifiers);
-        if (_dragKind == DragKind.Bend)
-        {
-            BendBy(curve, box);
-            return;
-        }
-
-        var dx = (float)(_dragged.X / box.Width);
-        var dy = (float)(-_dragged.Y / box.Height);
-        if (modifiers.HasFlag(KeyModifiers.Control))
-        {
-            curve.MoveSelectionSnappedBy(dx, dy);
-            return;
-        }
-
-        curve.MoveSelectionBy(dx, dy);
-    }
-
-    // A drag down pulls the segment down and a drag up pulls it up, on a rising and on a falling segment.
-    private void BendBy(CurveEdit curve, Rect box)
-    {
-        var index = _pressedIndex;
-        if (index < 0 || index >= curve.Points.Count - 1)
-            return;
-
-        var direction = 1f;
-        if (curve.Points[index + 1].Y < curve.Points[index].Y)
-            direction = -1f;
-        curve.SetBend(index, _pressBend + direction * (float)(_dragged.Y / box.Height) * BendPerHeight);
-    }
-
-    // A click on a point of a selection selects only that point.
-    void IDragTarget.Click()
-    {
-        if (_dragKind == DragKind.Move)
-            Curve?.Select(_pressedIndex);
-    }
-
-    void IDragTarget.Restore()
-    {
-        var curve = Curve;
-        if (curve is null || _pressPoints.Length == 0)
-            return;
-
-        curve.Load(_pressPoints);
-        foreach (var index in _pressSelection)
-            curve.SelectAlso(index);
-    }
-
-    // The cursor goes back on the pressed point, or on the place of a bend press.
-    Point IDragTarget.CursorHome()
-    {
-        var curve = Curve;
-        var box = GraphBox();
-        if (_dragKind == DragKind.Bend)
-            return _pressPlace;
-        if (curve is null || _pressedIndex < 0 || _pressedIndex >= curve.Points.Count)
-            return box.Center;
-
-        var point = curve.Points[_pressedIndex];
-        return GraphFrame.PlaceOf(box, point.X, point.Y);
-    }
-
-    void IDragTarget.DragEnded()
-    {
-        _gesture = null;
-        Curve?.EndMove();
-        ShowKeyHints();
+        _drag.Press(e);
     }
 
     // A key in a part of the editor is for the part.

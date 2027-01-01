@@ -224,6 +224,36 @@ public class EditorCurveTests
         Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
     }
 
+    private static void PressEscape(Shown shown)
+    {
+        shown.Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.LeftMouseButton);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void Escape_DuringADragOfAPoint_PutsThePointBack()
+    {
+        var curve = CurveEdit.Identity();
+        curve.Add(0.25f, 0.25f);
+        curve.Add(0.5f, 0.5f);
+        curve.SelectAlso(1);
+        var points = curve.Points.ToArray();
+        var selection = curve.Selection.ToArray();
+        var shown = Show(curve);
+
+        Hold(shown, At(shown, 0.5, 0.5));
+        MoveTo(shown, At(shown, 0.55, 0.6));
+        MoveTo(shown, At(shown, 0.6, 0.75));
+        Assert.Equal(0.6f, curve.Points[2].X, Near);
+        Assert.Equal(0.35f, curve.Points[1].X, Near);
+        PressEscape(shown);
+        MoveTo(shown, At(shown, 0.3, 0.3));
+        Release(shown, At(shown, 0.3, 0.3));
+
+        Assert.Equal(points, curve.Points);
+        Assert.Equal(selection, curve.Selection);
+    }
+
     [AvaloniaFact]
     public void ShiftPress_OnAPoint_AddsItToTheSelection()
     {
@@ -575,6 +605,25 @@ public class EditorCurveTests
 
         Assert.Equal(0f, curve.Points[0].Bend);
         Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Escape_DuringABend_PutsTheBendBack()
+    {
+        var curve = CornerLine();
+        var points = curve.Points.ToArray();
+        var shown = Show(curve, CurveAxis.Time);
+
+        AltHold(shown, At(shown, 0.5, 0.25));
+        MoveTo(shown, At(shown, 0.5, 0.2));
+        MoveTo(shown, At(shown, 0.5, 0.1));
+        Assert.True(curve.Points[0].Bend > 0f);
+        PressEscape(shown);
+        MoveTo(shown, At(shown, 0.5, 0.05));
+        Release(shown, At(shown, 0.5, 0.05));
+
+        Assert.Equal(points, curve.Points);
+        Assert.Equal([0], curve.Selection);
     }
 
     [AvaloniaFact]
