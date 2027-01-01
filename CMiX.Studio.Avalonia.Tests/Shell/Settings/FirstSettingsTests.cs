@@ -481,33 +481,18 @@ public sealed class FirstSettingsTests : IDisposable
         AssertAStartHasTheValuesOfTheOldFile();
     }
 
-    // A PC that ran a build from before state.json: the old file holds the newest areas.
     [AvaloniaFact]
-    public void Attach_TheStateIsMissingAndThePreferencesExist_WritesTheStateOfTheOldFileAndKeepsThePreferences()
+    public void Attach_TheStateIsMissingAndThePreferencesExist_GivesTheDefaultAreasAndKeepsTheOtherFiles()
     {
         WriteUserFile(OldFile);
-        temp.File(Path.Combine("user", ConnectionSettings.FileName), "{ \"Redis\": { \"Ip\": \"10.0.0.8\" } }");
-        temp.File(Path.Combine("user", PreferencesSettings.FileName),
-            "{ \"Interface\": { \"Language\": \"zh-Hans\", \"ShowKeyHints\": true }, \"AutoSave\": { \"Minutes\": 9 } }");
-        var before = OtherFilesThan(StatePath);
+        WriteNewFile(ConnectionSettings.FileName, NewConnection);
+        WriteNewFile(PreferencesSettings.FileName, NewPreferences);
+        var before = UserFiles();
 
         for (var start = 1; start <= 2; start++)
         {
-            using var provider = CreateProvider();
-            var look = provider.GetRequiredService<InterfaceState>();
-            var save = provider.GetRequiredService<SettingsSave>();
-
-            save.Attach();
-            save.Detach();
-
-            Assert.Equal("Assets", Assert.IsType<AreaLeaf>(look.Areas.Root).Key);
-            Assert.Equal(12, look.EngineListCount);
-            Assert.Equal(["entry.add-text-entity"], provider.GetRequiredService<SettingsFile<StateSettings>>().Current.RecentAdds!);
-            Assert.Same(LanguageChoice.Chinese, look.Language);
-            Assert.True(look.ShowKeyHints);
-            Assert.Equal(9, provider.GetRequiredService<AutoSaveState>().Minutes);
-            AssertTheStateFileHasTheValuesOfTheOldFile();
-            Assert.Equal(before, OtherFilesThan(StatePath));
+            Assert.Equal(DefaultValues with { Ip = "10.0.0.8", Language = LanguageChoice.Chinese, Minutes = 9 }, Start());
+            Assert.Equal(before, UserFiles());
         }
     }
 
@@ -542,8 +527,9 @@ public sealed class FirstSettingsTests : IDisposable
     public void Attach_DamagedState_GivesTheDefaultAreasAndAWarningAndKeepsACopyAndTheOtherFiles()
     {
         const string damaged = "{ not json";
-        WriteUserFile(OldFile);
-        temp.File(Path.Combine("user", StateSettings.FileName), damaged);
+        WriteNewFile(ConnectionSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.6\" } }");
+        WriteNewFile(PreferencesSettings.FileName, "{ \"Interface\": { \"Language\": \"tr\" }, \"AutoSave\": { \"Minutes\": 7 } }");
+        WriteNewFile(StateSettings.FileName, damaged);
         var copyPath = StatePath + SettingsFile<StateSettings>.UnreadSuffix;
         using var provider = CreateProvider();
         var look = provider.GetRequiredService<InterfaceState>();
@@ -578,7 +564,8 @@ public sealed class FirstSettingsTests : IDisposable
     {
         const string damaged = "{ not json";
         WriteUserFile(OldFile);
-        temp.File(Path.Combine("user", PreferencesSettings.FileName), damaged);
+        WriteNewFile(StateSettings.FileName, "{ \"Areas\": { \"Choice\": \"Assets\" } }");
+        WriteNewFile(PreferencesSettings.FileName, damaged);
         var copyPath = PreferencesPath + SettingsFile<PreferencesSettings>.UnreadSuffix;
         using var provider = CreateProvider();
         var look = provider.GetRequiredService<InterfaceState>();
@@ -606,5 +593,473 @@ public sealed class FirstSettingsTests : IDisposable
         }
 
         Assert.Equal("Assets", SavedState().Areas?.Choice);
+    }
+
+    private const string OtherOldFile = "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": { \"Language\": \"zh-Hans\", \"EngineListCount\": 14, " +
+        "\"Areas\": { \"Choice\": \"Inspector\" } }, \"AutoSave\": { \"Minutes\": 11 } }";
+
+    private const string NewConnection = "{ \"Redis\": { \"Ip\": \"10.0.0.8\" } }";
+
+    private const string NewPreferences = "{ \"Interface\": { \"Language\": \"zh-Hans\" }, \"AutoSave\": { \"Minutes\": 9 } }";
+
+    private const string NewState = "{ \"EngineListCount\": 13, \"Areas\": { \"Choice\": \"Tabs\" } }";
+
+    private const string PackageConnection = "{ \"Redis\": { \"Ip\": \"10.0.0.9\" } }";
+
+    private const string Damaged = "{ not json";
+
+    // One value or more of each of the three files.
+    private sealed record Values(string Ip, LanguageChoice Language, int Minutes, string Areas, int Engines);
+
+    private static Values DefaultValues => new("", LanguageChoice.English, 2, "Tempo Tree Inspector", 10);
+
+    private static Values OldValues => new("10.0.0.6", LanguageChoice.Turkish, 7, "Assets", 12);
+
+    private static Values OtherOldValues => new("10.0.0.7", LanguageChoice.Chinese, 11, "Inspector", 14);
+
+    private string ConnectionPath => Path.Combine(temp.PathOf("user"), ConnectionSettings.FileName);
+
+    private void WriteNewFile(string name, string text) => temp.File(Path.Combine("user", name), text);
+
+    private void ShipConnection(string text) => temp.File(Path.Combine("program", ConnectionSettings.FileName), text);
+
+    private static FileStream Lock(string path) => File.Open(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.None);
+
+    // A lock on the temporary file stands for a disk that refuses the write.
+    private static FileStream RefuseWrites(string path) => Lock(path + ".tmp");
+
+    private List<string> UserFiles()
+    {
+        if (!Directory.Exists(temp.PathOf("user")))
+            return [];
+
+        return OtherFilesThan("");
+    }
+
+    // One start of the Studio with a provider of its own, and its first save.
+    private Values Start()
+    {
+        using var provider = CreateProvider();
+        var before = ValuesOf(provider);
+        var save = provider.GetRequiredService<SettingsSave>();
+
+        save.Attach();
+        save.Detach();
+
+        Assert.Equal(before, ValuesOf(provider));
+        return before;
+    }
+
+    private static Values ValuesOf(ServiceProvider provider)
+    {
+        var look = provider.GetRequiredService<InterfaceState>();
+        return new Values(provider.GetRequiredService<SettingsFile<ConnectionSettings>>().Current.Redis.Ip,
+                          look.Language,
+                          provider.GetRequiredService<AutoSaveState>().Minutes,
+                          string.Join(' ', look.Areas.Leaves().Select(leaf => leaf.Key)),
+                          look.EngineListCount);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void Attach_AnOldFileInEachFolder_MovesItOneTimeAndTheUserWins(bool isInUserFolder, bool isInProgramFolder)
+    {
+        if (isInProgramFolder)
+            Ship(isInUserFolder ? OtherOldFile : OldFile);
+        if (isInUserFolder)
+            WriteUserFile(OldFile);
+
+        Assert.Equal(OldValues, Start());
+        AssertTheFilesHaveTheValuesOfTheOldFile();
+
+        if (isInProgramFolder)
+            Ship(OtherOldFile);
+        if (isInUserFolder)
+            WriteUserFile(OtherOldFile);
+        var before = UserFiles();
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(OldValues, Start());
+            Assert.Equal(before, UserFiles());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_TheThreeFilesAndAnOldFileWithOtherValues_TakesNothingFromItAndWritesNothing()
+    {
+        WriteUserFile(OldFile);
+        ShipConnection(PackageConnection);
+        WriteNewFile(ConnectionSettings.FileName, NewConnection);
+        WriteNewFile(PreferencesSettings.FileName, NewPreferences);
+        WriteNewFile(StateSettings.FileName, NewState);
+        foreach (var path in Directory.GetFiles(temp.PathOf("user")))
+            File.SetLastWriteTimeUtc(path, OldWriteTime);
+        var before = UserFiles();
+        Assert.Equal(4, before.Count);
+
+        for (var start = 1; start <= 3; start++)
+        {
+            Assert.Equal(new Values("10.0.0.8", LanguageChoice.Chinese, 9, "Tabs", 13), Start());
+            Assert.Equal(before, UserFiles());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_OnlyTheConnectionExists_MovesThePreferencesAndTheStateAndKeepsTheConnection()
+    {
+        WriteUserFile(OldFile);
+        WriteNewFile(ConnectionSettings.FileName, NewConnection);
+        File.SetLastWriteTimeUtc(ConnectionPath, OldWriteTime);
+
+        for (var start = 1; start <= 2; start++)
+        {
+            Assert.Equal(OldValues with { Ip = "10.0.0.8" }, Start());
+            Assert.Equal("tr", SavedPreferences().Interface.Language);
+            Assert.Equal(7, SavedPreferences().AutoSave.Minutes);
+            AssertTheStateFileHasTheValuesOfTheOldFile();
+            Assert.Equal(NewConnection, File.ReadAllText(ConnectionPath));
+            Assert.Equal(OldWriteTime, File.GetLastWriteTimeUtc(ConnectionPath));
+        }
+    }
+
+    [AvaloniaFact]
+    public void SaveAll_TheWritesOfTheMoveFailed_KeepsTheOldValuesAndWritesThemLater()
+    {
+        WriteUserFile(OldFile);
+        using var provider = CreateProvider();
+        var save = provider.GetRequiredService<SettingsSave>();
+
+        using (RefuseWrites(PreferencesPath))
+        using (RefuseWrites(StatePath))
+        {
+            save.Attach();
+            save.Detach();
+            save.SaveAll();
+
+            Assert.Equal(OldValues, ValuesOf(provider));
+            Assert.False(File.Exists(PreferencesPath));
+            Assert.False(File.Exists(StatePath));
+        }
+
+        save.SaveAll();
+
+        Assert.Equal(OldValues, ValuesOf(provider));
+        AssertTheFilesHaveTheValuesOfTheOldFile();
+        Assert.Equal(OldValues, Start());
+    }
+
+    [AvaloniaFact]
+    public void Attach_TheWritesOfTheMoveFailedAtTheLastStart_ReadsTheOldFileAgain()
+    {
+        WriteUserFile(OldFile);
+
+        for (var start = 1; start <= 2; start++)
+        {
+            using (RefuseWrites(PreferencesPath))
+            using (RefuseWrites(StatePath))
+                Assert.Equal(OldValues, Start());
+
+            Assert.False(File.Exists(PreferencesPath));
+            Assert.False(File.Exists(StatePath));
+        }
+
+        WriteUserFile(OtherOldFile);
+
+        Assert.Equal(OtherOldValues with { Ip = "10.0.0.6" }, Start());
+        Assert.Equal(11, SavedPreferences().AutoSave.Minutes);
+        Assert.Equal("Inspector", SavedState().Areas?.Choice);
+    }
+
+    [AvaloniaFact]
+    public void Attach_TheMoveStoppedAfterTheConnection_MovesTheOtherTwo()
+    {
+        WriteUserFile(OldFile);
+        Start();
+        File.Delete(PreferencesPath);
+        File.Delete(StatePath);
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(OldValues, Start());
+            AssertTheFilesHaveTheValuesOfTheOldFile();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_TheMoveStoppedAfterThePreferences_GivesTheDefaultAreasAndKeepsTheOldFile()
+    {
+        WriteUserFile(OldFile);
+        File.SetLastWriteTimeUtc(OldPath, OldWriteTime);
+        using (RefuseWrites(StatePath))
+            Assert.Equal(OldValues, Start());
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(OldValues with { Areas = DefaultValues.Areas, Engines = DefaultValues.Engines }, Start());
+            Assert.Equal(OldFile, File.ReadAllText(OldPath));
+            Assert.Equal(OldWriteTime, File.GetLastWriteTimeUtc(OldPath));
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Attach_ADamagedOldFileOfTheUser_GivesTheDefaultsAndMovesItAfterTheRepair(bool hasPackageConnection)
+    {
+        Ship(OtherOldFile);
+        WriteUserFile(Damaged);
+        if (hasPackageConnection)
+            ShipConnection(PackageConnection);
+
+        for (var start = 1; start <= 2; start++)
+        {
+            Assert.Equal(DefaultValues with { Ip = hasPackageConnection ? "10.0.0.9" : "" }, Start());
+            Assert.Equal(hasPackageConnection, File.Exists(ConnectionPath));
+            Assert.False(File.Exists(PreferencesPath));
+            Assert.False(File.Exists(StatePath));
+            Assert.Equal(Damaged, File.ReadAllText(OldPath));
+        }
+
+        WriteUserFile(OldFile);
+
+        for (var start = 3; start <= 4; start++)
+        {
+            Assert.Equal(OldValues with { Ip = hasPackageConnection ? "10.0.0.9" : "10.0.0.6" }, Start());
+            Assert.Equal("tr", SavedPreferences().Interface.Language);
+            AssertTheStateFileHasTheValuesOfTheOldFile();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_TheOldFileIsRepairedAfterAPreferenceIsSaved_MovesNothing()
+    {
+        WriteUserFile(Damaged);
+        using (var provider = CreateProvider())
+        {
+            var save = provider.GetRequiredService<SettingsSave>();
+            save.Attach();
+            save.Detach();
+            provider.GetRequiredService<AutoSaveState>().Minutes = 9;
+            save.SaveAll();
+        }
+
+        WriteUserFile(OldFile);
+        var before = UserFiles();
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(DefaultValues with { Minutes = 9 }, Start());
+            Assert.Equal(before, UserFiles());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_TheStateIsRemovedAfterTheMove_GivesTheDefaultAreasAndKeepsTheRest()
+    {
+        WriteUserFile(OldFile);
+        Start();
+        File.Delete(StatePath);
+        var before = UserFiles();
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(OldValues with { Areas = DefaultValues.Areas, Engines = DefaultValues.Engines }, Start());
+            Assert.Equal(before, UserFiles());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_ThePreferencesAreRemovedAfterTheMove_GivesTheDefaultsAndKeepsTheRest()
+    {
+        WriteUserFile(OldFile);
+        Start();
+        File.Delete(PreferencesPath);
+        var before = UserFiles();
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(OldValues with { Language = DefaultValues.Language, Minutes = DefaultValues.Minutes }, Start());
+            Assert.Equal(before, UserFiles());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_NoFileAtAll_GivesTheDefaultsAndWritesNoFile()
+    {
+        for (var start = 1; start <= 2; start++)
+        {
+            Assert.Equal(DefaultValues, Start());
+            Assert.Empty(UserFiles());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Attach_OnlyTheConnectionOfThePackage_WritesItIntoTheUserFolderOneTime()
+    {
+        ShipConnection(PackageConnection);
+        Assert.Equal(DefaultValues with { Ip = "10.0.0.9" }, Start());
+        Assert.Equal("10.0.0.9", SavedConnectionIp());
+        var before = UserFiles();
+        Assert.Single(before);
+
+        ShipConnection(NewConnection);
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(DefaultValues with { Ip = "10.0.0.9" }, Start());
+            Assert.Equal(before, UserFiles());
+        }
+    }
+
+    // Case 17 of the three files: another program writes them after the load.
+    [AvaloniaFact]
+    public void SaveAll_TheFilesAppearAfterTheLoad_KeepsThemAndCopiesEachOneBeforeAChange()
+    {
+        WriteUserFile(OldFile);
+        using var provider = CreateProvider();
+        Assert.Equal(OldValues, ValuesOf(provider));
+        WriteNewFile(ConnectionSettings.FileName, NewConnection);
+        WriteNewFile(PreferencesSettings.FileName, NewPreferences);
+        WriteNewFile(StateSettings.FileName, NewState);
+        var before = UserFiles();
+        var save = provider.GetRequiredService<SettingsSave>();
+
+        save.Attach();
+        save.Detach();
+        save.SaveAll();
+        Assert.Equal(before, UserFiles());
+
+        foreach (var number in new[] { 20, 21 })
+        {
+            provider.GetRequiredService<SettingsFile<ConnectionSettings>>().Change(settings => settings.Redis.Port = number);
+            provider.GetRequiredService<AutoSaveState>().Minutes = number;
+            provider.GetRequiredService<InterfaceState>().EngineListCount = number;
+            save.SaveAll();
+
+            Assert.Equal("10.0.0.6", SavedConnectionIp());
+            Assert.Equal(number, SavedPreferences().AutoSave.Minutes);
+            Assert.Equal(number, SavedState().EngineListCount);
+            Assert.Equal(NewConnection, File.ReadAllText(ConnectionPath + SettingsFile<ConnectionSettings>.UnreadSuffix));
+            Assert.Equal(NewPreferences, File.ReadAllText(PreferencesPath + SettingsFile<PreferencesSettings>.UnreadSuffix));
+            Assert.Equal(NewState, File.ReadAllText(StatePath + SettingsFile<StateSettings>.UnreadSuffix));
+        }
+    }
+
+    [Fact]
+    public void State_ThePreferencesAreWrittenAfterTheFirstCall_GivesTheOldAreas()
+    {
+        WriteUserFile(OldFile);
+        var first = Create();
+        Assert.Equal("tr", first.Preferences()?.Interface.Language);
+
+        WriteNewFile(PreferencesSettings.FileName, NewPreferences);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            Assert.Equal("Assets", first.State()?.Areas?.Choice);
+            Assert.Equal("10.0.0.6", first.Connection()?.Redis.Ip);
+            Assert.Equal("tr", first.Preferences()?.Interface.Language);
+        }
+    }
+
+    [Fact]
+    public void State_TheOldFileAppearsAfterTheFirstCall_StaysNull()
+    {
+        var first = Create();
+        Assert.Null(first.Preferences());
+
+        WriteUserFile(OldFile);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            Assert.Null(first.State());
+            Assert.Null(first.Connection());
+            Assert.Null(first.Preferences());
+        }
+    }
+
+    [Fact]
+    public void Connection_LockedOldFileOfTheUser_GivesTheConnectionOfThePackage()
+    {
+        Ship(OtherOldFile);
+        ShipConnection(PackageConnection);
+        WriteUserFile(OldFile);
+        var first = Create();
+
+        using (Lock(OldPath))
+            Assert.Equal("10.0.0.9", first.Connection()?.Redis.Ip);
+
+        Assert.Equal("10.0.0.9", first.Connection()?.Redis.Ip);
+        Assert.Null(first.Preferences());
+        Assert.Null(first.State());
+    }
+
+    [Fact]
+    public void Connection_TheConnectionOfThePackageIsDamaged_GivesNull()
+    {
+        ShipConnection(Damaged);
+        var first = Create();
+
+        Assert.Null(first.Connection());
+        Assert.Null(first.Connection());
+    }
+
+    [Theory]
+    [InlineData(PreferencesSettings.FileName)]
+    [InlineData(StateSettings.FileName)]
+    public void Connection_ANewFileThatCannotBeRead_CountsAsMoved(string name)
+    {
+        WriteUserFile(OldFile);
+        ShipConnection(PackageConnection);
+        WriteNewFile(name, Damaged);
+
+        AssertNoMove();
+        using (Lock(Path.Combine(temp.PathOf("user"), name)))
+            AssertNoMove();
+    }
+
+    private void AssertNoMove()
+    {
+        var first = Create();
+        Assert.Equal("10.0.0.9", first.Connection()?.Redis.Ip);
+        Assert.Null(first.Preferences());
+        Assert.Null(first.State());
+    }
+
+    [Fact]
+    public void Connection_TheConnectionOfThePackageCalledTwice_SharesNothing()
+    {
+        ShipConnection(PackageConnection);
+        var first = Create();
+
+        Assert.NotSame(first.Connection()!.Redis, first.Connection()!.Redis);
+    }
+
+    [Fact]
+    public void State_EachMethodCalledTwice_SharesNothing()
+    {
+        WriteUserFile("{ \"Redis\": { \"Later\": 1 }, \"AutoSave\": { \"Later\": 1 }, " +
+                      "\"Interface\": { \"Later\": 1, \"RecentAdds\": [\"a\"], \"Areas\": { \"Choice\": \"Assets\" } } }");
+        var first = Create();
+
+        AssertNothingShared(first.Connection()!.Redis, first.Connection()!.Redis);
+        AssertNothingShared(first.Preferences()!.Interface, first.Preferences()!.Interface);
+        AssertNothingShared(first.Preferences()!.AutoSave, first.Preferences()!.AutoSave);
+        AssertNothingShared(first.State()!, first.State()!);
+    }
+
+    // A text cannot change, so two objects can share it.
+    private static void AssertNothingShared<T>(T one, T two) where T : class
+    {
+        Assert.NotSame(one, two);
+        foreach (var property in typeof(T).GetProperties().Where(property => !property.PropertyType.IsValueType && property.PropertyType != typeof(string)))
+        {
+            var value = property.GetValue(one);
+            if (value is not null)
+                Assert.NotSame(value, property.GetValue(two));
+        }
     }
 }

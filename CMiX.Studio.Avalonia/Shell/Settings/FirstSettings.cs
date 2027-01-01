@@ -1,46 +1,50 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.IO;
+using System.Text.Json;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The settings of a user who has no settings file.
+// The settings of a user who has no settings file. The values of studio-settings.json move one time.
 public sealed class FirstSettings
 {
-    private readonly string userPath;
-    private readonly string programPath;
+    private readonly string userFolder;
+    private readonly string programFolder;
+    private readonly Lazy<string?> oldText;
 
     public FirstSettings(string userFolder, string programFolder)
     {
-        userPath = Path.Combine(userFolder, StudioSettings.FileName);
-        programPath = Path.Combine(programFolder, StudioSettings.FileName);
+        this.userFolder = userFolder;
+        this.programFolder = programFolder;
+        oldText = new Lazy<string?>(ReadOldText);
     }
 
-    // Reads studio-settings.json at each call. Null when it is missing or cannot be read.
+    // Without old settings, the connection.json next to the program. Null when it cannot be read.
     public ConnectionSettings? Connection()
     {
-        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        var old = OldSettings();
         if (old is null)
-            return null;
+            return JsonSettingsFile.Read<ConnectionSettings>(Path.Combine(programFolder, ConnectionSettings.FileName));
 
         return new ConnectionSettings { Redis = old.Redis };
     }
 
-    // Reads studio-settings.json at each call. Null when it is missing or cannot be read.
+    // Null without old settings.
     public PreferencesSettings? Preferences()
     {
-        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        var old = OldSettings();
         if (old is null)
             return null;
 
         return new PreferencesSettings { Interface = PreferencesOf(old.Interface), AutoSave = old.AutoSave };
     }
 
-    // Reads studio-settings.json at each call. Null when it is missing or cannot be read.
+    // Null without old settings.
     public StateSettings? State()
     {
-        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        var old = OldSettings();
         if (old is null)
             return null;
 
@@ -77,12 +81,40 @@ public sealed class FirstSettings
         };
     }
 
+    // A new object at each call, so two callers never share a value. The first call decides for all of them.
+    private StudioSettings? OldSettings()
+    {
+        if (oldText.Value is null)
+            return null;
+
+        return JsonSerializer.Deserialize<StudioSettings>(oldText.Value);
+    }
+
+    // Null when the move is done, or when the old file is missing or cannot be read.
+    private string? ReadOldText()
+    {
+        if (IsMoved())
+            return null;
+
+        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        if (old is null)
+            return null;
+
+        return JsonSettingsFile.Serialize(old);
+    }
+
+    // connection.json does not count: an earlier build wrote it before the other two files existed.
+    private bool IsMoved() =>
+        File.Exists(Path.Combine(userFolder, PreferencesSettings.FileName)) ||
+        File.Exists(Path.Combine(userFolder, StateSettings.FileName));
+
     // A damaged file of the user also wins: the file next to the program can name another Redis.
     private string OldPath()
     {
+        var userPath = Path.Combine(userFolder, StudioSettings.FileName);
         if (File.Exists(userPath))
             return userPath;
 
-        return programPath;
+        return Path.Combine(programFolder, StudioSettings.FileName);
     }
 }
