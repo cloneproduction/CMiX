@@ -45,9 +45,9 @@ public class PanelTreeEntriesWindowTests : IDisposable
     public void RealizedEntries_ABigTreeInASmallView_HaveOnlyTheEntriesNearTheView()
     {
         Assert.True(Panel.Layout.Places.Count > Layers);
-        Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
-        Assert.NotNull(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
-        Assert.Null(Panel.RealizedEntryOf(LastPlace.Key));
+        Assert.InRange(Panel.Controls.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
+        Assert.NotNull(Panel.Controls.RealizedEntryOf(Panel.Layout.Places[0].Key));
+        Assert.Null(Panel.Controls.RealizedEntryOf(LastPlace.Key));
     }
 
     [AvaloniaFact]
@@ -55,7 +55,7 @@ public class PanelTreeEntriesWindowTests : IDisposable
     {
         var entry = Assert.IsType<EntryTree>(Panel.EntryOf(LastPlace.Key));
 
-        Assert.Same(entry, Panel.RealizedEntryOf(LastPlace.Key));
+        Assert.Same(entry, Panel.Controls.RealizedEntryOf(LastPlace.Key));
         Assert.Equal(LastPlace.Y, entry.Box.TranslatePoint(default, Panel)!.Value.Y);
         Assert.Equal(LastPlace, entry.Place);
     }
@@ -66,8 +66,19 @@ public class PanelTreeEntriesWindowTests : IDisposable
         Scroller.Offset = new Vector(0, Scroller.Extent.Height);
         window.Settle();
 
-        Assert.NotNull(Panel.RealizedEntryOf(LastPlace.Key));
-        Assert.Null(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
-        Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
+        Assert.NotNull(Panel.Controls.RealizedEntryOf(LastPlace.Key));
+        Assert.Null(Panel.Controls.RealizedEntryOf(Panel.Layout.Places[0].Key));
+        Assert.InRange(Panel.Controls.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
+    }
+
+    [AvaloniaFact]
+    public void SetTop_OnAnEntry_ArrangesThePanelAgain()
+    {
+        var entry = Panel.Controls.RealizedEntries.First();
+        Assert.True(Panel.IsArrangeValid);
+
+        TreeEntryPlaces.SetTop(entry, TreeEntryPlaces.GetTop(entry) + 10);
+
+        Assert.False(Panel.IsArrangeValid);
     }
 }

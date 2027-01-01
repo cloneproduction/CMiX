@@ -90,7 +90,7 @@ public class TreeEntryDragTests : IDisposable
         Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
 
     private void AssertEntriesAt(TreeLayout layout) =>
-        Assert.All(layout.Places, place => Assert.Equal(place.Y, PanelTreeEntries.GetTop(Assert.IsType<EntryTree>(Panel.EntryOf(place.Key)))));
+        Assert.All(layout.Places, place => Assert.Equal(place.Y, TreeEntryPlaces.GetTop(Assert.IsType<EntryTree>(Panel.EntryOf(place.Key)))));
 
     [AvaloniaFact]
     public void Move_PastTheThreshold_StartsTheDragAndShowsTheDraggedEntry()
@@ -179,9 +179,9 @@ public class TreeEntryDragTests : IDisposable
 
         MoveTo(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(scene.Rows<ModifiersGroup>(0)[0]))!.Y + 16);
 
-        Assert.DoesNotContain(Panel.RealizedEntries, entry => entry.IsPointerOver);
+        Assert.DoesNotContain(Panel.Controls.RealizedEntries, entry => entry.IsPointerOver);
         Assert.NotNull(scene.Tree.Selection.SelectedNode);
-        Assert.DoesNotContain(Panel.RealizedEntries, entry => entry.IsSelected);
+        Assert.DoesNotContain(Panel.Controls.RealizedEntries, entry => entry.IsSelected);
     }
 
     [AvaloniaFact]
@@ -392,7 +392,7 @@ public class TreeEntryDragTests : IDisposable
     private void AssertShowsAndOffersOnlyWhatIsInTheTree()
     {
         Assert.True(view.EntryDrag.IsDragging);
-        Assert.All(Panel.RealizedEntries.Where(entry => entry.IsVisible), entry => Assert.True(IsShownInTheTree(entry)));
+        Assert.All(Panel.Controls.RealizedEntries.Where(entry => entry.IsVisible), entry => Assert.True(IsShownInTheTree(entry)));
         Assert.All(Drag.Candidates, candidate => Assert.True(TreeWalk.IsInTree(candidate.Slot.Target)));
         Assert.Contains(Picked, Drag.Candidates);
         AssertEntriesAt(Drag.Look!.Layout);

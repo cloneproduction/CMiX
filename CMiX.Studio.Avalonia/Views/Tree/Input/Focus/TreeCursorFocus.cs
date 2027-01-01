@@ -64,7 +64,7 @@ internal sealed class TreeCursorFocus : TreeBehavior
     private void OnLayoutUpdated(object? sender, EventArgs e)
     {
         var scroller = Context.Scroller;
-        var isEmpty = !Context.Entries.RealizedEntries.Any();
+        var isEmpty = !Context.Entries.Controls.RealizedEntries.Any();
         if (scroller.Focusable == isEmpty)
             return;
 

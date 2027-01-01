@@ -6,32 +6,115 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
-using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views.Tree;
 
 // The entries of the tree, each one a direct child, placed by TreeLayout. Only the entries near the view of the scroller have a control.
-public sealed partial class PanelTreeEntries : Panel
+public sealed class PanelTreeEntries : Panel
 {
+    public static readonly StyledProperty<IEnumerable<TreeNode>?> RootsProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, IEnumerable<TreeNode>?>(nameof(Roots));
+
+    public IEnumerable<TreeNode>? Roots
+    {
+        get => GetValue(RootsProperty);
+        set => SetValue(RootsProperty, value);
+    }
+
+    public static readonly StyledProperty<double> EntryHeightProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, double>(nameof(EntryHeight), TreeSizes.Default.EntryHeight);
+
+    public double EntryHeight
+    {
+        get => GetValue(EntryHeightProperty);
+        set => SetValue(EntryHeightProperty, value);
+    }
+
+    public static readonly StyledProperty<double> EntryGapProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, double>(nameof(EntryGap), TreeSizes.Default.Gap);
+
+    public double EntryGap
+    {
+        get => GetValue(EntryGapProperty);
+        set => SetValue(EntryGapProperty, value);
+    }
+
+    public static readonly StyledProperty<double> IndentProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, double>(nameof(Indent), TreeSizes.Default.Indent);
+
+    public double Indent
+    {
+        get => GetValue(IndentProperty);
+        set => SetValue(IndentProperty, value);
+    }
+
+    public static readonly StyledProperty<TreeNode?> SelectedNodeProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, TreeNode?>(nameof(SelectedNode));
+
+    public TreeNode? SelectedNode
+    {
+        get => GetValue(SelectedNodeProperty);
+        set => SetValue(SelectedNodeProperty, value);
+    }
+
+    public static readonly StyledProperty<IReadOnlyList<TreeNode>?> SelectedNodesProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, IReadOnlyList<TreeNode>?>(nameof(SelectedNodes));
+
+    public IReadOnlyList<TreeNode>? SelectedNodes
+    {
+        get => GetValue(SelectedNodesProperty);
+        set => SetValue(SelectedNodesProperty, value);
+    }
+
+    // During a search the entries show only the matches and their parents.
+    public static readonly StyledProperty<bool> IsSearchActiveProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, bool>(nameof(IsSearchActive));
+
+    public bool IsSearchActive
+    {
+        get => GetValue(IsSearchActiveProperty);
+        set => SetValue(IsSearchActiveProperty, value);
+    }
+
+    // The toggles of the area: the kinds of rows that the entries show. Null shows every kind.
+    public static readonly StyledProperty<TreeViewSettings?> ViewSettingsProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, TreeViewSettings?>(nameof(ViewSettings));
+
+    public TreeViewSettings? ViewSettings
+    {
+        get => GetValue(ViewSettingsProperty);
+        set => SetValue(ViewSettingsProperty, value);
+    }
+
+    // The time of an entry move. A test sets zero, so the entries are at their place at once.
+    public static readonly StyledProperty<TimeSpan> MoveDurationProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, TimeSpan>(nameof(MoveDuration), ThemeMotion.Duration);
+
+    public TimeSpan MoveDuration
+    {
+        get => GetValue(MoveDurationProperty);
+        set => SetValue(MoveDurationProperty, value);
+    }
+
     private readonly TreeSurfaces surfaces;
     private readonly TreeEntryControls entryControls;
     private readonly TreeShownLayout shown;
     private readonly TreeRebuildQueue rebuildQueue;
     private readonly TreeEntriesWatch watch;
+    private readonly TreeEntryScroll scroll;
 
     private bool isAttached;
-    private ScrollViewer? scroller;
 
     static PanelTreeEntries()
     {
-        AffectsParentArrange<PanelTreeEntries>(TopProperty);
+        AffectsParentArrange<PanelTreeEntries>(TreeEntryPlaces.TopProperty);
     }
 
     public PanelTreeEntries()
@@ -41,6 +124,7 @@ public sealed partial class PanelTreeEntries : Panel
         shown = new TreeShownLayout(entryControls, surfaces);
         rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
         watch = new TreeEntriesWatch(rebuildQueue, surfaces);
+        scroll = new TreeEntryScroll(this, OnScrolled);
     }
 
     // Raised after the entries follow a change of the tree.
@@ -57,27 +141,11 @@ public sealed partial class PanelTreeEntries : Panel
 
     public EntryTree? EntryOf(TreeNode node) => entryControls.EntryOf(node);
 
-    // Null for an entry outside the entry window: no control is made.
-    public EntryTree? RealizedEntryOf(TreeEntryKey key) => entryControls.RealizedEntryOf(key);
+    public TreeEntryWindow EntryWindow => scroll.Window;
 
-    public IEnumerable<EntryTree> RealizedEntries => entryControls.RealizedEntries;
-
-    public TreePlace? ShownPlaceOf(TreeNode node) => entryControls.PlaceOf(node);
-
-    // With no scroller, every entry has a control.
-    public TreeEntryWindow EntryWindow => scroller is null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
-
-    private double ViewTop => (scroller?.Offset.Y ?? 0) - Bounds.Y;
-
-    // Before the first layout the scroller has no viewport, so the window height stands for it.
-    private double ViewHeight => scroller is { Viewport.Height: > 0 } shown ? shown.Viewport.Height : TopLevel.GetTopLevel(this)?.ClientSize.Height ?? 0;
+    internal TreeEntryControls Controls => entryControls;
 
     internal TreeSurfaces Surfaces => surfaces;
-
-    internal Func<TreeAddLine?>? AddLineSource
-    {
-        set => surfaces.AddLineSource = value;
-    }
 
     // Reads the line of the Add menu again. Only a change of the tree that waits makes a rebuild.
     internal void ShowAddLine()
@@ -109,9 +177,7 @@ public sealed partial class PanelTreeEntries : Panel
         base.OnAttachedToVisualTree(e);
 
         isAttached = true;
-        scroller = this.FindAncestorOfType<ScrollViewer>();
-        if (scroller is not null)
-            scroller.ScrollChanged += OnScrollChanged;
+        scroll.Attach();
         watch.Start(ViewSettings);
         Rebuild();
     }
@@ -119,9 +185,7 @@ public sealed partial class PanelTreeEntries : Panel
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         isAttached = false;
-        if (scroller is not null)
-            scroller.ScrollChanged -= OnScrollChanged;
-        scroller = null;
+        scroll.Detach();
         watch.Stop();
         base.OnDetachedFromVisualTree(e);
     }
@@ -153,9 +217,9 @@ public sealed partial class PanelTreeEntries : Panel
         rebuildQueue.Post();
     }
 
-    private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
+    private void OnScrolled()
     {
-        if (!entryControls.Window.Holds(ViewTop, ViewHeight))
+        if (!scroll.IsViewIn(entryControls.Window))
             ShowArrangement();
     }
 
@@ -202,8 +266,9 @@ public sealed partial class PanelTreeEntries : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
+        var sizes = Sizes;
         foreach (var child in Children)
-            child.Measure(new Size(availableSize.Width, HeightOf(child)));
+            child.Measure(new Size(availableSize.Width, TreeEntryPlaces.HeightOf(child, sizes)));
 
         var width = double.IsInfinity(availableSize.Width) ? Children.Select(child => child.DesiredSize.Width).DefaultIfEmpty(0).Max() : availableSize.Width;
         return new Size(width, shown.Layout.TotalHeight);
@@ -211,38 +276,18 @@ public sealed partial class PanelTreeEntries : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        var sizes = Sizes;
         foreach (var child in Children)
-            child.Arrange(RectOf(child, finalSize.Width));
+            child.Arrange(TreeEntryPlaces.RectOf(child, finalSize.Width, sizes));
 
         return finalSize;
     }
 
-    private Rect RectOf(Control child, double width) => child switch
-    {
-        FrameTreeOutline outline => outline.RectIn(width),
-        FrameTreeAdd line => line.RectIn(width, EntryGap),
-        _ => new Rect(0, ArrangeTopOf(child), width, HeightOf(child))
-    };
-
-    private static double TopOf(Control child) => child is FrameTreeCard { Place: { } place } ? place.Y : GetTop(child);
-
-    // An entry takes half of the gap above its box and half below it.
-    private double ArrangeTopOf(Control child) => child is EntryTree ? TopOf(child) - EntryGap / 2 : TopOf(child);
-
     // An entry made outside a layout pass gets its bounds at once.
     internal void PlaceEntryNow(EntryTree entry)
     {
-        entry.Measure(new Size(Bounds.Width, HeightOf(entry)));
-        entry.Arrange(new Rect(0, ArrangeTopOf(entry), Bounds.Width, HeightOf(entry)));
-    }
-
-    private double HeightOf(Control child)
-    {
-        if (child is FrameTreeCard { Place: { } place })
-            return place.AreaHeight;
-        if (child is EntryTree)
-            return EntryHeight + EntryGap;
-
-        return EntryHeight;
+        var sizes = Sizes;
+        entry.Measure(new Size(Bounds.Width, TreeEntryPlaces.HeightOf(entry, sizes)));
+        entry.Arrange(TreeEntryPlaces.RectOf(entry, Bounds.Width, sizes));
     }
 }

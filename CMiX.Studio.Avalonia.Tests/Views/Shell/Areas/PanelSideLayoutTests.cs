@@ -307,7 +307,7 @@ public class PanelSideLayoutTests : IDisposable
 
         Assert.All(screen.Trees, tree =>
         {
-            var selected = tree.Entries.RealizedEntries.Single(entry => entry.IsSelected);
+            var selected = tree.Entries.Controls.RealizedEntries.Single(entry => entry.IsSelected);
             Assert.Same(screen.ViewModel.ProjectTree.Selection.SelectedNode, selected.DataContext);
         });
     }

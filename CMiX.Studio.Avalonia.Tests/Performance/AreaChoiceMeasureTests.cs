@@ -73,7 +73,7 @@ public class AreaChoiceMeasureTests
         [
             // The bar of the Preview has the numbers of the outputs. Its message comes with the first frame.
             Show<PanelPreview>(PanelChoice.Preview, PanelChoice.Inspector, _ => CountOf<ListBoxItem>(Side.FindControl<Border>("bar")!)),
-            ShowAfterThePreview<PanelProjectTree>(PanelChoice.Tree, view => view.Entries.RealizedEntries.Count(MeasuredInspector.IsShown)),
+            ShowAfterThePreview<PanelProjectTree>(PanelChoice.Tree, view => view.Entries.Controls.RealizedEntries.Count(MeasuredInspector.IsShown)),
             ShowAfterThePreview<PanelMainTabs>(PanelChoice.Tabs, CountOf<ListBoxItem>),
             ShowAfterThePreview<AssetManager>(PanelChoice.Assets, CountOf<ExpanderIndented>),
             ShowAfterThePreview<TabSettings>(PanelChoice.Settings, CountOf<ExpanderIndented>),

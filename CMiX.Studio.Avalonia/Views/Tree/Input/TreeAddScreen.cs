@@ -21,7 +21,7 @@ internal sealed class TreeAddScreen : TreeBehavior
         tree = watched;
         menus = Part<TreeMenus>();
         menus.ShownPlaceChanged += OnShownPlaceChanged;
-        Context.Entries.AddLineSource = menus.ShownAddLine;
+        Context.Entries.Surfaces.AddLineSource = menus.ShownAddLine;
     }
 
     protected override void OnUnwatch()
@@ -33,7 +33,7 @@ internal sealed class TreeAddScreen : TreeBehavior
         wasOpen = false;
         // A detached view drops its posts.
         isRevealPosted = false;
-        Context.Entries.AddLineSource = null;
+        Context.Entries.Surfaces.AddLineSource = null;
         Context.Entries.ShowAddLine();
     }
 

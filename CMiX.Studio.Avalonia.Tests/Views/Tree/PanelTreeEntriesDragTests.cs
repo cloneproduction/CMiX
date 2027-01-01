@@ -80,7 +80,7 @@ public class PanelTreeEntriesDragTests : IDisposable
     {
         var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
 
-        Assert.All(look.Layout.Places, place => Assert.Equal(place.Y, PanelTreeEntries.GetTop(EntryOf(place.Key))));
+        Assert.All(look.Layout.Places, place => Assert.Equal(place.Y, TreeEntryPlaces.GetTop(EntryOf(place.Key))));
         Assert.Equal(look.Layout.TotalHeight, Panel.Bounds.Height);
     }
 
@@ -90,7 +90,7 @@ public class PanelTreeEntriesDragTests : IDisposable
         var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
         var dragged = EntryOf(look.Dragged);
 
-        Assert.Equal(look.Candidate.Place.Y, PanelTreeEntries.GetTop(dragged));
+        Assert.Equal(look.Candidate.Place.Y, TreeEntryPlaces.GetTop(dragged));
         Assert.Equal(look.Candidate.Place.Indent, dragged.IndentPadding.Left);
         Assert.Equal(TreeLayers.DraggedEntry, dragged.ZIndex);
         Assert.Null(dragged.Transitions);
@@ -253,7 +253,7 @@ public class PanelTreeEntriesDragTests : IDisposable
         Panel.ShowLiveTree();
         window.Settle();
 
-        Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, PanelTreeEntries.GetTop(EntryOf(place.Key))));
+        Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, TreeEntryPlaces.GetTop(EntryOf(place.Key))));
         Assert.All(Panel.Layout.Places, place => Assert.DoesNotContain(EntryTree.DimmedClass, EntryOf(place.Key).Classes));
         Assert.Null(Panel.Surfaces.DropTarget);
         Assert.True(EntryOf(TreeKeys.Of(selected)).IsSelected);

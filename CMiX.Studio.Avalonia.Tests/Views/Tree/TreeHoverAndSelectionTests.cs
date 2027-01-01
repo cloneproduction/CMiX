@@ -241,7 +241,7 @@ public class TreeHoverAndSelectionTests : IDisposable
 
         Assert.True(AreaOf(Layer).ZIndex > AreaOf(Composition).ZIndex);
         var highestArea = view.Entries.Surfaces.Areas.Max(area => area.ZIndex);
-        Assert.All(view.Entries.RealizedEntries, entry => Assert.True(entry.ZIndex > highestArea));
+        Assert.All(view.Entries.Controls.RealizedEntries, entry => Assert.True(entry.ZIndex > highestArea));
     }
 
     [AvaloniaFact]

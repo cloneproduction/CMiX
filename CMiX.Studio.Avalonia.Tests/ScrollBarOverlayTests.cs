@@ -130,7 +130,7 @@ public class ScrollBarOverlayTests : IDisposable
         Support.TreeTestScreen.Settle(window);
 
         var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-        var entry = tree.Entries.RealizedEntries.First();
+        var entry = tree.Entries.Controls.RealizedEntries.First();
         var result = (entry.Bounds.Width, VerticalBarOf(tree.Scroller).IsVisible);
         window.Close();
         return result;

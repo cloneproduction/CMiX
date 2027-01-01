@@ -105,7 +105,7 @@ internal sealed class MeasuredScreen : IDisposable
     {
         View.Entries.MoveDuration = TimeSpan.Zero;
         View.Entries.ApplyTreeChanges();
-        foreach (var entry in View.Entries.RealizedEntries)
+        foreach (var entry in View.Entries.Controls.RealizedEntries)
             TreeEntrySlide.Snap(entry);
         // The first frame takes the drawing of the work before. The second one takes the drawing of now, so nothing waits.
         TreeDragMouse.Render(Window);
@@ -178,11 +178,11 @@ internal sealed class MeasuredScreen : IDisposable
     {
         var entries = View.Entries;
         Assert.Equal(TreeWalk.VisibleEntries(Tree.Roots), entries.ShownNodes());
-        foreach (var control in entries.RealizedEntries)
+        foreach (var control in entries.Controls.RealizedEntries)
         {
             var node = Assert.IsType<TreeNode>(control.DataContext);
             Assert.Same(node, TreeWalk.NearestInTree(node));
-            Assert.Equal(entries.Layout.PlaceOf(TreeKeys.Of(node))!.Y, PanelTreeEntries.GetTop(control));
+            Assert.Equal(entries.Layout.PlaceOf(TreeKeys.Of(node))!.Y, TreeEntryPlaces.GetTop(control));
         }
     }
 }

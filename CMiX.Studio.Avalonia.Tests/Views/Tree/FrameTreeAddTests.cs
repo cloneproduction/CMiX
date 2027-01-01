@@ -313,7 +313,7 @@ public class FrameTreeAddTests : IDisposable
         screen.View.ViewSettings!.ShowsFilters = false;
         Settle(screen.Window);
         Type("bubble noise");
-        Assert.Null(Entries.ShownPlaceOf(Row("Empty Displace")));
+        Assert.Null(Entries.Controls.PlaceOf(Row("Empty Displace")));
         Assert.Equal("Map", Line.Role);
 
         AssertLine(BottomOf("Group") + 2);

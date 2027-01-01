@@ -17,12 +17,12 @@ internal static class TreeEntrySlide
     public static double OffsetOf(Visual entry) => entry.RenderTransform?.Value.M32 ?? 0;
 
     // The top where the entry shows now.
-    public static double ShownTopOf(Control entry) => PanelTreeEntries.GetTop(entry) + OffsetOf(entry);
+    public static double ShownTopOf(Control entry) => TreeEntryPlaces.GetTop(entry) + OffsetOf(entry);
 
     // The entry shows at shownTop at once, then slides to its top in the given time.
     public static void From(Control entry, double shownTop, TimeSpan duration)
     {
-        var offset = shownTop - PanelTreeEntries.GetTop(entry);
+        var offset = shownTop - TreeEntryPlaces.GetTop(entry);
         entry.Transitions = null;
         if (duration <= TimeSpan.Zero || offset == 0)
         {

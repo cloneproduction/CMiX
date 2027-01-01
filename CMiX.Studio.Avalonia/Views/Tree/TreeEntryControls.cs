@@ -36,6 +36,7 @@ internal sealed class TreeEntryControls
 
     public IEnumerable<EntryTree> RealizedEntries => entriesByKey.Values;
 
+    // Null for an entry outside the entry window: no control is made.
     public EntryTree? RealizedEntryOf(TreeEntryKey key) => entriesByKey.GetValueOrDefault(key);
 
     // A shown entry outside the window gets its control now, so a reveal, a focus or a rename finds it.
@@ -135,7 +136,7 @@ internal sealed class TreeEntryControls
     {
         var light = dragLook?.LightOf(entry.Key) ?? TreeEntryLight.Rest;
         var shownTop = TreeEntrySlide.ShownTopOf(control);
-        var moves = PanelTreeEntries.GetTop(control) != place.Y;
+        var moves = TreeEntryPlaces.GetTop(control) != place.Y;
 
         control.DataContext = (object?)entry.Node ?? dragLook?.NewSceneOf(entry.Key);
         control.IconKey = TreeEntryIcons.KeyOf(entry);
@@ -143,7 +144,7 @@ internal sealed class TreeEntryControls
         control.Place = place;
         control.Padding = new Thickness(0, panel.EntryGap / 2);
         control.ShowLight(light);
-        PanelTreeEntries.SetTop(control, place.Y);
+        TreeEntryPlaces.SetTop(control, place.Y);
         if (light == TreeEntryLight.Dragged)
             TreeEntrySlide.Snap(control);
         else if (moves)
@@ -154,7 +155,7 @@ internal sealed class TreeEntryControls
     private EntryTree TakeEntry(TreeEntryKey key, TreePlace start)
     {
         var control = spareEntries.Take() ?? NewControl();
-        PanelTreeEntries.SetTop(control, start.Y);
+        TreeEntryPlaces.SetTop(control, start.Y);
         entriesByKey[key] = control;
         return control;
     }

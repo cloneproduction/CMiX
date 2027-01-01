@@ -205,7 +205,7 @@ public class TreeGrabTests : IDisposable
         Assert.False(View.Classes.Contains(TreeGrab.GrabbingClass));
         Assert.False(View.Classes.Contains(PanelProjectTree.DraggingClass));
         Assert.Equal(TreeHintMode.Idle, View.HintMode);
-        Assert.DoesNotContain(View.Entries.RealizedEntries, entry => entry.Classes.Contains(EntryTree.DraggedClass));
+        Assert.DoesNotContain(View.Entries.Controls.RealizedEntries, entry => entry.Classes.Contains(EntryTree.DraggedClass));
     }
 
     [AvaloniaFact]
@@ -231,7 +231,7 @@ public class TreeGrabTests : IDisposable
         screen.Window.Press(PhysicalKey.ArrowDown);
 
         Assert.Equal(drag.Candidates[start + 1].Slot, drag.Look!.Candidate.Slot);
-        Assert.Equal(drag.Candidates[start + 1].Place.Y, PanelTreeEntries.GetTop(View.Entries.EntryOf(screen.LayerNode(0))!));
+        Assert.Equal(drag.Candidates[start + 1].Place.Y, TreeEntryPlaces.GetTop(View.Entries.EntryOf(screen.LayerNode(0))!));
     }
 
     // The first removal moves the target up in its list. The second one removes the target.

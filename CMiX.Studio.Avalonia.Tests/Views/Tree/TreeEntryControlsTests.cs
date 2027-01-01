@@ -37,7 +37,7 @@ public class TreeEntryControlsTests : IDisposable
 
     private List<EntryTree> AllEntryControls() => Entries.Children.OfType<EntryTree>().ToList();
 
-    private List<EntryTree> EntryControls() => Entries.RealizedEntries.ToList();
+    private List<EntryTree> EntryControls() => Entries.Controls.RealizedEntries.ToList();
 
     private void Search(string text)
     {
@@ -83,7 +83,7 @@ public class TreeEntryControlsTests : IDisposable
         Search("Blur");
         Search("");
 
-        var spares = AllEntryControls().Except(Entries.RealizedEntries).ToList();
+        var spares = AllEntryControls().Except(Entries.Controls.RealizedEntries).ToList();
         Assert.NotEmpty(spares);
         Assert.All(spares, entry =>
         {
@@ -91,7 +91,7 @@ public class TreeEntryControlsTests : IDisposable
             Assert.Null(entry.DataContext);
             Assert.Equal(0, TreeEntrySlide.OffsetOf(entry));
         });
-        Assert.All(Entries.RealizedEntries, entry => Assert.True(entry.IsVisible));
+        Assert.All(Entries.Controls.RealizedEntries, entry => Assert.True(entry.IsVisible));
     }
 
     [AvaloniaFact]
@@ -113,13 +113,13 @@ public class TreeEntryControlsTests : IDisposable
         Search("Translate");
         Search("Blur");
 
-        Assert.All(Entries.RealizedEntries, entry =>
+        Assert.All(Entries.Controls.RealizedEntries, entry =>
         {
             var node = Assert.IsType<TreeNode>(entry.DataContext);
-            Assert.Same(entry, Entries.RealizedEntryOf(entry.Place!.Key));
+            Assert.Same(entry, Entries.Controls.RealizedEntryOf(entry.Place!.Key));
             Assert.Equal(Entries.Layout.PlaceOf(entry.Place.Key), entry.Place);
             Assert.Same(entry, Entries.EntryOf(node));
-            Assert.Equal(entry.Place.Y, PanelTreeEntries.GetTop(entry));
+            Assert.Equal(entry.Place.Y, TreeEntryPlaces.GetTop(entry));
             Assert.Equal(0, TreeEntrySlide.OffsetOf(entry));
         });
     }
@@ -137,7 +137,7 @@ public class TreeEntryControlsTests : IDisposable
         screen.View.Scroller.Offset = screen.View.Scroller.Offset.WithY(screen.View.Scroller.Extent.Height);
         screen.Settle();
 
-        var place = Entries.ShownPlaceOf(Assert.IsType<TreeNode>(node))!;
+        var place = Entries.Controls.PlaceOf(Assert.IsType<TreeNode>(node))!;
         Assert.False(Entries.EntryWindow.Overlaps(place.Y, place.EntryHeight));
         Assert.True(focused.IsKeyboardFocusWithin);
         Assert.Same(node, focused.DataContext);

@@ -216,7 +216,7 @@ public class TreeVisibilityMeasureTests
 
         private void AssertEntriesShow(Func<TreeNode, bool> isOn, string toggle, IReadOnlySet<Layer> expected)
         {
-            foreach (var entry in screen.View.Entries.RealizedEntries)
+            foreach (var entry in screen.View.Entries.Controls.RealizedEntries)
             {
                 if (entry.DataContext is not TreeNode { Item: Layer layer } node)
                     continue;

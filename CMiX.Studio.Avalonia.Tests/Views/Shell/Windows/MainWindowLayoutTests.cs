@@ -98,7 +98,7 @@ public class MainWindowLayoutTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-        var before = tree.Entries.RealizedEntries.Count();
+        var before = tree.Entries.Controls.RealizedEntries.Count();
 
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
@@ -108,7 +108,7 @@ public class MainWindowLayoutTests : IDisposable
         Support.TreeTestScreen.Settle(window);
 
         // The composition and the layer.
-        Assert.Equal(before + 2, tree.Entries.RealizedEntries.Count());
+        Assert.Equal(before + 2, tree.Entries.Controls.RealizedEntries.Count());
     }
 
     private (Window Window, GridSplitter Splitter, SidePanels Sides, PanelProjectTree Tree, TabControl Tabs) Show()

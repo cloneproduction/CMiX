@@ -75,7 +75,7 @@ public class ProjectTreeSearchExitTests : IDisposable
         Assert.False(screen.Tree.Search.IsSearchActive);
         foreach (var node in All(screen.Tree.Roots))
             Assert.False(node.Search.IsSearchMatch, $"{node.Header} is a match.");
-        Assert.All(screen.View.Entries.RealizedEntries, entry => Assert.DoesNotContain(EntryTree.DimmedClass, entry.Classes));
+        Assert.All(screen.View.Entries.Controls.RealizedEntries, entry => Assert.DoesNotContain(EntryTree.DimmedClass, entry.Classes));
     }
 
     private static void AssertFocusOnCursorEntry(Scene screen)

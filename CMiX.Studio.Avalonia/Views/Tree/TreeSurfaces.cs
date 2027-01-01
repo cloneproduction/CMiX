@@ -122,13 +122,13 @@ internal sealed class TreeSurfaces
 
     public void ShowMarks()
     {
-        var entries = panel.RealizedEntries.ToList();
+        var entries = panel.Controls.RealizedEntries.ToList();
         var marks = isDragging ? new TreeMarks(null, dropTarget) : new TreeMarks(selected, dropTarget) { AlsoSelected = alsoSelected };
         foreach (var entry in entries)
             entry.ShowMarks(marks);
         foreach (var area in areas)
             area.ShowMarks(marks);
-        outline.Show(dropTarget, dropTarget is null ? null : panel.ShownPlaceOf(dropTarget));
+        outline.Show(dropTarget, dropTarget is null ? null : panel.Controls.PlaceOf(dropTarget));
         ShowAddLine();
     }
 

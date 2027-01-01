@@ -314,7 +314,7 @@ public class MixedLoadMeasureTests
                 load.Error("The drag still holds a removed item");
             if (drag.Drag.Look is { } look && !load.IsInTheTree(look.Candidate.Slot.Target))
                 load.Error("The drag still offers a place at a removed item");
-            if (screen.View.Entries.RealizedEntries.Any(entry => entry.DataContext is TreeNode node && !load.IsInTheTree(node)))
+            if (screen.View.Entries.Controls.RealizedEntries.Any(entry => entry.DataContext is TreeNode node && !load.IsInTheTree(node)))
                 load.Error("The tree shows a removed item during the drag");
         }
 

@@ -147,7 +147,7 @@ public class TreeEntryDragDropTests : IDisposable
         DropInside(scene.Rows<FiltersGroup>(0)[0], scene.LayerNodeOfB(0));
 
         var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.Selection.SelectedNode!));
-        var top = Panel.Bounds.Y + PanelTreeEntries.GetTop(entry) - Scroller.Offset.Y;
+        var top = Panel.Bounds.Y + TreeEntryPlaces.GetTop(entry) - Scroller.Offset.Y;
         Assert.Contains(scene.Tree.Selection.SelectedNode!.Item!, LayerOfB.TextureModifierManager.ManagerData.Items);
         Assert.True(Scroller.Offset.Y > 0);
         Assert.InRange(top, 0, Scroller.Viewport.Height - entry.Box.Bounds.Height);

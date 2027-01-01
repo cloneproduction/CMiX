@@ -72,7 +72,7 @@ internal sealed class TreeScrollAnchor : TreeBehavior
         Entries.EntryOf(kept.Node) is { Place: { } place } entry && Math.Abs(TreeEntrySlide.ShownTopOf(entry) - place.Y) >= MinMove;
 
     private IEnumerable<EntryTree> EntriesInOrder() =>
-        Entries.Layout.Places.Select(place => Entries.RealizedEntryOf(place.Key)).OfType<EntryTree>();
+        Entries.Layout.Places.Select(place => Entries.Controls.RealizedEntryOf(place.Key)).OfType<EntryTree>();
 
     // From the top of the entry and the offset, not from the screen, so a step before the next layout reads the new offset.
     private double TopInView(EntryTree entry) => Entries.Bounds.Y + TreeEntrySlide.ShownTopOf(entry) - Scroller.Offset.Y;

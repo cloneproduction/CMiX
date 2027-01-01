@@ -281,13 +281,13 @@ public class PanelTreeEntriesTests : IDisposable
         screen.Show();
         TreeTestScreen.Settle(screen);
         var entry = Assert.IsType<EntryTree>(other.Entries.EntryOf(moved.Tree.CompositionNodes()[1]));
-        var before = PanelTreeEntries.GetTop(entry);
+        var before = TreeEntryPlaces.GetTop(entry);
 
         moved.Tree.CompositionNodes()[0].IsExpanded = false;
         other.Entries.ApplyTreeChanges();
 
         var transition = Assert.Single(entry.Transitions!.OfType<TransformOperationsTransition>());
-        var top = PanelTreeEntries.GetTop(entry);
+        var top = TreeEntryPlaces.GetTop(entry);
         var shown = TreeEntrySlide.ShownTopOf(entry);
         screen.Close();
 
