@@ -39,7 +39,8 @@ public partial class App : Application
         {
             var serviceCollection = new ServiceCollection();
             serviceCollection.AddCMiXCore();
-            serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, StudioSettings.ShippedPath, ShortcutMap.DefaultPath, Path.GetTempPath());
+            serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, StudioSettings.ShippedPath, ShortcutMap.DefaultPath,
+                                            StartPageSettings.DefaultPath, Path.GetTempPath());
 
             IServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
             serviceProvider.GetRequiredService<CrashSave>().Install();

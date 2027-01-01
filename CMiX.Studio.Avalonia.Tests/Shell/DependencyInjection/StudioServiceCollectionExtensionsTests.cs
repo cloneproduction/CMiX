@@ -21,7 +21,8 @@ public class StudioServiceCollectionExtensionsTests
     {
         using var temp = TempFolder.PathOnly("studioservices");
         var services = new ServiceCollection().AddCMiXCore()
-            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), temp.PathOf(ShortcutMap.FileName), temp.Path);
+            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), temp.PathOf(ShortcutMap.FileName),
+                           temp.PathOf(StartPageSettings.FileName), temp.Path);
         var options = new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true };
 
         Assert.Null(Record.Exception(() => services.BuildServiceProvider(options)));
@@ -32,7 +33,8 @@ public class StudioServiceCollectionExtensionsTests
     {
         using var temp = TempFolder.PathOnly("studioservices");
         var services = new ServiceCollection().AddCMiXCore()
-            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), temp.PathOf(ShortcutMap.FileName), temp.Path);
+            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), temp.PathOf(ShortcutMap.FileName),
+                           temp.PathOf(StartPageSettings.FileName), temp.Path);
         var fileTypes = services.Select(descriptor => descriptor.ServiceType)
             .Where(type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(SettingsFile<>))
             .ToList();

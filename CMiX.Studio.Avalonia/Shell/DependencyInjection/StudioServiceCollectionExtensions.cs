@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Shell.DependencyInjection;
 public static class StudioServiceCollectionExtensions
 {
     public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shippedSettingsPath,
-                                                      string shortcutsPath, string tempFolder)
+                                                      string shortcutsPath, string startPagePath, string tempFolder)
     {
         services.AddSingleton<Views.Shell.Windows.MainWindow>();
         services.AddSingleton<Main>();
@@ -86,8 +86,10 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<PanelFocusCycle>();
         services.AddSingleton(_ => new SettingsFile<StudioSettings>(settingsPath, shippedSettingsPath));
         services.AddSingleton(_ => new SettingsFile<ShortcutFile>(shortcutsPath));
+        services.AddSingleton(_ => new SettingsFile<StartPageSettings>(startPagePath));
         services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<StudioSettings>>(),
-                                                            provider.GetRequiredService<SettingsFile<ShortcutFile>>()],
+                                                            provider.GetRequiredService<SettingsFile<ShortcutFile>>(),
+                                                            provider.GetRequiredService<SettingsFile<StartPageSettings>>()],
                                                            provider.GetRequiredService<Log>(),
                                                            provider.GetRequiredService<TimeProvider>()));
         // The theme file is in the folder of the shipped settings file.

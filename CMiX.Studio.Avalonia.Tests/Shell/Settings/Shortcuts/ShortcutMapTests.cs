@@ -291,7 +291,8 @@ public class ShortcutMapTests : IDisposable
     {
         WriteFile("{ not json");
         using var provider = new ServiceCollection().AddCMiXCore()
-            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), FilePath, temp.Path)
+            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), FilePath,
+                           temp.PathOf(StartPageSettings.FileName), temp.Path)
             .BuildServiceProvider();
         var map = provider.GetRequiredService<ShortcutMap>();
         var save = provider.GetRequiredService<SettingsSave>();
