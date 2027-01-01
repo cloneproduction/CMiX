@@ -80,6 +80,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | A list with add, duplicate, remove and move as undo steps | `PrefabManager`, with its edits in `ListEdits` |
 | A button of a view that adds, removes, moves or duplicates an item of a list | `ListCommandExtension` in the XAML, for a command of `ListCommands` |
 | A value that a modulator can move | `ModulatableValue` |
+| Reset All of a group of values, as one undo step | `ValueReset.ResetAll` |
 | The time of a thing that plays: beats or seconds | `Timing`, `Timebase` |
 | The master beat | `MasterBeat` |
 | The data of a graph editor and its Core value, kept the same | `EditSync` |
@@ -102,6 +103,7 @@ The same code in two places. The third use makes the part shared (skill `cmix-re
 | 2027-01-01 | The watch of the output of each item | `RenderStepWatcher`, `PreviewSources` | 2 |
 | 2027-01-01 | The list of folder choices: an empty one, then the chosen folder | `AutoSaveState`, `StartPageState` | 2 |
 | 2027-01-01 | The names and the load of the presets of a menu | `EditorCurve`, `EditorSteps` | 2 |
+| 2027-01-01 | Multiply and Divide: a rate that moves one step in a range | `MasterBeat`, `TimedModulatorBase` | 2 |
 
 ## Refused
 
