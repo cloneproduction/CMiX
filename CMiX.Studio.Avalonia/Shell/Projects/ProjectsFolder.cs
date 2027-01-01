@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
+using System.IO.Enumeration;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,7 +23,7 @@ public sealed class ProjectsFolder
     private bool isReadAgainNeeded;
     private object? currentRead;
 
-    public ProjectsFolder(StartPageState state) : this(state, Read) { }
+    public ProjectsFolder(StartPageState state) : this(state, folder => ReadOr([], folder, Search)) { }
 
     internal ProjectsFolder(StartPageState state, Func<string, IReadOnlyList<FoundProject>> read)
     {
@@ -38,10 +39,9 @@ public sealed class ProjectsFolder
     public void Refresh()
     {
         isInUse = true;
-        if (currentRead is null)
+        isReadAgainNeeded = currentRead is not null;
+        if (!isReadAgainNeeded)
             _ = ReadAsync(state.ProjectsFolder);
-        else
-            isReadAgainNeeded = true;
     }
 
     // The old read can hang, so the new folder does not wait for it.
@@ -72,19 +72,23 @@ public sealed class ProjectsFolder
             _ = ReadAsync(state.ProjectsFolder);
     }
 
-    // An empty path throws too, so no folder gives no project.
-    private static IReadOnlyList<FoundProject> Read(string folder)
+    // A link to a parent folder would give each project many times. A folder of a cloud drive can be a ReparsePoint and no link.
+    private static IReadOnlyList<FoundProject> Search(string folder) =>
+        [.. new FileSystemEnumerable<FoundProject>(new DirectoryInfo(folder).FullName, (ref entry) => new FoundProject(entry.ToFullPath(), entry.LastWriteTimeUtc.LocalDateTime), new() { RecurseSubdirectories = true, IgnoreInaccessible = true })
+        {
+            ShouldIncludePredicate = (ref entry) => !entry.IsDirectory && FileSystemName.MatchesSimpleExpression("*.cmix", entry.FileName),
+            ShouldRecursePredicate = (ref entry) => !entry.Attributes.HasFlag(FileAttributes.ReparsePoint) || ReadOr(false, entry.ToFileSystemInfo(), info => info.LinkTarget is null),
+        }.Where(project => !AutoSaveFolder.IsCopy(project.Path)).OrderByDescending(project => project.SavedAt)];
+
+    private static TResult ReadOr<T, TResult>(TResult other, T source, Func<T, TResult> read)
     {
         try
         {
-            return [.. new DirectoryInfo(folder).EnumerateFiles("*.cmix", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
-                .Where(file => !AutoSaveFolder.IsCopy(file.Name))
-                .Select(file => new FoundProject(file.FullName, file.LastWriteTime))
-                .OrderByDescending(project => project.SavedAt)];
+            return read(source);
         }
         catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
         {
-            return [];
+            return other;
         }
     }
 }
