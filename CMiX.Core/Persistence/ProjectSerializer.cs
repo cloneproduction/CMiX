@@ -27,6 +27,11 @@ public static class ProjectSerializer
         ProjectArchive.Write(path, JsonSerializer.Serialize(model, FileOptions(path)));
     }
 
+    public static void SaveWithPicture(ProjectModel model, string path, byte[] picture)
+    {
+        ProjectArchive.WriteWithPicture(path, JsonSerializer.Serialize(model, FileOptions(path)), picture);
+    }
+
     // A write that stops in the middle leaves the file as it was.
     public static void WriteFile(string path, string json)
     {

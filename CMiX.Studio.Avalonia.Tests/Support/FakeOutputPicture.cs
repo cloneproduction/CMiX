@@ -10,5 +10,13 @@ public sealed class FakeOutputPicture : IOutputPicture
 {
     public byte[]? Picture { get; set; }
 
-    public Task<byte[]?> TakeAsync() => Task.FromResult(Picture);
+    // When set, the picture waits until a test sets the result.
+    public TaskCompletionSource<byte[]?>? HeldPicture { get; set; }
+
+    public Task<byte[]?> TakeAsync()
+    {
+        if (HeldPicture is not null)
+            return HeldPicture.Task;
+        return Task.FromResult(Picture);
+    }
 }

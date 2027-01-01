@@ -154,4 +154,7 @@ public sealed class ProjectSession
     public Task<ProjectModel> ReadAsync(string path) => Task.Run(() => ProjectSerializer.Load(path));
 
     public Task WriteAsync(ProjectModel model, string path) => Task.Run(() => ProjectSerializer.Save(model, path));
+
+    public Task WriteWithPictureAsync(ProjectModel model, string path, byte[] picture) =>
+        Task.Run(() => ProjectSerializer.SaveWithPicture(model, path, picture));
 }

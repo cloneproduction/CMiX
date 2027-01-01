@@ -20,11 +20,12 @@ namespace CMiX.Studio.Avalonia.Shell.Persistence;
 // The project file of the session: its path, the title bar text and the file commands with their dialogs.
 public sealed partial class ProjectFile : ObservableObject
 {
-    public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
+    public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, ProjectPicture picture, IDialogService dialogService,
                                 IUnsavedChangesPrompt unsavedChangesPrompt, Log log, LanguageWatcher languageWatcher)
     {
         _session = session;
         _unsavedChanges = unsavedChanges;
+        _picture = picture;
         _dialogService = dialogService;
         _unsavedChangesPrompt = unsavedChangesPrompt;
         _log = log;
@@ -34,9 +35,13 @@ public sealed partial class ProjectFile : ObservableObject
 
     private readonly ProjectSession _session;
     private readonly UnsavedChanges _unsavedChanges;
+    private readonly ProjectPicture _picture;
     private readonly IDialogService _dialogService;
     private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
     private readonly Log _log;
+
+    // Another project can open while a save waits. The end of that save must not mark the new project or give it a path.
+    private int _openedProjects;
 
     public static List<FileFilter> Filters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
 
@@ -77,7 +82,7 @@ public sealed partial class ProjectFile : ObservableObject
         if (!await ConfirmDiscardAsync())
             return;
         _session.ClearAll();
-        ProjectPath = null;
+        ForgetFile();
         _unsavedChanges.MarkSaved();
     }
 
@@ -103,7 +108,10 @@ public sealed partial class ProjectFile : ObservableObject
 
         var failure = LoadProjectWithNoPath(model);
         if (failure is null)
+        {
             ProjectPath = path;
+            await _picture.ReadFromAsync(path);
+        }
 
         // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
         await _session.PushToPeersAsync();
@@ -137,8 +145,16 @@ public sealed partial class ProjectFile : ObservableObject
     // The loaded project is no longer the file: it has no path and unsaved changes, so Save asks for a place.
     public void ClearPath()
     {
-        ProjectPath = null;
+        ForgetFile();
         _unsavedChanges.MarkUnsaved();
+    }
+
+    // The session holds another project now: the path and the picture of the one before go away.
+    private void ForgetFile()
+    {
+        _openedProjects++;
+        ProjectPath = null;
+        _picture.Clear();
     }
 
     // Null when the file cannot be read. The log then has the error, and the loaded project stays.
@@ -158,7 +174,7 @@ public sealed partial class ProjectFile : ObservableObject
     // Gives the exception of a failed load, else null. A failed load leaves an empty session, which is the saved state with no path.
     private Exception? LoadProjectWithNoPath(ProjectModel model)
     {
-        ProjectPath = null;
+        ForgetFile();
         try
         {
             _session.LoadProject(model);
@@ -199,9 +215,11 @@ public sealed partial class ProjectFile : ObservableObject
         if (string.IsNullOrWhiteSpace(path))
             return false;
 
+        var project = _openedProjects;
         if (!await WriteProjectGuarded(path))
             return false;
-        ProjectPath = path;
+        if (project == _openedProjects)
+            ProjectPath = path;
         return true;
     }
 
@@ -211,8 +229,15 @@ public sealed partial class ProjectFile : ObservableObject
         try
         {
             var model = _session.CaptureProject();
-            await _session.WriteAsync(model, path);
-            _unsavedChanges.MarkSaved(model);
+            var project = _openedProjects;
+            var picture = await _picture.TakeAsync();
+            if (picture is null)
+                await _session.WriteAsync(model, path);
+            else
+                await _session.WriteWithPictureAsync(model, path, picture);
+
+            if (project == _openedProjects)
+                _unsavedChanges.MarkSaved(model);
             _log.Info(UiText.Format("Saved {0}", Path.GetFileName(path)));
             return true;
         }

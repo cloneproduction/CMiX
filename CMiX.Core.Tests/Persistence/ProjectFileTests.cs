@@ -278,6 +278,18 @@ public class ProjectFileTests : IDisposable
     }
 
     [Fact]
+    public void SaveWithPicture_IntoAnotherFolder_WritesTheRelativePathAndThePicture()
+    {
+        var opened = ProjectSerializer.Load(SaveProjectWithSiblingAsset());
+        var path = Path.Combine(_directory, "moved.cmix");
+
+        ProjectSerializer.SaveWithPicture(opened, path, [1, 2, 3]);
+
+        Assert.Equal(@"VJ\textures\foo.jpg", ReadSavedAssetPath(path));
+        Assert.Equal([1, 2, 3], ProjectArchive.ReadPicture(path));
+    }
+
+    [Fact]
     public void Save_WithAnAssetOnAnotherDrive_KeepsTheAbsolutePath()
     {
         var assetPath = Path.Combine(OtherDriveRoot(), "textures", "foo.jpg");

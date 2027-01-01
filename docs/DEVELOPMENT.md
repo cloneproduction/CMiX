@@ -487,7 +487,11 @@ visible list of the group holds it (`RenderListProcessor.GetTextureSourceIds`). 
 
 ## Project files
 
-The Studio saves a project as a `.cmix` file. The file is a ZIP that holds `project.json`, the project as JSON. `ProjectArchive` reads and writes it. A file of the old form, the JSON alone, still opens, and the next save writes the ZIP. An older CMiX cannot open a ZIP file.
+The Studio saves a project as a `.cmix` file. The file is a ZIP that holds `project.json`, the project as JSON, and `preview.png`, its picture. `ProjectArchive` reads and writes them. A file of the old form, the JSON alone, still opens, and the next save writes the ZIP. An older CMiX cannot open a ZIP file.
+
+Save and Save As put a picture of the first used output that is not black into the file. `OutputPicture` takes it from the engine. The save waits 1 second at most. When it gets no new picture, it writes the last one. `ProjectPicture` keeps the last picture of the open project, and reads it from the file when a project opens. New, Recover and Load from Engine clear it. A project with no picture gives a file with no `preview.png`. The picture is not in `ProjectModel`, so it makes no unsaved change and no message. The copies in the autosave folder hold no picture.
+
+Another project can open while a save waits for its picture. `ProjectFile` counts the projects that it opens, so the end of that save does not change the path or the saved state of the new project.
 
 The file stores the path of every asset relative to its own folder. A project and its assets move together to another machine when the folders between them stay the same. This example has a project and an asset:
 

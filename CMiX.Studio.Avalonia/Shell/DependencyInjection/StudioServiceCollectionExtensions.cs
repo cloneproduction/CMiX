@@ -42,6 +42,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<BeatAnimations>();
         services.AddSingleton<Views.Shell.Windows.WindowCloseRules>();
         services.AddSingleton<MainMenu>();
+        services.AddSingleton<ProjectPicture>();
         services.AddSingleton<ProjectFile>();
         services.AddSingleton<ProjectRecovery>();
         services.AddSingleton<SyncSetup>();

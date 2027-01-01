@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
+using CMiX.Core.Compositing;
+using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
@@ -74,5 +76,29 @@ public class ProjectCopiesTests : IDisposable
         broken.WriteLastSession();
 
         Assert.Equal(entries, log.All.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task Copies_OfAProjectWithAPicture_HoldNoPicture()
+    {
+        var session = provider.GetRequiredService<ProjectSession>();
+        var projectFile = provider.GetRequiredService<ProjectFile>();
+        var log = provider.GetRequiredService<Log>();
+        var time = new FakeTimeProvider();
+        var autoSave = new AutoSave(session, projectFile, state, log, time, copies, 1);
+        using var crashSave = new CrashSave(provider.GetRequiredService<Project>(), provider.GetRequiredService<StudioSettingsFile>(),
+                                            projectFile, copies, log, time, 1);
+        provider.GetRequiredService<FakeOutputPicture>().Picture = [1, 2, 3];
+        projectFile.ProjectPath = temp.PathOf("Show.cmix");
+        await projectFile.SaveProjectCommand.ExecuteAsync(null);
+        Assert.NotNull(ProjectArchive.ReadPicture(projectFile.ProjectPath));
+        provider.GetRequiredService<Project>().Name.Value = "Changed";
+
+        await autoSave.TickAsync();
+        crashSave.Handle(new InvalidOperationException());
+        copies.WriteLastSession();
+
+        foreach (var name in new[] { "Show_autosave.cmix", "Show_crash.cmix", "quit.cmix" })
+            Assert.Null(ProjectArchive.ReadPicture(Path.Combine(DefaultFolder, name)));
     }
 }
