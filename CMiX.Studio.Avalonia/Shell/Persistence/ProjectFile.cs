@@ -46,6 +46,9 @@ public sealed partial class ProjectFile : ObservableObject
     // The save before the next one. It never throws.
     private Task<bool> _lastSave = Task.FromResult(true);
 
+    // Another project is open. Raised before the push to the engines.
+    public event Action? Replaced;
+
     public static List<FileFilter> Filters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
 
     private static string OpenAction => UiText.Of("Open Project");
@@ -87,6 +90,7 @@ public sealed partial class ProjectFile : ObservableObject
         _session.ClearAll();
         ForgetFile();
         _unsavedChanges.MarkSaved();
+        Replaced?.Invoke();
     }
 
     [RelayCommand]
@@ -105,44 +109,39 @@ public sealed partial class ProjectFile : ObservableObject
 
     public async Task OpenProjectFromPath(string path)
     {
-        var model = await ReadProjectGuarded(path, OpenAction);
-        if (model is null)
-            return;
-
-        var failure = LoadProjectWithNoPath(model);
-        if (failure is null)
-        {
-            ProjectPath = path;
-            await _picture.ReadFromAsync(path);
-        }
-
-        // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
-        await _session.PushToPeersAsync();
-
-        // The entry goes to the footer and the popup after the push.
-        if (failure is not null)
-            LogFailure(OpenAction, path, failure);
-        else
-            _log.Info(UiText.Format("Opened {0}", Path.GetFileName(path)));
+        if (await ReadProjectGuarded(path, OpenAction) is { } model)
+            await ReplaceProjectAsync(model, path, OpenAction, UiText.Format("Opened {0}", Path.GetFileName(path)), () => ProjectPath = path);
     }
 
     // Opens a copy as a project that was never saved: it has no path and unsaved changes.
     public async Task RecoverProjectFromPath(string path)
     {
-        var model = await ReadProjectGuarded(path, RecoverAction);
-        if (model is null)
-            return;
+        if (await ReadProjectGuarded(path, RecoverAction) is { } model)
+            await ReplaceProjectAsync(model, path, RecoverAction, UiText.Format("Recovered {0}", Path.GetFileName(path)), _unsavedChanges.MarkUnsaved);
+    }
 
+    // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
+    private async Task ReplaceProjectAsync(ProjectModel model, string path, string action, string doneText, Action setState)
+    {
         var failure = LoadProjectWithNoPath(model);
-        if (failure is null)
-            _unsavedChanges.MarkUnsaved();
+        try
+        {
+            if (failure is null)
+                setState();
+            Replaced?.Invoke();
+            if (ProjectPath is not null)
+                await _picture.ReadFromAsync(path);
+        }
+        finally
+        {
+            await _session.PushToPeersAsync();
+        }
 
-        await _session.PushToPeersAsync();
-
+        // The entry goes to the footer and the popup after the push.
         if (failure is not null)
-            LogFailure(RecoverAction, path, failure);
+            LogFailure(action, path, failure);
         else
-            _log.Info(UiText.Format("Recovered {0}", Path.GetFileName(path)));
+            _log.Info(doneText);
     }
 
     // The loaded project is no longer the file: it has no path and unsaved changes, so Save asks for a place.
@@ -150,6 +149,7 @@ public sealed partial class ProjectFile : ObservableObject
     {
         ForgetFile();
         _unsavedChanges.MarkUnsaved();
+        Replaced?.Invoke();
     }
 
     // The session holds another project now: the path and the picture of the one before go away.
@@ -160,12 +160,14 @@ public sealed partial class ProjectFile : ObservableObject
         _picture.Clear();
     }
 
-    // Null when the file cannot be read. The log then has the error, and the loaded project stays.
+    // Null when the file cannot be read: the log has the error. Null too when another project opened during the read. The loaded project stays.
     private async Task<ProjectModel?> ReadProjectGuarded(string path, string action)
     {
         try
         {
-            return await _session.ReadAsync(path);
+            var project = _openedProjects;
+            var model = await _session.ReadAsync(path);
+            return project == _openedProjects ? model : null;
         }
         catch (Exception ex)
         {

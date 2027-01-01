@@ -12,6 +12,7 @@ using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Projects;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tempo;
@@ -29,7 +30,7 @@ public class Main : ObservableObject
                          AssetManager assetManager,
                          MainMenu mainMenu,
                          ProjectFile projectFile,
-                         SyncSetup settingsSync,
+                         StartPage startPage,
                          NetworkStatus networkStatus,
                          Preferences preferences,
                          UndoManager undoManager,
@@ -67,7 +68,7 @@ public class Main : ObservableObject
         AssetManager = assetManager;
         MainMenu = mainMenu;
         ProjectFile = projectFile;
-        SettingsSync = settingsSync;
+        StartPage = startPage;
         NetworkStatus = networkStatus;
         Preferences = preferences;
         ControlRepository = controlRepository;
@@ -133,7 +134,7 @@ public class Main : ObservableObject
     public AssetManager AssetManager { get; }
     public MainMenu MainMenu { get; }
     public ProjectFile ProjectFile { get; }
-    public SyncSetup SettingsSync { get; }
+    public StartPage StartPage { get; }
 
     // The title bar, the Network panel and its bar show this.
     public NetworkStatus NetworkStatus { get; }

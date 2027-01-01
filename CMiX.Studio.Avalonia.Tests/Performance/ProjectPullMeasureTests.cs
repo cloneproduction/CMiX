@@ -101,7 +101,7 @@ public class ProjectPullMeasureTests
                     turns = NewScene("One load");
                     Target.Measure = turns;
                 },
-                Act = _ => sync!.PullWith(screen.ViewModel.SettingsSync.PullCommand, turns),
+                Act = _ => sync!.PullWith(screen.ViewModel.Preferences.Sync.PullCommand, turns),
                 Check = _ =>
                 {
                     Target.Measure = null;

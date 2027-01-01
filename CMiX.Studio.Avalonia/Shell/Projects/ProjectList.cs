@@ -25,6 +25,9 @@ public sealed class ProjectList
 
     public ObservableCollection<ProjectCard> Cards { get; } = [];
 
+    // The list has its new cards, or the read of one card ended.
+    public event Action? Changed;
+
     // Reads each file again: a save changes the picture, and a file can go away or come back.
     public void Refresh()
     {
@@ -61,6 +64,7 @@ public sealed class ProjectList
 
         while (Cards.Count > paths.Count)
             Cards.RemoveAt(Cards.Count - 1);
+        Changed?.Invoke();
         return newCards;
     }
 
@@ -80,8 +84,11 @@ public sealed class ProjectList
         try
         {
             var file = await reader.ReadAsync(card.Path);
-            if (Cards.Contains(card))
-                card.Update(file);
+            if (!Cards.Contains(card))
+                return;
+
+            card.Update(file);
+            Changed?.Invoke();
         }
         finally
         {

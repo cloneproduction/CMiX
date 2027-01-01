@@ -12,6 +12,7 @@ using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -243,6 +244,120 @@ public class ProjectFileTests : IDisposable
 
         await viewModel.ProjectFile.OpenProjectCommand.ExecuteAsync(null);
         Assert.Equal("CMiX Project", Assert.Single(dialogs.LastOpenSettings!.Filters).Name);
+    }
+
+    [AvaloniaFact]
+    public async Task Replaced_OfAnOpenAndARecover_ComesAfterTheStateAndBeforeThePush()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var (provider, viewModel) = ShowStudio(_ => { });
+        var projectFile = viewModel.ProjectFile;
+        AddFourCompositions(viewModel);
+        await StartAndJoinStudio(provider);
+        var states = new List<(string? Path, bool IsUnsaved, int InProject, int InStore)>();
+        projectFile.Replaced += () => states.Add(
+            (projectFile.ProjectPath, projectFile.HasUnsavedChanges, CompositionsOf(viewModel.Project), CompositionsIn(store).Result));
+
+        await projectFile.OpenProjectFromPath(path);
+        Assert.Equal((path, false, 1, 4), Assert.Single(states));
+        Assert.Equal(1, await CompositionsIn(store));
+
+        await projectFile.RecoverProjectFromPath(path);
+        Assert.Equal((null, true, 1, 1), states[1]);
+        Assert.Equal(2, states.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task OpenProjectFromPath_WhenAHandlerOfReplacedThrows_PushesTheProject()
+    {
+        await AssertPushesWhenAHandlerThrows(projectFile =>
+            projectFile.Replaced += () => throw new InvalidOperationException("The handler failed."));
+    }
+
+    [AvaloniaFact]
+    public async Task OpenProjectFromPath_WhenAHandlerOfProjectPathThrows_PushesTheProject()
+    {
+        await AssertPushesWhenAHandlerThrows(projectFile => projectFile.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ProjectFile.ProjectPath) && projectFile.ProjectPath is not null)
+                throw new InvalidOperationException("The handler failed.");
+        });
+    }
+
+    private async Task AssertPushesWhenAHandlerThrows(Action<ProjectFile> attach)
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var (provider, viewModel) = ShowStudio(_ => { });
+        AddFourCompositions(viewModel);
+        await StartAndJoinStudio(provider);
+        attach(viewModel.ProjectFile);
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => viewModel.ProjectFile.OpenProjectFromPath(path));
+
+        Assert.Equal("The handler failed.", failure.Message);
+        Assert.Equal(1, await CompositionsIn(store));
+    }
+
+    // The end of a read comes back through the UI thread, so a New in the same turn runs during the read.
+    [AvaloniaFact]
+    public async Task OpenProjectFromPath_ANewDuringTheRead_DropsTheSlowProject()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var slow = WriteProject(temp);
+        var next = temp.PathOf("next.cmix");
+        ProjectFixtures.WriteProjectWithThreeCompositions(next);
+        var (provider, viewModel) = ShowStudio(_ => { });
+        var projectFile = viewModel.ProjectFile;
+        provider.GetRequiredService<FakeUnsavedChangesPrompt>().Answer = UnsavedChangesChoice.DontSave;
+        AddFourCompositions(viewModel);
+        await StartAndJoinStudio(provider);
+        var replaced = new List<int>();
+        projectFile.Replaced += () => replaced.Add(CompositionsOf(viewModel.Project));
+
+        foreach (var open in new[] { projectFile.OpenProjectFromPath, (Func<string, Task>)projectFile.RecoverProjectFromPath })
+        {
+            var slowOpen = open(slow);
+            await projectFile.NewProjectCommand.ExecuteAsync(null);
+            await slowOpen;
+
+            Assert.Equal([0], replaced);
+            Assert.Equal(0, CompositionsOf(viewModel.Project));
+            Assert.Null(projectFile.ProjectPath);
+            Assert.False(projectFile.HasUnsavedChanges);
+            Assert.NotEqual(1, await CompositionsIn(store));
+            replaced.Clear();
+        }
+
+        var lastSlowOpen = projectFile.OpenProjectFromPath(slow);
+        await projectFile.NewProjectCommand.ExecuteAsync(null);
+        await projectFile.OpenProjectFromPath(next);
+        await lastSlowOpen;
+
+        Assert.Equal([0, 3], replaced);
+        Assert.Equal(3, CompositionsOf(viewModel.Project));
+        Assert.Equal(next, projectFile.ProjectPath);
+        Assert.False(projectFile.HasUnsavedChanges);
+        Assert.Equal(3, await CompositionsIn(store));
+    }
+
+    [AvaloniaFact]
+    public async Task Replaced_OfASaveAndASaveAs_IsNotRaised()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var copy = temp.PathOf("copy.cmix");
+        var (_, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(copy));
+        await viewModel.ProjectFile.OpenProjectFromPath(path);
+        var raised = 0;
+        viewModel.ProjectFile.Replaced += () => raised++;
+
+        await viewModel.ProjectFile.SaveProjectCommand.ExecuteAsync(null);
+        await viewModel.ProjectFile.SaveAsProjectCommand.ExecuteAsync(null);
+
+        Assert.Equal(copy, viewModel.ProjectFile.ProjectPath);
+        Assert.Equal(0, raised);
     }
 
     // The folder of the copies is the temp folder of the test.

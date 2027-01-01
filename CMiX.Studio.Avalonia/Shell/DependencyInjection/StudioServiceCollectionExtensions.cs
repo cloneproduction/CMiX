@@ -49,6 +49,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<RecentProjects>();
         services.AddSingleton<ProjectCardReader>();
         services.AddSingleton<ProjectList>();
+        services.AddSingleton<StartPage>();
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<NetworkStatus>();
         services.AddSingleton<Preferences>();
