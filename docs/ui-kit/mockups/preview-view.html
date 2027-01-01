@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview view</title>
+<!-- Mockup: the Preview panel with zoom, pan, fit, a checkerboard, channels and composition guides. The picture is an example. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 16px; height: 100vh; box-sizing: border-box; background: #0b0b0b; }
+    main.cmix { display: flex; flex-direction: column; gap: 12px; height: 100%; background: transparent; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; color: var(--TextMutedBrush); }
+    .tools > div { display: flex; align-items: center; gap: 8px; }
+    .tools .ListBoxItemInline { padding: 0 10px; }
+
+    .PanelSide { flex: 1; min-height: 0; width: 100%; overflow: visible; }
+    .PanelSide.narrow { width: 380px; }
+    .PanelSide > .bar { gap: var(--SpacingSM); justify-content: flex-start; }
+    .bar .square { width: var(--ControlHeightMD); }
+    .bar .on, .bar .on:hover { background: var(--SurfaceOnBrush); }
+    .bar .outputs { flex: none; }
+    .bar .name { flex: 1; min-width: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar .square, .bar .pin { flex: none; }
+    .bar .pin { width: var(--ControlHeightXS); height: var(--ControlHeightXS); background: transparent; }
+    .bar .zoom .Chevron { --ClosedAngle: 0deg; --OpenAngle: 180deg; }
+    .bar .output .name, .bar .output .pin { visibility: hidden; }
+    .bar .holder { position: relative; flex: none; }
+    .bar .zoom { width: 64px; justify-content: space-between; padding: 0 4px 0 8px; font-variant-numeric: tabular-nums; }
+    .bar .pop { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.5)); }
+    .bar .holder.open > .pop { display: block; }
+    .pop .title { padding: 4px 8px; color: var(--TextMutedBrush); font-weight: 500; }
+    .pop .ButtonItem { justify-content: space-between; gap: 16px; }
+    .pop.values { min-width: 190px; }
+    .pop.view { width: 304px; }
+    .pop .field { display: grid; grid-template-columns: 80px 1fr; align-items: center; height: 24px; margin-bottom: 4px; padding-left: 8px; }
+    .pop .rule { height: 1px; margin: 4px 0; background: var(--SeparatorBrush); }
+    .pop .heading { display: flex; justify-content: space-between; align-items: center; height: 24px; padding: 0 4px 0 8px; color: var(--TextMutedBrush); font-weight: 500; }
+    .pop .guides.hidden { opacity: var(--OpacityDisabled); }
+    .pop .guides { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 4px; }
+    .pop .guides .ButtonItem { justify-content: flex-start; gap: 8px; }
+    .pop .guides .ButtonItem.checked { background: var(--SurfaceOnBrush); }
+    .pop .guides svg { fill: currentColor; fill-rule: evenodd; }
+    .pop .field.off { display: none; }
+
+    #host { position: relative; overflow: hidden; outline: none; }
+    #host.panning { cursor: grabbing; }
+    #back { position: absolute; background: var(--CheckerboardBrush); }
+    #picture, #over { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #over { pointer-events: none; }
+    #over .frame { fill: none; stroke: var(--OutlineActiveBrush); }
+    #over path { fill: none; vector-effect: non-scaling-stroke; }
+    #over .dark { stroke: #000; stroke-opacity: 0.3; stroke-width: 3; }
+    #over .light { stroke: #fff; stroke-opacity: 0.6; }
+</style>
+</head>
+<body>
+<main class="cmix">
+    <div class="tools">
+        <div>Panel <span class="ListBoxInline" id="width"><button class="ListBoxItemInline selected" data-value="wide">Wide</button><button class="ListBoxItemInline" data-value="narrow">Narrow</button></span></div>
+        <span>Click the picture once, then keep the pointer over the panel. Wheel, Ctrl+middle drag, + and -: zoom. Middle drag: pan. F: fit. Shift+F: fill. 1 to 4: output. 0: Preview. Numpad 1, 2, 4: 100%, 50%, 25%. Ctrl+Numpad 2, 4: 200%, 400%. Shift+Alt+Z: guides. Z: opens View, then R, G, B or A.</span>
+    </div>
+
+    <div class="PanelSide" id="panel">
+        <div class="bar">
+            <button class="Button square" id="source" title="Preview (0)"><svg class="AppIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z"/></svg></button>
+            <span class="ListBoxInline outputs" id="outputs"><button class="ListBoxItemInline square">1</button><button class="ListBoxItemInline square">2</button><button class="ListBoxItemInline square disabled">3</button><button class="ListBoxItemInline square disabled">4</button></span>
+            <span class="name" id="name">Group B</span>
+            <button class="Button pin" id="pin" title="Pin"><svg class="AppIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z"/></svg></button>
+
+            <button class="Button square" id="fit" title="Fit (F)"><i class="AppIcon" data-icon-key="FullscreenQuad"></i></button>
+            <div class="holder">
+                <button class="Button zoom" id="zoom" title="Zoom"><span id="percent"></span><i class="Chevron"></i></button>
+                <div class="PopupCard rows pop values" id="values">
+                    <div class="title">Zoom</div>
+                    <button class="ButtonItem" data-zoom="fit"><span>Fit</span><span class="shortcut">F</span></button>
+                    <button class="ButtonItem" data-zoom="fill"><span>Fill</span><span class="shortcut">Shift+F</span></button>
+                    <button class="ButtonItem" data-zoom="0.25"><span>25%</span><span class="shortcut">Numpad 4</span></button>
+                    <button class="ButtonItem" data-zoom="0.5"><span>50%</span><span class="shortcut">Numpad 2</span></button>
+                    <button class="ButtonItem" data-zoom="1"><span>100%</span><span class="shortcut">Numpad 1</span></button>
+                    <button class="ButtonItem" data-zoom="2"><span>200%</span><span class="shortcut">Ctrl+Numpad 2</span></button>
+                    <button class="ButtonItem" data-zoom="4"><span>400%</span><span class="shortcut">Ctrl+Numpad 4</span></button>
+                </div>
+            </div>
+            <div class="holder">
+                <button class="Button square" id="view" title="View (Z)"><svg class="AppIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M9,5A7,7 0 0,0 2,12A7,7 0 0,0 9,19C10.04,19 11.06,18.76 12,18.32C12.94,18.76 13.96,19 15,19A7,7 0 0,0 22,12A7,7 0 0,0 15,5C13.96,5 12.94,5.24 12,5.68C11.06,5.24 10.04,5 9,5M9,7C9.34,7 9.67,7.03 10,7.1C8.72,8.41 8,10.17 8,12C8,13.83 8.72,15.59 10,16.89C9.67,16.96 9.34,17 9,17A5,5 0 0,1 4,12A5,5 0 0,1 9,7M15,7A5,5 0 0,1 20,12A5,5 0 0,1 15,17C14.66,17 14.33,16.97 14,16.9C15.28,15.59 16,13.83 16,12C16,10.17 15.28,8.41 14,7.11C14.33,7.04 14.66,7 15,7Z"/></svg></button>
+                <div class="PopupCard rows pop view">
+                    <i class="PopupTip" data-edge="Top" style="--TipOffset: 292px"></i>
+                    <div class="title">View</div>
+                    <div class="field">Channels<span class="ListBoxInline" id="channels"><button class="ListBoxItemInline selected" data-value="all" title="All">All</button><button class="ListBoxItemInline" data-value="r" title="Red (R)">R</button><button class="ListBoxItemInline" data-value="g" title="Green (G)">G</button><button class="ListBoxItemInline" data-value="b" title="Blue (B)">B</button><button class="ListBoxItemInline" data-value="a" title="Alpha (A)">A</button></span></div>
+                    <div class="rule"></div>
+                    <div class="heading">Guides<button class="ToggleButtonVisibility" id="shown" title="Hide or show the guides (Shift+Alt+Z)"></button></div>
+                    <div class="guides" id="guides"></div>
+                    <div class="field" data-option="cells">Grid Cells<span class="ListBoxInline" id="cells"><button class="ListBoxItemInline" data-value="8">8</button><button class="ListBoxItemInline selected" data-value="16">16</button><button class="ListBoxItemInline" data-value="32">32</button></span></div>
+                    <div class="field" data-option="cells">Grid Gap<span class="ListBoxInline" id="gap"><button class="ListBoxItemInline selected" data-value="0">None</button><button class="ListBoxItemInline" data-value="0.1">Small</button><button class="ListBoxItemInline" data-value="0.2">Large</button></span></div>
+                    <div class="field" data-option="parts">Radial Parts<span class="ListBoxInline" id="parts"><button class="ListBoxItemInline" data-value="4">4</button><button class="ListBoxItemInline" data-value="5">5</button><button class="ListBoxItemInline selected" data-value="6">6</button><button class="ListBoxItemInline" data-value="8">8</button><button class="ListBoxItemInline" data-value="12">12</button></span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content" id="host" tabindex="0">
+            <div id="back"></div>
+            <svg id="picture">
+                <defs>
+                    <clipPath id="clip"><rect width="1920" height="1080"/></clipPath>
+                    <linearGradient id="warm" x2="1" y2="1"><stop stop-color="#ff5a36"/><stop offset="1" stop-color="#ffc02e"/></linearGradient>
+                    <linearGradient id="cold" x2="0" y2="1"><stop stop-color="#1b2a6b"/><stop offset="1" stop-color="#0c7f8f"/></linearGradient>
+                    <radialGradient id="glow"><stop stop-color="#9fe8ff"/><stop offset="0.45" stop-color="#3aa0ff" stop-opacity="0.8"/><stop offset="1" stop-color="#3a5bff" stop-opacity="0"/></radialGradient>
+                    <filter id="ch-r" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
+                    <filter id="ch-g" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" color-interpolation-filters="sRGB"><feColorMatrix values="0 1 0 0 0  0 1 0 0 0  0 1 0 0 0  0 0 0 1 0"/></filter>
+                    <filter id="ch-b" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1 0 0  0 0 1 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+                    <filter id="ch-a" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1"/></filter>
+                </defs>
+                <g id="world"><g clip-path="url(#clip)"><g id="scene"></g></g></g>
+            </svg>
+            <svg id="over"></svg>
+        </div>
+    </div>
+</main>
+
+<script>
+const W = 1920, H = 1080;
+const $ = id => document.getElementById(id);
+const host = $("host"), over = $("over");
+const state = { mode: "fit", scale: 1, x: 0, y: 0, source: 0, guides: new Set(["golden"]), cells: 16, gap: 0, parts: 6, shown: true };
+const picture = '<circle cx="640" cy="560" r="380" fill="url(#glow)"/>'
+    + '<rect x="850" y="320" width="560" height="360" rx="24" transform="rotate(-12 1130 500)" fill="url(#warm)"/>'
+    + '<text x="900" y="892" text-anchor="middle" font-size="180" font-weight="700" font-family="Segoe UI, sans-serif" fill="#fff" textLength="600">CMiX</text>';
+
+function drawScene() {
+    const back = state.source === 0 ? "" : `<rect width="${W}" height="${H}" fill="${state.source === 1 ? "url(#cold)" : "#301030"}"/>`;
+    $("scene").innerHTML = back + picture;
+}
+
+// The scale that shows the whole picture, or that fills the panel.
+function scaleOf(mode) {
+    const a = host.clientWidth / W, b = host.clientHeight / H;
+    return mode === "fill" ? Math.max(a, b) : Math.min(a, b);
+}
+
+function place() {
+    if (state.mode !== "free") {
+        state.scale = scaleOf(state.mode);
+        center();
+    }
+    const { scale, x, y } = state;
+    $("world").setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+    Object.assign($("back").style, { left: x + "px", top: y + "px", width: W * scale + "px", height: H * scale + "px" });
+    $("percent").textContent = Math.round(scale * 100) + "%";
+    $("fit").classList.toggle("on", state.mode === "fit");
+    drawOver();
+}
+
+function center() {
+    state.x = (host.clientWidth - W * state.scale) / 2;
+    state.y = (host.clientHeight - H * state.scale) / 2;
+}
+
+function zoomAt(scale, px, py) {
+    scale = Math.min(16, Math.max(0.05, scale));
+    state.x = px - (px - state.x) * scale / state.scale;
+    state.y = py - (py - state.y) * scale / state.scale;
+    state.scale = scale;
+    state.mode = "free";
+    place();
+}
+
+function pick(value) {
+    if (value === "fit" || value === "fill") { state.mode = value; place(); }
+    else zoomAt(Number(value), host.clientWidth / 2, host.clientHeight / 2);
+}
+
+// The path of each guide, in the pixels of the picture.
+const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+const cross = parts => parts.map(p => `M${W * p} 0V${H}M0 ${H * p}H${W}`).join("");
+const diagonals = `M0 0L${W} ${H}M${W} 0L0 ${H}`;
+
+// Whole square cells, in the middle of the height. With a gap, each cell is a field of its own.
+function squares(size, gap) {
+    const top = H % size / 2, space = size * gap;
+    let d = "";
+    if (gap === 0) {
+        for (let x = size; x < W; x += size) d += `M${x} 0V${H}`;
+        for (let y = top || size; y < H; y += size) d += `M0 ${y}H${W}`;
+        return d;
+    }
+    for (let x = 0; x < W; x += size)
+        for (let y = top; y + size <= H; y += size) d += box(x + space / 2, y + space / 2, size - space, size - space);
+    return d;
+}
+
+// The square of the short side, from the left and from the right.
+const innerSquares = `M${H} 0V${H}M${W - H} 0V${H}`;
+
+const disc = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0`;
+// The two diagonals, and from each corner the line at a right angle to a diagonal, up to the edge.
+function symmetry() {
+    const foot = H * H / W;
+    return diagonals + `M${W} 0L${W - foot} ${H}M0 ${H}L${foot} 0M0 0L${foot} ${H}M${W} ${H}L${W - foot} 0`;
+}
+
+function rings() {
+    const step = 135, parts = state.parts;
+    let d = "";
+    for (let r = step; r < W * 0.6; r += step) d += disc(W / 2, H / 2, r);
+    for (let i = 0; i < parts; i++) {
+        const a = 2 * Math.PI * i / parts;
+        d += `M${W / 2} ${H / 2}l${Math.sin(a) * W} ${-Math.cos(a) * W}`;
+    }
+    return d;
+}
+
+// The icons. From Material.Icons: Center is GridLarge, Thirds is Grid, Grid is ViewComfy.
+// The others follow the rules of Material: a box of 24, a live area of 20, lines of 2, outer corners of 2, square inner corners and ends.
+const square = "M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4A2,2 0 0,1 2,20V4A2,2 0 0,1 4,2";
+const wide = "M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4";
+const icons = {
+    center: "M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4C2.92,22 2,21.1 2,20V4A2,2 0 0,1 4,2M4,4V11H11V4H4M4,20H11V13H4V20M20,20V13H13V20H20M20,4H13V11H20V4Z",
+    thirds: "M10,4V8H14V4H10M16,4V8H20V4H16M16,10V14H20V10H16M16,16V20H20V16H16M14,20V16H10V20H14M8,20V16H4V20H8M8,14V10H4V14H8M8,8V4H4V8H8M10,14H14V10H10V14M4,2H20A2,2 0 0,1 22,4V20A2,2 0 0,1 20,22H4C2.92,22 2,21.1 2,20V4A2,2 0 0,1 4,2Z",
+    golden: square + "M4,4V9H9V4ZM11,4V9H13V4ZM15,4V9H20V4ZM4,11V13H9V11ZM11,11V13H13V11ZM15,11V13H20V11ZM4,15V20H9V15ZM11,15V20H13V15ZM15,15V20H20V15Z",
+    inner: wide + "M4,6V18H9V6ZM11,6V18H13V6ZM15,6V18H20V6Z",
+    diagonals: square + "M5.41,4H18.59L12,10.59ZM20,5.41V18.59L13.41,12ZM18.59,20H5.41L12,13.41ZM4,18.59V5.41L10.59,12Z",
+    symmetry: wide + "M5.67,6H18.75L14.04,12.28ZM20,7.67V16.75L15.64,13.48ZM18.33,18H5.25L9.96,11.72ZM4,16.33V7.25L8.36,10.52Z",
+    grid: "M3,9H7V5H3V9M3,14H7V10H3V14M8,14H12V10H8V14M13,14H17V10H13V14M8,9H12V5H8V9M13,5V9H17V5H13M18,14H22V10H18V14M3,19H7V15H3V19M8,19H12V15H8V19M13,19H17V15H13V19M18,19H22V15H18V19M18,5V9H22V5H18Z",
+    rings: "M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M13,10.27L13,4.06A8,8 0 0,1 18.37,7.17ZM14,12L19.37,8.9A8,8 0 0,1 19.37,15.1ZM13,13.73L18.37,16.83A8,8 0 0,1 13,19.94ZM11,13.73L11,19.94A8,8 0 0,1 5.63,16.83ZM10,12L4.63,15.1A8,8 0 0,1 4.63,8.9ZM11,10.27L5.63,7.17A8,8 0 0,1 11,4.06Z",
+};
+
+// "option" names the fields that show while the guide is on.
+const guides = {
+    center: { name: "Center", path: () => cross([1 / 2]) },
+    thirds: { name: "Thirds", path: () => cross([1 / 3, 2 / 3]) },
+    golden: { name: "Golden Ratio", path: () => cross([0.381966, 0.618034]) },
+    inner: { name: "Inner Squares", path: () => innerSquares },
+    diagonals: { name: "Diagonals", path: () => diagonals },
+    symmetry: { name: "Dynamic Symmetry", path: symmetry },
+    grid: { name: "Grid", option: "cells", path: () => squares(W / state.cells, state.gap) },
+    rings: { name: "Radial", option: "parts", path: rings },
+};
+
+$("guides").innerHTML = Object.entries(guides).map(([key, guide]) =>
+    `<button class="ButtonItem${state.guides.has(key) ? " checked" : ""}" data-guide="${key}"><svg class="AppIcon" viewBox="0 0 24 24"><path d="${icons[key]}"/></svg><span>${guide.name}</span></button>`).join("");
+
+// Each guide is a light line on a dark line, so it shows on every picture. The lines keep one width at every zoom.
+function drawOver() {
+    const { x, y, scale } = state;
+    const on = Object.keys(guides).filter(key => state.guides.has(key));
+    const drawn = !state.shown ? "" : on.map(key => {
+        const d = guides[key].path();
+        return `<path class="dark" d="${d}"/><path class="light" d="${d}"/>`;
+    }).join("");
+    over.innerHTML = `<g transform="translate(${x} ${y}) scale(${scale})"><g clip-path="url(#clip)">${drawn}</g><path class="frame" d="${box(0, 0, W, H)}"/></g>`;
+    document.querySelectorAll("[data-option]").forEach(field => field.classList.toggle("off", !on.some(key => guides[key].option === field.dataset.option)));
+}
+
+function pointOf(e) {
+    const box = host.getBoundingClientRect();
+    return { x: e.clientX - box.left, y: e.clientY - box.top };
+}
+
+function drag(e, move) {
+    e.preventDefault();
+    host.setPointerCapture(e.pointerId);
+    const stop = () => { host.removeEventListener("pointermove", move); host.classList.remove("panning"); };
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerup", stop, { once: true });
+    host.addEventListener("pointercancel", stop, { once: true });
+}
+
+host.addEventListener("wheel", e => {
+    e.preventDefault();
+    const p = pointOf(e);
+    zoomAt(state.scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y);
+}, { passive: false });
+
+host.addEventListener("pointerdown", e => {
+    host.focus();
+    if (e.button !== 1) return;
+    const from = pointOf(e), x = state.x, y = state.y, scale = state.scale;
+    if (e.ctrlKey) {
+        drag(e, m => zoomAt(scale * Math.exp((from.y - pointOf(m).y) / 200), from.x, from.y));
+        return;
+    }
+    host.classList.add("panning");
+    drag(e, m => { const p = pointOf(m); state.mode = "free"; state.x = x + p.x - from.x; state.y = y + p.y - from.y; place(); });
+});
+
+// The keys work only while the pointer is over the panel, as in the Studio.
+let isOver = false;
+$("panel").addEventListener("pointerenter", () => isOver = true);
+$("panel").addEventListener("pointerleave", () => isOver = false);
+
+const zoomBy = factor => zoomAt(state.scale * factor, host.clientWidth / 2, host.clientHeight / 2);
+const buttonOf = (id, value) => $(id).querySelector(`[data-value="${value}"]`);
+const press = (id, value) => buttonOf(id, value).click();
+const swap = (id, a, b) => press(id, buttonOf(id, a).classList.contains("selected") ? b : a);
+
+// An output that is off has no picture, so its key does nothing.
+function pressOutput(index) {
+    const button = $("outputs").children[index - 1];
+    if (!button.classList.contains("disabled")) button.click();
+}
+
+const keys = {
+    "KeyF": () => pick("fit"),
+    "Shift+KeyF": () => pick("fill"),
+    "Digit0": () => $("source").click(),
+    "Digit1": () => pressOutput(1),
+    "Digit2": () => pressOutput(2),
+    "Digit3": () => pressOutput(3),
+    "Digit4": () => pressOutput(4),
+    "Numpad1": () => pick("1"),
+    "Numpad2": () => pick("0.5"),
+    "Numpad4": () => pick("0.25"),
+    "Ctrl+Numpad2": () => pick("2"),
+    "Ctrl+Numpad4": () => pick("4"),
+    "Equal": () => zoomBy(1.15),
+    "Shift+Equal": () => zoomBy(1.15),
+    "Minus": () => zoomBy(1 / 1.15),
+    "Shift+Alt+KeyZ": () => showGuides(!state.shown),
+    "KeyZ": () => $("view").click(),
+};
+// The letters of the View popup. They work only while it is open, and a letter closes it.
+const viewKeys = {
+    "KeyR": () => swap("channels", "r", "all"),
+    "KeyG": () => swap("channels", "g", "all"),
+    "KeyB": () => swap("channels", "b", "all"),
+    "KeyA": () => swap("channels", "a", "all"),
+};
+const numpad = { NumpadAdd: "Equal", NumpadSubtract: "Minus" };
+
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closePopups();
+    if (!isOver || e.metaKey) return;
+    const key = (e.ctrlKey ? "Ctrl+" : "") + (e.shiftKey ? "Shift+" : "") + (e.altKey ? "Alt+" : "") + (numpad[e.code] ?? e.code);
+    const letter = $("view").parentElement.classList.contains("open") ? viewKeys[key] : null;
+    const action = letter ?? keys[key];
+    if (!action) return;
+    e.preventDefault();
+    action();
+    if (letter) closePopups();
+});
+
+function closePopups(except) {
+    document.querySelectorAll(".holder.open").forEach(h => {
+        if (h === except) return;
+        h.classList.remove("open");
+        h.querySelector("button").classList.remove("on");
+    });
+}
+
+document.addEventListener("pointerdown", e => closePopups(e.target.closest(".holder")));
+["zoom", "view"].forEach(id => $(id).addEventListener("click", () => {
+    closePopups($(id).parentElement);
+    const open = $(id).parentElement.classList.toggle("open");
+    $(id).classList.toggle("on", open);
+}));
+$("values").addEventListener("click", e => {
+    const value = e.target.closest("[data-zoom]");
+    if (value) { pick(value.dataset.zoom); closePopups(); }
+});
+document.querySelectorAll("[data-guide]").forEach(row => row.addEventListener("click", () => {
+    const on = row.classList.toggle("checked");
+    state.guides[on ? "add" : "delete"](row.dataset.guide);
+    if (on) showGuides(true);
+    drawOver();
+}));
+$("fit").addEventListener("click", () => pick("fit"));
+$("pin").addEventListener("click", () => $("pin").classList.toggle("on"));
+
+function showSource(index) {
+    state.source = index;
+    $("source").classList.toggle("on", index === 0);
+    [...$("outputs").children].forEach((b, i) => b.classList.toggle("selected", i + 1 === index));
+    $("name").style.visibility = $("pin").style.visibility = index === 0 ? "" : "hidden";
+    drawScene();
+}
+$("source").addEventListener("click", () => showSource(0));
+[...$("outputs").children].forEach((b, i) => b.addEventListener("click", () => showSource(i + 1)));
+
+// Calls the action with the value of the clicked button of a row of joined buttons.
+const onPick = (id, action) => $(id).addEventListener("click", e => { const b = e.target.closest("[data-value]"); if (b) action(b.dataset.value); });
+onPick("channels", value => value === "all" ? $("scene").removeAttribute("filter") : $("scene").setAttribute("filter", `url(#ch-${value})`));
+// As every eye of CMiX: "checked" is hidden.
+function showGuides(shown) {
+    state.shown = shown;
+    $("shown").classList.toggle("checked", !shown);
+    $("guides").classList.toggle("hidden", !shown);
+    drawOver();
+}
+// The kit also changes "checked" at a click, so this runs after it.
+$("shown").addEventListener("click", () => setTimeout(() => showGuides(!state.shown)));
+onPick("width", value => $("panel").classList.toggle("narrow", value === "narrow"));
+onPick("cells", value => { state.cells = Number(value); drawOver(); });
+onPick("gap", value => { state.gap = Number(value); drawOver(); });
+onPick("parts", value => { state.parts = Number(value); drawOver(); });
+showSource(0);
+place();
+new ResizeObserver(place).observe(host);
+</script>
+</body>
+</html>
