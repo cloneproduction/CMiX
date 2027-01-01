@@ -473,8 +473,8 @@ public class EngineListTests
         var timings = SyncTimings.Default;
         var write = timings.StoreCheckInterval + RedisSyncStore.CommandTimeout;
 
-        Assert.Equal(RedisSyncStore.ReconnectTime + write + timings.StoreCheckInterval, list.Grace);
-        Assert.Equal(TimeSpan.FromSeconds(20), list.Grace);
+        Assert.Equal(RedisSyncStore.ReconnectTime + write + timings.StoreCheckInterval, EngineGrace.LengthOf(SyncTimings.Default));
+        Assert.Equal(TimeSpan.FromSeconds(20), EngineGrace.LengthOf(SyncTimings.Default));
     }
 
     // The state changes only after the last reading is older than 6 s.
@@ -556,7 +556,7 @@ public class EngineListTests
         Read(Engine("a", "A"), Engine("b", "B"));
         list.MarkConnectionLost();
         Read(Engine("b", "B"));
-        var readings = (int)(list.Grace / Interval);
+        var readings = (int)(EngineGrace.LengthOf(SyncTimings.Default) / Interval);
 
         for (var number = 1; number < readings; number++)
         {
@@ -566,7 +566,7 @@ public class EngineListTests
 
         Read(Engine("b", "B"));
         Assert.Equal(EngineState.Lost, StateOf("A"));
-        Assert.Equal(list.Grace + Interval, Row("A").LostFor);
+        Assert.Equal(EngineGrace.LengthOf(SyncTimings.Default) + Interval, Row("A").LostFor);
         Read(Engine("b", "B"));
         Assert.Equal(EngineState.Lost, StateOf("A"));
         Assert.Equal(1, states.Count(change => change == ("A", EngineState.Lost)));
@@ -588,7 +588,7 @@ public class EngineListTests
         list.MarkConnectionLost();
         TickFor(5 * Second);
         ReadNow();
-        for (var number = 1; number < (int)(list.Grace / Interval); number++)
+        for (var number = 1; number < (int)(EngineGrace.LengthOf(SyncTimings.Default) / Interval); number++)
         {
             Read();
             Assert.Equal(EngineState.Unknown, StateOf("A"));
@@ -878,7 +878,7 @@ public class EngineListTests
     [Fact]
     public void RemoveLost_OfTooManyEngines_ForgetsTheFirst()
     {
-        var engines = Enumerable.Range(0, EngineList.MaxRemoved + 1).Select(number => Engine("id " + number, "E" + number)).ToArray();
+        var engines = Enumerable.Range(0, EngineRestarts.MaxRemoved + 1).Select(number => Engine("id " + number, "E" + number)).ToArray();
         Read(engines);
         var rows = list.Rows.ToArray();
         Read();

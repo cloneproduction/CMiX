@@ -16,26 +16,17 @@ namespace CMiX.Studio.Avalonia.Shell.Networking;
 // of the peers and a tick. All the calls come on the UI thread.
 public sealed class EngineList : ObservableObject
 {
-    // With more, the Studio forgets the engine that was removed first.
-    internal const int MaxRemoved = 100;
-
     private readonly SyncTimings timings;
     private readonly TimeProvider time;
     private readonly long start;
 
-    // The lost engines that the user removed, the oldest first.
-    private readonly List<EngineRow> removed = [];
+    private readonly EngineRestarts restarts;
+    private readonly EngineGrace grace;
 
     private EngineLateness lateness;
 
     // Null before the first reading.
     private TimeSpan? lastReading;
-
-    // True from a lost connection to the next reading.
-    private bool isConnectionLost;
-
-    // An engine that is not in a reading before this time can still come back.
-    private TimeSpan graceEnd;
 
     private EngineRow? primary;
     private int? runningCount;
@@ -46,8 +37,9 @@ public sealed class EngineList : ObservableObject
         this.time = time;
         start = time.GetTimestamp();
         lateness = new EngineLateness(timings);
+        restarts = new EngineRestarts(this, timings);
         Slots = new EngineSlots(this);
-        Grace = GraceOf(timings);
+        grace = new EngineGrace(timings);
     }
 
     // In the order in which the engines came.
@@ -81,22 +73,14 @@ public sealed class EngineList : ObservableObject
     // The time since the start of the list.
     internal TimeSpan Now => time.GetElapsedTime(start);
 
-    // How long an engine has to come back after an outage.
-    internal TimeSpan Grace { get; }
-
-    // The engine connects again, waits for its next write and writes its key. Then the Studio reads it.
-    private static TimeSpan GraceOf(SyncTimings timings)
-    {
-        var write = timings.StoreCheckInterval + RedisSyncStore.CommandTimeout;
-        var reading = timings.StoreCheckInterval;
-        return RedisSyncStore.ReconnectTime + write + reading;
-    }
-
     public void AddReading(PeersListedEventArgs reading)
     {
         var now = Now;
-        if (IsAfterOutage(now))
-            StartGrace(now);
+        if (grace.IsAfterOutage(now, lastReading))
+        {
+            grace.Start(now);
+            ForgetAges();
+        }
 
         var missing = Rows.Where(row => !IsInLastReading(row)).ToList();
         lastReading = now;
@@ -114,7 +98,7 @@ public sealed class EngineList : ObservableObject
                 ShowEngine(row, engine, now);
         }
 
-        RemoveRestarted();
+        restarts.RemoveOldLines();
         foreach (var engine in newEngines)
             AddEngine(engine, now);
 
@@ -154,7 +138,11 @@ public sealed class EngineList : ObservableObject
     }
 
     // The keys of the engines can be gone at the next reading. Before the first reading, no engine can be missing.
-    public void MarkConnectionLost() => isConnectionLost = lastReading is not null;
+    public void MarkConnectionLost()
+    {
+        if (lastReading is not null)
+            grace.MarkConnectionLost();
+    }
 
     // Takes the line of a lost engine out. The same line comes back with the engine.
     public void RemoveLost(EngineRow row)
@@ -163,10 +151,7 @@ public sealed class EngineList : ObservableObject
             return;
 
         Rows.Remove(row);
-        removed.Add(row);
-        if (removed.Count > MaxRemoved)
-            removed.RemoveAt(0);
-
+        restarts.Remember(row);
         ShowSharedNames();
         ShowPrimary();
         Slots.Show([]);
@@ -178,31 +163,18 @@ public sealed class EngineList : ObservableObject
         Rows.Clear();
         ShowPrimary();
         Slots.Clear();
-        removed.Clear();
+        restarts.Clear();
         lateness = new EngineLateness(timings);
         lastReading = null;
-        isConnectionLost = false;
-        graceEnd = TimeSpan.Zero;
+        grace.Clear();
         RunningCount = null;
     }
 
-    private bool IsInLastReading(EngineRow row) => row.LastSeenAt == lastReading;
+    internal bool IsInLastReading(EngineRow row) => row.LastSeenAt == lastReading;
 
-    // In a pause that is too long, a key can end between two writes.
-    private bool IsAfterOutage(TimeSpan now)
+    // Two readings with an outage between them are not two in a row.
+    private void ForgetAges()
     {
-        if (isConnectionLost)
-            return true;
-
-        return lastReading is { } last && now - last > timings.PeerTimeToLive - timings.StoreCheckInterval;
-    }
-
-    private void StartGrace(TimeSpan now)
-    {
-        isConnectionLost = false;
-        graceEnd = now + Grace;
-
-        // Two readings with an outage between them are not two in a row.
         foreach (var row in Rows)
             row.Age = TimeSpan.Zero;
     }
@@ -210,25 +182,15 @@ public sealed class EngineList : ObservableObject
     // A restarted engine takes the line that it left, also a line that the user removed. Else the engine is new.
     private void AddEngine(PeerInfo engine, TimeSpan now)
     {
-        var left = Rows.Where(row => !IsInLastReading(row) && row.IsSameEngine(engine.Name, engine.Host)).MaxBy(row => row.LastSeenAt);
-        var row = left ?? TakeRemoved(engine) ?? new EngineRow();
+        var row = restarts.FindLine(engine) ?? new EngineRow();
         row.PeerID = engine.PeerID;
         row.LastAppliedId = engine.LastAppliedId;
         row.AppearedAt = now;
         row.AgeStart = now;
         row.Age = TimeSpan.Zero;
         ShowEngine(row, engine, now);
-        if (left is null)
+        if (!Rows.Contains(row))
             Rows.Add(row);
-    }
-
-    private EngineRow? TakeRemoved(PeerInfo engine)
-    {
-        var row = removed.FindLast(row => row.IsSameEngine(engine.Name, engine.Host));
-        if (row is not null)
-            removed.Remove(row);
-
-        return row;
     }
 
     private void ShowEngine(EngineRow row, PeerInfo engine, TimeSpan now)
@@ -269,7 +231,7 @@ public sealed class EngineList : ObservableObject
         row.Report = null;
         row.Age = TimeSpan.Zero;
         row.LostFor = now - row.LastSeenAt;
-        if (now < graceEnd)
+        if (grace.IsRunning(now))
             ShowState(row, EngineState.Unknown);
         else
             ShowState(row, EngineState.Lost);
@@ -279,28 +241,6 @@ public sealed class EngineList : ObservableObject
     private static void ShowState(EngineRow row, EngineState state) => row.State = state;
 
     private static bool IsOtherVersion(PeerInfo engine) => engine.Protocol != SyncProtocol.Version;
-
-    // The key of an engine that restarted fast ends after the new engine came. The new line stays.
-    private void RemoveRestarted()
-    {
-        foreach (var row in Rows.ToList())
-        {
-            if (!IsInLastReading(row) && Rows.Any(other => other != row && IsRestart(row, other)))
-                Rows.Remove(row);
-        }
-    }
-
-    // The old key lives on for its time to live, and the reading after its end can be one interval later.
-    // Two engines that run together for longer are two engines.
-    private bool IsRestart(EngineRow old, EngineRow next)
-    {
-        if (!next.IsSameEngine(old.Name, old.Host))
-            return false;
-        if (next.AppearedAt < old.AppearedAt || next.AppearedAt > old.LastSeenAt)
-            return false;
-
-        return old.LastSeenAt - next.AppearedAt <= timings.PeerTimeToLive + timings.StoreCheckInterval;
-    }
 
     // An engine of another version never moves, so it must not keep the old tails.
     private void RemoveOldTails(List<PeerInfo> engines)
@@ -345,7 +285,7 @@ public sealed class EngineList : ObservableObject
             .ThenByDescending(row => row.AppearedAt);
         foreach (var row in candidates)
         {
-            if (!primaries.Any(next => IsRestart(row, next)))
+            if (!primaries.Any(next => restarts.IsRestart(row, next)))
                 primaries.Add(row);
         }
 

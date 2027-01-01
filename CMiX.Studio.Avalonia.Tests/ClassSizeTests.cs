@@ -22,7 +22,6 @@ public class ClassSizeTests
     [
         ("CMiX.UI/Controls/Curves/EditorCurve", 375),
         ("CMiX.UI/Controls/Pickers/ListGroupedSearch", 375),
-        ("CMiX.Studio.Avalonia/Shell/Networking/EngineList", 375),
         ("CMiX.Foundation/Networking/PushPull", 500),
         ("CMiX.Studio.Avalonia/Shell/Networking/NetworkStatus", 450),
         ("CMiX.Foundation/Networking/SyncPeer", 400),
