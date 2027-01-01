@@ -226,6 +226,9 @@
   <data name="Auto Save" xml:space="preserve">
     <value>自动保存</value>
   </data>
+  <data name="Auto Save: the folder {0} does not exist. The copies go to the temp folder." xml:space="preserve">
+    <value>自动保存：文件夹 {0} 不存在。副本将保存到临时文件夹。</value>
+  </data>
   <data name="Auto Save: {0}" xml:space="preserve">
     <value>自动保存：{0}</value>
   </data>

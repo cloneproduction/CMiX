@@ -274,6 +274,97 @@ public class AutoSaveTests : IDisposable
         Assert.Equal(0, time.TimerCount);
     }
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Attach_AChosenFolderThatDoesNotExist_AddsOneWarning(bool isEnabled)
+    {
+        state.IsEnabled = isEnabled;
+        state.Folder = temp.PathOf("Missing");
+        var autoSave = Create();
+
+        autoSave.Attach();
+        autoSave.Attach();
+        await autoSave.FolderCheck;
+
+        var entry = Assert.Single(log.All);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Equal(1, entry.Count);
+        Assert.Equal($"Auto Save: the folder {state.Folder} does not exist. The copies go to the temp folder.", entry.Text);
+        autoSave.Detach();
+    }
+
+    [AvaloniaFact]
+    public async Task Attach_AChosenFolderThatExists_AddsNoWarning()
+    {
+        state.Folder = temp.Folder("Chosen");
+        var autoSave = Create();
+
+        autoSave.Attach();
+        await autoSave.FolderCheck;
+
+        Assert.Empty(log.All);
+        autoSave.Detach();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Attach_NoChosenFolder_StartsNoCheck(string? folder)
+    {
+        state.Folder = folder!;
+        var autoSave = Create();
+
+        autoSave.Attach();
+
+        Assert.True(autoSave.FolderCheck.IsCompletedSuccessfully);
+        Assert.Empty(log.All);
+        autoSave.Detach();
+    }
+
+    // The check ends on the UI thread, so it cannot end before the test awaits it.
+    [AvaloniaFact]
+    public async Task Attach_TheLanguageSetDuringTheCheck_GivesTheWarningInThisLanguage()
+    {
+        state.Folder = temp.PathOf("Missing");
+        var autoSave = Create();
+
+        autoSave.Attach();
+        Assert.False(autoSave.FolderCheck.IsCompleted);
+        await LanguageScope.RunInChineseAsync(() => autoSave.FolderCheck);
+
+        Assert.Equal($"自动保存：文件夹 {state.Folder} 不存在。副本将保存到临时文件夹。", Assert.Single(log.All).Text);
+        autoSave.Detach();
+    }
+
+    [AvaloniaFact]
+    public async Task Detach_DuringTheCheckOfTheFolder_AddsNoWarning()
+    {
+        state.Folder = temp.PathOf("Missing");
+        var autoSave = Create();
+
+        autoSave.Attach();
+        autoSave.Detach();
+        await autoSave.FolderCheck;
+
+        Assert.Empty(log.All);
+    }
+
+    [AvaloniaFact]
+    public async Task Folder_ChangedDuringTheCheck_AddsNoWarning()
+    {
+        state.Folder = temp.PathOf("Missing");
+        var autoSave = Create();
+
+        autoSave.Attach();
+        state.Folder = temp.PathOf("Other");
+        await autoSave.FolderCheck;
+
+        Assert.Empty(log.All);
+        autoSave.Detach();
+    }
+
     private AutoSave CreateWithSignal(TaskCompletionSource<string> written) =>
         new(session, projectFile, state, log, time, new ProjectCopies(session, state,temp.Path), ProcessId, (_, path) =>
         {

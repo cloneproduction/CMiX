@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.UI.Language;
@@ -53,6 +54,9 @@ public sealed class AutoSave
         this.write = write;
     }
 
+    // Ends after the warning about the chosen folder, if any.
+    internal Task FolderCheck { get; private set; } = Task.CompletedTask;
+
     public void Attach()
     {
         if (timer is not null)
@@ -60,12 +64,27 @@ public sealed class AutoSave
 
         StartTimer();
         state.PropertyChanged += OnStateChanged;
+        FolderCheck = WarnMissingFolderAsync(state.Folder);
     }
 
     public void Detach()
     {
         state.PropertyChanged -= OnStateChanged;
         StopTimer();
+    }
+
+    // The crash copy and the last session use the folder too, so the warning also comes when Auto Save is off.
+    private async Task WarnMissingFolderAsync(string folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder))
+            return;
+
+        var exists = await OwnThread.Run(() => Directory.Exists(folder));
+        // The user can choose another folder during the check.
+        if (exists || timer is null || state.Folder != folder)
+            return;
+
+        log.Warning(UiText.Format("Auto Save: the folder {0} does not exist. The copies go to the temp folder.", folder));
     }
 
     // Runs on the UI thread. It never throws.
