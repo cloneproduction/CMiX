@@ -46,7 +46,7 @@ public class AutoSaveTests : IDisposable
 
     private AutoSave Create() => Create(temp.Path);
 
-    private AutoSave Create(string tempFolder) => new(session, projectFile, state, log, time, new ProjectCopies(state, tempFolder), ProcessId, WriteAndRecord);
+    private AutoSave Create(string tempFolder) => new(session, projectFile, state, log, time, new ProjectCopies(session, state,tempFolder), ProcessId, WriteAndRecord);
 
     private async Task WriteAndRecord(ProjectModel model, string path)
     {
@@ -67,7 +67,7 @@ public class AutoSaveTests : IDisposable
     public async Task TickAsync_AProjectWithNoPath_WritesTheCopyOfTheProcessInANewFolder()
     {
         project.Name.Value = "Show";
-        var autoSave = new AutoSave(session, projectFile, state, log, time, new ProjectCopies(state, temp.Path), ProcessId);
+        var autoSave = new AutoSave(session, projectFile, state, log, time, new ProjectCopies(session, state,temp.Path), ProcessId);
         Assert.False(Directory.Exists(DefaultFolder));
 
         await autoSave.TickAsync();
@@ -169,7 +169,7 @@ public class AutoSaveTests : IDisposable
     {
         var gate = new TaskCompletionSource();
         var writes = 0;
-        var autoSave = new AutoSave(session, projectFile, state, log, time, new ProjectCopies(state, temp.Path), ProcessId, (_, _) =>
+        var autoSave = new AutoSave(session, projectFile, state, log, time, new ProjectCopies(session, state,temp.Path), ProcessId, (_, _) =>
         {
             Interlocked.Increment(ref writes);
             return gate.Task;
@@ -234,7 +234,7 @@ public class AutoSaveTests : IDisposable
     public void Attach_TheTimer_RepeatsWithThePeriodOfTheState()
     {
         var recorder = new PeriodRecorder();
-        var autoSave = new AutoSave(session, projectFile, state, log, recorder, new ProjectCopies(state, temp.Path), ProcessId);
+        var autoSave = new AutoSave(session, projectFile, state, log, recorder, new ProjectCopies(session, state,temp.Path), ProcessId);
 
         autoSave.Attach();
         state.Minutes = 5;
@@ -275,7 +275,7 @@ public class AutoSaveTests : IDisposable
     }
 
     private AutoSave CreateWithSignal(TaskCompletionSource<string> written) =>
-        new(session, projectFile, state, log, time, new ProjectCopies(state, temp.Path), ProcessId, (_, path) =>
+        new(session, projectFile, state, log, time, new ProjectCopies(session, state,temp.Path), ProcessId, (_, path) =>
         {
             written.TrySetResult(path);
             return Task.CompletedTask;

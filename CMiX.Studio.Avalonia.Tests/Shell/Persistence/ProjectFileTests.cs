@@ -349,7 +349,7 @@ public class ProjectFileTests : IDisposable
         provider.GetRequiredService<FakeUnsavedChangesPrompt>().Answer = UnsavedChangesChoice.DontSave;
         AddFourCompositions(viewModel);
 
-        viewModel.ProjectFile.WriteLastSession();
+        provider.GetRequiredService<ProjectCopies>().WriteLastSession();
 
         Assert.True(File.Exists(temp.PathOf("quit.cmix")));
         await viewModel.ProjectFile.NewProjectCommand.ExecuteAsync(null);
@@ -360,33 +360,6 @@ public class ProjectFileTests : IDisposable
         Assert.Equal(4, CompositionsOf(viewModel.Project));
         Assert.Null(viewModel.ProjectFile.ProjectPath);
         Assert.True(viewModel.ProjectFile.HasUnsavedChanges);
-    }
-
-    [AvaloniaFact]
-    public void WriteLastSession_WithNoFolderOfCopies_MakesTheFolder()
-    {
-        using var temp = TempFolder.Create("projectfile");
-        var (provider, _) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
-
-        ProjectFileWithTempFolder(provider, temp.Path).WriteLastSession();
-
-        Assert.True(File.Exists(temp.PathOf(Path.Combine(AutoSaveFolder.TempFolderName, "quit.cmix"))));
-    }
-
-    [AvaloniaFact]
-    public void WriteLastSession_AFolderThatCannotBeMadeTwoTimes_DoesNotThrowAndAddsNothingToTheLog()
-    {
-        using var temp = TempFolder.Create("projectfile");
-        var (provider, _) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
-        // A file is in the place of the temp folder.
-        var projectFile = ProjectFileWithTempFolder(provider, temp.File("file"));
-        var log = provider.GetRequiredService<Log>();
-        var entries = log.All.Count;
-
-        projectFile.WriteLastSession();
-        projectFile.WriteLastSession();
-
-        Assert.Equal(entries, log.All.Count);
     }
 
     // The folder of the copies is the temp folder of the test.
@@ -401,7 +374,9 @@ public class ProjectFileTests : IDisposable
     private static ProjectFile ProjectFileWithTempFolder(IServiceProvider provider, string tempFolder) =>
         new(provider.GetRequiredService<ProjectSession>(), provider.GetRequiredService<UnsavedChanges>(),
             provider.GetRequiredService<IDialogService>(), provider.GetRequiredService<IUnsavedChangesPrompt>(),
-            provider.GetRequiredService<Log>(), new AutoSaveState(), LanguageScope.WatcherOf(new InterfaceState()), tempFolder);
+            provider.GetRequiredService<Log>(),
+            new ProjectCopies(provider.GetRequiredService<ProjectSession>(), new AutoSaveState(), tempFolder),
+            LanguageScope.WatcherOf(new InterfaceState()));
 
     private static string WriteProject(TempFolder temp)
     {

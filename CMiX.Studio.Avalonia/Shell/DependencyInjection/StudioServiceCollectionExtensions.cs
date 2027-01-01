@@ -42,20 +42,15 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<BeatAnimations>();
         services.AddSingleton<Views.Shell.Windows.WindowCloseRules>();
         services.AddSingleton<MainMenu>();
-        services.AddSingleton(provider => new ProjectFile(provider.GetRequiredService<ProjectSession>(),
-                                                          provider.GetRequiredService<UnsavedChanges>(),
-                                                          provider.GetRequiredService<IDialogService>(),
-                                                          provider.GetRequiredService<IUnsavedChangesPrompt>(),
-                                                          provider.GetRequiredService<Log>(),
-                                                          provider.GetRequiredService<AutoSaveState>(),
-                                                          provider.GetRequiredService<LanguageWatcher>(),
-                                                          tempFolder));
+        services.AddSingleton<ProjectFile>();
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<NetworkStatus>();
         services.AddSingleton<Preferences>();
         services.AddSingleton(ProjectSession.Create);
         services.AddSingleton<UnsavedChanges>();
-        services.AddSingleton(provider => new ProjectCopies(provider.GetRequiredService<AutoSaveState>(), tempFolder));
+        services.AddSingleton(provider => new ProjectCopies(provider.GetRequiredService<ProjectSession>(),
+                                                            provider.GetRequiredService<AutoSaveState>(),
+                                                            tempFolder));
         services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
                                                         provider.GetRequiredService<StudioSettingsFile>(),
                                                         provider.GetRequiredService<ProjectFile>(),

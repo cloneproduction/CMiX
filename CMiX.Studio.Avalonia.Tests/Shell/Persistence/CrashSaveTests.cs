@@ -32,6 +32,7 @@ public class CrashSaveTests : IDisposable
     private readonly Log log;
     private readonly UnsavedChanges unsavedChanges;
     private readonly Project project;
+    private readonly ProjectSession session;
     private readonly ProjectFile projectFile;
     private readonly StudioSettingsFile settingsFile;
 
@@ -45,6 +46,7 @@ public class CrashSaveTests : IDisposable
         log = provider.GetRequiredService<Log>();
         unsavedChanges = provider.GetRequiredService<UnsavedChanges>();
         project = provider.GetRequiredService<Project>();
+        session = provider.GetRequiredService<ProjectSession>();
         projectFile = provider.GetRequiredService<ProjectFile>();
         settingsFile = provider.GetRequiredService<StudioSettingsFile>();
     }
@@ -62,7 +64,7 @@ public class CrashSaveTests : IDisposable
     private CrashSave Create() => Create(temp.Path);
 
     private CrashSave Create(string tempFolder) =>
-        new(project, settingsFile, projectFile, new ProjectCopies(state, tempFolder), log, time, ProcessId);
+        new(project, settingsFile, projectFile, new ProjectCopies(session, state,tempFolder), log, time, ProcessId);
 
     private CrashSave Install() => Install(temp.Path);
 

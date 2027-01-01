@@ -58,7 +58,7 @@ public partial class MainWindow : Window
     private readonly PreviewKeyInput? previewKeys;
 
     public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules,
-                      ProjectFile projectFile, AutoSave autoSave, NetworkStatus networkStatus, ClipboardErrorWatcher clipboardErrors)
+                      ProjectCopies copies, AutoSave autoSave, NetworkStatus networkStatus, ClipboardErrorWatcher clipboardErrors)
     {
         PanelFocus = panelFocus;
         this.closeRules = closeRules;
@@ -68,7 +68,7 @@ public partial class MainWindow : Window
         WindowContext.SetContext(this, context);
         Closed += (_, _) =>
         {
-            projectFile.WriteLastSession();
+            copies.WriteLastSession();
             autoSave.Detach();
             networkStatus.Detach();
             settingsFile.SaveCurrent();

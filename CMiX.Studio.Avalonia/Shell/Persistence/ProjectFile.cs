@@ -6,11 +6,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
-using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Prompts;
-using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -24,16 +22,15 @@ namespace CMiX.Studio.Avalonia.Shell.Persistence;
 public sealed partial class ProjectFile : ObservableObject
 {
     public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
-                                IUnsavedChangesPrompt unsavedChangesPrompt, Log log, AutoSaveState autoSaveState,
-                                LanguageWatcher languageWatcher, string tempFolder)
+                                IUnsavedChangesPrompt unsavedChangesPrompt, Log log, ProjectCopies copies,
+                                LanguageWatcher languageWatcher)
     {
         _session = session;
         _unsavedChanges = unsavedChanges;
         _dialogService = dialogService;
         _unsavedChangesPrompt = unsavedChangesPrompt;
         _log = log;
-        _autoSaveState = autoSaveState;
-        _tempFolder = tempFolder;
+        _copies = copies;
 
         languageWatcher.Changed += (_, _) => OnPropertyChanged(nameof(TitleBarText));
     }
@@ -43,8 +40,7 @@ public sealed partial class ProjectFile : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
     private readonly Log _log;
-    private readonly AutoSaveState _autoSaveState;
-    private readonly string _tempFolder;
+    private readonly ProjectCopies _copies;
 
     private static List<FileFilter> ProjectFilters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
 
@@ -53,8 +49,6 @@ public sealed partial class ProjectFile : ObservableObject
     private static string RecoverAction => UiText.Of("Recover");
 
     private static string SaveAction => UiText.Of("Save Project");
-
-    private string CopiesFolder => AutoSaveFolder.Resolve(_autoSaveState.Folder, _tempFolder);
 
     // One fingerprint of the whole project. A caller reads it once and then asks with AskToDiscardAsync.
     public bool HasUnsavedChanges => _unsavedChanges.HasChanges;
@@ -194,7 +188,7 @@ public sealed partial class ProjectFile : ObservableObject
             return;
 
         var settings = new OpenFileDialogSettings { Filters = ProjectFilters };
-        var folder = CopiesFolder;
+        var folder = _copies.Folder;
         if (Directory.Exists(folder))
             settings.SuggestedStartLocation = new DesktopDialogStorageFolder(folder);
 
@@ -210,7 +204,7 @@ public sealed partial class ProjectFile : ObservableObject
     [RelayCommand]
     private async Task RecoverLastSession()
     {
-        var path = AutoSaveFolder.QuitFile(CopiesFolder);
+        var path = AutoSaveFolder.QuitFile(_copies.Folder);
         if (!File.Exists(path))
         {
             _log.Info(UiText.Of("No last session to recover"));
@@ -221,21 +215,6 @@ public sealed partial class ProjectFile : ObservableObject
             return;
 
         await RecoverProjectFromPath(path);
-    }
-
-    // Keeps the project for RecoverLastSession. The caller closes the window next, so it writes on this thread.
-    public void WriteLastSession()
-    {
-        try
-        {
-            var folder = CopiesFolder;
-            Directory.CreateDirectory(folder);
-            ProjectSerializer.Save(_session.CaptureProject(), AutoSaveFolder.QuitFile(folder));
-        }
-        catch
-        {
-            // A failed write must never stop the close of the window.
-        }
     }
 
     [RelayCommand]
