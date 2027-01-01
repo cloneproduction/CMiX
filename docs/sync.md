@@ -117,7 +117,10 @@ Studio reads the peer list, see The engines in the Network panel. Engines do not
 checks the gap first.
 
 **Start check.** The Studio runs a check after it connects. On an empty store it
-pushes without a click, because there is no show to lose. When the stored state
+pushes without a click, because there is no show to lose. When an engine is above position zero on an empty store, Redis
+lost its data and the engine still plays the show. The Studio then shows "Not in sync" with the reason, and pushes nothing.
+It keeps this state over a reconnect, also when that engine stops, until the user clicks Send to engine or the peer stops.
+An engine that is not back yet when the Studio starts is not seen, and the push reaches it. When the stored state
 equals the loaded project, the Studio is in sync and empties the queue. In every other case the state
 shows "Not in sync", sending is blocked, and the user clicks Send to engine (a push) or Load from engine (a pull).
 

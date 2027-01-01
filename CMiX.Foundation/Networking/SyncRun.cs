@@ -14,6 +14,7 @@ internal sealed class SyncRun
     private volatile bool _ended;
     private volatile bool _isRecovering;
     private volatile bool _isPushPending;
+    private volatile bool _isShowWithoutStore;
 
     private SyncRun(ISyncStore store, SyncTimings timings, SyncDispatcher dispatcher)
     {
@@ -59,6 +60,13 @@ internal sealed class SyncRun
     {
         get => _isPushPending;
         set => _isPushPending = value;
+    }
+
+    // True while the store is empty and an engine plays a show, until a join or a push ends well.
+    public bool IsShowWithoutStore
+    {
+        get => _isShowWithoutStore;
+        set => _isShowWithoutStore = value;
     }
 
     // Stop calls it before it cancels Cts.

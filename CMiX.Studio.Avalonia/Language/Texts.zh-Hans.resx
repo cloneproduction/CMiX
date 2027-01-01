@@ -2559,6 +2559,9 @@
   <data name="Redis Int Modulator" xml:space="preserve">
     <value>Redis 整数调制器</value>
   </data>
+  <data name="Redis is empty, and an engine still plays a show. Send to engine replaces the show with the open project." xml:space="preserve">
+    <value>Redis 为空，但渲染引擎仍在播放演出。"发送到渲染引擎"会用当前打开的项目替换演出。</value>
+  </data>
   <data name="Redo" xml:space="preserve">
     <value>重做</value>
   </data>

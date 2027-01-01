@@ -9,6 +9,9 @@ public enum StartCheck
     // The store is empty. The local state becomes the store state, without a question.
     PushSilently,
 
+    // The store is empty, and an engine still plays a show. The user decides.
+    ShowWithoutStore,
+
     // The store holds the local state. The peer only follows the stream.
     AlreadyInSync,
 

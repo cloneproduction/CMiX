@@ -294,6 +294,7 @@ internal static class ShownTexts
         yield return new ShownText(SyncSetup.PortErrorText, ViewModel, nameof(SyncSetup));
         yield return new ShownText(SyncSetup.DatabaseErrorText, ViewModel, nameof(SyncSetup));
         yield return new ShownText(SyncPhaseText.OlderStoreOfWriter, ViewModel, nameof(SyncPhaseText));
+        yield return new ShownText(SyncPhaseText.ShowWithoutStore, ViewModel, nameof(SyncPhaseText));
         yield return new ShownText(StoreBehindException.Text, ViewModel, nameof(SyncPeer));
     }
 

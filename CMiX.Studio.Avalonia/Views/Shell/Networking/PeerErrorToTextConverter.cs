@@ -20,7 +20,7 @@ public sealed class PeerErrorToTextConverter : IMultiValueConverter
         if (values[0] is not string message || message.Length == 0)
             return null;
 
-        if (message is SyncPhaseText.OlderStoreOfWriter or StoreBehindException.Text)
+        if (message is SyncPhaseText.OlderStoreOfWriter or SyncPhaseText.ShowWithoutStore or StoreBehindException.Text)
             return UiText.Of(message);
 
         return UiText.Format("Sync error: {0}", message);

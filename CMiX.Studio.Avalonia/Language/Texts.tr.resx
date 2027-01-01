@@ -2559,6 +2559,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Redis Int Modulator" xml:space="preserve">
     <value>Redis Tamsayı Modülatörü</value>
   </data>
+  <data name="Redis is empty, and an engine still plays a show. Send to engine replaces the show with the open project." xml:space="preserve">
+    <value>Redis boş, ancak bir motor hâlâ bir gösteri oynatıyor. Motora gönder komutu, gösteriyi açık projeyle değiştirir.</value>
+  </data>
   <data name="Redo" xml:space="preserve">
     <value>Yinele</value>
   </data>

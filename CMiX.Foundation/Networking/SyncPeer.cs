@@ -283,7 +283,7 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
         if (run is null)
             return StartCheck.NotInSync;
 
-        var result = await _pushPull.EvaluateStartAsync(run.Store).ConfigureAwait(false);
+        var result = await new StartEvaluator(_target, _dispatcher).EvaluateAsync(run).ConfigureAwait(false);
         return result.Check;
     }
 

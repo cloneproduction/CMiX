@@ -19,6 +19,7 @@ internal sealed class PushPull
     private readonly MessageApplier _applier;
     private readonly SyncDispatcher _dispatcher;
     private readonly SyncState _state;
+    private readonly StartEvaluator _start;
     // One push, pull or check at a time, also over a restart.
     private readonly SemaphoreSlim _joinLock = new(1, 1);
 
@@ -30,6 +31,7 @@ internal sealed class PushPull
         _applier = applier;
         _dispatcher = dispatcher;
         _state = state;
+        _start = new StartEvaluator(target, dispatcher);
     }
 
     // The engine joins and tries again. The Studio checks the start one time.
@@ -114,32 +116,6 @@ internal sealed class PushPull
     // The store no longer holds the state of this peer. It keeps its project, and the user pushes or pulls.
     public Task LeaveJoinedAsync(SyncRun run)
         => RunUnderJoinLockAsync(run, () => LeaveJoinedLockedAsync(run));
-
-    // Position is the stream position the peer keeps when it is already in sync.
-    public async Task<StartEvaluation> EvaluateStartAsync(ISyncStore store)
-    {
-        var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
-        var tail = await store.ReadTailAsync().ConfigureAwait(false);
-
-        switch (SyncRules.DataOf(snapshot?.Protocol))
-        {
-            case StoreData.Empty:
-                return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
-            case StoreData.Newer:
-                return new StartEvaluation(StartCheck.UpdateNeeded, tail);
-            case StoreData.Older:
-                return new StartEvaluation(StartCheck.OlderStore, tail);
-        }
-
-        // Entries after the snapshot are edits the local state does not have.
-        if (tail > snapshot.StreamId)
-            return new StartEvaluation(StartCheck.NotInSync, tail);
-
-        var local = await _dispatcher.DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
-        var stored = MessageApplier.DecodeModel(snapshot);
-        var same = _target.AreSame(local, stored);
-        return new StartEvaluation(same ? StartCheck.AlreadyInSync : StartCheck.NotInSync, snapshot.StreamId);
-    }
 
     // The engine joins by itself. Under the lock, a peer that is joined already does nothing.
     private Task AutoJoinAsync(SyncRun run)
@@ -372,15 +348,20 @@ internal sealed class PushPull
             return;
 
         await SetActivityAsync(SyncPhase.Checking).ConfigureAwait(false);
-        var result = await run.Step(EvaluateStartAsync(run.Store)).ConfigureAwait(false);
+        var result = await run.Step(_start.EvaluateAsync(run)).ConfigureAwait(false);
 
         // The activity clears before the check acts, and again in the finally of the lock.
         await SetActivityAsync(null).ConfigureAwait(false);
+        if (result.Check != StartCheck.ShowWithoutStore)
+            await run.DispatchAsync(() => ForgetShow(run)).ConfigureAwait(false);
 
         switch (result.Check)
         {
             case StartCheck.PushSilently:
                 await PushLockedAsync(run).ConfigureAwait(false);
+                break;
+            case StartCheck.ShowWithoutStore:
+                await run.DispatchAsync(() => MarkShowWithoutStore(run)).ConfigureAwait(false);
                 break;
             case StartCheck.NotInSync:
                 await run.DispatchAsync(_state.MarkNotInSync).ConfigureAwait(false);
@@ -409,12 +390,29 @@ internal sealed class PushPull
         }
     }
 
+    // The user decides. The run remembers the show: the key of the engine can come back later than this peer.
+    private void MarkShowWithoutStore(SyncRun run)
+    {
+        run.IsShowWithoutStore = true;
+        _state.MarkNotInSync();
+        _state.ErrorMessage = SyncPhaseText.ShowWithoutStore;
+    }
+
+    // It clears ErrorMessage only when it still shows this reason.
+    private void ForgetShow(SyncRun run)
+    {
+        run.IsShowWithoutStore = false;
+        if (_state.ErrorMessage == SyncPhaseText.ShowWithoutStore)
+            _state.ErrorMessage = string.Empty;
+    }
+
     private Task FinishJoinAsync(SyncRun run) => run.DispatchAsync(() => MarkJoined(run));
 
     // Ends a join or a push: no push is pending, ErrorMessage clears, IsJoined is true, then the follower starts.
     private void MarkJoined(SyncRun run)
     {
         run.IsPushPending = false;
+        run.IsShowWithoutStore = false;
         _state.ErrorMessage = string.Empty;
         _state.ClearStoreOlder();
         _state.ClearUpdateNeeded();

@@ -11,6 +11,9 @@ public static class SyncPhaseText
     // The ErrorMessage of a writer in the phase OlderStore.
     public const string OlderStoreOfWriter = "The data in Redis comes from an older CMiX. Send to engine replaces it with the open project.";
 
+    // The ErrorMessage of a writer that found an empty store and an engine with a show.
+    public const string ShowWithoutStore = "Redis is empty, and an engine still plays a show. Send to engine replaces the show with the open project.";
+
     public static string Of(SyncPhase phase) => phase switch
     {
         SyncPhase.NotStarted => "Not started",
