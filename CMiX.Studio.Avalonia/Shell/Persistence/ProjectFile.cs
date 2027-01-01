@@ -13,7 +13,6 @@ using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
-using HanumanInstitute.MvvmDialogs.FileSystem;
 using HanumanInstitute.MvvmDialogs.FrameworkDialogs;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
@@ -22,15 +21,13 @@ namespace CMiX.Studio.Avalonia.Shell.Persistence;
 public sealed partial class ProjectFile : ObservableObject
 {
     public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
-                                IUnsavedChangesPrompt unsavedChangesPrompt, Log log, ProjectCopies copies,
-                                LanguageWatcher languageWatcher)
+                                IUnsavedChangesPrompt unsavedChangesPrompt, Log log, LanguageWatcher languageWatcher)
     {
         _session = session;
         _unsavedChanges = unsavedChanges;
         _dialogService = dialogService;
         _unsavedChangesPrompt = unsavedChangesPrompt;
         _log = log;
-        _copies = copies;
 
         languageWatcher.Changed += (_, _) => OnPropertyChanged(nameof(TitleBarText));
     }
@@ -40,7 +37,6 @@ public sealed partial class ProjectFile : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
     private readonly Log _log;
-    private readonly ProjectCopies _copies;
 
     public static List<FileFilter> Filters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
 
@@ -180,42 +176,6 @@ public sealed partial class ProjectFile : ObservableObject
 
     private void LogFailure(string action, string path, Exception ex) =>
         _log.ErrorOfAction(UiText.Format("{0}: {1}: {2}", action, Path.GetFileName(path), ex.Message));
-
-    [RelayCommand]
-    private async Task RecoverAutoSave()
-    {
-        if (!await ConfirmDiscardAsync())
-            return;
-
-        var settings = new OpenFileDialogSettings { Filters = Filters };
-        var folder = _copies.Folder;
-        if (Directory.Exists(folder))
-            settings.SuggestedStartLocation = new DesktopDialogStorageFolder(folder);
-
-        var file = await _dialogService.ShowOpenFileDialogAsync(this, settings);
-
-        var path = file?.LocalPath;
-        if (string.IsNullOrWhiteSpace(path))
-            return;
-
-        await RecoverProjectFromPath(path);
-    }
-
-    [RelayCommand]
-    private async Task RecoverLastSession()
-    {
-        var path = AutoSaveFolder.QuitFile(_copies.Folder);
-        if (!File.Exists(path))
-        {
-            _log.Info(UiText.Of("No last session to recover"));
-            return;
-        }
-
-        if (!await ConfirmDiscardAsync())
-            return;
-
-        await RecoverProjectFromPath(path);
-    }
 
     [RelayCommand]
     private Task SaveProject() => WriteOrAskForPath();

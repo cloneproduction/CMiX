@@ -136,18 +136,6 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void MenuMain_RecoverEntries_HoldTheRecoverCommandsOfTheProjectFile()
-    {
-        var (_, window, viewModel) = windows.ShowMainWindow();
-
-        var entries = MenuMainEntries.OpenSubmenu(window, "File", "Recover");
-
-        Assert.Equal(
-            new ICommand?[] { viewModel.ProjectFile.RecoverLastSessionCommand, viewModel.ProjectFile.RecoverAutoSaveCommand },
-            entries.Select(entry => entry.Command));
-    }
-
-    [AvaloniaFact]
     public void SelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
     {
         var manager = LayerManagerWithItems(2);

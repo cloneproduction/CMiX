@@ -75,7 +75,7 @@ public class MenuMainBindingTests : IDisposable
 
         Assert.Equal(["Last Session", "Auto Save"], entries.Select(item => (string?)item.Header));
         Assert.Equal(
-            new ICommand?[] { viewModel.ProjectFile.RecoverLastSessionCommand, viewModel.ProjectFile.RecoverAutoSaveCommand },
+            new ICommand?[] { viewModel.MainMenu.Recovery.RecoverLastSessionCommand, viewModel.MainMenu.Recovery.RecoverAutoSaveCommand },
             entries.Select(item => item.Command));
         Assert.All(entries, item => Assert.True(item.IsEffectivelyVisible));
         Assert.All(entries, item => Assert.Equal(open.Bounds.Height, item.Bounds.Height));

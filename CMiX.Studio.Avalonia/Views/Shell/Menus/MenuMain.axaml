@@ -63,10 +63,10 @@
 
             <MenuItem Header="{ui:Text Recover}">
                 <MenuItem
-                    Command="{Binding $parent[Window].DataContext.ProjectFile.RecoverLastSessionCommand}"
+                    Command="{Binding Recovery.RecoverLastSessionCommand}"
                     Header="{ui:Text 'Last Session'}" />
                 <MenuItem
-                    Command="{Binding $parent[Window].DataContext.ProjectFile.RecoverAutoSaveCommand}"
+                    Command="{Binding Recovery.RecoverAutoSaveCommand}"
                     Header="{ui:Text 'Auto Save'}" />
             </MenuItem>
 
