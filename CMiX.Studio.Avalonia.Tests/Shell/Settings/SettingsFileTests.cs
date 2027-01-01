@@ -482,7 +482,7 @@ public class SettingsFileTests
 
         var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
 
-        Assert.NotEqual(StudioSettings.DefaultPath, file.FilePath);
+        Assert.DoesNotContain(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), file.FilePath);
         Assert.StartsWith(Path.GetTempPath(), file.FilePath);
     }
 

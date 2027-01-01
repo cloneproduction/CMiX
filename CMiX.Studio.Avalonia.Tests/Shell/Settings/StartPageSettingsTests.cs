@@ -99,6 +99,6 @@ public class StartPageSettingsTests : IDisposable
 
         var path = provider.GetRequiredService<SettingsFile<StartPageSettings>>().FilePath;
 
-        Assert.Equal(provider.GetRequiredService<TempFolder>().PathOf(StartPageSettings.FileName), path);
+        Assert.Equal(provider.GetRequiredService<TempFolder>().PathOf(Path.Combine("user", StartPageSettings.FileName)), path);
     }
 }

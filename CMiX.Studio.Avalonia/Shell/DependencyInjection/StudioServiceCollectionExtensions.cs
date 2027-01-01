@@ -34,8 +34,7 @@ namespace CMiX.Studio.Avalonia.Shell.DependencyInjection;
 // The object graph of the Studio. The app and the tests call it; a test registers its fakes after the call.
 public static class StudioServiceCollectionExtensions
 {
-    public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shippedSettingsPath,
-                                                      string shortcutsPath, string startPagePath, string tempFolder)
+    public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string userFolder, string programFolder, string tempFolder)
     {
         services.AddSingleton<Views.Shell.Windows.MainWindow>();
         services.AddSingleton<Main>();
@@ -92,17 +91,16 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();
-        services.AddSingleton(_ => new SettingsFile<StudioSettings>(settingsPath, shippedSettingsPath));
-        services.AddSingleton(_ => new SettingsFile<ShortcutFile>(shortcutsPath));
-        services.AddSingleton(_ => new SettingsFile<StartPageSettings>(startPagePath));
+        services.AddSingleton(_ => new SettingsFile<StudioSettings>(Path.Combine(userFolder, StudioSettings.FileName),
+                                                                    Path.Combine(programFolder, StudioSettings.FileName)));
+        services.AddSingleton(_ => new SettingsFile<ShortcutFile>(Path.Combine(userFolder, ShortcutMap.FileName)));
+        services.AddSingleton(_ => new SettingsFile<StartPageSettings>(Path.Combine(userFolder, StartPageSettings.FileName)));
         services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<StudioSettings>>(),
                                                             provider.GetRequiredService<SettingsFile<ShortcutFile>>(),
                                                             provider.GetRequiredService<SettingsFile<StartPageSettings>>()],
                                                            provider.GetRequiredService<Log>(),
                                                            provider.GetRequiredService<TimeProvider>()));
-        // The theme file is in the folder of the shipped settings file.
-        var themePath = Path.Combine(Path.GetDirectoryName(shippedSettingsPath) ??string.Empty, ThemeSettings.FileName);
-        services.AddSingleton(_ => new ThemeSettingsFile(themePath));
+        services.AddSingleton(_ => new ThemeSettingsFile(Path.Combine(programFolder, ThemeSettings.FileName)));
         services.AddSingleton<ICredentialStore, WindowsCredentialStore>();
         services.AddSingleton(provider =>
         {
@@ -125,9 +123,7 @@ public static class StudioServiceCollectionExtensions
         });
         services.AddSingleton<IKeyboardLanguage, KeyboardLanguageWin32>();
         services.AddSingleton<ShortcutTable>();
-        // The presets folder is in the folder of the shortcut file.
-        var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");
-        services.AddSingleton(_ => new PresetFiles(presetsPath));
+        services.AddSingleton(_ => new PresetFiles(Path.Combine(userFolder, "Presets")));
         services.AddSingleton<PresetRepository>();
         services.AddSingleton<ShaderPresetFactory>(provider => item => new ShaderPreset(item,
             provider.GetRequiredService<PresetApplier>(),

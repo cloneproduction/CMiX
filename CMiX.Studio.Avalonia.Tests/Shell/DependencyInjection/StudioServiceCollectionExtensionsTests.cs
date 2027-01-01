@@ -3,11 +3,14 @@
 
 using Avalonia.Headless.XUnit;
 using CMiX.Core.DependencyInjection;
+using CMiX.Core.Factories;
 using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
-using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Shell.Settings.Theme;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -21,8 +24,7 @@ public class StudioServiceCollectionExtensionsTests
     {
         using var temp = TempFolder.PathOnly("studioservices");
         var services = new ServiceCollection().AddCMiXCore()
-            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), temp.PathOf(ShortcutMap.FileName),
-                           temp.PathOf(StartPageSettings.FileName), temp.Path);
+            .AddCMiXStudio(temp.PathOf("user"), temp.PathOf("program"), temp.PathOf("temp"));
         var options = new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true };
 
         Assert.Null(Record.Exception(() => services.BuildServiceProvider(options)));
@@ -33,8 +35,7 @@ public class StudioServiceCollectionExtensionsTests
     {
         using var temp = TempFolder.PathOnly("studioservices");
         var services = new ServiceCollection().AddCMiXCore()
-            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), temp.PathOf(ShortcutMap.FileName),
-                           temp.PathOf(StartPageSettings.FileName), temp.Path);
+            .AddCMiXStudio(temp.PathOf("user"), temp.PathOf("program"), temp.PathOf("temp"));
         var fileTypes = services.Select(descriptor => descriptor.ServiceType)
             .Where(type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(SettingsFile<>))
             .ToList();
@@ -48,10 +49,50 @@ public class StudioServiceCollectionExtensionsTests
     }
 
     [AvaloniaFact]
+    public void AddCMiXStudio_TheUserFolder_HoldsEachSettingsFileWithItsName()
+    {
+        using var temp = TempFolder.PathOnly("studioservices");
+        using var provider = CreateProvider(temp);
+
+        var paths = provider.GetRequiredService<SettingsSave>().Files.Select(file => file.FilePath);
+
+        string[] names = ["studio-settings.json", "studio-shortcuts.json", "start-page.json"];
+        Assert.Equal(names.Select(name => Path.Combine(temp.PathOf("user"), name)), paths);
+    }
+
+    [AvaloniaFact]
+    public void AddCMiXStudio_TheUserFolder_HoldsThePresets()
+    {
+        using var temp = TempFolder.PathOnly("studioservices");
+        using var provider = CreateProvider(temp);
+        var mosaic = (Mosaic)provider.GetRequiredService<ControlFactory>().Create(typeof(Mosaic));
+
+        provider.GetRequiredService<PresetFiles>().Write(mosaic.ToModel(), "Round");
+
+        Assert.True(File.Exists(Path.Combine(temp.PathOf("user"), "Presets", nameof(MosaicModel), "Round.json")));
+    }
+
+    [Fact]
+    public void AddCMiXStudio_TheProgramFolder_GivesTheShippedSettingsAndTheTheme()
+    {
+        using var temp = TempFolder.PathOnly("studioservices");
+        temp.File(Path.Combine("program", "studio-settings.json"), "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
+        using var provider = CreateProvider(temp);
+
+        Assert.Equal("10.0.0.5", provider.GetRequiredService<SettingsFile<StudioSettings>>().Load().Redis.Ip);
+        Assert.Equal(Path.Combine(temp.PathOf("program"), "theme.json"), provider.GetRequiredService<ThemeSettingsFile>().FilePath);
+    }
+
+    [AvaloniaFact]
     public void GetRequiredService_AutoSaveTwice_GivesOneObject()
     {
         var provider = TestServiceProviderFactory.Create();
 
         Assert.Same(provider.GetRequiredService<AutoSave>(), provider.GetRequiredService<AutoSave>());
     }
+
+    private static ServiceProvider CreateProvider(TempFolder temp) =>
+        new ServiceCollection().AddCMiXCore()
+            .AddCMiXStudio(temp.PathOf("user"), temp.PathOf("program"), temp.PathOf("temp"))
+            .BuildServiceProvider();
 }

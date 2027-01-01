@@ -11,8 +11,6 @@ using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Shell.Persistence;
-using CMiX.Studio.Avalonia.Shell.Settings;
-using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI;
 using CMiX.UI.Values;
@@ -39,8 +37,8 @@ public partial class App : Application
         {
             var serviceCollection = new ServiceCollection();
             serviceCollection.AddCMiXCore();
-            serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, StudioSettings.ShippedPath, ShortcutMap.DefaultPath,
-                                            StartPageSettings.DefaultPath, Path.GetTempPath());
+            var userFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CMiX");
+            serviceCollection.AddCMiXStudio(userFolder, AppContext.BaseDirectory, Path.GetTempPath());
 
             IServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
             serviceProvider.GetRequiredService<CrashSave>().Install();

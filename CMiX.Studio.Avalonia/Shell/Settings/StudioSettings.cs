@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CMiX.Foundation.Networking;
@@ -15,12 +13,6 @@ namespace CMiX.Studio.Avalonia.Shell.Settings;
 public class StudioSettings
 {
     public const string FileName = "studio-settings.json";
-
-    public static string DefaultPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CMiX", FileName);
-
-    // The file that the package installs next to the executable.
-    public static string ShippedPath => Path.Combine(AppContext.BaseDirectory, FileName);
 
     public RedisSettings Redis { get; set; } = new();
 

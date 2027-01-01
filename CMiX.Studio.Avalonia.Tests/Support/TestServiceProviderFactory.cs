@@ -29,15 +29,13 @@ public static class TestServiceProviderFactory
     {
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddCMiXCore();
-        var settingsPath = Path.Combine(Path.GetTempPath(), $"cmix-studiosettings-{Guid.NewGuid():N}", StudioSettings.FileName);
-        // The defaults, with a file path in the temp folder. A test never reads or writes the file of the user.
-        var shortcutsPath = Path.Combine(Path.GetTempPath(), $"cmix-shortcuts-{Guid.NewGuid():N}", ShortcutMap.FileName);
         // The copies of the project go here, never into the temp folder of the system. The close of the main window removes it.
         var tempFolder = TempFolder.PathOnly("studiotemp");
         serviceCollection.AddSingleton(tempFolder);
-        // No shipped file exists there, so each test starts with the defaults.
-        serviceCollection.AddCMiXStudio(settingsPath, tempFolder.PathOf(StudioSettings.FileName), shortcutsPath,
-                                        tempFolder.PathOf(StartPageSettings.FileName), tempFolder.Path);
+        // A test never reads or writes the files of the user.
+        var userFolder = tempFolder.PathOf("user");
+        // No shipped file exists in the program folder, so each test starts with the defaults.
+        serviceCollection.AddCMiXStudio(userFolder, tempFolder.PathOf("program"), tempFolder.Path);
         serviceCollection.AddSingleton<FakeUnsavedChangesPrompt>();
         serviceCollection.AddSingleton<IUnsavedChangesPrompt>(provider => provider.GetRequiredService<FakeUnsavedChangesPrompt>());
         serviceCollection.AddSingleton<FakeRunningShowPrompt>();
@@ -52,7 +50,7 @@ public static class TestServiceProviderFactory
         serviceCollection.AddSingleton<FakeOutputPicture>();
         serviceCollection.AddSingleton<IOutputPicture>(provider => provider.GetRequiredService<FakeOutputPicture>());
         // The shortcuts are not loaded, so no file is written.
-        serviceCollection.AddSingleton(_ => new ShortcutMap(shortcutsPath));
+        serviceCollection.AddSingleton(_ => new ShortcutMap(Path.Combine(userFolder, ShortcutMap.FileName)));
         // A test does not depend on the keyboard of the computer.
         serviceCollection.AddSingleton<IKeyboardLanguage, FakeKeyboardLanguage>();
         replace(serviceCollection);
@@ -85,7 +83,7 @@ public static class TestServiceProviderFactory
         return (provider, window, provider.GetRequiredService<Main>());
     }
 
-    // Removes the folder of the settings file and all that it holds.
+    // Removes the user folder of the test and all that it holds.
     public static void RemoveSettingsFolderOf(SettingsFile<StudioSettings> file)
     {
         var folder = Path.GetDirectoryName(file.FilePath)!;
