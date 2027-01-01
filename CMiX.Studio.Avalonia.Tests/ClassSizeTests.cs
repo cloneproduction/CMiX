@@ -21,12 +21,12 @@ public class ClassSizeTests
     private static readonly (string Class, int Ceiling)[] Large =
     [
         ("CMiX.UI/Controls/Curves/EditorCurve", 875),
-        ("CMiX.Core/Engine/RenderStepProcessor", 750),
         ("CMiX.UI/Popups/Placement/PopupSession", 675),
         ("CMiX.UI/Controls/Pickers/ListGroupedSearch", 575),
         ("CMiX.Studio.Avalonia/Shell/Networking/EngineList", 550),
         ("CMiX.UI/Controls/Steps/EditorSteps", 500),
         ("CMiX.Foundation/Networking/PushPull", 500),
+        ("CMiX.Core/Engine/RenderStepProcessor", 475),
         ("CMiX.UI/Popups/Input/PopupPressDrag", 475),
         ("CMiX.Studio.Avalonia/Shell/Networking/NetworkStatus", 450),
         ("CMiX.Foundation/Networking/SyncPeer", 400),

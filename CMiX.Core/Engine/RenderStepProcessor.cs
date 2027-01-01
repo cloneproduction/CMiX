@@ -77,24 +77,24 @@ public class RenderStepProcessor
     }
 
     // The target of a worn composable in its own context, or -1 when no entity wears it.
-    public int GetWornTarget(Guid itemId) => Current.WornTargetOf(itemId);
+    public int GetWornTarget(Guid itemId) => Current.Contexts.WornTargetOf(itemId);
 
     // The group or the scene that a worn context or the preview context renders, or null for an output and for a number that is
     // no context. A texture and a root filter in the preview context, and a final context, give the hidden group.
-    public ComposableBase GetComposable(int output) => Current.ComposableOf(output);
+    public ComposableBase GetComposable(int output) => Current.Contexts.ComposableOf(output);
 
     // The context of the preview item: not tiled, in Outputs after the worn contexts. 0 when this engine does not draw the
     // preview, and when the preview item gives no step. Only the tests read it.
-    internal int PreviewContext => Current.PreviewContext;
+    internal int PreviewContext => Current.Contexts.PreviewContext;
 
     // The target of the last step of the preview context, or -1 when the preview context is 0.
-    public int PreviewTarget => Current.PreviewTarget;
+    public int PreviewTarget => Current.Contexts.PreviewTarget;
 
     // The outputs that have a final context, from the lowest. Empty when this engine does not draw the preview.
-    public IReadOnlyList<int> FinalOutputs => Current.FinalOutputs;
+    public IReadOnlyList<int> FinalOutputs => Current.Contexts.FinalOutputs;
 
     // The target of the last step of the final context of the output, or -1 when the output has no final context.
-    public int GetFinalOutputTarget(int output) => Current.FinalTargetOf(output);
+    public int GetFinalOutputTarget(int output) => Current.Contexts.FinalTargetOf(output);
 
     // The steps of one context, in render order. A number that is no context gives none.
     public IReadOnlyList<RenderStep> GetSteps(int output) => Current.StepsOf(output);
@@ -200,9 +200,9 @@ public class RenderStepProcessor
     {
         foreach (var output in outputRules.UsedOutputs(stack))
         {
-            var context = list.NextWornContext("final");
+            var context = list.Contexts.Start("final");
             var target = list.WriteWholeOutput(list, output, context, HiddenGroup.ID);
-            list.EndFinalOutput(HiddenGroup, output, context, target);
+            list.Contexts.EndFinalOutput(HiddenGroup, output, context, target);
         }
     }
 
@@ -220,8 +220,8 @@ public class RenderStepProcessor
             return;
         }
 
-        var context = list.NextWornContext("preview");
-        list.EndPreview(shown as ComposableBase ?? HiddenGroup, context, AddStackItem(shown, context, list));
+        var context = list.Contexts.Start("preview");
+        list.Contexts.EndPreview(shown as ComposableBase ?? HiddenGroup, context, AddStackItem(shown, context, list));
     }
 
     // A filter of the stack of a group shows the steps of that group up to the place of the filter. A hidden filter gives no step,
@@ -235,9 +235,9 @@ public class RenderStepProcessor
             return;
         }
 
-        var context = list.NextWornContext("preview");
+        var context = list.Contexts.Start("preview");
         var target = AddStack(group, BackFirstUpTo(((IStack)group).Stack, filter), context, list);
-        list.EndPreview(group, context, target);
+        list.Contexts.EndPreview(group, context, target);
     }
 
     // A root filter shows its result on the output of the nearest item below it: the wall of that output, made from the root
@@ -257,8 +257,8 @@ public class RenderStepProcessor
         var cutWall = new RenderList();
         AddRootStack(below, stack, cutWall);
 
-        var context = list.NextWornContext("preview");
-        list.EndPreview(HiddenGroup, context, list.WriteWholeOutput(cutWall, output, context, HiddenGroup.ID));
+        var context = list.Contexts.Start("preview");
+        list.Contexts.EndPreview(HiddenGroup, context, list.WriteWholeOutput(cutWall, output, context, HiddenGroup.ID));
     }
 
     // The item that the Preview renders: a group, a scene, a texture, a filter of the stack of a group, or a root filter. Any
@@ -354,7 +354,7 @@ public class RenderStepProcessor
         var targets = run.Select(picture => picture.Target).ToArray();
 
         var blend = list.WriteHiddenGroup(output, RenderStepKind.Blend, -1, itemIds, targets, string.Empty);
-        var target = list.WriteHiddenGroup(output, RenderStepKind.Filter, blend, filterIds.ToArray(), [], $"{list.NameOf(output)}/root/{backItemId}");
+        var target = list.WriteHiddenGroup(output, RenderStepKind.Filter, blend, filterIds.ToArray(), [], $"{list.Contexts.NameOf(output)}/root/{backItemId}");
         list.AddHiddenPicture(new RenderOutputPicture(Guid.Empty, target, output), backItemId);
     }
 
@@ -406,7 +406,7 @@ public class RenderStepProcessor
             below = list.Write(output, RenderStepKind.Blend, Guid.Empty, run.Source, run.ItemIds.ToArray(), run.Targets.ToArray(), string.Empty);
 
         if (below >= 0)
-            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), [], $"{list.NameOf(output)}/{run.FilterIds[0]}");
+            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), [], $"{list.Contexts.NameOf(output)}/{run.FilterIds[0]}");
 
         run.ItemIds.Clear();
         run.Targets.Clear();
@@ -447,12 +447,12 @@ public class RenderStepProcessor
     // A composable renders one time per list, however many entities wear it. A composable with no step gives no context.
     private void AddWorn(ComposableBase worn, RenderList list)
     {
-        if (!list.StartWorn(worn.ID))
+        if (!list.Contexts.StartWorn(worn.ID))
             return;
 
-        var context = list.NextWornContext($"worn/{worn.ID}");
+        var context = list.Contexts.Start($"worn/{worn.ID}");
         var target = AddStackItem(worn, context, list);
-        list.EndWorn(worn, context, target);
+        list.Contexts.EndWorn(worn, context, target);
     }
 
     // The visible items of a stack, from the bottom of the list to the top. The top of a stack is in front.
@@ -470,272 +470,5 @@ public class RenderStepProcessor
         public List<int> Targets { get; } = [];
 
         public List<Guid> FilterIds { get; } = [];
-    }
-
-    private sealed class RenderList
-    {
-        private readonly SortedDictionary<int, List<RenderStep>> steps = [];
-        private readonly Dictionary<int, Guid> backItemIds = [];
-        private readonly List<string> filterKeys = [];
-        private readonly HashSet<Guid> startedWorn = [];
-        private readonly Dictionary<Guid, int> wornTargets = [];
-        private readonly List<int> wornContexts = [];
-        private readonly Dictionary<int, ComposableBase> wornComposables = [];
-        private readonly List<int> finalOutputs = [];
-        private readonly List<int> finalContexts = [];
-        private readonly Dictionary<int, int> finalTargets = [];
-        private readonly Dictionary<int, string> contextNames = [];
-        private int wornContextCount;
-        private int[] outputs;
-
-        public List<RenderOutputPicture> Pictures { get; } = [];
-
-        public int PreviewContext { get; private set; }
-
-        public int PreviewTarget { get; private set; } = -1;
-
-        public int TargetCount { get; private set; }
-
-        public IReadOnlyList<string> FilterKeys => filterKeys;
-
-        public IReadOnlyList<int> Outputs => outputs ??= MakeOutputs();
-
-        public IReadOnlyList<int> FinalOutputs => finalOutputs;
-
-        public int FinalTargetOf(int output)
-        {
-            if (finalTargets.TryGetValue(output, out var target))
-                return target;
-
-            return -1;
-        }
-
-        public int WornTargetOf(Guid itemId)
-        {
-            if (wornTargets.TryGetValue(itemId, out var target))
-                return target;
-
-            return -1;
-        }
-
-        public ComposableBase ComposableOf(int context) => wornComposables.GetValueOrDefault(context);
-
-        // False when the composable is already worn in this list. This also stops a loop of a file that holds one.
-        public bool StartWorn(Guid itemId) => startedWorn.Add(itemId);
-
-        // The name says what the context renders: "worn/" and the id of the composable, "preview" or "final".
-        public int NextWornContext(string name)
-        {
-            wornContextCount++;
-            contextNames[-wornContextCount] = name;
-            return -wornContextCount;
-        }
-
-        // The first part of the filter keys of a context: its name, or the number of a wall output.
-        public string NameOf(int context)
-        {
-            if (contextNames.TryGetValue(context, out var name))
-                return name;
-
-            return context.ToString();
-        }
-
-        // Copies the steps of one output of the wall to the context, each with a new target, then blends the pictures of that
-        // output. One picture of a hidden group is the result with no blend. The key of a copy starts with the name of the context.
-        // Gives the target of the result, or -1 when the output has no picture.
-        public int WriteWholeOutput(RenderList wall, int output, int context, Guid groupId)
-        {
-            var copies = new Dictionary<int, int> { [-1] = -1 };
-            foreach (var step in wall.StepsOf(output).ToArray())
-            {
-                var key = step.Key;
-                if (key.Length > 0)
-                    key = $"{NameOf(context)}/{key}";
-
-                var copy = step with
-                {
-                    Target = TargetCount,
-                    Source = copies[step.Source],
-                    Targets = step.Targets.Select(target => copies[target]).ToArray(),
-                    Key = key,
-                };
-                copies.Add(step.Target, Add(context, copy));
-            }
-
-            var pictures = wall.Pictures.Where(picture => picture.Output == output).ToArray();
-            if (pictures.Length == 0)
-                return -1;
-
-            if (pictures.Length == 1 && pictures[0].ItemId == Guid.Empty)
-                return copies[pictures[0].Target];
-
-            var itemIds = pictures.Select(picture => picture.ItemId).ToArray();
-            var targets = pictures.Select(picture => copies[picture.Target]).ToArray();
-            return Write(context, RenderStepKind.Blend, groupId, -1, itemIds, targets, string.Empty);
-        }
-
-        // A context with no step starts no other context, so its number is the last one and goes back.
-        public void EndWorn(ComposableBase worn, int context, int target)
-        {
-            if (target < 0)
-            {
-                GiveBack(context);
-                return;
-            }
-
-            outputs = null;
-            wornContexts.Add(context);
-            wornTargets.Add(worn.ID, target);
-            wornComposables.Add(context, worn);
-        }
-
-        // A preview item with no step gives no context, and its number goes back.
-        public void EndPreview(ComposableBase composable, int context, int target)
-        {
-            if (target < 0)
-            {
-                GiveBack(context);
-                return;
-            }
-
-            outputs = null;
-            PreviewContext = context;
-            PreviewTarget = target;
-            wornComposables.Add(context, composable);
-        }
-
-        // An output with no step gives no final context, and its number goes back.
-        public void EndFinalOutput(ComposableBase composable, int output, int context, int target)
-        {
-            if (target < 0)
-            {
-                GiveBack(context);
-                return;
-            }
-
-            outputs = null;
-            finalOutputs.Add(output);
-            finalContexts.Add(context);
-            finalTargets.Add(output, target);
-            wornComposables.Add(context, composable);
-        }
-
-        // A context with no step gives its number back when it is the last number.
-        private void GiveBack(int context)
-        {
-            if (context == -wornContextCount)
-                wornContextCount--;
-        }
-
-        // The worn contexts in the order that they end, so a context comes after the contexts that it reads. Then the preview
-        // context, which reads the worn contexts. Then the final contexts, which read the worn contexts. Then the outputs.
-        private int[] MakeOutputs()
-        {
-            var contexts = new List<int>(wornContexts);
-            if (PreviewContext < 0)
-                contexts.Add(PreviewContext);
-
-            contexts.AddRange(finalContexts);
-
-            contexts.AddRange(steps.Keys.Where(output => output > 0));
-            return contexts.ToArray();
-        }
-
-        // True when the two lists hold the same steps and the same pictures.
-        public bool SameAs(RenderList other)
-        {
-            if (TargetCount != other.TargetCount || !Pictures.SequenceEqual(other.Pictures))
-                return false;
-
-            if (PreviewContext != other.PreviewContext || PreviewTarget != other.PreviewTarget)
-                return false;
-
-            if (!Outputs.SequenceEqual(other.Outputs) || !steps.Keys.SequenceEqual(other.steps.Keys))
-                return false;
-
-            if (wornTargets.Count != other.wornTargets.Count || wornTargets.Except(other.wornTargets).Any())
-                return false;
-
-            if (!finalOutputs.SequenceEqual(other.finalOutputs) || finalTargets.Except(other.finalTargets).Any())
-                return false;
-
-            foreach (var (output, outputSteps) in steps)
-            {
-                var otherSteps = other.steps[output];
-                if (outputSteps.Count != otherSteps.Count)
-                    return false;
-
-                for (var i = 0; i < outputSteps.Count; i++)
-                {
-                    if (!SameStep(outputSteps[i], otherSteps[i]))
-                        return false;
-                }
-            }
-
-            return true;
-        }
-
-        // The record compares its lists by reference, so the lists are compared item by item.
-        private static bool SameStep(RenderStep step, RenderStep other) =>
-            step.Kind == other.Kind
-            && step.ItemId == other.ItemId
-            && step.Target == other.Target
-            && step.Source == other.Source
-            && step.ItemIds.SequenceEqual(other.ItemIds)
-            && step.Targets.SequenceEqual(other.Targets)
-            && step.Key == other.Key
-            && step.IsHiddenGroup == other.IsHiddenGroup;
-
-        public IReadOnlyList<RenderStep> StepsOf(int output)
-        {
-            if (steps.TryGetValue(output, out var outputSteps))
-                return outputSteps;
-
-            return [];
-        }
-
-        // The item at the back of a picture: the item of the picture, or for a hidden group the back item of its run.
-        public Guid BackItemOf(RenderOutputPicture picture)
-        {
-            if (picture.ItemId != Guid.Empty)
-                return picture.ItemId;
-
-            return backItemIds[picture.Target];
-        }
-
-        public void AddHiddenPicture(RenderOutputPicture picture, Guid backItemId)
-        {
-            Pictures.Add(picture);
-            backItemIds.Add(picture.Target, backItemId);
-        }
-
-        // Adds a step to the steps of the output and gives the new target that it writes.
-        public int Write(int output, RenderStepKind kind, Guid itemId, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets, string key) =>
-            Add(output, new RenderStep(kind, itemId, TargetCount, source, itemIds, targets, key, false));
-
-        // Adds a step of the hidden group of a root filter. It has no item id. Gives the new target that it writes.
-        public int WriteHiddenGroup(int output, RenderStepKind kind, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets, string key) =>
-            Add(output, new RenderStep(kind, Guid.Empty, TargetCount, source, itemIds, targets, key, true));
-
-        // The step writes the next target.
-        private int Add(int output, RenderStep step)
-        {
-            if (!steps.TryGetValue(output, out var outputSteps))
-            {
-                outputSteps = [];
-                steps.Add(output, outputSteps);
-            }
-
-            outputs = null;
-            TargetCount++;
-            outputSteps.Add(step);
-            if (step.Kind == RenderStepKind.Filter)
-            {
-                foreach (var filterId in step.ItemIds)
-                    filterKeys.Add(step.FilterKeyOf(filterId));
-            }
-
-            return step.Target;
-        }
     }
 }
