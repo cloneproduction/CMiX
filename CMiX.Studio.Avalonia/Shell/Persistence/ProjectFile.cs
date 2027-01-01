@@ -42,7 +42,7 @@ public sealed partial class ProjectFile : ObservableObject
     private readonly Log _log;
     private readonly ProjectCopies _copies;
 
-    private static List<FileFilter> ProjectFilters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
+    public static List<FileFilter> Filters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
 
     private static string OpenAction => UiText.Of("Open Project");
 
@@ -90,7 +90,7 @@ public sealed partial class ProjectFile : ObservableObject
     {
         if (!await ConfirmDiscardAsync())
             return;
-        var file = await _dialogService.ShowOpenFileDialogAsync(this, new OpenFileDialogSettings { Filters = ProjectFilters });
+        var file = await _dialogService.ShowOpenFileDialogAsync(this, new OpenFileDialogSettings { Filters = Filters });
 
         var path = file?.LocalPath;
         if (string.IsNullOrWhiteSpace(path))
@@ -187,7 +187,7 @@ public sealed partial class ProjectFile : ObservableObject
         if (!await ConfirmDiscardAsync())
             return;
 
-        var settings = new OpenFileDialogSettings { Filters = ProjectFilters };
+        var settings = new OpenFileDialogSettings { Filters = Filters };
         var folder = _copies.Folder;
         if (Directory.Exists(folder))
             settings.SuggestedStartLocation = new DesktopDialogStorageFolder(folder);
@@ -231,7 +231,7 @@ public sealed partial class ProjectFile : ObservableObject
     {
         var file = await _dialogService.ShowSaveFileDialogAsync(this, new SaveFileDialogSettings
         {
-            Filters = ProjectFilters,
+            Filters = Filters,
             DefaultExtension = "cmix"
         });
 

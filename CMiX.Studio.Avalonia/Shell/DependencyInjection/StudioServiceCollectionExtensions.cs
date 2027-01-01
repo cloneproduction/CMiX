@@ -43,6 +43,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<Views.Shell.Windows.WindowCloseRules>();
         services.AddSingleton<MainMenu>();
         services.AddSingleton<ProjectFile>();
+        services.AddSingleton<ProjectRecovery>();
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<NetworkStatus>();
         services.AddSingleton<Preferences>();

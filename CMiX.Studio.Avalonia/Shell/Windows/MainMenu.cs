@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,13 +11,16 @@ namespace CMiX.Studio.Avalonia.Shell.Windows;
 
 public sealed partial class MainMenu : ObservableObject
 {
-    public MainMenu(Preferences preferences)
+    public MainMenu(Preferences preferences, ProjectRecovery recovery)
     {
         Preferences = preferences;
+        Recovery = recovery;
     }
 
     // The Edit menu opens the Preferences window with this.
     public Preferences Preferences { get; }
+
+    public ProjectRecovery Recovery { get; }
 
     public event EventHandler? QuitRequested;
 
