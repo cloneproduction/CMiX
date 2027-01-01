@@ -358,8 +358,6 @@ internal sealed class PushPull
         await SetActivityAsync(SyncPhase.Checking).ConfigureAwait(false);
         var result = await run.Step(_start.EvaluateAsync(run)).ConfigureAwait(false);
 
-        // The activity clears before the check acts, and again in the finally of the lock.
-        await SetActivityAsync(null).ConfigureAwait(false);
         if (result.Check != StartCheck.ShowWithoutStore)
             await run.DispatchAsync(() => ForgetShow(run)).ConfigureAwait(false);
 

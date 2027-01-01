@@ -41,7 +41,6 @@ public sealed class SyncPeerTraceTests : IDisposable
             "Phase=Checking",
             "store ReadSnapshot",
             "store ReadTail",
-            "Phase=NotInSync",
             "Phase=Pushing",
             "target Capture",
             "store Append 1-0",
@@ -318,7 +317,6 @@ public sealed class SyncPeerTraceTests : IDisposable
             "Phase=Checking",
             "store ReadSnapshot",
             "store ReadTail",
-            "Phase=NotInSync",
             "ErrorMessage=" + OlderStoreOfTheStudio,
             "Phase=OlderStore");
     }
@@ -342,6 +340,32 @@ public sealed class SyncPeerTraceTests : IDisposable
             "store ReadSnapshot",
             "store ReadTail",
             "Phase=NotInSync");
+    }
+
+    [Fact]
+    public async Task StartCheck_OnTheSameProject_GoesFromCheckingToConnected()
+    {
+        var model = ModelWithOneComposition();
+        var store = new InMemorySyncStore();
+        await WriteEntryAndSnapshotAsync(store, model);
+        _target.Inner.Model = model;
+        using var peer = CreateStudio(store);
+
+        peer.Start(Options("Studio"));
+        await WaitForLineAsync("Phase=Connected");
+
+        AssertLines(_trace.Lines,
+            "Phase=Connecting",
+            "IsConnected=True",
+            "Phase=NotInSync",
+            "Phase=Checking",
+            "store ReadSnapshot",
+            "store ReadTail",
+            "target Capture",
+            "LastAppliedId=1-0",
+            "TailId=1-0",
+            "IsJoined=True, gate open",
+            "Phase=Connected");
     }
 
     private SyncPeer CreateStudio(params ISyncStore[] stores) => CreatePeer(stores, isWriter: true);
