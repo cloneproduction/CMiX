@@ -444,4 +444,225 @@ public class KeptBodyTests : IDisposable
 
         Assert.Equal(0, references.Count(reference => reference.IsAlive));
     }
+
+    // The number of cards that stay out of the window.
+    private const int MostCardsOut = 24;
+
+    private static IModulatable AddAFilter(PanelInspectorScreen screen, int modulators)
+    {
+        var filters = screen.Layer.TextureModifierManager;
+        filters.Edits.AddItem(typeof(Wave));
+        var filter = (IModulatable)filters.ManagerData.Items[^1];
+        for (var i = 0; i < modulators; i++)
+            filter.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
+        return filter;
+    }
+
+    // A weak reference to each card that was made. The test calls Look after each change.
+    private sealed class MadeCards(PanelInspectorScreen screen)
+    {
+        private readonly List<WeakReference> cards = [];
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void Look()
+        {
+            var known = cards.Select(card => card.Target).ToHashSet();
+            cards.AddRange(CardBodies.CardsIn(screen.Editor).Where(card => !known.Contains(card)).Select(card => new WeakReference(card)));
+        }
+
+        public int Made => cards.Count;
+
+        // A frame makes the renderer forget the entries that left the window.
+        public int Alive()
+        {
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            TestServiceProviderFactory.Pump();
+            GarbageCollection.Collect();
+            return cards.Count(card => card.IsAlive);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int CountInTheWindow(PanelInspectorScreen screen) =>
+        screen.Editor.GetVisualDescendants().OfType<ContentControlInTurn>().Count(place => InTheWindow(place) is not null);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int CountNearTheView(PanelInspectorScreen screen) => CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Count;
+
+    private static void AssertTheCardsOutAreInTheLimit(PanelInspectorScreen screen, MadeCards cards)
+    {
+        var (alive, inTheWindow) = (cards.Alive(), CountInTheWindow(screen));
+        Assert.True(alive <= MostCardsOut + inTheWindow, $"{alive} cards live, {inTheWindow} are in the window, {cards.Made} were made.");
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool ShowsACardInView(PanelInspectorScreen screen)
+    {
+        var view = new Rect(screen.Scroller.Viewport);
+        return screen.Editor.GetVisualDescendants().OfType<ContentControlInTurn>()
+            .Any(place => InTheWindow(place) is not null && view.Intersects(new Rect(place.TranslatePoint(default, screen.Scroller)!.Value, place.Bounds.Size)));
+    }
+
+    // Scrolls to an end in steps of a third of the view. Each step is a frame: its layout first, then the jobs.
+    private static void Sweep(PanelInspectorScreen screen, MadeCards cards, bool isDown)
+    {
+        var scroller = screen.Scroller;
+        var step = scroller.Viewport.Height / 3;
+        while (isDown ? scroller.Offset.Y < scroller.Extent.Height - scroller.Viewport.Height - 1 : scroller.Offset.Y > 0)
+        {
+            scroller.Offset = scroller.Offset.WithY(Math.Max(0, scroller.Offset.Y + (isDown ? step : -step)));
+            scroller.UpdateLayout();
+            Assert.True(ShowsACardInView(screen), $"The frame at {scroller.Offset.Y} has only empty places.");
+            TestServiceProviderFactory.Pump();
+            cards.Look();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Scroll_Through100Modulators_KeepsAtMost24CardsOutOfTheWindow()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        AddAFilter(screen, 100);
+        screen.Window.Height = 1000;
+        screen.Select(screen.Rows<FiltersGroup>()[0]);
+        var cards = new MadeCards(screen);
+        cards.Look();
+
+        foreach (var isDown in new[] { true, false })
+        {
+            Sweep(screen, cards, isDown);
+            AssertTheCardsOutAreInTheLimit(screen, cards);
+        }
+        Assert.True(cards.Made > 100, $"{cards.Made} cards were made.");
+    }
+
+    [AvaloniaFact]
+    public void Click_100TimesBetweenTwoFiltersWith100Modulators_LeavesOnlyTheCardsNearTheView()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        AddAFilter(screen, 100);
+        AddAFilter(screen, 100);
+        screen.Window.Height = 1000;
+        screen.UndoManager.Clear();
+        TestServiceProviderFactory.Pump();
+        var rows = screen.Rows<FiltersGroup>();
+        var cards = new MadeCards(screen);
+
+        for (var click = 0; click < 100; click++)
+        {
+            screen.Select(rows[click % 2]);
+            cards.Look();
+            var (alive, near) = (cards.Alive(), CountNearTheView(screen));
+            Assert.InRange(near, 1, 8);
+            Assert.True(alive <= near, $"After click {click + 1}, {alive} cards live and {near} places are near the view.");
+        }
+        Assert.True(cards.Made >= 100, $"{cards.Made} cards were made.");
+    }
+
+    private static PanelInspectorScreen ShowALayerWithFilters(TestWindows windows, int count)
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        for (var i = 0; i < count; i++)
+            AddAFilter(screen, 5);
+        screen.Window.Height = 1000;
+        screen.Select(screen.LayerNode);
+        return screen;
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ThroughFiltersWithModulators_CountsTheCardsInsideAFilterInThe24()
+    {
+        var screen = ShowALayerWithFilters(windows, 20);
+        var cards = new MadeCards(screen);
+        cards.Look();
+
+        foreach (var isDown in new[] { true, false })
+        {
+            Sweep(screen, cards, isDown);
+            AssertTheCardsOutAreInTheLimit(screen, cards);
+        }
+        Assert.True(cards.Made >= 120, $"{cards.Made} cards were made.");
+    }
+
+    private static bool HasAModulatorInTheWindow(PanelInspectorScreen screen) =>
+        screen.Editor.GetVisualDescendants().OfType<ContentControlInTurn>().Any(place => place.Content is LFOModulator && InTheWindow(place) is not null);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ScrollToTheCardOf(PanelInspectorScreen screen, object item) =>
+        ScrollTo(screen, PlaceOf(screen, PlacesOf(screen).First(place => ReferenceEquals(place.Content, item))));
+
+    private static void SetOpen(object filter, bool isOpen) => filter.GetType().GetProperty("IsExpanded")!.SetValue(filter, isOpen);
+
+    [AvaloniaFact]
+    public void Close_FiltersWithTheirModulatorsInView_CountsTheCardsInsideThemInThe24()
+    {
+        var screen = ShowALayerWithFilters(windows, 20);
+        var filters = screen.Layer.TextureModifierManager.ManagerData.Items.ToList();
+        var cards = new MadeCards(screen);
+
+        foreach (var isOpen in new[] { false, true, false })
+        {
+            foreach (var filter in filters)
+            {
+                ScrollToTheCardOf(screen, filter);
+                cards.Look();
+                SetOpen(filter, isOpen);
+                screen.Window.Settle();
+                cards.Look();
+            }
+
+            if (!isOpen)
+            {
+                AnimationFrames.RunUntil(() => !HasAModulatorInTheWindow(screen));
+                Assert.False(HasAModulatorInTheWindow(screen));
+            }
+
+            AssertTheCardsOutAreInTheLimit(screen, cards);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Open_AFilterAgain_ShowsTheSameCardsOfItsModulators()
+    {
+        var screen = ShowALayerWithFilters(windows, 20);
+        var filter = screen.Layer.TextureModifierManager.ManagerData.Items[0];
+        // The header of the filter stays in view, so the filter does not leave.
+        ScrollTo(screen, 0);
+        var place = PlacesOf(screen).First(place => place.Content is LFOModulator);
+        var card = InTheWindow(place);
+        Assert.NotNull(card);
+
+        for (var call = 0; call < 2; call++)
+        {
+            SetOpen(filter, false);
+            AnimationFrames.RunUntil(() => InTheWindow(place) is null);
+            Assert.Null(InTheWindow(place));
+            Assert.Same(card, CardBodies.BodyMadeIn(place));
+
+            SetOpen(filter, true);
+            AnimationFrames.RunUntil(() => InTheWindow(place) is not null);
+            Assert.Same(card, InTheWindow(place));
+        }
+    }
+
+    // The body of the inspector keeps the last section of the item before until its next layout (PanelSectionBody), and some cards with it.
+    [AvaloniaFact]
+    public void Inspect_NothingThenAnotherItemAfterAScroll_LetsTheCardsLeaveTheMemory()
+    {
+        var screen = ShowALayerWithFilters(windows, 8);
+        var cards = new MadeCards(screen);
+        cards.Look();
+        Sweep(screen, cards, true);
+        Sweep(screen, cards, false);
+
+        screen.Tree.Selection.SelectedNode = null;
+        screen.Tree.Inspector.Inspect(null);
+        TestServiceProviderFactory.Pump();
+
+        Assert.True(cards.Made > MostCardsOut);
+        Assert.InRange(cards.Alive(), 0, MostCardsOut);
+
+        screen.Select(screen.Rows<CamerasGroup>()[0]);
+        Assert.Equal(0, cards.Alive());
+    }
 }

@@ -191,11 +191,12 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   (`BodyHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300 for an open card and 24 for a closed one.
   While the cards come, the highest part in view stays in its place: the scroll follows it (`BodyScrollPlace`). The scroll bar can change its size when a new height is known.
   The card of an item that the user adds or moves comes in the same frame when its place is near the view or its item is selected. `ShowNow` makes a card for a key that goes to it.
-  A card that is farther from the view than 0.35 of the window height leaves the window (`BodyStay`). It stays a logical child, so its bindings go on, and its place keeps its height.
-  Near the view the same card comes back, in the layout pass of the scroll. A card stays while it has the focus, a pressed button or an open popup.
+  A card that is farther from the view than 0.35 of the window height leaves the window (`BodyStay`), and so does a card inside a card that closes. It stays a logical child, so its bindings go on, and its place keeps its height.
+  At most 24 cards stay out of the window for one `ScrollViewer`, with the cards inside them (`CardsOut`). When there are more, the one that is out for the longest time goes. Its place keeps the height.
+  Near the view the same card comes back, in the layout pass of the scroll. A card that is gone is made again. A card stays in the window while it has the focus, a pressed button or an open popup.
   Until the cards near the view are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
   scroll place stays. A test that reads a card runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`), and the card must be near the view.
-  A test that reads every card makes its window high enough and calls `CardBodies.AssertEveryOneIsInTheWindow`, or makes the cards with `CardBodies.MakeEveryOne`.
+  A test that reads every card makes its window high enough and calls `CardBodies.AssertEveryOneIsInTheWindow`, or makes the cards with `CardBodies.MakeEveryOne`, for an inspector with no more than 24 cards.
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
   `EntryContent`, as an entry of the tree and the header of `Card` do: the `Chevron` in the disclosure cell,
   the name (`Header`, a string), the `Suffix` after the name and the `Toggles` at the right end. `Suffix` and

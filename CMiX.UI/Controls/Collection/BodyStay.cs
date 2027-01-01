@@ -37,20 +37,21 @@ internal sealed class BodyStay
         control.PropertyChanged += OnPropertyChanged;
     }
 
-    // The view, in the coordinates of the control. It is empty when the view is not known.
-    public Rect Viewport { get; set; }
+    // The view, in the coordinates of the control. Null when it is not known, and empty when the control is in a closed card.
+    public Rect? Viewport { get; set; }
 
-    public bool IsNearTheView => HasAView && IsWithin(Near);
+    public bool IsNearTheView => IsWithin(Near);
 
-    public bool IsFarFromTheView => HasAView && !IsWithin(Far);
-
-    private bool HasAView => Viewport.Height > 0 && TopLevel.GetTopLevel(control) is not null;
+    public bool IsFarFromTheView => Viewport is not null && TopLevel.GetTopLevel(control) is not null && !IsWithin(Far);
 
     // A control with no height counts too.
     private bool IsWithin(double distance)
     {
-        var margin = distance * TopLevel.GetTopLevel(control)!.Bounds.Height;
-        return Viewport.Bottom + margin >= 0 && Viewport.Top - margin <= control.Bounds.Height;
+        if (Viewport is not { Height: > 0 } view || TopLevel.GetTopLevel(control) is not { } window)
+            return false;
+
+        var margin = distance * window.Bounds.Height;
+        return view.Bottom + margin >= 0 && view.Top - margin <= control.Bounds.Height;
     }
 
     public bool IsInUse() => control.IsKeyboardFocusWithin || pressedWindow is not null || HasAnOpenPopup();
@@ -58,7 +59,7 @@ internal sealed class BodyStay
     // The control leaves the window.
     public void Stop()
     {
-        Viewport = default;
+        Viewport = null;
         StopPress();
         StopPopup();
     }

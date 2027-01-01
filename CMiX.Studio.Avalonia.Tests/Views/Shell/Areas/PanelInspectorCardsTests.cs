@@ -498,11 +498,15 @@ public class PanelInspectorCardsTests : IDisposable
     public void Inspect_AFilterWithManyModulators_KeepsOnlyTheCardsNearTheViewInTheWindow()
     {
         const int modulators = 100;
+        const int mostCardsOut = 24;
         const int mostControls = 15000;
         var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), modulators));
 
-        CardBodies.MakeEveryOne(screen.Editor);
-        Assert.Equal(modulators, BodyItems(screen).Count);
+        foreach (var place in Places(screen))
+            Assert.NotNull(place.ShowNow());
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(modulators, Places(screen).Count);
+        Assert.InRange(Cards(screen).Count(card => !IsInTheWindow(card)), 1, mostCardsOut);
         screen.Scroller.Offset = new Vector(0, Places(screen)[3].TranslatePoint(default, (Visual)screen.Scroller.Content!)!.Value.Y);
         TestServiceProviderFactory.Pump();
         Assert.InRange(Cards(screen).Count(IsInTheWindow), 1, 5);

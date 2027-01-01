@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -14,15 +15,17 @@ namespace CMiX.UI.Controls.Collection;
 
 // The place of a card. It makes the card that the ContentTemplate gives only when the place is near the view.
 // Until then the place has the height that BodyHeights gives, and what the user sees does not move when the card comes (BodyScrollPlace).
-// A card that is not near the view and not in use leaves the window and stays a logical child, so its bindings go on.
+// A card that is not near the view and not in use leaves the window and stays a logical child, so its bindings go on, until too many cards are out (CardsOut).
 public class ContentControlInTurn : ContentControl
 {
     private readonly BodyStay stay;
     private BodyHeights heights = new();
+    private CardsOut cardsOut = new();
     private Control? body;
     private IDisposable? dataOfBody;
     // The height that the card had last, or 0 when the content has no view. Null: the place follows the heights of the other cards.
     private double? ownHeight;
+    private bool hasNoView;
     private bool isInAShownList;
     private bool showIsPosted;
     private bool leaveIsPosted;
@@ -50,16 +53,22 @@ public class ContentControlInTurn : ContentControl
 
     protected override Type StyleKeyOverride => typeof(ContentControl);
 
-    private bool IsBodyInTheWindow => body is not null && VisualChildren.Contains(body);
+    internal bool IsBodyInTheWindow => body is not null && VisualChildren.Contains(body);
 
     private bool IsBodyKept => body is not null && !VisualChildren.Contains(body);
-
-    private bool HasNoView => body is null && ownHeight is not null;
 
     // True until the first frame of an item that the user adds or moves.
     private bool IsNew => isInAShownList && !IsLoaded;
 
     private bool IsOfTheSelectedItem => ReferenceEquals(this.FindAncestorOfType<ListCard>()?.SelectedItem, Content);
+
+    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        cardsOut = CardsOut.Around(this);
+        if (IsBodyKept)
+            cardsOut.AddInAttach(this);
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -90,7 +99,7 @@ public class ContentControlInTurn : ContentControl
 
         if (change.Property == ContentProperty || change.Property == ContentTemplateProperty)
         {
-            DropBody();
+            DropCard();
             ForgetOwnHeight();
             PostShow();
         }
@@ -99,6 +108,7 @@ public class ContentControlInTurn : ContentControl
     private void ForgetOwnHeight()
     {
         ownHeight = null;
+        hasNoView = false;
         if (!IsBodyInTheWindow)
             BodyScrollPlace.KeepInThisLayout(this);
         InvalidateMeasure();
@@ -145,7 +155,7 @@ public class ContentControlInTurn : ContentControl
         PostLeave();
     }
 
-    private bool CanShow => !IsBodyInTheWindow && !HasNoView && Content is not null && stay.IsNearTheView;
+    private bool CanShow => !IsBodyInTheWindow && !hasNoView && Content is not null && stay.IsNearTheView;
 
     // Each card has a job of its own, so the keys and the mouse work between two cards.
     private void PostShow()
@@ -183,11 +193,12 @@ public class ContentControlInTurn : ContentControl
 
     private void Show()
     {
-        if (IsBodyInTheWindow || HasNoView || Content is null)
+        if (IsBodyInTheWindow || hasNoView || Content is null)
             return;
 
         BodyScrollPlace.KeepInThisLayout(this);
         MeasureAgain();
+        cardsOut.Remove(this);
         if (body is not null)
         {
             VisualChildren.Add(body);
@@ -198,6 +209,7 @@ public class ContentControlInTurn : ContentControl
         if (body is null)
         {
             ownHeight = 0;
+            hasNoView = true;
             return;
         }
 
@@ -227,13 +239,14 @@ public class ContentControlInTurn : ContentControl
         if (!CanLeave)
             return;
 
-        // The height and the view of now.
+        // The height and the view of now. The layout does not measure a place in a closed card.
         UpdateLayout();
-        if (!CanLeave || !IsMeasureValid)
+        if (!CanLeave || !IsMeasureValid && IsEffectivelyVisible)
             return;
 
         VisualChildren.Remove(body!);
         MeasureAgain();
+        cardsOut.Add(this);
     }
 
     private void MeasureAgain()
@@ -253,11 +266,13 @@ public class ContentControlInTurn : ContentControl
         return made;
     }
 
-    private void DropBody()
+    // The place keeps the last height of the card.
+    internal void DropCard()
     {
         if (body is null)
             return;
 
+        cardsOut.Remove(this);
         VisualChildren.Remove(body);
         LogicalChildren.Remove(body);
         dataOfBody?.Dispose();
