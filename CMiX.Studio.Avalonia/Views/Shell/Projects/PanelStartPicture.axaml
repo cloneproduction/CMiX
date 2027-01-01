@@ -18,7 +18,28 @@
             x:DataType="Projects:ProjectCard"
             Bytes="{Binding Picture}"
             DataContext="{Binding Card, DataType=Projects:StartPage}" />
-        <Border x:Name="fade" Background="{DynamicResource StartPictureFadeBrush}" />
+        <!-- The text keeps its size in a small picture, so the fade is never smaller than 3 x 2 times the least height of the picture. It starts at the bottom left. -->
+        <Canvas x:Name="fadeArea">
+            <Border
+                x:Name="fade"
+                MinWidth="{Binding #fadeArea.Bounds.Width}"
+                MinHeight="{Binding #fadeArea.Bounds.Height}"
+                Canvas.Left="0"
+                Canvas.Bottom="0"
+                Background="{DynamicResource StartPictureFadeBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition MinWidth="{DynamicResource StartPictureMinHeight}" />
+                        <ColumnDefinition MinWidth="{DynamicResource StartPictureMinHeight}" />
+                        <ColumnDefinition MinWidth="{DynamicResource StartPictureMinHeight}" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition MinHeight="{DynamicResource StartPictureMinHeight}" />
+                        <RowDefinition MinHeight="{DynamicResource StartPictureMinHeight}" />
+                    </Grid.RowDefinitions>
+                </Grid>
+            </Border>
+        </Canvas>
 
         <!-- No space at the bottom: the list below gives it. The line of the large text has its own space at the top. -->
         <Border Padding="{DynamicResource GapStartMD}">

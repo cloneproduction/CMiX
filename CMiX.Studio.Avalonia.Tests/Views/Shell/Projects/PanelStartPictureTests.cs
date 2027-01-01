@@ -114,46 +114,83 @@ public class PanelStartPictureTests(ITestOutputHelper output) : IDisposable
 
     // The worst pixel under each text: the text is hidden, so the frame holds only the picture and the fade.
     [AvaloniaTheory]
+    [InlineData(560, 460)]
+    [InlineData(1920, 460)]
     [InlineData(908, 940)]
     [InlineData(1920, 1000)]
     public async Task Fade_OverAWhitePicture_KeepsTheTextReadable(double width, double height)
     {
-        var shown = await Show(StartPageScreen.Png(Brushes.White), @"Y:\Shows\Dataland\" + new string('m', 60) + ".cmix");
-        shown.Window.Width = width;
-        shown.Window.Height = height;
-        await shown.UntilAsync(() => shown.Part<PanelStartPicture>("startPicture").GetVisualDescendants().OfType<ImagePng>().Single().Source is not null);
+        var shown = await ShowALongNameOverWhite(width, height);
         var texts = new[] { "nameText", "detailText", "folderText", "brandText" }
             .Select(name => StartPageScreen.PartIn<TextBlock>(shown.Part<PanelStartPicture>("startPicture"), name)).ToList();
-        var version = shown.Part<TextOutlined>("versionText");
-        Assert.True(Contrast(ColorOf(version.Foreground), ColorOf(version.OutlineBrush)) >= 4.5);
         foreach (var text in texts)
             text.Opacity = 0;
         shown.Window.Settle();
         var frame = InkFrame.Capture(shown.Window);
 
         foreach (var text in texts)
-        {
-            var box = shown.BoxOf(text);
-            var contrast = Contrast(ColorOf(text.Foreground), LightestIn(frame, box));
-            output.WriteLine($"{width} x {height}, {text.Name}, {box}: {contrast:0.0}");
-            Assert.True(contrast >= 4.5, $"{text.Name}: {contrast:0.0}");
-        }
+            AssertReadable($"{width} x {height}, {text.Name}", ColorOf(text.Foreground), LightestIn(frame, shown.BoxOf(text)));
     }
 
-    private static Color LightestIn(InkFrame frame, Rect box)
+    // The worst pixel in and next to the letters, when the letters have the color of their outline.
+    [AvaloniaTheory]
+    [InlineData(560, 460)]
+    [InlineData(908, 940)]
+    [InlineData(1920, 1000)]
+    public async Task VersionText_OverAWhitePicture_IsReadableOnItsOutline(double width, double height)
     {
-        var lightest = Color.FromRgb(0, 0, 0);
-        for (var y = (int)box.Top; y < (int)box.Bottom; y++)
-        {
-            for (var x = (int)box.Left; x < (int)box.Right; x++)
-            {
-                var color = Color.FromRgb((byte)frame.Channel(x, y, 2), (byte)frame.Channel(x, y, 1), (byte)frame.Channel(x, y, 0));
-                if (LightOf(color) > LightOf(lightest))
-                    lightest = color;
-            }
-        }
-        return lightest;
+        var shown = await ShowALongNameOverWhite(width, height);
+        var version = shown.Part<TextOutlined>("versionText");
+        var (foreground, outline) = (version.Foreground, version.OutlineBrush);
+        version.Foreground = outline;
+        shown.Window.Settle();
+        var behind = InkFrame.Capture(shown.Window);
+        version.Foreground = Brushes.Lime;
+        version.OutlineBrush = null;
+        shown.Window.Settle();
+        var letters = InkFrame.Capture(shown.Window);
+
+        var box = shown.BoxOf(version);
+        var lightest = PixelsIn(box).Where(pixel => letters.Channel(pixel.X, pixel.Y, 1) - letters.Channel(pixel.X, pixel.Y, 2) > 128)
+            .Select(pixel => LightestIn(behind, new Rect(pixel.X - 1, pixel.Y - 1, 3, 3))).MaxBy(LightOf);
+        AssertReadable($"{width} x {height}, {version.Name}", ColorOf(foreground), lightest);
     }
+
+    [AvaloniaFact]
+    public async Task Show_ALongNameInASmallWindow_CutsTheName()
+    {
+        var shown = await ShowALongNameOverWhite(560, 460);
+        var name = StartPageScreen.PartIn<TextBlockTrimmed>(shown.Part<PanelStartPicture>("startPicture"), "nameText");
+
+        Assert.True(name.TextLayout.TextLines.Single().HasCollapsed);
+        Assert.Equal(name.Text, ToolTip.GetTip(name));
+    }
+
+    private async Task<StartPageScreen> ShowALongNameOverWhite(double width, double height)
+    {
+        var shown = await Show(StartPageScreen.Png(Brushes.White), @"Y:\Shows\Dataland\" + new string('m', 60) + ".cmix");
+        shown.Window.Width = width;
+        shown.Window.Height = height;
+        await shown.UntilAsync(() => shown.Part<PanelStartPicture>("startPicture").GetVisualDescendants().OfType<ImagePng>().Single().Source is not null);
+        return shown;
+    }
+
+    private void AssertReadable(string place, Color text, Color behind)
+    {
+        var contrast = Contrast(text, behind);
+        output.WriteLine($"{place}: {contrast:0.0}");
+        Assert.True(contrast >= 4.5, $"{place}: {contrast:0.0}");
+    }
+
+    private static IEnumerable<PixelPoint> PixelsIn(Rect box) =>
+        from y in Enumerable.Range((int)box.Top, (int)box.Bottom - (int)box.Top)
+        from x in Enumerable.Range((int)box.Left, (int)box.Right - (int)box.Left)
+        select new PixelPoint(x, y);
+
+    private static Color ColorAt(InkFrame frame, PixelPoint pixel) =>
+        Color.FromRgb((byte)frame.Channel(pixel.X, pixel.Y, 2), (byte)frame.Channel(pixel.X, pixel.Y, 1), (byte)frame.Channel(pixel.X, pixel.Y, 0));
+
+    private static Color LightestIn(InkFrame frame, Rect box) => PixelsIn(box).Select(pixel => ColorAt(frame, pixel)).MaxBy(LightOf);
 
     private static double Contrast(Color text, Color behind) => (LightOf(text) + 0.05) / (LightOf(behind) + 0.05);
 
