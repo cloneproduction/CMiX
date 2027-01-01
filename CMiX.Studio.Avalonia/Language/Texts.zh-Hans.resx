@@ -3213,9 +3213,6 @@
   <data name="The scene already holds all of them" xml:space="preserve">
     <value>场景已包含所有这些项</value>
   </data>
-  <data name="The settings are not saved: {0}" xml:space="preserve">
-    <value>设置未保存：{0}</value>
-  </data>
   <data name="The shortcuts are not saved: {0}" xml:space="preserve">
     <value>快捷键未保存：{0}</value>
   </data>
@@ -3644,6 +3641,9 @@
   </data>
   <data name="{0} is lost." xml:space="preserve">
     <value>{0} 已丢失。</value>
+  </data>
+  <data name="{0} is not saved: {1}" xml:space="preserve">
+    <value>{0} 未保存：{1}</value>
   </data>
   <data name="{0} late" xml:space="preserve">
     <value>{0} 个延迟</value>

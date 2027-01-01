@@ -1043,8 +1043,8 @@ The file holds a `Redis` object with nine fields:
 ```
 
 The Studio saves a change one second after the last change, when the main window closes, and after an error that no code
-catches (`SettingsSave`). When a write fails, the Log says it one time per session, and the next save tries again. A change
-goes through `SettingsFile.Change`. Connect saves the `Redis` object at once.
+catches (`SettingsSave`). When a write fails, the Log says it one time per file and session, and the next save tries again.
+A change goes through `SettingsFile.Change`. Connect saves the `Redis` object at once.
 
 A missing file, an empty file or a broken file gives the fallbacks. Before the first save over a file that it could not
 read, the Studio copies this file to `studio-settings.json.unread`. When the copy fails, the Studio writes nothing. An empty

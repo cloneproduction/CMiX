@@ -68,7 +68,7 @@ public class SettingsSaveTests : IDisposable
         Assert.StartsWith(start, entry.Text);
     }
 
-    private void AssertOneFailure() => AssertOneEntry(LogLevel.Error, "The settings are not saved: ");
+    private void AssertOneFailure() => AssertOneEntry(LogLevel.Error, StudioSettings.FileName + " is not saved: ");
 
     private void AssertOneWarning() => AssertOneEntry(LogLevel.Warning, StudioSettings.FileName + " cannot be read.");
 
@@ -218,6 +218,27 @@ public class SettingsSaveTests : IDisposable
 
         save.SaveAll();
         Assert.Equal("10.0.0.6", SavedIp(file));
+    }
+
+    [AvaloniaFact]
+    public void SaveAll_TwoFilesFailTwice_LogsOneLinePerFile()
+    {
+        var second = new SettingsFile<StudioSettings>(temp.PathOf("second.json"));
+        var save = Attached(file, second);
+
+        using (RefuseWrites(file))
+        using (RefuseWrites(second))
+        {
+            ChangeIp(file, "10.0.0.6");
+            ChangeIp(second, "10.0.0.7");
+            save.SaveAll();
+            save.SaveAll();
+        }
+
+        Assert.Equal(2, log.All.Count);
+        Assert.All(log.All, entry => Assert.Equal(1, entry.Count));
+        Assert.Single(log.All, entry => entry.Text.StartsWith(StudioSettings.FileName + " is not saved: "));
+        Assert.Single(log.All, entry => entry.Text.StartsWith("second.json is not saved: "));
     }
 
     [AvaloniaFact]

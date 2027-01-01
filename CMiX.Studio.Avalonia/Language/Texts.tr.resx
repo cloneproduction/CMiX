@@ -3213,9 +3213,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="The scene already holds all of them" xml:space="preserve">
     <value>Sahne bunların tümünü zaten içeriyor</value>
   </data>
-  <data name="The settings are not saved: {0}" xml:space="preserve">
-    <value>Ayarlar kaydedilmedi: {0}</value>
-  </data>
   <data name="The shortcuts are not saved: {0}" xml:space="preserve">
     <value>Kısayollar kaydedilmedi: {0}</value>
   </data>
@@ -3644,6 +3641,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} is lost." xml:space="preserve">
     <value>{0} kayıp.</value>
+  </data>
+  <data name="{0} is not saved: {1}" xml:space="preserve">
+    <value>{0} kaydedilmedi: {1}</value>
   </data>
   <data name="{0} late" xml:space="preserve">
     <value>{0} gecikmeli</value>

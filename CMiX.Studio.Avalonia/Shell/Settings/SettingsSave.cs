@@ -20,11 +20,11 @@ public sealed class SettingsSave
     private readonly IReadOnlyList<ISettingsFile> files;
     private readonly Log log;
     private readonly TimeProvider time;
+    private readonly HashSet<ISettingsFile> failedFiles = [];
 
     private ITimer? timer;
     private int timerVersion;
     private bool isAttached;
-    private bool hasFailed;
 
     public SettingsSave(IReadOnlyList<ISettingsFile> files, Log log, TimeProvider time)
     {
@@ -75,18 +75,17 @@ public sealed class SettingsSave
         }
         catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
         {
-            LogFirstFailure(ex);
+            LogFirstFailure(file, ex);
         }
     }
 
-    // One entry per session, so the Log does not fill during a show.
-    private void LogFirstFailure(Exception ex)
+    // One entry per file and session, so the Log does not fill during a show.
+    private void LogFirstFailure(ISettingsFile file, Exception ex)
     {
-        if (hasFailed)
+        if (!failedFiles.Add(file))
             return;
 
-        hasFailed = true;
-        log.Error(UiText.Format("The settings are not saved: {0}", ex.Message));
+        log.Error(UiText.Format("{0} is not saved: {1}", Path.GetFileName(file.FilePath), ex.Message));
     }
 
     private void WarnUnread(ISettingsFile file)

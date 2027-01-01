@@ -208,7 +208,7 @@ public class CrashSaveTests : IDisposable
             crashSave.Handle(new InvalidOperationException());
 
         Assert.False(File.Exists(settingsFile.FilePath));
-        Assert.StartsWith("The settings are not saved: ", Assert.Single(log.All).Text);
+        Assert.StartsWith(StudioSettings.FileName + " is not saved: ", Assert.Single(log.All).Text);
 
         crashSave.Handle(new InvalidOperationException());
 
