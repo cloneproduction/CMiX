@@ -59,15 +59,5 @@ public partial class ColorCurves : TextureFilterBase
 
     // Resets the five curves as one undo step.
     [RelayCommand]
-    private void ResetAll()
-    {
-        using (_transactions.Begin())
-        {
-            Master.Reset();
-            Red.Reset();
-            Green.Reset();
-            Blue.Reset();
-            Alpha.Reset();
-        }
-    }
+    private void ResetAll() => _transactions.ResetAll(Master, Red, Green, Blue, Alpha);
 }
