@@ -84,10 +84,10 @@ public class SectionColorTests : IDisposable
         }
     }
 
-    private static void Record(Visual root, SortedSet<string> colors)
+    private static void Record(Visual root, int cards, SortedSet<string> colors)
     {
         OpenAll(root);
-        CardBodies.AssertEveryOneIsInTheWindow(root);
+        CardBodies.AssertEveryOneIsInTheWindow(root, cards);
         foreach (var section in root.GetVisualDescendants().OfType<ExpanderIndented>())
             colors.Add(PathOf(section) + " = " + ColorName(section.Background));
     }
@@ -131,7 +131,7 @@ public class SectionColorTests : IDisposable
             window.Height = node.Item is Layer ? HeightForEveryBody : height;
             viewModel.ProjectTree.Inspector.Inspect(node);
             TestServiceProviderFactory.Pump();
-            Record(inspector, colors);
+            Record(inspector, CardBodies.CountFor(node.Item), colors);
         }
         window.Height = height;
 
@@ -139,7 +139,7 @@ public class SectionColorTests : IDisposable
         {
             TestServiceProviderFactory.ShowChoice(window, choice, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
-            Record(window, colors);
+            Record(window, 0, colors);
         }
 
         var preferences = TestServiceProviderFactory.Create().GetRequiredService<Preferences>();
@@ -149,7 +149,7 @@ public class SectionColorTests : IDisposable
         {
             preferences.Page = page;
             TestServiceProviderFactory.Pump();
-            Record(dialog, colors);
+            Record(dialog, 0, colors);
         }
 
         return colors;

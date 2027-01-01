@@ -81,12 +81,12 @@ public class GapRuleTests : IDisposable
         Assert.True(gone.Count == 0, "These entries of the allowed gaps are gone. Remove them:" + Environment.NewLine + string.Join(Environment.NewLine, gone));
     }
 
-    private static List<string> MistakesClosedAndOpen(string name, Control view)
+    private static List<string> MistakesClosedAndOpen(string name, Control view, int cards)
     {
         var closed = DrawnGaps.MistakesIn(view);
         DrawnGaps.OpenEverySection(view);
         TextShadowRuleTests.AssertShadows(name, view);
-        CardBodies.AssertEveryOneIsInTheWindow(view);
+        CardBodies.AssertEveryOneIsInTheWindow(view, cards);
         return closed.Union(DrawnGaps.MistakesIn(view)).Select(mistake => $"{name}: {mistake}").ToList();
     }
 
@@ -108,7 +108,7 @@ public class GapRuleTests : IDisposable
         var window = windows.Add(new Window { Content = behind, Width = 440, Height = 6000 });
         window.Show();
         TestServiceProviderFactory.Pump();
-        var mistakes = MistakesClosedAndOpen(type.Name, window);
+        var mistakes = MistakesClosedAndOpen(type.Name, window, CardBodies.CountFor(data));
         TestWindows.Close(window);
         return mistakes;
     }
@@ -126,7 +126,7 @@ public class GapRuleTests : IDisposable
         foreach (var item in items)
         {
             screen.Select(WithChildren(screen.CompositionNode).First(node => ReferenceEquals(node.Item, item)));
-            found.AddRange(MistakesClosedAndOpen(item.GetType().Name, screen.Editor));
+            found.AddRange(MistakesClosedAndOpen(item.GetType().Name, screen.Editor, CardBodies.CountFor(item)));
         }
         Assert.NotEmpty(items);
         return found.Distinct().ToList();

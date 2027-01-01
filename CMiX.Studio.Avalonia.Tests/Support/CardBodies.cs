@@ -2,8 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing;
 using CMiX.UI.Controls.Collection;
 using Xunit;
 
@@ -12,12 +17,33 @@ namespace CMiX.Studio.Avalonia.Tests.Support;
 // The bodies of the open cards of the filters, the modulators and the modifiers. A body that is not near the view is not in the window.
 internal static class CardBodies
 {
-    // A rule that reads the bodies calls this, else it passes with fewer bodies.
-    public static void AssertEveryOneIsInTheWindow(Visual root)
+    // A rule that reads the bodies calls this, else it passes with fewer bodies. The count comes from the model, not from the view.
+    public static void AssertEveryOneIsInTheWindow(Visual root, int count)
     {
         var open = OpenIn(root);
-        Assert.Equal(open.Count, open.Count(control => control.GetVisualChildren().Any()));
+        Assert.Equal(count, open.Count);
+        Assert.Equal(count, open.Count(place => BodyInTheWindow(place) is not null));
     }
+
+    // The cards that the inspector shows for an item, with the cards inside them. The items in its texture slots do not count.
+    public static int CountFor(object? item) => ListsOf(item).SelectMany(list => list.ManagerData.Items).Sum(card => 1 + CountFor(card));
+
+    private static IEnumerable<PrefabManager> ListsOf(object? item)
+    {
+        if (item is ITextureModifiable filtered)
+            yield return filtered.TextureModifierManager;
+        if (item is IModifiable modified)
+            yield return modified.ModifierManager;
+        if (item is IModulatable modulated)
+            yield return modulated.ModulatorManager;
+    }
+
+    public static ContentControlInTurn? PlaceOf(Card card) => card.Content as ContentControlInTurn;
+
+    // Also a body that is out of the window.
+    public static Control? BodyMadeIn(ContentControlInTurn place) => place.GetLogicalChildren().OfType<Control>().SingleOrDefault();
+
+    public static Control? BodyInTheWindow(ContentControlInTurn place) => place.GetVisualChildren().OfType<Control>().SingleOrDefault();
 
     // Also the cards in a body that is out of the window: it is a logical child.
     public static List<Card> CardsIn(Visual root) => PartsIn(root).OfType<Card>().ToList();
@@ -30,5 +56,5 @@ internal static class CardBodies
     private static List<ContentControlInTurn> OpenIn(Visual root) =>
         root.GetVisualDescendants().OfType<Card>()
             .Where(card => card is { IsExpanded: true, IsEffectivelyVisible: true })
-            .Select(card => card.Content).OfType<ContentControlInTurn>().ToList();
+            .Select(PlaceOf).OfType<ContentControlInTurn>().ToList();
 }

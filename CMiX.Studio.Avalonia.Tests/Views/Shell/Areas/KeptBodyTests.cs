@@ -8,7 +8,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
@@ -47,11 +46,9 @@ public class KeptBodyTests : IDisposable
     public void Dispose() => windows.Dispose();
 
     private static List<ContentControlInTurn> BodiesOf(PanelInspectorScreen screen) =>
-        screen.Editor.GetVisualDescendants().OfType<Card>().Select(card => card.Content).OfType<ContentControlInTurn>().ToList();
+        CardBodies.CardsIn(screen.Editor).Select(CardBodies.PlaceOf).OfType<ContentControlInTurn>().ToList();
 
-    private static Control? InTheWindow(ContentControlInTurn control) => control.GetVisualChildren().OfType<Control>().SingleOrDefault();
-
-    private static Control Made(ContentControlInTurn control) => control.GetLogicalChildren().OfType<Control>().Single();
+    private static Control? InTheWindow(ContentControlInTurn control) => CardBodies.BodyInTheWindow(control);
 
     private static void ScrollTo(PanelInspectorScreen screen, double place)
     {
@@ -269,7 +266,7 @@ public class KeptBodyTests : IDisposable
         Assert.Equal(12, bodies.Count);
         Assert.True(bodies.Count(body => InTheWindow(body) is null) > 6);
         ScrollTo(screen, 1500);
-        var references = bodies.Select(body => new WeakReference(Made(body))).Append(new WeakReference(filter)).ToList();
+        var references = bodies.Select(body => new WeakReference(CardBodies.BodyMadeIn(body)!)).Append(new WeakReference(filter)).ToList();
 
         screen.Select(screen.Rows<CamerasGroup>()[0]);
         screen.Layer.TextureModifierManager.Edits.RemoveItem(filter);
