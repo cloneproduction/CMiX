@@ -2,6 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="using:System"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The lists of enum values show each name with spaces. A template takes only an enum: another item keeps the template that it had. -->
@@ -34,6 +35,10 @@
 
     <Style Selector="ui|ComboBoxCaptioned">
         <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateEnumName}" />
+    </Style>
+    <!-- Every value of the enum has an icon. -->
+    <Style Selector="Views|ComboBoxEnumValue:icons ui|ComboBoxCaptioned">
+        <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateEnumIconName}" />
     </Style>
     <Style Selector="ui|ListBoxCaptioned">
         <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateEnumNameInline}" />

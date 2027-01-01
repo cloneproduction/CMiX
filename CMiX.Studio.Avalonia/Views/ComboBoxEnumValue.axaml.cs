@@ -3,11 +3,14 @@
 
 using System;
 using System.Collections;
+using System.Linq;
 using Avalonia;
+using Avalonia.Controls;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views;
 
@@ -60,10 +63,13 @@ public partial class ComboBoxEnumValue : UserControlCaptioned
         {
             comboBox.DataContext = null;
             comboBox.ClearValue(SelectorCaptioned.ItemsSourceProperty);
+            PseudoClasses.Set(":icons", false);
             return;
         }
 
-        comboBox.ItemsSource = Enum.GetValues(EnumTypeOf(value));
+        var members = Enum.GetValues(EnumTypeOf(value));
+        PseudoClasses.Set(":icons", members.Cast<object>().All(Icons.HasValueIcon));
+        comboBox.ItemsSource = members;
         comboBox.DataContext = value;
     }
 

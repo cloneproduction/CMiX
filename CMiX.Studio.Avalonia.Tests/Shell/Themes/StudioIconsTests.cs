@@ -6,10 +6,14 @@ using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Text;
+using CMiX.Core.Texturing;
+using CMiX.Hap.Playback;
 using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Themes;
+using VL.Lib.Mathematics;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Themes;
@@ -58,6 +62,48 @@ public class StudioIconsTests
         AssertEveryValueHasAnIcon<PreviewGuide>();
     }
 
+    [AvaloniaFact]
+    public void Register_EveryValueOfTweenerTransition_HasItsOwnPathInTheLiveArea()
+    {
+        AssertEveryValueHasItsOwnPath<TweenerTransition>();
+    }
+
+    [AvaloniaFact]
+    public void Register_EveryValueOfTweenerMode_HasItsOwnPathInTheLiveArea()
+    {
+        AssertEveryValueHasItsOwnPath<TweenerMode>();
+    }
+
+    [AvaloniaFact]
+    public void Register_EveryValueOfWaveType_HasARegisteredIcon()
+    {
+        AssertEveryValueHasAnIcon<WaveType>();
+    }
+
+    [AvaloniaFact]
+    public void Register_EveryValueOfLightType_HasARegisteredIcon()
+    {
+        AssertEveryValueHasAnIcon<LightType>();
+    }
+
+    [AvaloniaFact]
+    public void Register_EveryValueOfPlayMode_HasARegisteredIcon()
+    {
+        AssertEveryValueHasAnIcon<PlayMode>();
+    }
+
+    [AvaloniaFact]
+    public void Register_EveryValueOfPlayDirection_HasARegisteredIcon()
+    {
+        AssertEveryValueHasAnIcon<PlayDirection>();
+    }
+
+    [AvaloniaFact]
+    public void Register_EveryValueOfTextureAddressMode_HasItsOwnPathInTheLiveArea()
+    {
+        AssertEveryValueHasItsOwnPath<TextureAddressMode>();
+    }
+
     // The middle of a line is filled, and the opening beside it is not.
     [AvaloniaTheory]
     [InlineData(PreviewGuide.GoldenRatio, 10, 6, 6, 6)]
@@ -73,7 +119,22 @@ public class StudioIconsTests
 
         Assert.True(geometry.FillContains(new Point(lineX, lineY)));
         Assert.False(geometry.FillContains(new Point(openX, openY)));
-        Assert.True(new Rect(1.9, 1.9, 20.2, 20.2).Contains(geometry.Bounds), $"{guide} is outside the live area: {geometry.Bounds}.");
+        AssertInTheLiveArea(guide);
+    }
+
+    private static void AssertInTheLiveArea(Enum value)
+    {
+        var bounds = Icons.GeometryOf(Icons.KeyOfValue(value)).Bounds;
+        Assert.True(new Rect(1.9, 1.9, 20.2, 20.2).Contains(bounds), $"{value} is outside the live area: {bounds}.");
+    }
+
+    private static void AssertEveryValueHasItsOwnPath<T>() where T : struct, Enum
+    {
+        AssertEveryValueHasAnIcon<T>();
+
+        var values = Enum.GetValues<T>();
+        Assert.All(values, value => AssertInTheLiveArea(value));
+        Assert.Equal(values.Length, values.Select(value => Icons.Geometries[Icons.KeyOfValue(value)]).Distinct().Count());
     }
 
     private static void AssertEveryValueHasAnIcon<T>() where T : struct, Enum

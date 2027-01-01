@@ -44,11 +44,19 @@
                     ui:PopupTitle.Text="{ui:Text 'Resolve Sync'}">
                     <MenuItem
                         Command="{Binding Peer.PushCommand}"
-                        Header="{ui:Text 'Send to engine'}" />
+                        Header="{ui:Text 'Send to engine'}">
+                        <MenuItem.Icon>
+                            <ui:AppIcon IconKey="SendToEngine" />
+                        </MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem
                         Command="{Binding Setup.PullCommand}"
                         Header="{ui:Text 'Load from engine'}"
-                        IsEnabled="{Binding Peer.CanPull}" />
+                        IsEnabled="{Binding Peer.CanPull}">
+                        <MenuItem.Icon>
+                            <ui:AppIcon IconKey="LoadFromEngine" />
+                        </MenuItem.Icon>
+                    </MenuItem>
                 </MenuFlyout>
             </Button.Flyout>
         </Button>

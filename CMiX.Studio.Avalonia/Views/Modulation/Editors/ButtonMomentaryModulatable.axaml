@@ -14,6 +14,7 @@
             Value="{Binding Value, Mode=TwoWay}"
             IsHitTestVisible="{Binding !IsModulated}"
             ResetCommand="{Binding ResetCommand}"
+            ui:ContentIconLead.IconKey="{Binding (ui:ContentIconLead.IconKey), ElementName=buttonMomentaryModulatable}"
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=buttonMomentaryModulatable}" />
     </Modulation:FrameModulatable>
 
