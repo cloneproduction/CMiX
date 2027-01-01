@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -21,11 +20,11 @@ namespace CMiX.Studio.Avalonia.Views.Tree;
 // The entries of the tree, each one a direct child, placed by TreeLayout. Only the entries near the view of the scroller have a control.
 public sealed partial class PanelTreeEntries : Panel
 {
-    private readonly TreeNodeWatch watch = new();
     private readonly TreeSurfaces surfaces;
     private readonly TreeEntryControls entryControls;
     private readonly TreeShownLayout shown;
     private readonly TreeRebuildQueue rebuildQueue;
+    private readonly TreeEntriesWatch watch;
 
     private bool isAttached;
     private ScrollViewer? scroller;
@@ -41,6 +40,7 @@ public sealed partial class PanelTreeEntries : Panel
         entryControls = new TreeEntryControls(this, surfaces);
         shown = new TreeShownLayout(entryControls, surfaces);
         rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
+        watch = new TreeEntriesWatch(rebuildQueue, surfaces);
     }
 
     // Raised after the entries follow a change of the tree.
@@ -112,9 +112,7 @@ public sealed partial class PanelTreeEntries : Panel
         scroller = this.FindAncestorOfType<ScrollViewer>();
         if (scroller is not null)
             scroller.ScrollChanged += OnScrollChanged;
-        watch.Changed += OnTreeChanged;
-        watch.HiddenChanged += OnHiddenChanged;
-        WatchViewSettings(ViewSettings);
+        watch.Start(ViewSettings);
         Rebuild();
     }
 
@@ -124,10 +122,7 @@ public sealed partial class PanelTreeEntries : Panel
         if (scroller is not null)
             scroller.ScrollChanged -= OnScrollChanged;
         scroller = null;
-        watch.Changed -= OnTreeChanged;
-        watch.HiddenChanged -= OnHiddenChanged;
-        UnwatchViewSettings(ViewSettings);
-        watch.Unwatch();
+        watch.Stop();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -139,7 +134,7 @@ public sealed partial class PanelTreeEntries : Panel
         if (change.Property == IsSearchActiveProperty)
             rebuildQueue.Post();
         else if (change.Property == ViewSettingsProperty)
-            OnViewSettingsChanged(change.GetOldValue<TreeViewSettings?>(), change.GetNewValue<TreeViewSettings?>());
+            OnViewSettingsChanged();
         else if (isAttached && (change.Property == RootsProperty || change.Property == EntryHeightProperty
             || change.Property == EntryGapProperty || change.Property == IndentProperty))
             Rebuild();
@@ -149,39 +144,14 @@ public sealed partial class PanelTreeEntries : Panel
             surfaces.SelectAlso(SelectedNodes ?? []);
     }
 
-    private void OnTreeChanged(object? sender, EventArgs e) => rebuildQueue.Post();
-
-    // With "Visible Only", a row that hides or shows leaves or joins the shown rows.
-    private void OnHiddenChanged(object? sender, EventArgs e)
-    {
-        surfaces.ShowMarks();
-        if (ViewSettings is { ShowsVisibleOnly: true })
-            rebuildQueue.Post();
-    }
-
-    private void OnViewSettingsChanged(TreeViewSettings? before, TreeViewSettings? after)
+    private void OnViewSettingsChanged()
     {
         if (!isAttached)
             return;
 
-        UnwatchViewSettings(before);
-        WatchViewSettings(after);
+        watch.WatchToggles(ViewSettings);
         rebuildQueue.Post();
     }
-
-    private void WatchViewSettings(TreeViewSettings? settings)
-    {
-        if (settings is not null)
-            settings.PropertyChanged += OnViewSettingChanged;
-    }
-
-    private void UnwatchViewSettings(TreeViewSettings? settings)
-    {
-        if (settings is not null)
-            settings.PropertyChanged -= OnViewSettingChanged;
-    }
-
-    private void OnViewSettingChanged(object? sender, PropertyChangedEventArgs e) => rebuildQueue.Post();
 
     private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
@@ -212,43 +182,17 @@ public sealed partial class PanelTreeEntries : Panel
     private void Rebuild()
     {
         var roots = Roots ?? [];
-        watch.Watch(roots);
+        watch.WatchRows(roots);
         shown.Arrange(roots, Sizes, ShownFilter);
         InvalidateMeasure();
         Rebuilt?.Invoke(this, EventArgs.Empty);
     }
 
     // True when a toggle of the view hides the row or a row above it. The search does not count.
-    public bool IsHiddenByToggle(TreeNode node)
-    {
-        if (ViewSettings is not { } settings)
-            return false;
+    public bool IsHiddenByToggle(TreeNode node) =>
+        !TreeWalk.ParentsOf(node).Prepend(node).All(TreeSearchFilter.Of(ViewSettings).Shows);
 
-        var filter = TreeSearchFilter.Of(settings);
-        return !TreeWalk.ParentsOf(node).Prepend(node).All(filter.Shows);
-    }
-
-    internal TreeSearchFilter ShownFilter
-    {
-        get
-        {
-            if (ViewSettings is { } settings)
-                return ShownFilterOf(settings);
-
-            if (IsSearchActive)
-                return TreeSearchFilter.Matches;
-
-            return TreeSearchFilter.None;
-        }
-    }
-
-    private TreeSearchFilter ShownFilterOf(TreeViewSettings settings)
-    {
-        if (IsSearchActive)
-            return TreeSearchFilter.MatchesOf(settings);
-
-        return TreeSearchFilter.Of(settings);
-    }
+    internal TreeSearchFilter ShownFilter => TreeSearchFilter.For(ViewSettings, IsSearchActive);
 
     private void ShowArrangement()
     {

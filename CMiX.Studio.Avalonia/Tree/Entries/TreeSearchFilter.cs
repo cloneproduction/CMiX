@@ -24,9 +24,17 @@ public sealed class TreeSearchFilter
 
     public static TreeSearchFilter Matches { get; } = new(true, null);
 
-    public static TreeSearchFilter Of(TreeViewSettings toggles) => new(false, toggles);
+    public static TreeSearchFilter Of(TreeViewSettings? toggles) => new(false, toggles);
 
-    public static TreeSearchFilter MatchesOf(TreeViewSettings toggles) => new(true, toggles);
+    public static TreeSearchFilter MatchesOf(TreeViewSettings? toggles) => new(true, toggles);
+
+    public static TreeSearchFilter For(TreeViewSettings? toggles, bool isSearchActive)
+    {
+        if (isSearchActive)
+            return MatchesOf(toggles);
+
+        return Of(toggles);
+    }
 
     // A row that a toggle hides takes the rows under it with it.
     public bool Shows(TreeNode node)

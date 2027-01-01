@@ -82,6 +82,38 @@ public class PanelTreeEntriesTogglesTests
     }
 
     [AvaloniaFact]
+    public void Attach_AgainAfterADetach_RebuildsOneTimeForOneChange()
+    {
+        var scene = WithKinds();
+        var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
+        var before = new TreeViewSettings();
+        var after = new TreeViewSettings();
+        screen.View.ViewSettings = before;
+        screen.Settle();
+
+        screen.Window.Content = null;
+        screen.Settle();
+        screen.View.ViewSettings = after;
+        screen.Window.Content = screen.View;
+        screen.Settle();
+        var rebuilds = 0;
+        screen.View.Entries.Rebuilt += (_, _) => rebuilds++;
+
+        scene.LayerNodeOfA(0).IsExpanded = false;
+        screen.Settle();
+        Assert.Equal(1, rebuilds);
+
+        after.ShowsModifiers = true;
+        screen.Settle();
+        Assert.Equal(2, rebuilds);
+
+        before.ShowsModifiers = true;
+        screen.Settle();
+        Assert.Equal(2, rebuilds);
+        screen.Window.Close();
+    }
+
+    [AvaloniaFact]
     public void ArrowDown_OnALayerWithHiddenRows_MovesTheCursorToTheNextShownRow()
     {
         var scene = WithKinds();
