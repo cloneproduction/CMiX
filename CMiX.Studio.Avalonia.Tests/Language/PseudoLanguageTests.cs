@@ -224,6 +224,9 @@ public class PseudoLanguageTests : IDisposable
         Show(new MidiClockState(), null);
         // A sender with this name is never there, also when an engine runs on this computer.
         Show(new PanelPreview(), provider.GetRequiredService<PreviewReceivers>().ReceiverOf("cmix-test-no-sender"));
+        Show(new PanelPreviewGuides(), new PreviewGuides { Shown = { PreviewGuide.Grid, PreviewGuide.Radial } });
+
+        AssertTranslated("⟦Grid Cells⟧", "⟦Grid Gap⟧", "⟦Radial Parts⟧");
     }
 
     private void ShowTheSyncWithAnError(IServiceProvider provider)
