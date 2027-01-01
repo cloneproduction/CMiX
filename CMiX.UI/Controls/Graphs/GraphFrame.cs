@@ -54,4 +54,8 @@ internal static class GraphFrame
             bottomLeft = Math.Max(0, corners.BottomLeft - inset);
         return new CornerRadius(topLeft, topRight, bottomRight, bottomLeft);
     }
+
+    // The place of a value in the box of a graph: X goes right and Y goes up, from 0 to 1 over the box.
+    public static Point PlaceOf(Rect box, float x, float y) =>
+        new Point(box.X + x * box.Width, box.Bottom - y * box.Height);
 }

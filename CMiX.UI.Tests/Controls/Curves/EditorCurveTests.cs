@@ -650,8 +650,8 @@ public class EditorCurveTests
         Assert.Equal(0, bands[0].Left, 3);
         Assert.Equal(width * 3 / 8, bands[3].Left, 3);
         Assert.Equal(width, bands[^1].Right, 3);
-        Assert.Equal("0", GraphBands.Label(shown.Editor.Grid,0));
-        Assert.Equal("7", GraphBands.Label(shown.Editor.Grid,7));
+        Assert.Equal("0", GraphBands.Label(shown.Editor.Grid, 0));
+        Assert.Equal("7", GraphBands.Label(shown.Editor.Grid, 7));
     }
 
     [AvaloniaFact]
@@ -662,7 +662,7 @@ public class EditorCurveTests
         shown.Editor.Grid = TimeGrid.Beats(32);
 
         Assert.Equal(8, GraphBands.Bands(shown.Editor.Grid, GraphFrame.BoxOf(shown.Editor)).Count);
-        Assert.Equal("28", GraphBands.Label(shown.Editor.Grid,7));
+        Assert.Equal("28", GraphBands.Label(shown.Editor.Grid, 7));
     }
 
     [AvaloniaFact]
@@ -736,7 +736,7 @@ public class EditorCurveTests
     }
 
     [AvaloniaFact]
-    public void GhostBrushAt_ABrushOrNone_GivesTheDimmedColorOrTheGray()
+    public void BrushAt_ABrushOrNone_GivesTheDimmedColorOrTheGray()
     {
         var shown = Show(CurveEdit.Identity());
         var red = new SolidColorBrush(Colors.Red);
@@ -744,11 +744,11 @@ public class EditorCurveTests
         var dimmed = (double)shown.Editor.FindResource("OpacityDimmed")!;
         var gray = (IBrush)shown.Editor.FindResource("OutlineHoverBrush")!;
 
-        var first = Assert.IsAssignableFrom<ISolidColorBrush>(shown.Editor.GhostBrushAt(0));
+        var first = Assert.IsAssignableFrom<ISolidColorBrush>(CurveGhosts.BrushAt(shown.Editor, 0));
         Assert.Equal(Colors.Red, first.Color);
         Assert.Equal(dimmed, first.Opacity, 3);
-        Assert.Same(gray, shown.Editor.GhostBrushAt(1));
-        Assert.Same(gray, shown.Editor.GhostBrushAt(2));
+        Assert.Same(gray, CurveGhosts.BrushAt(shown.Editor, 1));
+        Assert.Same(gray, CurveGhosts.BrushAt(shown.Editor, 2));
     }
 
     // The opacity of the group that holds the line of the playhead, in one Render of the editor.

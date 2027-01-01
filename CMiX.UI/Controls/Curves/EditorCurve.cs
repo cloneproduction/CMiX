@@ -10,7 +10,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
@@ -36,11 +35,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     internal const string PointSizeKey = "IndicatorSize";
     private const string ReachSizeKey = "ControlHeightXS";
     private const string LineThicknessKey = "OutlineStrokeThickness";
-    private const string GhostBrushKey = "OutlineHoverBrush";
-    private const string GhostOpacityKey = "OpacityDimmed";
 
-    private StreamGeometry? _curveGeometry;
-    private Size _curveGeometrySize;
     private DragGesture? _gesture;
     private DragKind _dragKind;
     private global::Avalonia.Vector _dragged;
@@ -72,6 +67,9 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         ContextMenuGuard.InstallWithEditMode(this, () => IsReadOnly);
         ShowKeyHints();
     }
+
+    // The line of the curve, as the last Render made it.
+    internal CurveLine Line { get; } = new();
 
     // The drag of a bend: Shift makes it fine. A bend does not snap.
     private static readonly IReadOnlyList<KeyHint> BendDragHints = [ValueKeyHints.Fine, ValueKeyHints.Cancel];
@@ -336,7 +334,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
             ShowKeyHints();
 
         if (change.Property == AxisProperty || change.Property == CurveProperty)
-            _curveGeometry = null;
+            Line.Clear();
 
         if (change.Property == AxisProperty || change.Property == GridProperty)
         {
@@ -363,7 +361,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
 
     protected override void OnDataChanged()
     {
-        _curveGeometry = null;
+        Line.Clear();
         InvalidateVisual();
     }
 
@@ -384,10 +382,6 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
 
     private Rect GraphBox() => GraphFrame.BoxOf(this);
 
-    // X goes right and Y goes up, from 0 to 1 over the box.
-    private static Point ToPlace(Rect box, float x, float y) =>
-        new Point(box.X + x * box.Width, box.Bottom - y * box.Height);
-
     public override void Render(DrawingContext context)
     {
         base.Render(context);
@@ -400,35 +394,11 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         GraphFrame.DrawBackground(this, context, box);
         CurveAxisStrategy.Of(Axis).DrawGrid(this, context, curve, box, thickness);
 
-        DrawGhosts(context, box, thickness);
-        context.DrawGeometry(null, new Pen(CurveBrush, thickness), CurveGeometry(curve.Points, box));
+        CurveGhosts.Draw(this, context, box, thickness);
+        context.DrawGeometry(null, new Pen(CurveBrush, thickness), Line.GeometryOf(curve.Points, Axis, box));
         if (!IsReadOnly)
             DrawPoints(context, curve, box, thickness);
         CurvePlayhead.Draw(this, context, box, thickness);
-    }
-
-    private void DrawGhosts(DrawingContext context, Rect box, double thickness)
-    {
-        var ghosts = Ghosts;
-        if (ghosts is null)
-            return;
-
-        for (var index = 0; index < ghosts.Count; index++)
-        {
-            var ghost = ghosts[index];
-            if (ghost is not null && ghost.Count >= CurveEdit.MinimumCount)
-                context.DrawGeometry(null, new Pen(GhostBrushAt(index), thickness), BuildCurveGeometry(ghost, box));
-        }
-    }
-
-    // The brush of a ghost: its brush of GhostBrushes at the dimmed opacity, else the gray of a ghost.
-    internal IBrush? GhostBrushAt(int index)
-    {
-        var brushes = GhostBrushes;
-        if (brushes is null || index >= brushes.Count || brushes[index] is not ISolidColorBrush brush)
-            return ThemeResource.Find<IBrush>(this, GhostBrushKey);
-
-        return new ImmutableSolidColorBrush(brush.Color, brush.Opacity * ThemeResource.Get(this, GhostOpacityKey, 1d));
     }
 
     // The place of the dot of the playhead on the curve, or null when the graph shows no playhead.
@@ -441,39 +411,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
             return null;
 
         var x = (float)Math.Min(phase, 1d);
-        return ToPlace(box, x, CurveEditMath.TimeAt(curve.Points, x));
-    }
-
-    // The line of the curve, built again only when the curve, the axis or the size changes. A move of the playhead keeps it.
-    internal StreamGeometry CurveGeometry(IReadOnlyList<CurvePoint> points, Rect box)
-    {
-        if (_curveGeometry is null || _curveGeometrySize != box.Size)
-        {
-            _curveGeometry = BuildCurveGeometry(points, box);
-            _curveGeometrySize = box.Size;
-        }
-        return _curveGeometry;
-    }
-
-    // One sample for each pixel of the width.
-    private StreamGeometry BuildCurveGeometry(IReadOnlyList<CurvePoint> points, Rect box)
-    {
-        var count = Math.Max(2, (int)Math.Ceiling(box.Width) + 1);
-        var geometry = new StreamGeometry();
-        using (var figure = geometry.Open())
-        {
-            var axis = CurveAxisStrategy.Of(Axis);
-            figure.BeginFigure(ToPlace(box, 0f, axis.ValueAt(points, 0f)), false);
-            for (var i = 1; i < count; i++)
-            {
-                var x = (float)i / (count - 1);
-                figure.LineTo(ToPlace(box, x, axis.ValueAt(points, x)));
-            }
-
-            figure.EndFigure(false);
-        }
-
-        return geometry;
+        return GraphFrame.PlaceOf(box, x, CurveEditMath.TimeAt(curve.Points, x));
     }
 
     // A selected point is filled with the brush of the curve. Another point is filled with the background.
@@ -487,7 +425,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
             var fill = Background;
             if (curve.Selection.Contains(i))
                 fill = CurveBrush;
-            DrawPoint(context, point.Shape, ToPlace(box, point.X, point.Y), half, fill, pen);
+            DrawPoint(context, point.Shape, GraphFrame.PlaceOf(box, point.X, point.Y), half, fill, pen);
         }
     }
 
@@ -532,7 +470,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         var found = -1;
         for (var i = 0; i < curve.Points.Count; i++)
         {
-            var point = ToPlace(box, curve.Points[i].X, curve.Points[i].Y);
+            var point = GraphFrame.PlaceOf(box, curve.Points[i].X, curve.Points[i].Y);
             var dx = point.X - place.X;
             var dy = point.Y - place.Y;
             var distance = Math.Sqrt(dx * dx + dy * dy);
@@ -695,7 +633,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
             return box.Center;
 
         var point = curve.Points[_pressedIndex];
-        return ToPlace(box, point.X, point.Y);
+        return GraphFrame.PlaceOf(box, point.X, point.Y);
     }
 
     void IDragTarget.DragEnded()

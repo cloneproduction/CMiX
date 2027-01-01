@@ -24,37 +24,37 @@ public class EditorCurveGeometryTests
     private static Rect Box(EditorCurve editor) => new(editor.Bounds.Size);
 
     [AvaloniaFact]
-    public void CurveGeometry_AfterAMoveOfThePlayhead_IsTheSameLine()
+    public void GeometryOf_AfterAMoveOfThePlayhead_IsTheSameLine()
     {
         var editor = ShowTimeEditor();
-        var before = editor.CurveGeometry(editor.Curve!.Points, Box(editor));
+        var before = editor.Line.GeometryOf(editor.Curve!.Points, editor.Axis, Box(editor));
 
         editor.Playhead = 0.5;
         TestWindow.Render();
 
-        Assert.Same(before, editor.CurveGeometry(editor.Curve.Points, Box(editor)));
+        Assert.Same(before, editor.Line.GeometryOf(editor.Curve.Points, editor.Axis, Box(editor)));
     }
 
     [AvaloniaFact]
-    public void CurveGeometry_AfterAnEditOfTheCurve_IsANewLine()
+    public void GeometryOf_AfterAnEditOfTheCurve_IsANewLine()
     {
         var editor = ShowTimeEditor();
-        var before = editor.CurveGeometry(editor.Curve!.Points, Box(editor));
+        var before = editor.Line.GeometryOf(editor.Curve!.Points, editor.Axis, Box(editor));
 
         editor.Curve.Add(0.5f, 0.9f);
 
-        Assert.NotSame(before, editor.CurveGeometry(editor.Curve.Points, Box(editor)));
+        Assert.NotSame(before, editor.Line.GeometryOf(editor.Curve.Points, editor.Axis, Box(editor)));
     }
 
     [AvaloniaFact]
-    public void CurveGeometry_AfterANewSize_IsANewLine()
+    public void GeometryOf_AfterANewSize_IsANewLine()
     {
         var editor = ShowTimeEditor();
-        var before = editor.CurveGeometry(editor.Curve!.Points, Box(editor));
+        var before = editor.Line.GeometryOf(editor.Curve!.Points, editor.Axis, Box(editor));
 
         editor.Width = 200;
         TestWindow.Render();
 
-        Assert.NotSame(before, editor.CurveGeometry(editor.Curve.Points, Box(editor)));
+        Assert.NotSame(before, editor.Line.GeometryOf(editor.Curve.Points, editor.Axis, Box(editor)));
     }
 }
