@@ -250,6 +250,38 @@ public class ProjectsFolderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void IsReading_ANewFolderWhoseReadEndsAtOnce_IsTrueAtTheFirstChangeAndFalseAtTheLast()
+    {
+        var folder = FolderThatAnswersAtOnce();
+        var atChanges = new List<bool>();
+        folder.Changed += () => atChanges.Add(folder.IsReading);
+
+        folder.Refresh();
+        Assert.True(folder.IsReading);
+        Dispatcher.UIThread.RunJobs();
+        state.ChooseFolder(Dead);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([false, true, false], atChanges);
+        Assert.Equal([In(Dead)], folder.Items);
+    }
+
+    [AvaloniaFact]
+    public void Refresh_TwoTimesWhenEachReadEndsAtOnce_ReadsOnceMore()
+    {
+        var folder = FolderThatAnswersAtOnce();
+        var atChanges = new List<bool>();
+        folder.Changed += () => atChanges.Add(folder.IsReading);
+
+        folder.Refresh();
+        folder.Refresh();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([true, false], atChanges);
+        Assert.Equal([Live, Live], reads);
+    }
+
+    [AvaloniaFact]
     public async Task IsReading_ARefreshDuringARead_StaysTrueBetweenTheTwoReads()
     {
         var folder = FolderOf(Dead);
@@ -304,6 +336,13 @@ public class ProjectsFolderTests : IDisposable
     {
         state.ChooseFolder(path);
         return Watched(new ProjectsFolder(state, ReadOrWait));
+    }
+
+    private ProjectsFolder FolderThatAnswersAtOnce()
+    {
+        state.ChooseFolder(Live);
+        deadDrive.Set();
+        return new ProjectsFolder(state, path => Task.FromResult(ReadOrWait(path)));
     }
 
     private ProjectsFolder Watched(ProjectsFolder folder)

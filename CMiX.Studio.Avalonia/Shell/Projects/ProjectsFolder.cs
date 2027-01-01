@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Shell.Projects;
 public sealed class ProjectsFolder
 {
     private readonly StartPageState state;
-    private readonly Func<string, IReadOnlyList<FoundProject>> read;
+    private readonly Func<string, Task<IReadOnlyList<FoundProject>>> read;
     private bool isInUse;
     private bool isReadAgainNeeded;
     private object? currentRead;
@@ -24,6 +24,9 @@ public sealed class ProjectsFolder
     public ProjectsFolder(StartPageState state) : this(state, ProjectsFolderSearch.Run) { }
 
     internal ProjectsFolder(StartPageState state, Func<string, IReadOnlyList<FoundProject>> read)
+        : this(state, folder => OwnThread.Run(() => read(folder))) { }
+
+    internal ProjectsFolder(StartPageState state, Func<string, Task<IReadOnlyList<FoundProject>>> read)
     {
         this.state = state;
         this.read = read;
@@ -68,7 +71,8 @@ public sealed class ProjectsFolder
         var thisRead = currentRead = new object();
         isReadAgainNeeded = false;
 
-        var found = await OwnThread.Run(() => read(folder));
+        // Also a read that already ended gives its result only after the caller returns. Until then IsReading is true.
+        var found = await read(folder).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.ForceYielding);
         if (currentRead != thisRead)
             return;
 
