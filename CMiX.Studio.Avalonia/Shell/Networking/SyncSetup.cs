@@ -73,6 +73,9 @@ public sealed partial class SyncSetup : ObservableObject
 
     private bool _isConnectionLoaded;
 
+    // True when the pull that runs put the project of Redis in the session.
+    private bool _isSnapshotApplied;
+
     // The Sync page of Preferences calls this when it shows. Only the first call loads the saved values, so the typed values stay.
     public void LoadConnectionOnce()
     {
@@ -85,7 +88,8 @@ public sealed partial class SyncSetup : ObservableObject
     // The credential gives the user and the password, so the two boxes are off.
     public bool IsUserEditable => !(UseCredentialManager && !string.IsNullOrEmpty(CredentialName));
 
-    // The pull replaces the open project, so it asks about unsaved changes first. After the pull, the project has no path.
+    // The pull replaces the open project, so it asks about unsaved changes first. After the pull, the project has no path,
+    // also when the pull fails after the snapshot: the next save would write the project of Redis over the old file.
     [RelayCommand]
     private async Task Pull()
     {
@@ -94,10 +98,21 @@ public sealed partial class SyncSetup : ObservableObject
         if (!await _projectFile.ConfirmDiscardAsync())
             return;
 
-        await Peer.JoinAsync();
-        if (Peer.IsJoined)
-            _projectFile.ClearPath();
+        _isSnapshotApplied = false;
+        Peer.SnapshotApplied += OnSnapshotApplied;
+        try
+        {
+            await Peer.JoinAsync();
+        }
+        finally
+        {
+            Peer.SnapshotApplied -= OnSnapshotApplied;
+            if (Peer.IsJoined || _isSnapshotApplied)
+                _projectFile.ClearPath();
+        }
     }
+
+    private void OnSnapshotApplied(object? sender, EventArgs e) => _isSnapshotApplied = true;
 
     // The boxes show the file values, never the credential. WithFallbacks gives TextBoxIP a full address.
     [RelayCommand]
