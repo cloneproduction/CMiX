@@ -105,7 +105,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
 
 ## Where the data comes from
 
-A `TreeNode` is one entry. It wraps one `IControl` item of a `PrefabManager` list (a scene, an entity, a filter). The row knows its list (`TreeNode.List`), and an entry holds one `TreeList` for each list that it shows (`TreeNode.Lists`). The entries follow their lists: an add, a remove or a move in the list changes the children of the entry. The tree never writes a model and never saves. It changes the project through the list methods (`AddItem`, `RemoveItem`, `MoveItemTo`, `DuplicateItem`). The undo goes through `UndoManager`, so a move in the tree is one undo step, as a move in a list.
+A `TreeNode` is one entry. It wraps one `IControl` item of a `PrefabManager` list (a scene, an entity, a filter). The row knows its list (`TreeNode.List`), and an entry holds one `TreeList` for each list that it shows (`TreeNode.Lists`). The entries follow their lists: an add, a remove or a move in the list changes the children of the entry. The tree never writes a model and never saves. It changes the project through the edits of the list (`ListEdits`: `AddItem`, `RemoveItem`, `MoveItemTo`, `DuplicateItem`). The undo goes through `UndoManager`, so a move in the tree is one undo step, as a move in a list.
 
 An entry has small types: `EntryCounts` (the kind counts, the hidden count and the missing count, each one bubbles up to the parent), `DragLook` (the look of an entry during a drag), `TreeNodeSearch` (`TreeNode.Search`, the marks of the search), `TreeNodeVisibility` (`TreeNode.Visibility`, the eye, the solo of a sibling and the hidden parents) and `TreeNodeChildren` (it fills `TreeNode.Children` from the lists). The entry reports to the hub through the methods of `ITreeNodeOwner`, so the entry never holds the whole tree.
 
@@ -134,7 +134,7 @@ The parts of the hub, by what the user does:
 | Navigate | `TreeViewCommands` | The commands that act in the active view: add, open the menu, grab, reveal the selected entry, inspect the cursor entry, and select the cursor entry (`OpenSelected`). The hub holds it as `ViewCommands`. |
 | Edit | `TreeItemCommands` | The commands of the items: duplicate, group, rename, remove and move. It finds the place of the target entry (`TargetPlace`). The hub holds it as `ItemCommands`. |
 | Edit | `TreeHideCommands` | The commands of the hide: hide or show the target entry (`ToggleHideTarget`), show all hidden entries as one undo step (`ShowAll`). The hub holds it as `HideCommands`. |
-| Edit | `ListEdit` | Duplicates, removes and moves one item: move up, move down, move to the top, move to the bottom. The entry menu uses the same edits. |
+| Edit | `ListEdits` (CMiX.Core) | Duplicates, removes and moves one item: move up, move down, move to the top, move to the bottom. The entry menu uses the same edits. |
 | Edit | `TreeAddCatalogue` | What the Add panel offers for a target (`GroupsFor`), and the add itself (`AddAt`). |
 | Edit | `TreeAddEdit` | One add from the Add panel (`AddItemAndSelect`): the new item and the selection of its row are one undo step. `TakeBackAdd` undoes the add only while it is the last step. It also gives the panel its adds and their places (`GetAddGroups`, `PlacesOf`). The hub holds it as `Adds`. |
 | Edit | `TreeAddPlaces` | Where a new item goes from a target: the default place and the place with Shift. |

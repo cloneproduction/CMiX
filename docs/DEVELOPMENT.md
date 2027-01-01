@@ -20,7 +20,7 @@ server, so composing and rendering can run on separate machines.
 - CMiX.Core: shared domain model and services (compositions, layers, prefabs, modulation) used by both the Studio
   and the engine. It references CMiX.Foundation.
   - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
-    holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ProjectSerializer`;
+    holds the lists and the edits of a list (`ListEdits`). `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ProjectSerializer`;
     `ModelMapper` is in `CMiX.Foundation/Persistence`).
     `Modulation/Modifiers` holds the modifiers, their bases (`Modifier`, `ModulatableModifier`, `SpreadModifier`)
     and the labels of a modifier class (`ModifierPanelAttribute`).
@@ -283,7 +283,7 @@ The rules:
 6. A transaction has no `await`. It runs on the UI thread.
 7. An error inside a transaction loses no change. The transaction records and sends what changed.
    A command that throws takes back its own part (`TransactionManager.Run`), so it is not in the step.
-   An action that must be whole calls `Transaction.Revert` on an error: a move to another list (`PrefabManager.MoveItemToManager`) and a drop in the tree.
+   An action that must be whole calls `Transaction.Revert` on an error: a move to another list (`ListEdits.MoveItemToManager`) and a drop in the tree.
 8. `IsMomentary` is a property of the value. `IsPeerGateClosed` is a state of the connection. Neither one is an origin.
 
 A peer applies a `MessageTransaction` part by part, in order, with the origin `Peer`. A part that throws does not stop the parts after it.
@@ -473,7 +473,7 @@ context whose steps use it (`RenderStepProcessor.GetTextureSourceIds`). The old 
 visible list of the group holds it (`RenderListProcessor.GetTextureSourceIds`). The two paths find the textures with
 `TextureListProcessor`. Step 10.1 of the composable tree plan removes the old path: it must keep `TextureListProcessor`.
 
-`PrefabManager.DuplicateItem` copies an item:
+`ListEdits.DuplicateItem` copies an item:
 
 - A copy of a filter, an entity or a scene shares its textures with the original. A copy of an entity also
   shares the groups and the scenes that it wears.
@@ -596,7 +596,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
   - `Shell/Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
     The control theme of a Studio control is next to its class, for example `Views/Assets/Mesh/FrameMeshShape.axaml`.
   - `Shell/DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
-- `Prefabs`: the edits of a list (`ListEdit`), the commands of a list (`ListCommands`, given to a view by `ListCommand`) and the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
+- `Prefabs`: the commands of a list (`ListCommands`, given to a view by `ListCommand`) and the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
 - `Presets`: the preset files of the user (`PresetFiles`), the presets of each shader type (`PresetRepository`) and the preset of one filter or shader source (`ShaderPreset`).
 - `Views`: the controls and the code that reads the visual tree.
   `EnumValuesExtension` lists the values of an enum for a list (`{Views:EnumValues {x:Type P:T}}`).

@@ -80,7 +80,7 @@ Where to find each shape:
 The parts that every feature uses:
 
 - `GenericValue<T>` is one value. It receives its message itself. The undo step, the send and the drag go through its `IValueSync`. `ModulatableValue<T>` adds the modulator and its output to a value.
-- `PrefabManager` is one list of controls with its selection. It changes the list only through its `IItemList`, which sends every change. The VL patches use it by name.
+- `PrefabManager` is one list of controls with its selection. It changes the list only through its `IItemList`, which sends every change. Its `Edits` (`ListEdits`) hold the edits of the list, and each edit is one undo step. The VL patches use it by name.
 - `SyncPeer` is the sync of one process, and the sync panel binds to it. See `docs/sync.md`.
 
 ## 3. Flows
@@ -99,7 +99,7 @@ A click of a `CMiXButton` follows the same path: `Send` puts a `MessageValueChan
 
 ### A list changes (add, remove, move, select)
 
-The view calls a command of `ListCommands`, for example `AddItemCommand`, which calls `AddItem` of `PrefabManager`. `PrefabManager` makes an undo step (`AddItemUndoCommand`) with its `IItemList`, runs it and pushes it. The step calls one verb, `Insert`. `CollectionSync` implements the verb: it changes the list through `CollectionManager` (which also updates `ControlRepository`) and then sends `MessageAddItem`. `PrefabManager` gets its `IItemList` from `ItemListFactory`, which the DI binds to the messenger. On the engine, `ControlRegistry` finds the manager by its `ManagerData.ID`, and `PrefabManager.Receive` gives the message to `ListMessageApplier`.
+The view calls a command of `ListCommands`, for example `AddItemCommand`, which calls `AddItem` of `ListEdits`, the `Edits` of the `PrefabManager`. `ListEdits` asks the list for its rules, makes an undo step (`AddItemUndoCommand`) with the `IItemList` of the list, runs it and pushes it. The step calls one verb, `Insert`. `CollectionSync` implements the verb: it changes the list through `CollectionManager` (which also updates `ControlRepository`) and then sends `MessageAddItem`. `PrefabManager` gets its `IItemList` from `ItemListFactory`, which the DI binds to the messenger. It gets its `ListEdits` from `ListEditsFactory`. On the engine, `ControlRegistry` finds the manager by its `ManagerData.ID`, and `PrefabManager.Receive` gives the message to `ListMessageApplier`.
 
 ### The way back
 
