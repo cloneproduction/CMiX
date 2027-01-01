@@ -89,6 +89,53 @@ public sealed class SyncPeerEmptyStoreTests : IDisposable
         }
     }
 
+    // The Studio is not in sync with the full store. Then Redis restarts with no data.
+    [Fact]
+    public async Task Pull_WithAnEngineThatPlaysAShow_SendsNothingAndSaysWhy()
+    {
+        await StartTheStudioNotInSyncAsync();
+        await StartTheShowAsync();
+        _studioStore.Replace(_empty);
+
+        for (var pull = 0; pull < 2; pull++)
+        {
+            await _studio.JoinAsync();
+            await WaitForStoreChecksAsync(2);
+
+            AssertTheShowIsKept();
+            Assert.True(_studio.CanPull);
+        }
+    }
+
+    [Fact]
+    public async Task Pull_WithoutAnEngine_Pushes()
+    {
+        await StartTheStudioNotInSyncAsync();
+        await _empty.ConnectAsync(default);
+        _studioStore.Replace(_empty);
+
+        await _studio.JoinAsync();
+
+        Assert.True(_studio.IsJoined);
+        Assert.Equal(1, _studio.SentMessages);
+    }
+
+    // Another Studio sends its project while this one waits.
+    [Fact]
+    public async Task Pull_AfterTheStoreGotAProject_LoadsItAndClearsTheReason()
+    {
+        await StartTheShowAsync();
+        StartTheStudio();
+        await WaitForTheReasonAsync();
+        await WriteEntryAndSnapshotAsync(_empty, ModelWithOneComposition());
+
+        await _studio.JoinAsync();
+
+        Assert.True(_studio.IsJoined);
+        Assert.Empty(_studio.ErrorMessage);
+        Assert.Equal(0, _studio.SentMessages);
+    }
+
     [Fact]
     public async Task Start_AfterAStop_ForgetsTheShow()
     {
@@ -127,6 +174,15 @@ public sealed class SyncPeerEmptyStoreTests : IDisposable
     private int ShownCompositions => _wall.CompositionManager.ManagerData.Items.Count;
 
     private void StartTheStudio() => _studio.Start(Options("Studio") with { Role = "studio" });
+
+    private async Task StartTheStudioNotInSyncAsync()
+    {
+        var full = new InMemorySyncStore(1000000);
+        await WriteEntryAndSnapshotAsync(full, ModelWithOneComposition());
+        _studioStore.Replace(full);
+        StartTheStudio();
+        await WaitUntilAsync(() => _studio.Phase == SyncPhase.NotInSync, detail: () => $"status={_studio.Status}");
+    }
 
     // The engine joins a show. Then Redis restarts with no data, and the engine writes its key again.
     private async Task StartTheShowAsync()

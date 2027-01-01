@@ -198,6 +198,9 @@ internal sealed class PushPull
         // Read the snapshot, then the tail.
         var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
 
+        if (snapshot is not null)
+            await run.DispatchAsync(() => ForgetShow(run)).ConfigureAwait(false);
+
         switch (SyncRules.DataOf(snapshot?.Protocol))
         {
             case StoreData.Newer:
@@ -225,11 +228,16 @@ internal sealed class PushPull
             await run.Step(run.DispatchAsync(() => _state.LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
             await run.Step(_applier.ReplayAsync(run, StreamPosition.Zero)).ConfigureAwait(false);
         }
-        // The store is empty: a writer pushes its state.
+        // The store is empty: a writer pushes its state, but not over the show of an engine.
         else if (_state.IsWriter)
         {
             if (_state.IsUpdateNeeded)
                 return;
+            if (await run.Step(_start.IsShowWithoutStoreAsync(run)).ConfigureAwait(false))
+            {
+                await run.DispatchAsync(() => MarkShowWithoutStore(run)).ConfigureAwait(false);
+                return;
+            }
 
             await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
             await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
