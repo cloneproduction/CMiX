@@ -210,7 +210,7 @@ public class CardProjectPinTests : IDisposable
             Logger.Sink = originalSink;
         }
 
-        Assert.Empty(sink.Entries.Where(entry => entry.Area == LogArea.Binding && entry.Level >= LogEventLevel.Warning).Select(entry => entry.FlattenedText));
+        Assert.True(sink.BindingErrors.Count == 0, string.Join(Environment.NewLine, sink.BindingErrors));
     }
 
     private static void AssertOpenedNothing(StartPageScreen shown)
