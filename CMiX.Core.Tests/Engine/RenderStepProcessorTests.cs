@@ -745,6 +745,20 @@ public class RenderStepProcessorTests
         Assert.Equal(2, count);
     }
 
+    [Fact]
+    public void Stale_ARootGroupIsHidden_AReadInTheHandlerGivesTheNewList()
+    {
+        var hidden = AddComposition(1);
+        var shown = AddComposition(1);
+        Assert.Equal([shown.ID, hidden.ID], processor.OutputPictures.Select(picture => picture.ItemId));
+        Guid[] read = null;
+        processor.Stale += () => read = processor.OutputPictures.Select(picture => picture.ItemId).ToArray();
+
+        hidden.Hidden.Value = true;
+
+        Assert.Equal([shown.ID], read);
+    }
+
     private List<RenderStep> FilterSteps(int output) =>
         processor.GetSteps(output).Where(step => step.Kind == RenderStepKind.Filter).ToList();
 
@@ -1144,6 +1158,21 @@ public class RenderStepProcessorTests
         Assert.Equal([mosaic.ID], steps[^1].ItemIds);
         Assert.DoesNotContain(steps, step => step.ItemId == rectangle.ID || step.ItemIds.Contains(blur.ID));
         Assert.Equal(steps[^1].Target, processor.PreviewTarget);
+        Assert.Same(group, processor.GetComposable(processor.PreviewContext));
+    }
+
+    [Fact]
+    public void GetComposable_APreviewFilterOfTheRootStackAndOfAGroup_IsTheGroup()
+    {
+        var filter = AddToRoot(typeof(Mosaic));
+        var group = AddComposition(1);
+        ((IStack)group).Stack.Edits.AddExistingItem(filter);
+        group.LayerManager.Edits.MoveItemTo(filter, 0);
+        processor.DrawsPreview = true;
+
+        project.PreviewItem.Value = filter.ID;
+
+        Assert.Equal(2, repository.GetCollectionManagers(filter).Count);
         Assert.Same(group, processor.GetComposable(processor.PreviewContext));
     }
 

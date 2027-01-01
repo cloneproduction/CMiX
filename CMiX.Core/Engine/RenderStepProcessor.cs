@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Collections.Specialized;
-using System.ComponentModel;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
@@ -12,7 +10,6 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
-using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Engine;
 
@@ -32,7 +29,6 @@ public class RenderStepProcessor
     private readonly OutputRules outputRules;
     private readonly TextureListProcessor textures;
     private readonly ControlFactory factory;
-    private readonly CollectionTracker<IControl> tracker;
     private RenderList current;
     private bool stale = true;
     private bool drawsPreview;
@@ -41,10 +37,10 @@ public class RenderStepProcessor
     public RenderStepProcessor(
         Project project,
         VisibleItemsProcessor items,
+        RenderStepWatcher watcher,
         ControlRepository repository,
         OutputRules outputRules,
         TextureListProcessor textures,
-        VisibilityProcessor visibility,
         ControlFactory factory)
     {
         this.project = project;
@@ -53,11 +49,7 @@ public class RenderStepProcessor
         this.outputRules = outputRules;
         this.textures = textures;
         this.factory = factory;
-        tracker = new CollectionTracker<IControl>(repository.Controls, Listen, StopListening, MarkStale);
-        tracker.Start();
-        visibility.Changed += MarkStale;
-        repository.ListsChanged += MarkStale;
-        project.PreviewItem.PropertyChanged += OnValueChanged;
+        watcher.Changed += MarkStale;
     }
 
     // Raised after the list is made again and differs from the list before.
@@ -162,58 +154,6 @@ public class RenderStepProcessor
 
         stale = true;
         Stale?.Invoke();
-    }
-
-    // Listens to what Build reads of a control: the stack and its Hidden, the output of a composable, the entities of
-    // a scene, and the composables that an entity wears.
-    private void Listen(IControl control)
-    {
-        if (control is IStack stack)
-            ListenTo(stack.Stack);
-
-        if (control is IComposable composable)
-            composable.SelectedOutput.PropertyChanged += OnValueChanged;
-
-        if (control is Layer scene)
-            ListenTo(scene.ModelEntityManager);
-
-        if (control is ITexturable texturable)
-            ListenTo(texturable.Texture.DiffuseTexture.TextureManager);
-    }
-
-    private void StopListening(IControl control)
-    {
-        if (control is IStack stack)
-            StopListeningTo(stack.Stack);
-
-        if (control is IComposable composable)
-            composable.SelectedOutput.PropertyChanged -= OnValueChanged;
-
-        if (control is Layer scene)
-            StopListeningTo(scene.ModelEntityManager);
-
-        if (control is ITexturable texturable)
-            StopListeningTo(texturable.Texture.DiffuseTexture.TextureManager);
-    }
-
-    private void ListenTo(PrefabManager list)
-    {
-        list.ManagerData.Items.CollectionChanged += OnListChanged;
-        list.Hidden.PropertyChanged += OnValueChanged;
-    }
-
-    private void StopListeningTo(PrefabManager list)
-    {
-        list.ManagerData.Items.CollectionChanged -= OnListChanged;
-        list.Hidden.PropertyChanged -= OnValueChanged;
-    }
-
-    private void OnListChanged(object sender, NotifyCollectionChangedEventArgs e) => MarkStale();
-
-    private void OnValueChanged(object sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(GenericValue<int>.Value))
-            MarkStale();
     }
 
     private RenderList Build()

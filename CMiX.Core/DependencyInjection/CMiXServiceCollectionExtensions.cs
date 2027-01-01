@@ -54,6 +54,7 @@ public static class CMiXServiceCollectionExtensions
         services.AddSingleton<VisibleItemsProcessor>();
         services.AddSingleton<TextureListProcessor>();
         services.AddSingleton<RenderListProcessor>();
+        services.AddSingleton<RenderStepWatcher>();
         services.AddSingleton<RenderStepProcessor>();
         services.AddSingleton<OutputRules>();
         services.AddSingleton<StackRules>();
