@@ -159,6 +159,49 @@ public class StartPageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task OpenCardCommand_TheCardOfTheOpenProject_ClosesThePageAndKeepsTheChanges()
+    {
+        var provider = Create(First, Second);
+        var (page, projectFile) = (PageOf(provider), FileOf(provider));
+        projectFile.ProjectPath = Second;
+        AddComposition(provider);
+        var composition = Assert.Single(CompositionsOf(provider));
+        provider.GetRequiredService<SyncPeer>().IsJoined = true;
+        page.Open();
+
+        await page.OpenCardCommand.ExecuteAsync(page.Card);
+
+        Assert.False(page.IsOpen);
+        Assert.Equal(0, provider.GetRequiredService<FakeUnsavedChangesPrompt>().TimesAsked);
+        Assert.Empty(provider.GetRequiredService<FakeRunningShowPrompt>().Asked);
+        Assert.Same(composition, Assert.Single(CompositionsOf(provider)));
+        Assert.Equal(Second, projectFile.ProjectPath);
+        Assert.True(projectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task OpenCardCommand_TheOpenProjectWhileAnotherCardOpens_KeepsThePage()
+    {
+        var provider = Create(First, Second);
+        var page = PageOf(provider);
+        FileOf(provider).ProjectPath = Second;
+        AddComposition(provider);
+        var answer = new TaskCompletionSource<UnsavedChangesChoice>();
+        provider.GetRequiredService<FakeUnsavedChangesPrompt>().HeldAnswer = answer;
+        page.Open();
+
+        var opening = page.OpenCardCommand.ExecuteAsync(page.Projects.Cards.Single(card => card.Path == First));
+        await page.OpenCardCommand.ExecuteAsync(page.Card);
+        Assert.True(page.IsOpen);
+
+        answer.SetResult(UnsavedChangesChoice.Cancel);
+        await opening;
+        Assert.True(page.IsOpen);
+        await page.OpenCardCommand.ExecuteAsync(page.Card);
+        Assert.False(page.IsOpen);
+    }
+
+    [AvaloniaFact]
     public void Card_APointedCardAndAnOpenProject_IsThePointedThenTheOpenThenTheFirst()
     {
         var provider = Create(First, Second, Third);

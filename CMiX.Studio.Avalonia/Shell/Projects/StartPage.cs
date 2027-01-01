@@ -4,6 +4,7 @@
 using System;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,16 +22,19 @@ public sealed partial class StartPage : ObservableObject
     [NotifyPropertyChangedFor(nameof(Card), nameof(IsCardOpenProject))]
     private ProjectCard? pointedCard;
 
-    public StartPage(ProjectFile projectFile, ProjectList projects)
+    public StartPage(ProjectFile projectFile, ProjectList projects, ProjectOpener opener)
     {
         this.projectFile = projectFile;
         Projects = projects;
+        Opener = opener;
         projectFile.Replaced += Close;
         projectFile.PropertyChanged += OnProjectFileChanged;
         projects.Changed += UpdateCard;
     }
 
     public ProjectList Projects { get; }
+
+    public ProjectOpener Opener { get; }
 
     public bool IsOpen
     {
@@ -63,6 +67,16 @@ public sealed partial class StartPage : ObservableObject
             Close();
         else
             Open();
+    }
+
+    // The open project loads nothing. The command stays enabled while a card opens, and ProjectOpener drops the click.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task OpenCard(ProjectCard card)
+    {
+        if (IsOpenProject(card) && Opener.OpeningCard is null)
+            Close();
+        else
+            await Opener.OpenCardAsync(card);
     }
 
     private void Close() => IsOpen = false;

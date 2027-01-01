@@ -3156,6 +3156,15 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="The engine sends a format that the preview cannot show. Send R8G8B8A8." xml:space="preserve">
     <value>Motor, önizlemenin gösteremediği bir biçim gönderiyor. R8G8B8A8 gönderin.</value>
   </data>
+  <data name="The engines show this project. A new project makes the wall empty." xml:space="preserve">
+    <value>Motorlar bu projeyi gösteriyor. Yeni proje duvarı boşaltır.</value>
+  </data>
+  <data name="The engines show this project. Open {0} on the wall?" xml:space="preserve">
+    <value>Motorlar bu projeyi gösteriyor. Duvarda {0} açılsın mı?</value>
+  </data>
+  <data name="The engines show this project. Recover the last session on the wall?" xml:space="preserve">
+    <value>Motorlar bu projeyi gösteriyor. Son oturum duvarda kurtarılsın mı?</value>
+  </data>
   <data name="The expression is empty." xml:space="preserve">
     <value>İfade boş.</value>
   </data>

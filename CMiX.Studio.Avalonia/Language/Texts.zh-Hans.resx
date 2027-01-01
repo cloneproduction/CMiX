@@ -3156,6 +3156,15 @@
   <data name="The engine sends a format that the preview cannot show. Send R8G8B8A8." xml:space="preserve">
     <value>渲染引擎发送的格式无法在预览中显示。请发送 R8G8B8A8。</value>
   </data>
+  <data name="The engines show this project. A new project makes the wall empty." xml:space="preserve">
+    <value>渲染引擎正在显示此项目。新建项目会清空大屏。</value>
+  </data>
+  <data name="The engines show this project. Open {0} on the wall?" xml:space="preserve">
+    <value>渲染引擎正在显示此项目。要在大屏上打开 {0} 吗？</value>
+  </data>
+  <data name="The engines show this project. Recover the last session on the wall?" xml:space="preserve">
+    <value>渲染引擎正在显示此项目。要在大屏上恢复上次会话吗？</value>
+  </data>
   <data name="The expression is empty." xml:space="preserve">
     <value>表达式为空。</value>
   </data>

@@ -8,5 +8,6 @@ public enum DialogMessageResult
 {
     Cancel,
     Save,
-    DontSave
+    DontSave,
+    Confirm
 }

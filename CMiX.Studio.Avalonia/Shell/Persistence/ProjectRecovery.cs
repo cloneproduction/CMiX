@@ -52,16 +52,23 @@ public sealed partial class ProjectRecovery : ObservableObject
     [RelayCommand]
     private async Task RecoverLastSession()
     {
+        if (await AskForLastSessionAsync() is { } path)
+            await _projectFile.RecoverProjectFromPath(path);
+    }
+
+    // The path of the last session, after the question about the unsaved changes. Null: no last session, or the user cancelled.
+    public async Task<string?> AskForLastSessionAsync()
+    {
         var path = AutoSaveFolder.QuitFile(_copies.Folder);
         if (!File.Exists(path))
         {
             _log.Info(UiText.Of("No last session to recover"));
-            return;
+            return null;
         }
 
         if (!await _projectFile.ConfirmDiscardAsync())
-            return;
+            return null;
 
-        await _projectFile.RecoverProjectFromPath(path);
+        return path;
     }
 }

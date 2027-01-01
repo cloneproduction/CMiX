@@ -40,6 +40,8 @@ public static class TestServiceProviderFactory
                                         tempFolder.PathOf(StartPageSettings.FileName), tempFolder.Path);
         serviceCollection.AddSingleton<FakeUnsavedChangesPrompt>();
         serviceCollection.AddSingleton<IUnsavedChangesPrompt>(provider => provider.GetRequiredService<FakeUnsavedChangesPrompt>());
+        serviceCollection.AddSingleton<FakeRunningShowPrompt>();
+        serviceCollection.AddSingleton<IRunningShowPrompt>(provider => provider.GetRequiredService<FakeRunningShowPrompt>());
         // The defaults, with no file. A test never reads or writes the settings file of the Studio.
         serviceCollection.AddSingleton(_ => new InterfaceState());
         serviceCollection.AddSingleton<ICredentialStore, FakeCredentialStore>();

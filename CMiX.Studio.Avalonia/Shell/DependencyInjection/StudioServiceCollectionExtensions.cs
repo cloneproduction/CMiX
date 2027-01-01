@@ -49,6 +49,8 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<RecentProjects>();
         services.AddSingleton<ProjectCardReader>();
         services.AddSingleton<ProjectList>();
+        services.AddSingleton<RunningShowQuestion>();
+        services.AddSingleton<ProjectOpener>();
         services.AddSingleton<StartPage>();
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<NetworkStatus>();
@@ -74,6 +76,7 @@ public static class StudioServiceCollectionExtensions
                                                        Environment.ProcessId));
         services.AddSingleton<StudioStartup>();
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
+        services.AddSingleton<IRunningShowPrompt, RunningShowPrompt>();
         services.AddSingleton<Log>();
         services.AddSingleton<PreviewReceivers>();
         services.AddSingleton<PreviewSources>();

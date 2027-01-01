@@ -86,8 +86,12 @@ public sealed partial class ProjectFile : ObservableObject
     [RelayCommand]
     private async Task NewProject()
     {
-        if (!await ConfirmDiscardAsync())
-            return;
+        if (await ConfirmDiscardAsync())
+            ClearProject();
+    }
+
+    public void ClearProject()
+    {
         _session.ClearAll();
         ForgetFile();
         _unsavedChanges.MarkSaved();
@@ -97,15 +101,17 @@ public sealed partial class ProjectFile : ObservableObject
     [RelayCommand]
     private async Task OpenProject()
     {
+        if (await AskForFileAsync() is { } path)
+            await OpenProjectFromPath(path);
+    }
+
+    // Asks about the unsaved changes, then for the file. Null: the user cancelled.
+    public async Task<string?> AskForFileAsync()
+    {
         if (!await ConfirmDiscardAsync())
-            return;
+            return null;
         var file = await _dialogService.ShowOpenFileDialogAsync(this, new OpenFileDialogSettings { Filters = Filters });
-
-        var path = file?.LocalPath;
-        if (string.IsNullOrWhiteSpace(path))
-            return;
-
-        await OpenProjectFromPath(path);
+        return string.IsNullOrWhiteSpace(file?.LocalPath) ? null : file.LocalPath;
     }
 
     public async Task OpenProjectFromPath(string path)
