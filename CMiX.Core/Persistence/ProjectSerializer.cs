@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text;
 using System.Text.Json;
 using CMiX.Core.Compositing;
 
@@ -36,7 +37,12 @@ public static class ProjectSerializer
     public static void WriteFile(string path, string json)
     {
         var tempPath = path + ".tmp";
-        File.WriteAllText(tempPath, json);
+        using (var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            stream.Write(Encoding.UTF8.GetBytes(json));
+            stream.Flush(flushToDisk: true);
+        }
+
         File.Move(tempPath, path, overwrite: true);
     }
 
