@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.Preview;
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
 // Ticks the receiver on each animation frame of the window of the panel, and shows its surface in the host.
+// A hidden panel makes no tick, and the loop goes on.
 public sealed class PreviewFrameLoop
 {
     private readonly Control panel;
@@ -83,7 +84,8 @@ public sealed class PreviewFrameLoop
         if (current != loop || ticked == null)
             return;
 
-        await ticked.Tick();
+        if (panel.IsEffectivelyVisible)
+            await ticked.Tick();
 
         if (current != loop || top == null)
             return;
