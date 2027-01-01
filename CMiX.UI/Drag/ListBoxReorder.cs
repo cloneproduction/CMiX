@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -35,14 +36,13 @@ public static class ListBoxReorder
 
     public static readonly IReadOnlyList<KeyHint> DraggingHints = [ValueKeyHints.Cancel];
 
-    // True when the item is the content of an item of a list that can move its items.
-    // The logical parent of the content of an item is the container of the item.
+    // True when the nearest list around the item can move its items, and the item is in a container of that list.
     public static bool CanMove(Control item)
     {
-        if (item.Parent is not Control container || item.FindAncestorOfType<ItemsControl>() is not { } list)
+        if (item.FindAncestorOfType<ItemsControl>() is not { } list || GetTarget(list) is null)
             return false;
 
-        return GetTarget(list) is not null && list.IndexFromContainer(container) >= 0;
+        return item.GetVisualAncestors().TakeWhile(part => part != list).OfType<Control>().Any(part => list.IndexFromContainer(part) >= 0);
     }
 
     private static void OnTargetChanged(ItemsControl listBox, AvaloniaPropertyChangedEventArgs e)

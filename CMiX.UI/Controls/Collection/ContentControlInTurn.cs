@@ -28,6 +28,14 @@ public class ContentControlInTurn : ContentControl
         stay = new BodyStay(this, PostLeave);
     }
 
+    public static readonly StyledProperty<bool> IsOpenProperty = AvaloniaProperty.Register<ContentControlInTurn, bool>(nameof(IsOpen), true);
+
+    public bool IsOpen
+    {
+        get => GetValue(IsOpenProperty);
+        set => SetValue(IsOpenProperty, value);
+    }
+
     private readonly BodyStay stay;
 
     private Control? body;
@@ -36,8 +44,8 @@ public class ContentControlInTurn : ContentControl
     // Not null while the body waits. A job of an older turn does nothing.
     private object? turn;
     private bool wasShown;
-    // The height of the place of a body that is out of the window.
-    private double keptHeight;
+    // The height of the place of a body that is out of the window. Null when the state changed after the body left.
+    private double? keptHeight;
     private bool leaveIsPosted;
     // The control around this one, while it counts this one as waiting.
     private ContentControlInTurn? outer;
@@ -78,6 +86,14 @@ public class ContentControlInTurn : ContentControl
             PostLeave();
         }
 
+        if (change.Property == IsOpenProperty)
+        {
+            if (IsBodyKept)
+                BodyScrollPlace.KeepInThisLayout(this);
+            keptHeight = null;
+            InvalidateMeasure();
+        }
+
         if (change.Property != ContentProperty && change.Property != ContentTemplateProperty)
             return;
 
@@ -96,15 +112,12 @@ public class ContentControlInTurn : ContentControl
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (turn is not null)
-            return new Size(0, heights.HeightFor(Content!));
-
-        if (IsBodyKept)
-            return new Size(0, keptHeight);
+        if (turn is not null || IsBodyKept)
+            return new Size(0, keptHeight ?? heights.HeightFor(BodyHeights.KindOf(this)));
 
         var size = LayoutHelper.MeasureChild(body, availableSize, Padding);
         if (body is not null && waitingInside == 0)
-            heights.Keep(Content!, BodyHeights.OfPlaceOf(this, size.Height));
+            heights.Keep(BodyHeights.KindOf(this), BodyHeights.OfPlaceOf(this, size.Height));
         return size;
     }
 
@@ -178,34 +191,22 @@ public class ContentControlInTurn : ContentControl
             return;
 
         left.PostLeave();
-        MeasureAgainUpTo(left);
+        BodyHeights.MeasureAgain(this, left);
         left.LeaveOuter();
-    }
-
-    // The parts between are measured again too, so the outer control never keeps a height with an old place in it.
-    private void MeasureAgainUpTo(Layoutable around)
-    {
-        for (Visual? part = this; part is not null && part != around; part = part.GetVisualParent())
-            (part as Layoutable)?.InvalidateMeasure();
-        around.InvalidateMeasure();
     }
 
     private void ShowWhenNear(object? turnOfJob)
     {
-        if (turnOfJob == turn && stay.IsNearTheView)
-            ShowBodyInTurn();
-    }
-
-    private void ShowWhenIdle(object? turnOfJob)
-    {
-        if (turnOfJob == turn)
-            ShowBodyInTurn();
+        if (stay.IsNearTheView)
+            ShowWhenIdle(turnOfJob);
     }
 
     // The first layout applies a change that waits, so the scroll follows only the change of this body.
-    private void ShowBodyInTurn()
+    private void ShowWhenIdle(object? turnOfJob)
     {
-        var turnOfJob = turn;
+        if (turnOfJob != turn)
+            return;
+
         UpdateLayout();
         if (turnOfJob != turn)
             return;
@@ -239,7 +240,7 @@ public class ContentControlInTurn : ContentControl
     {
         BodyScrollPlace.KeepInThisLayout(this);
         VisualChildren.Add(body!);
-        MeasureAgainUpTo((Layoutable)this.GetVisualParent()!);
+        BodyHeights.MeasureAgain(this, (Layoutable)this.GetVisualParent()!);
     }
 
     // The job comes after the frame, so a body that comes at once gives its height first.
@@ -268,7 +269,7 @@ public class ContentControlInTurn : ContentControl
         keptHeight = BodyHeights.OfPlaceOf(this, DesiredSize.Height);
         VisualChildren.Remove(body!);
         // The body of the card reads the last section again.
-        MeasureAgainUpTo((Layoutable)this.GetVisualParent()!);
+        BodyHeights.MeasureAgain(this, (Layoutable)this.GetVisualParent()!);
     }
 
     private Control? MakeBody()

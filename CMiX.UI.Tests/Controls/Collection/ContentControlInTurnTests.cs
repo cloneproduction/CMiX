@@ -712,6 +712,176 @@ public class ContentControlInTurnTests
         window.Close();
     }
 
+    private const double PlaceOfAnUnknownClosedCard = 24;
+    private const double OpenHeight = 200;
+
+    // A place that holds a whole card. Its body is as high as the card is in its state.
+    private static ContentControlInTurn CardPlaceOf(object item, double openHeight, bool isOpen)
+    {
+        var place = new ContentControlInTurn { Content = item, IsOpen = isOpen };
+        place.ContentTemplate = new FuncDataTemplate<object>((_, _) =>
+        {
+            var card = new Border { Height = HeightOf(place.IsOpen) };
+            place.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == ContentControlInTurn.IsOpenProperty)
+                    card.Height = HeightOf(place.IsOpen);
+            };
+            return card;
+        });
+        return place;
+
+        double HeightOf(bool open) => open ? openHeight : PlaceOfAnUnknownClosedCard + 6;
+    }
+
+    // The heights of the places, before a card is in.
+    private static List<double> ShowCardPlaces(ScrollViewer scroller, params ContentControlInTurn[] places)
+    {
+        var stack = new StackPanel();
+        stack.Children.AddRange(places);
+        scroller.Content = stack;
+        RunFirstFrame();
+        Assert.All(places, place => Assert.Null(BodyIn(place)));
+        return places.Select(place => place.Bounds.Height).ToList();
+    }
+
+    [AvaloniaFact]
+    public void Place_OfAClosedCardOfAnUnknownType_HasTheHeightOfAClosedCard()
+    {
+        var card = new Card { Title = "Card", IsExpanded = false };
+        var window = TestWindow.Show(new StackPanel { Children = { card } });
+
+        Assert.Equal(card.Bounds.Height, new BodyHeights().HeightFor(new BodyHeights.Kind(typeof(Item), IsOpen: false, IsInside: false)));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Place_OfAnOpenOrAClosedCard_HasTheLastHeightOfItsState()
+    {
+        const double closedHeight = PlaceOfAnUnknownClosedCard + 6;
+        var scroller = new ScrollViewer();
+        var window = TestWindow.Show(scroller);
+
+        Assert.Equal([PlaceOfAnUnknownBody, PlaceOfAnUnknownClosedCard],
+            ShowCardPlaces(scroller, CardPlaceOf(new Item(1), OpenHeight, true), CardPlaceOf(new Item(1), OpenHeight, false)));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([OpenHeight, closedHeight, OpenHeight, closedHeight],
+            ShowCardPlaces(scroller, CardPlaceOf(new Item(1), 1, true), CardPlaceOf(new Item(1), 1, false),
+                CardPlaceOf(new UnknownItem(), 1, true), CardPlaceOf(new UnknownItem(), 1, false)));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void HeightFor_AKindWithNoHeight_TakesItsTypeAtTheOtherDepthElseTheMiddleOfItsStateAndDepth()
+    {
+        static BodyHeights.Kind KindWith<T>(bool isOpen, bool isInside) => new(typeof(T), isOpen, isInside);
+        var heights = new BodyHeights();
+        heights.Keep(KindWith<Item>(true, false), 900);
+        heights.Keep(KindWith<OtherItem>(true, true), 100);
+        heights.Keep(KindWith<OtherItem>(false, true), 30);
+
+        Assert.Equal(900, heights.HeightFor(KindWith<Item>(true, true)));
+        Assert.Equal(30, heights.HeightFor(KindWith<OtherItem>(false, false)));
+        Assert.Equal(900, heights.HeightFor(KindWith<ThirdItem>(true, false)));
+        Assert.Equal(100, heights.HeightFor(KindWith<ThirdItem>(true, true)));
+        Assert.Equal(30, heights.HeightFor(KindWith<Item>(false, true)));
+        Assert.Equal(PlaceOfAnUnknownClosedCard, heights.HeightFor(KindWith<Item>(false, false)));
+    }
+
+    [AvaloniaFact]
+    public void IsOpen_ChangedWhileTheCardWaits_GivesThePlaceTheHeightOfTheNewState()
+    {
+        var scroller = new ScrollViewer();
+        var window = TestWindow.Show(scroller);
+        var place = CardPlaceOf(new Item(1), OpenHeight, true);
+        Assert.Equal([PlaceOfAnUnknownBody], ShowCardPlaces(scroller, place));
+
+        place.IsOpen = false;
+        RunFirstFrame();
+
+        Assert.Null(BodyIn(place));
+        Assert.Equal(PlaceOfAnUnknownClosedCard, place.Bounds.Height);
+        window.Close();
+    }
+
+    // The card at 0 is above the view, and the card at 5 is in view.
+    [AvaloniaFact]
+    public void IsOpen_ChangedWhileTheCardIsOutOfTheWindow_GivesThePlaceTheHeightOfTheNewStateAndTheCardInViewStays()
+    {
+        const double closedHeight = PlaceOfAnUnknownClosedCard + 6;
+        var (window, scroller, places) = ShowControls([.. Enumerable.Range(0, 12).Select(number => CardPlaceOf(new Item(1), OpenHeight, number != 1))]);
+        ScrollTo(scroller, places[5].Bounds.Y - 10);
+        var card = MadeBodyOf(places[0]);
+        Assert.True(IsKept(places[0]));
+
+        foreach (var (isOpen, height) in new[] { (false, closedHeight), (true, OpenHeight), (false, closedHeight) })
+        {
+            places[0].IsOpen = isOpen;
+            scroller.UpdateLayout();
+            Assert.Equal(height, places[0].Bounds.Height);
+            Assert.Equal(10, TopInView(scroller, places[5]));
+
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(IsKept(places[0]));
+            Assert.Equal(10, TopInView(scroller, places[5]));
+        }
+
+        ScrollTo(scroller, 0);
+        Assert.Same(card, BodyIn(places[0]));
+        Assert.Equal(closedHeight, places[0].Bounds.Height);
+        window.Close();
+    }
+
+    // There is a view of content below the card, so the scroll has its room when the last card is in.
+    [AvaloniaTheory]
+    [InlineData(4)]
+    [InlineData(7)]
+    public void Scroll_WhileOpenAndClosedCardsCome_KeepsTheCardInViewInItsPlace(int cardInView)
+    {
+        var scroller = new ScrollViewer();
+        var window = TestWindow.Show(scroller);
+        var places = Enumerable.Range(0, 12).Select(number => CardPlaceOf(new Item(1), OpenHeight, number % 2 == 0)).ToArray();
+        ShowCardPlaces(scroller, places);
+        scroller.Offset = new Vector(0, places[cardInView].Bounds.Y - 10);
+        RunFirstFrame();
+
+        Assert.Equal(0, LargestMoveWhileBodiesCome(scroller, places[cardInView]));
+        Assert.All(places, place => Assert.Equal(place.IsOpen ? OpenHeight : PlaceOfAnUnknownClosedCard + 6, place.Bounds.Height));
+        window.Close();
+    }
+
+    private sealed class PlaceThatCounts : ContentControlInTurn
+    {
+        public int Measures { get; private set; }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            Measures++;
+            return base.MeasureOverride(availableSize);
+        }
+    }
+
+    // Each card gives another height for the same type, so a card in the window that follows the other heights is measured again and again.
+    [AvaloniaFact]
+    public void Measure_TwoCardsOfOneTypeWithTwoHeightsInView_EndsTheLayout()
+    {
+        var (first, second) = (new Border { Height = 60 }, new Border { Height = 90 });
+        PlaceThatCounts PlaceOf(Control card) => new() { Content = "text", ContentTemplate = new FuncDataTemplate<string>((_, _) => card) };
+        var places = new[] { PlaceOf(first), PlaceOf(second) };
+        var (window, scroller, _) = ShowControls(places);
+        var before = places.Select(place => place.Measures).ToList();
+
+        first.Height = 70;
+        second.Height = 100;
+        scroller.UpdateLayout();
+
+        Assert.Equal([1, 1], places.Select((place, i) => place.Measures - before[i]));
+        Assert.Equal([70, 100], places.Select(place => place.Bounds.Height));
+        Assert.All(places, place => Assert.NotNull(BodyIn(place)));
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void Place_ThatGrowsIntoTheView_GetsItsBodyBeforeTheIdleBodies()
     {
@@ -820,7 +990,7 @@ public class ContentControlInTurnTests
 
     private static List<ContentControlInTurn> ControlsIn(ContentControlInTurn outer) => outer.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
 
-    private static double KeptHeightOf(ContentControlInTurn control) => BodyHeights.Around(control).HeightFor(control.Content!);
+    private static double KeptHeightOf(ContentControlInTurn control) => BodyHeights.Around(control).HeightFor(BodyHeights.KindOf(control));
 
     [AvaloniaFact]
     public void Height_OfABodyWithAListOfAnUnknownType_StaysBoundedWhileTheBodiesOfTheListCome()

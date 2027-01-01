@@ -6,23 +6,28 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Collection;
 
-// Gives the height for the place of a body that is not made yet. The ScrollViewer around the cards keeps the last height of each type of item.
+// Gives the height for the place of a body that is not made yet. The ScrollViewer around the cards keeps the last height of each kind of body.
 // The last measured height counts at each width: the bodies in the window measure again when the panel gets another width, and the places follow.
 internal sealed class BodyHeights
 {
-    private const double HeightWhenNoneIsKnown = 300;
+    private const double OpenHeightWhenNoneIsKnown = 300;
+    private const double ClosedHeightWhenNoneIsKnown = 24;
+
+    // IsInside: the place is inside another place.
+    public readonly record struct Kind(Type Type, bool IsOpen, bool IsInside);
 
     private static readonly AttachedProperty<BodyHeights?> InstanceProperty =
         AvaloniaProperty.RegisterAttached<BodyHeights, ScrollViewer, BodyHeights?>("Instance");
 
-    private readonly Dictionary<Type, double> heights = [];
+    private readonly Dictionary<Kind, double> heights = [];
 
-    // Raised when the height of a type changes.
+    // Raised when the height of a kind changes.
     public event Action? Changed;
 
     // With no ScrollViewer around it, a control has heights of its own.
@@ -48,24 +53,40 @@ internal sealed class BodyHeights
         return height;
     }
 
-    public void Keep(object item, double height)
+    // The place has content.
+    public static Kind KindOf(ContentControlInTurn place) =>
+        new(place.Content!.GetType(), place.IsOpen, place.FindAncestorOfType<ContentControlInTurn>() is not null);
+
+    // The parts between are measured again too, so the outer part never keeps a height with an old place in it.
+    public static void MeasureAgain(Visual from, Layoutable upTo)
     {
-        if (heights.TryGetValue(item.GetType(), out var known) && known == height)
+        for (Visual? part = from; part is not null && part != upTo; part = part.GetVisualParent())
+            (part as Layoutable)?.InvalidateMeasure();
+        upTo.InvalidateMeasure();
+    }
+
+    public void Keep(Kind kind, double height)
+    {
+        if (heights.TryGetValue(kind, out var known) && known == height)
             return;
 
-        heights[item.GetType()] = height;
+        heights[kind] = height;
         Changed?.Invoke();
     }
 
-    // The last height of the type, else the middle of the known heights.
-    public double HeightFor(object item)
+    // The last height of the kind, else of its type at the other depth, else the middle of the heights with the same state at the same depth.
+    public double HeightFor(Kind kind)
     {
-        if (heights.TryGetValue(item.GetType(), out var known))
+        if (heights.TryGetValue(kind, out var known) || heights.TryGetValue(kind with { IsInside = !kind.IsInside }, out known))
             return known;
 
-        if (heights.Count == 0)
-            return HeightWhenNoneIsKnown;
+        var alike = heights.Where(pair => pair.Key.IsOpen == kind.IsOpen && pair.Key.IsInside == kind.IsInside).Select(pair => pair.Value).Order().ToList();
+        if (alike.Count > 0)
+            return alike[alike.Count / 2];
 
-        return heights.Values.Order().ElementAt(heights.Count / 2);
+        if (kind.IsOpen)
+            return OpenHeightWhenNoneIsKnown;
+
+        return ClosedHeightWhenNoneIsKnown;
     }
 }

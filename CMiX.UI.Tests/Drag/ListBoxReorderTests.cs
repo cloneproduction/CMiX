@@ -111,6 +111,36 @@ public class ListBoxReorderTests
         Assert.False(ListBoxReorder.CanMove(scene.List));
     }
 
+    private static ItemsControl ListOf(Control item) => new() { ItemsSource = new[] { "one" }, ItemTemplate = new FuncDataTemplate<string>((_, _) => item) };
+
+    [AvaloniaFact]
+    public void CanMove_AnItemWithAPartBetweenItAndItsContainer_IsTrueOnlyWithATarget()
+    {
+        var item = new Border { Height = ItemHeight };
+        var list = ListOf(new Decorator { Child = item });
+        var window = TestWindow.Show(list);
+        Assert.False(ListBoxReorder.CanMove(item));
+
+        ListBoxReorder.SetTarget(list, new RecordingReorder());
+
+        Assert.True(ListBoxReorder.CanMove(item));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void CanMove_AnItemOfAnInnerListWithNoTarget_IsFalse()
+    {
+        var item = new Border { Height = ItemHeight };
+        var inner = ListOf(item);
+        var outer = ListOf(new Decorator { Child = inner });
+        ListBoxReorder.SetTarget(outer, new RecordingReorder());
+        var window = TestWindow.Show(outer);
+
+        Assert.False(ListBoxReorder.CanMove(item));
+        Assert.True(ListBoxReorder.CanMove(inner));
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void Drag_AnItem_ShowsTheCancelHintsUntilTheRelease()
     {
