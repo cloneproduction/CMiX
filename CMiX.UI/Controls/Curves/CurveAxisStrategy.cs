@@ -33,8 +33,6 @@ internal abstract class CurveAxisStrategy
 
     public abstract void DrawGrid(EditorCurve editor, DrawingContext context, CurveEdit curve, Rect box, double thickness);
 
-    public abstract bool HasBands { get; }
-
     public abstract bool ShowsPlayhead { get; }
 
     public abstract float ValueAt(IReadOnlyList<CurvePoint> points, float x);
@@ -66,9 +64,7 @@ internal abstract class CurveAxisStrategy
         public override double AspectReadOnly => GraphFrame.AspectTimeReadOnly;
 
         public override void DrawGrid(EditorCurve editor, DrawingContext context, CurveEdit curve, Rect box, double thickness) =>
-            editor.DrawBandGrid(context, curve, box, thickness);
-
-        public override bool HasBands => true;
+            CurveGrid.DrawBands(editor, context, curve, box, thickness);
 
         public override bool ShowsPlayhead => true;
 
@@ -113,11 +109,9 @@ internal abstract class CurveAxisStrategy
 
         public override void DrawGrid(EditorCurve editor, DrawingContext context, CurveEdit curve, Rect box, double thickness)
         {
-            editor.DrawGrid(context, curve, box, thickness);
-            editor.DrawDiagonal(context, box, thickness);
+            CurveGrid.DrawLines(editor, context, curve, box, thickness);
+            CurveGrid.DrawDiagonal(editor, context, box, thickness);
         }
-
-        public override bool HasBands => false;
 
         public override bool ShowsPlayhead => false;
 

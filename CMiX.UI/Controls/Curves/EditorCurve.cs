@@ -36,8 +36,6 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     internal const string PointSizeKey = "IndicatorSize";
     private const string ReachSizeKey = "ControlHeightXS";
     private const string LineThicknessKey = "OutlineStrokeThickness";
-    private const string GridBrushKey = "SeparatorBrush";
-    private const string DiagonalBrushKey = "OutlineWidgetBrush";
     private const string GhostBrushKey = "OutlineHoverBrush";
     private const string GhostOpacityKey = "OpacityDimmed";
 
@@ -409,22 +407,6 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         CurvePlayhead.Draw(this, context, box, thickness);
     }
 
-    internal void DrawBandGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
-    {
-        GraphBands.DrawBands(this, context, box, Grid, curve.GridColumns, curve.GridRows, thickness);
-        GraphBands.DrawLabels(this, context, box, Grid);
-    }
-
-    // The box of each band of the Time axis, from the left.
-    internal IReadOnlyList<Rect> Bands()
-    {
-        if (!CurveAxisStrategy.Of(Axis).HasBands)
-            return [];
-        return GraphBands.Bands(Grid, GraphBox());
-    }
-
-    internal string BandLabel(int index) => GraphBands.Label(Grid, index);
-
     private void DrawGhosts(DrawingContext context, Rect box, double thickness)
     {
         var ghosts = Ghosts;
@@ -460,28 +442,6 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
 
         var x = (float)Math.Min(phase, 1d);
         return ToPlace(box, x, CurveEditMath.TimeAt(curve.Points, x));
-    }
-
-    internal void DrawGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
-    {
-        var pen = new Pen(ThemeResource.Find<IBrush>(this, GridBrushKey), thickness);
-        for (var i = 1; i < curve.GridColumns; i++)
-        {
-            var x = box.X + box.Width * i / curve.GridColumns;
-            context.DrawLine(pen, new Point(x, box.Top), new Point(x, box.Bottom));
-        }
-
-        for (var i = 1; i < curve.GridRows; i++)
-        {
-            var y = box.Y + box.Height * i / curve.GridRows;
-            context.DrawLine(pen, new Point(box.Left, y), new Point(box.Right, y));
-        }
-    }
-
-    internal void DrawDiagonal(DrawingContext context, Rect box, double thickness)
-    {
-        var pen = new Pen(ThemeResource.Find<IBrush>(this, DiagonalBrushKey), thickness, DashStyle.Dash);
-        context.DrawLine(pen, box.BottomLeft, box.TopRight);
     }
 
     // The line of the curve, built again only when the curve, the axis or the size changes. A move of the playhead keeps it.

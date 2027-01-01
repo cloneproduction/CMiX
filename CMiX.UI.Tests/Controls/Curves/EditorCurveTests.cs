@@ -644,14 +644,14 @@ public class EditorCurveTests
 
         shown.Editor.Grid = TimeGrid.Seconds(8);
 
-        var bands = shown.Editor.Bands();
+        var bands = GraphBands.Bands(shown.Editor.Grid, GraphFrame.BoxOf(shown.Editor));
         var width = shown.Editor.Bounds.Width;
         Assert.Equal(8, bands.Count);
         Assert.Equal(0, bands[0].Left, 3);
         Assert.Equal(width * 3 / 8, bands[3].Left, 3);
         Assert.Equal(width, bands[^1].Right, 3);
-        Assert.Equal("0", shown.Editor.BandLabel(0));
-        Assert.Equal("7", shown.Editor.BandLabel(7));
+        Assert.Equal("0", GraphBands.Label(shown.Editor.Grid,0));
+        Assert.Equal("7", GraphBands.Label(shown.Editor.Grid,7));
     }
 
     [AvaloniaFact]
@@ -661,8 +661,8 @@ public class EditorCurveTests
 
         shown.Editor.Grid = TimeGrid.Beats(32);
 
-        Assert.Equal(8, shown.Editor.Bands().Count);
-        Assert.Equal("28", shown.Editor.BandLabel(7));
+        Assert.Equal(8, GraphBands.Bands(shown.Editor.Grid, GraphFrame.BoxOf(shown.Editor)).Count);
+        Assert.Equal("28", GraphBands.Label(shown.Editor.Grid,7));
     }
 
     [AvaloniaFact]
@@ -672,7 +672,7 @@ public class EditorCurveTests
 
         shown.Editor.Grid = TimeGrid.Seconds(2.5);
 
-        var bands = shown.Editor.Bands();
+        var bands = GraphBands.Bands(shown.Editor.Grid, GraphFrame.BoxOf(shown.Editor));
         var width = shown.Editor.Bounds.Width;
         Assert.Equal(3, bands.Count);
         Assert.Equal(width * 0.2, bands[2].Width, 3);
@@ -680,15 +680,13 @@ public class EditorCurveTests
     }
 
     [AvaloniaFact]
-    public void Grid_InTheValueAxisOrWithNoLength_GivesNoBands()
+    public void Grid_WithNoLength_GivesNoBands()
     {
-        var shown = Show(CurveEdit.Identity());
-        shown.Editor.Grid = TimeGrid.Seconds(8);
-        Assert.Empty(shown.Editor.Bands());
+        var shown = Show(CurveEdit.Identity(), CurveAxis.Time);
 
-        shown.Editor.Axis = CurveAxis.Time;
         shown.Editor.Grid = TimeGrid.Seconds(0);
-        Assert.Empty(shown.Editor.Bands());
+
+        Assert.Empty(GraphBands.Bands(shown.Editor.Grid, GraphFrame.BoxOf(shown.Editor)));
     }
 
     [AvaloniaFact]
