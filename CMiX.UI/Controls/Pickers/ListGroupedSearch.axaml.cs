@@ -19,19 +19,11 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Controls.Pickers;
 
 // A list of groups, with a search field above it when ShowsSearch is true. A header only names its group.
-// ListGroupedSearchKeys holds the keys and ListGroupedSearchEntries builds the entries.
+// ListGroupedSearchEntries builds the entries, and ListGroupedSearchFilter shows the ones that match. ListGroupedSearchKeys holds the keys.
 public partial class ListGroupedSearch : UserControl, IPickerEntries
 {
-    // Group is the group of the list that holds the entry. A header entry has no Item.
-    private sealed record EntryRef(PickerGroup Group, PickerItem? Item, ContentControl Visual);
-
-    // Every entry of the groups, built once per Groups. A search only shows or hides them.
-    private readonly List<EntryRef> allEntries = [];
-
-    // The visible entries, in order. The keys and the highlight use their index.
-    private readonly List<EntryRef> entries = [];
+    private readonly ListGroupedSearchFilter filter;
     private readonly PickerKeys keys;
-    private readonly ListGroupedSearchKeys groupKeys;
     private int highlighted = -1;
 
     // The entry whose group shows in place of Groups, or null. The search text of Groups comes back when the group closes.
@@ -52,9 +44,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
     public ListGroupedSearch()
     {
-        keys = new PickerKeys(this);
-        groupKeys = new ListGroupedSearchKeys(this, keys);
         InitializeComponent();
+        filter = new ListGroupedSearchFilter(PART_Entries);
+        keys = new PickerKeys(this);
+        var groupKeys = new ListGroupedSearchKeys(this, keys);
         PART_Search.KeyDown += groupKeys.OnEntryKeyDown;
         KeyDown += groupKeys.OnListKeyDown;
         AddHandler(KeyDownEvent, groupKeys.OnPreviewKeyDown, RoutingStrategies.Tunnel);
@@ -143,7 +136,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     public event EventHandler? HighlightChanged;
 
     // The text of the visible entries, in order: a header gives its text, and an entry gives its text. A test reads them.
-    public IReadOnlyList<string> VisibleTexts => entries.Select(entry => entry.Item?.Text ?? entry.Group.Header).ToList();
+    public IReadOnlyList<string> VisibleTexts => filter.Shown.Select(entry => entry.Item?.Text ?? entry.Group.Header).ToList();
 
     // The entry whose group the list shows now, or null.
     public PickerItem? OpenedItem => openedItem;
@@ -163,18 +156,18 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     public int HighlightedIndex => highlighted;
 
     // Null on a header, and when no entry is highlighted.
-    public PickerItem? HighlightedItem => highlighted >= 0 && highlighted < entries.Count ? entries[highlighted].Item : null;
+    public PickerItem? HighlightedItem => filter.Shown.ElementAtOrDefault(highlighted)?.Item;
 
-    public IReadOnlyList<ContentControl> EntryVisuals => entries.Select(entry => entry.Visual).ToList();
+    public IReadOnlyList<ContentControl> EntryVisuals => filter.Shown.Select(entry => entry.Visual).ToList();
 
     // The list keeps the search field while it builds its entries again, so a mark on it holds.
     public Control SearchField => PART_Search;
 
     // The entry of an item, or null when the list has not shown it. The list builds its entries again each time it shows.
-    public Control? EntryOf(PickerItem item) => allEntries.FirstOrDefault(entry => ReferenceEquals(entry.Item, item))?.Visual;
+    public Control? EntryOf(PickerItem item) => filter.All.FirstOrDefault(entry => ReferenceEquals(entry.Item, item))?.Visual;
 
     // The header of a group, or null when the group has no header.
-    public Control? EntryOf(PickerGroup group) => allEntries.FirstOrDefault(entry => entry.Item is null && ReferenceEquals(entry.Group, group))?.Visual;
+    public Control? EntryOf(PickerGroup group) => filter.All.FirstOrDefault(entry => entry.Item is null && ReferenceEquals(entry.Group, group))?.Visual;
 
     internal bool Searching => !string.IsNullOrEmpty(SearchText);
 
@@ -209,7 +202,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // Opens the group of the highlighted entry. False when the entry has no group.
     internal bool TryOpenGroup()
     {
-        if (highlighted < 0 || entries[highlighted].Item is not { IsEnabled: true, Group: not null } item)
+        if (HighlightedItem is not { IsEnabled: true, Group: not null } item)
             return false;
 
         OpenGroup(item);
@@ -241,7 +234,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
         // The new entries need a place before the list can scroll to one of them.
         UpdateLayout();
-        keys.Reset(entries.FindIndex(entry => ReferenceEquals(entry.Item, item)));
+        keys.Reset(filter.IndexOf(item));
         return true;
     }
 
@@ -271,139 +264,64 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
     private void BuildEntries()
     {
-        PART_Entries.Children.Clear();
-        allEntries.Clear();
-
+        filter.Clear();
         var build = ListGroupedSearchEntries.For(this);
         foreach (var group in ShownGroups)
         {
             if (group.HasHeader)
-                Add(new EntryRef(group, null, build.HeaderEntry(group)));
+                Add(new PickerEntry(group, null, build.HeaderEntry(group)));
 
             foreach (var item in group.Items)
-                Add(new EntryRef(group, item, build.EntryOfItem(item)));
+                Add(new PickerEntry(group, item, build.EntryOfItem(item)));
         }
 
         MarkSelected();
     }
 
-    private bool IsSelected(EntryRef entry) => entry.Item is not null && SelectedValue is not null && Equals(entry.Item.Value, SelectedValue);
-
     private void MarkSelected()
     {
-        foreach (var entry in allEntries)
-            entry.Visual.Classes.Set("selected", IsSelected(entry));
+        foreach (var entry in filter.All)
+            entry.Visual.Classes.Set("selected", entry.HasValue(SelectedValue));
     }
 
     // With no search every entry shows. A search shows its matches only.
     private void ShowEntries()
     {
         ClearHighlight();
-        entries.Clear();
-
         if (Searching)
-        {
-            ShowRankedMatches();
-            return;
-        }
-
-        OrderVisuals([]);
-        foreach (var entry in allEntries)
-        {
-            entry.Visual.IsVisible = true;
-            entries.Add(entry);
-        }
-
-        ShowEmptyText();
-    }
-
-    private void ShowEmptyText()
-    {
-        PART_NoMatch.IsVisible = false;
-        if (entries.Count > 0 || openedItem?.Group?.EmptyText is not { } text)
-            return;
-
-        PART_NoMatch.Text = text;
-        PART_NoMatch.IsVisible = true;
-    }
-
-    // The matches in one level, with no header, the best rank first. The order of the list holds inside one rank.
-    // An item of two groups shows once, at its place in the last one. So the Recent group does not change the order.
-    private void ShowRankedMatches()
-    {
-        var shownItems = new HashSet<PickerItem>(ReferenceEqualityComparer.Instance);
-        var places = PlacesOfItems();
-        var ranked = allEntries
-            .Where(entry => entry.Item is not null)
-            .Select(entry => (Entry: entry, Rank: RankOf(entry.Item!)))
-            .Where(match => match.Rank != SearchRank.None)
-            .OrderBy(match => match.Rank)
-            .ThenBy(match => places[match.Entry.Item!])
-            .Select(match => match.Entry)
-            .Where(entry => shownItems.Add(entry.Item!))
-            .ToList();
-
-        foreach (var entry in allEntries)
-            entry.Visual.IsVisible = false;
-
-        foreach (var entry in ranked)
-            entry.Visual.IsVisible = true;
-
-        entries.AddRange(ranked);
-        OrderVisuals(ranked);
-        PART_NoMatch.IsVisible = ranked.Count == 0;
-        if (ranked.Count == 0)
-            ShowNoMatchText();
-    }
-
-    // The style of the line gives No match.
-    private void ShowNoMatchText()
-    {
-        if (openedItem is null && NoMatchText?.Invoke(SearchText) is { } text)
-            PART_NoMatch.Text = text;
+            filter.ShowMatches(SearchText);
         else
+            filter.ShowAll();
+
+        ShowLine();
+    }
+
+    // The line in place of the entries, when no entry shows. Its style gives No match.
+    private void ShowLine()
+    {
+        var text = LineText();
+        PART_NoMatch.IsVisible = filter.Shown.Count == 0 && (Searching || text is not null);
+        if (!PART_NoMatch.IsVisible)
+            return;
+
+        if (text is null)
             PART_NoMatch.ClearValue(TextBlock.TextProperty);
+        else
+            PART_NoMatch.Text = text;
     }
 
-    private Dictionary<PickerItem, int> PlacesOfItems()
+    private string? LineText()
     {
-        var places = new Dictionary<PickerItem, int>(ReferenceEqualityComparer.Instance);
-        for (var i = 0; i < allEntries.Count; i++)
-        {
-            if (allEntries[i].Item is { } item)
-                places[item] = i;
-        }
-
-        return places;
-    }
-
-    private SearchRank RankOf(PickerItem item) => SearchRules.RankOf(SearchText, item.Text, item.EnglishText, item.Path);
-
-    // Puts the visuals of these entries first in PART_Entries, then the other visuals in the order of allEntries.
-    // A move keeps the handlers and the classes of a visual. It drops the pointer over state.
-    private void OrderVisuals(IReadOnlyList<EntryRef> first)
-    {
-        var children = PART_Entries.Children;
-        var placed = new HashSet<EntryRef>(ReferenceEqualityComparer.Instance);
-        var index = 0;
-        foreach (var entry in first.Concat(allEntries))
-        {
-            if (!placed.Add(entry))
-                continue;
-
-            var current = children.IndexOf(entry.Visual);
-            if (current != index)
-                children.Move(current, index);
-
-            index++;
-        }
+        if (!Searching)
+            return openedItem?.Group?.EmptyText;
+        if (openedItem is null)
+            return NoMatchText?.Invoke(SearchText);
+        return null;
     }
 
     private void ClearHighlight()
     {
-        if (highlighted >= 0 && highlighted < entries.Count)
-            entries[highlighted].Visual.Classes.Set("highlighted", false);
-
+        filter.Shown.ElementAtOrDefault(highlighted)?.Visual.Classes.Set("highlighted", false);
         highlighted = -1;
     }
 
@@ -411,28 +329,29 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // Else the first entry that can be picked, else the first header.
     private int FirstStart()
     {
-        var selected = entries.FindIndex(IsSelected);
+        var entries = filter.Shown.ToList();
+        var selected = entries.FindIndex(entry => entry.HasValue(SelectedValue));
         if (IsUsable(selected))
             return selected;
 
-        var start = entries.FindIndex(CanStart);
-        return start < 0 && entries.Count > 0 ? 0 : start;
+        var usable = entries.FindIndex(entry => entry.IsUsable);
+        if (usable < 0 && entries.Count > 0)
+            return 0;
+
+        return usable;
     }
 
-    private static bool CanStart(EntryRef entry) => entry.Item is { IsEnabled: true };
-
     // The handlers find the index of the entry in the visible entries at the time of the event.
-    private void Add(EntryRef entry)
+    private void Add(PickerEntry entry)
     {
-        allEntries.Add(entry);
-        PART_Entries.Children.Add(entry.Visual);
+        filter.Add(entry);
         entry.Visual.PointerEntered += (_, e) =>
         {
             // An entry that moves under a still pointer gets no highlight.
             if (e.GetPosition(this) == pointerAt)
                 return;
 
-            var index = entries.IndexOf(entry);
+            var index = filter.IndexOf(entry);
             if (IsUsable(index))
                 Highlight(index);
         };
@@ -452,9 +371,9 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     }
 
     // A click and the release of a press and drag run an entry that is usable.
-    private bool TryActivateEntry(EntryRef entry, KeyModifiers keyModifiers)
+    private bool TryActivateEntry(PickerEntry entry, KeyModifiers keyModifiers)
     {
-        var index = entries.IndexOf(entry);
+        var index = filter.IndexOf(entry);
         if (!IsUsable(index))
             return false;
 
@@ -483,29 +402,15 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             Focus();
     }
 
-    // An item that is enabled can be highlighted, clicked and picked. A header and an item that is not enabled cannot.
-    private bool IsUsable(int index)
-    {
-        if (index < 0 || index >= entries.Count)
-            return false;
+    private bool IsUsable(int index) => filter.Shown.ElementAtOrDefault(index) is { IsUsable: true };
 
-        return CanStart(entries[index]);
-    }
-
-    private void ScrollToHighlight()
-    {
-        if (highlighted >= 0)
-            entries[highlighted].Visual.BringIntoView();
-    }
+    private void ScrollToHighlight() => filter.Shown.ElementAtOrDefault(highlighted)?.Visual.BringIntoView();
 
     private void Highlight(int index)
     {
-        if (highlighted >= 0 && highlighted < entries.Count)
-            entries[highlighted].Visual.Classes.Set("highlighted", false);
-
+        ClearHighlight();
         highlighted = index;
-        if (highlighted >= 0)
-            entries[highlighted].Visual.Classes.Set("highlighted", true);
+        filter.Shown.ElementAtOrDefault(highlighted)?.Visual.Classes.Set("highlighted", true);
 
         HighlightChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -513,11 +418,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // Picks the item of an entry, or opens its group. A header and an item that is not enabled do nothing.
     private void Activate(int index, KeyModifiers keyModifiers)
     {
-        if (index < 0 || index >= entries.Count)
-            return;
-
-        var entry = entries[index];
-        if (entry.Item is not { IsEnabled: true } item)
+        if (filter.Shown.ElementAtOrDefault(index) is not { Item: { IsEnabled: true } item } entry)
             return;
 
         if (item.Group is null)
@@ -526,7 +427,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             OpenGroup(item);
     }
 
-    int IPickerEntries.Count => entries.Count;
+    int IPickerEntries.Count => filter.Shown.Count;
 
     int IPickerEntries.Highlighted => highlighted;
 
