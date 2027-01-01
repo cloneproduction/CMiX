@@ -1,0 +1,82 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Preview.PanelPreviewGuides"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    x:DataType="preview:PreviewGuides">
+
+    <ui:StackPanelSections>
+        <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingContent}">
+                <ToggleButton
+                    x:Name="guidesEye"
+                    DockPanel.Dock="Right"
+                    Focusable="False"
+                    IsChecked="{Binding IsHidden, Mode=TwoWay}"
+                    Theme="{DynamicResource ToggleButtonVisibility}" />
+                <ui:TextBlockShadowed
+                    FontWeight="Medium"
+                    Foreground="{DynamicResource TextMutedBrush}"
+                    Text="{ui:Text Guides}" />
+            </DockPanel>
+        </Border>
+        <!-- No entry takes the focus, so an arrow key never changes the guides. -->
+        <ListBox
+            x:Name="guideList"
+            Classes.hidden="{Binding IsHidden}"
+            Focusable="False"
+            ItemsSource="{Views:EnumValues {x:Type preview:PreviewGuide}}"
+            SelectedItems="{Binding Shown, Mode=OneWay}"
+            SelectionMode="Multiple,Toggle">
+            <ListBox.Styles>
+                <Style Selector="ListBox.hidden">
+                    <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+                </Style>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Focusable" Value="False" />
+                </Style>
+            </ListBox.Styles>
+            <ListBox.Template>
+                <ControlTemplate>
+                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ControlTemplate>
+            </ListBox.Template>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid
+                        ColumnSpacing="{DynamicResource SpacingItem}"
+                        Columns="2"
+                        RowSpacing="{DynamicResource SpacingItem}" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="preview:PreviewGuide">
+                    <ui:ContentIconName
+                        IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
+                        Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <ui:ListBoxCaptioned
+            x:Name="gridCellsList"
+            Caption="Grid Cells"
+            IsVisible="{Binding HasGrid}"
+            ItemsSource="{x:Static preview:PreviewGuides.GridCellsChoices}"
+            SelectedItem="{Binding GridCells, Mode=TwoWay}" />
+        <ui:ListBoxCaptioned
+            x:Name="gridGapList"
+            Caption="Grid Gap"
+            IsVisible="{Binding HasGrid}"
+            ItemsSource="{Views:EnumValues {x:Type preview:PreviewGridGap}}"
+            SelectedItem="{Binding GridGap, Mode=TwoWay}" />
+        <ui:ListBoxCaptioned
+            x:Name="radialPartsList"
+            Caption="Radial Parts"
+            IsVisible="{Binding HasRadial}"
+            ItemsSource="{x:Static preview:PreviewGuides.RadialPartsChoices}"
+            SelectedItem="{Binding RadialParts, Mode=TwoWay}" />
+    </ui:StackPanelSections>
+
+</UserControl>

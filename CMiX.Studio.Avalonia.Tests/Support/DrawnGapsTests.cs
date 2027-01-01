@@ -110,6 +110,14 @@ public class DrawnGapsTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void MistakesIn_TwoEntriesWithAContentThatClips_MeasuresFromTheEntries()
+    {
+        static ListBoxItem Entry(string name) => new() { Content = new Border { Height = 18, ClipToBounds = true, Child = new TextBlock { Text = name } } };
+
+        Assert.Empty(MistakesIn(new StackPanel { Spacing = 2, Children = { Entry("Center"), Entry("Thirds") } }));
+    }
+
+    [AvaloniaFact]
     public void MistakesIn_AnOpenSectionWithAnEmptyList_FindsNone()
     {
         var empty = new ExpanderIndented { Header = "Images", Content = new ListBox() };

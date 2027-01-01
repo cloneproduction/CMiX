@@ -77,7 +77,7 @@ public static class DrawnGaps
         if (IsGlyph(visual))
             source = RowOf(visual, root);
 
-        var box = SeenBoxOf(visual, BoxIn(source, root), root);
+        var box = SeenBoxOf(source, BoxIn(source, root), root);
         if (box.Width < 1 || box.Height < 1)
             return null;
 

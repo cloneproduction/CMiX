@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
@@ -13,13 +11,5 @@ public partial class ToolbarPreview : UserControl
     public ToolbarPreview()
     {
         InitializeComponent();
-        guideList.AddHandler(PointerPressedEvent, BlockOtherThanTogglePress, RoutingStrategies.Tunnel);
-    }
-
-    // In a list of Avalonia, a right press or a Shift press on an entry clears the other entries.
-    private void BlockOtherThanTogglePress(object? sender, PointerPressedEventArgs e)
-    {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-            e.Handled = true;
     }
 }
