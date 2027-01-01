@@ -6,7 +6,6 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
@@ -14,7 +13,7 @@ using CMiX.Studio.Avalonia.Views.Shell.Windows;
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
 // The panel that shows the image that the engine sends. Its DataContext is the PreviewReceiver.
-// While the panel is in the visual tree, it ticks the receiver on each animation frame.
+// While the panel is in the visual tree, its PreviewFrameLoop runs.
 public partial class PanelPreview : UserControl
 {
     public static readonly StyledProperty<PreviewGuides?> GuidesProperty =
@@ -37,18 +36,15 @@ public partial class PanelPreview : UserControl
         set => SetValue(ZoomProperty, value);
     }
 
+    private readonly PreviewFrameLoop frames;
     private PreviewZoom? listenedZoom;
     private PreviewPan? pan;
     private PreviewKeyHints? keyHints;
-    private PreviewReceiver? receiver;
-    private TopLevel? top;
-    private CompositionSurfaceVisual? visual;
-    private CompositionSurface? shownSurface;
-    private int loop;
 
     public PanelPreview()
     {
         InitializeComponent();
+        frames = new PreviewFrameLoop(this, imageHost);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -56,12 +52,12 @@ public partial class PanelPreview : UserControl
         base.OnAttachedToVisualTree(e);
         ListenToZoom();
         ShowKeyHints();
-        Start();
+        StartFrames();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        Stop();
+        frames.Stop();
         StopListeningToZoom();
         keyHints?.Dispose();
         keyHints = null;
@@ -78,8 +74,8 @@ public partial class PanelPreview : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        Stop();
-        Start();
+        frames.Stop();
+        StartFrames();
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
@@ -105,6 +101,7 @@ public partial class PanelPreview : UserControl
     {
         StopListeningToZoom();
         listenedZoom = Zoom;
+        frames.Zoom = listenedZoom;
         if (listenedZoom != null)
             listenedZoom.PropertyChanged += OnZoomChanged;
 
@@ -119,6 +116,7 @@ public partial class PanelPreview : UserControl
             listenedZoom.PropertyChanged -= OnZoomChanged;
 
         listenedZoom = null;
+        frames.Zoom = null;
     }
 
     private void OnZoomChanged(object? sender, PropertyChangedEventArgs e)
@@ -134,81 +132,10 @@ public partial class PanelPreview : UserControl
             keyHints = new PreviewKeyHints(this, shortcuts);
     }
 
-    // Attaches to the receiver and starts the frame loop. Does nothing when the panel is not in a window.
-    private void Start()
+    private void StartFrames()
     {
-        if (DataContext is not PreviewReceiver next)
-            return;
-
-        var root = TopLevel.GetTopLevel(this);
-        if (root == null)
-            return;
-
-        var compositor = ElementComposition.GetElementVisual(this)?.Compositor;
-        if (compositor == null)
-            return;
-
-        receiver = next;
-        top = root;
-        receiver.Attach(compositor);
-        visual = compositor.CreateSurfaceVisual();
-        ElementComposition.SetElementChildVisual(imageHost, visual);
-        PlaceImage();
-
-        var current = ++loop;
-        top.RequestAnimationFrame(_ => OnFrame(current));
-    }
-
-    // Ends the frame loop: a frame of an older loop does nothing and asks for no next frame.
-    private void Stop()
-    {
-        loop++;
-        if (receiver == null)
-            return;
-
-        UpdateZoom(default);
-        ElementComposition.SetElementChildVisual(imageHost, null);
-        visual = null;
-        shownSurface = null;
-        receiver.Detach();
-        receiver = null;
-        top = null;
-    }
-
-    private async void OnFrame(int current)
-    {
-        var ticked = receiver;
-        if (current != loop || ticked == null)
-            return;
-
-        await ticked.Tick();
-
-        if (current != loop || top == null)
-            return;
-
-        Show(ticked);
-        top.RequestAnimationFrame(_ => OnFrame(current));
-    }
-
-    // Shows the surface of the receiver at the place that the zoom gives.
-    private void Show(PreviewReceiver source)
-    {
-        if (visual == null)
-            return;
-
-        if (shownSurface != source.Surface)
-        {
-            shownSurface = source.Surface;
-            visual.Surface = shownSurface;
-        }
-
-        UpdateZoom(new PixelSize(source.ImageWidth, source.ImageHeight));
-    }
-
-    private void UpdateZoom(PixelSize image)
-    {
-        if (top != null)
-            listenedZoom?.Update(imageHost.Bounds.Size, image, top.RenderScaling);
+        if (DataContext is PreviewReceiver receiver)
+            frames.Start(receiver);
     }
 
     // Gives the image and the checkerboard behind it the place of the zoom.
@@ -222,10 +149,6 @@ public partial class PanelPreview : UserControl
         Canvas.SetLeft(checkerboard, place.X);
         Canvas.SetTop(checkerboard, place.Y);
 
-        if (visual == null)
-            return;
-
-        visual.Size = new Vector(place.Width, place.Height);
-        visual.Offset = new Vector3D(place.X, place.Y, 0);
+        frames.Place(place);
     }
 }

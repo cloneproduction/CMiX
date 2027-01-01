@@ -95,6 +95,61 @@ public class PanelPreviewTests : IDisposable
         Assert.Equal(0, receiver.AttachedCount);
     }
 
+    [AvaloniaFact]
+    public void Remove_ThenAddThePanelTwoTimes_LeavesNoPanelOnTheReceiver()
+    {
+        using var receiver = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);
+        var panel = new PanelPreview { DataContext = receiver };
+        var window = windows.Add(new Window { Width = 400, Height = 300 });
+        window.Show();
+
+        for (var round = 0; round < 2; round++)
+        {
+            window.Content = panel;
+            RunFrames();
+            Assert.Equal(1, receiver.AttachedCount);
+
+            window.Content = null;
+            RunFrames();
+            Assert.Equal(0, receiver.AttachedCount);
+        }
+    }
+
+    // The receiver reads the clock one time in each tick.
+    private sealed class TickCounter : TimeProvider
+    {
+        public int Count { get; private set; }
+
+        public override long GetTimestamp() => ++Count;
+    }
+
+    [AvaloniaFact]
+    public void DataContext_RemovedThenSetAgain_TicksOneTimeOnEachFrame()
+    {
+        var ticks = new TickCounter();
+        using var receiver = new PreviewReceiver(new Log(time), ticks, new PreviewImage(), senderName);
+        var panel = new PanelPreview { DataContext = receiver };
+        var window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
+        window.Show();
+        AnimationFrames.RunUntil(() => ticks.Count > 0);
+
+        panel.DataContext = null;
+        panel.DataContext = receiver;
+        var ticksBefore = ticks.Count;
+        var frames = 0;
+        window.RequestAnimationFrame(CountFrame);
+        AnimationFrames.RunUntil(() => frames >= 5);
+
+        Assert.InRange(frames, 5, int.MaxValue);
+        Assert.Equal(frames, ticks.Count - ticksBefore);
+
+        void CountFrame(TimeSpan now)
+        {
+            frames++;
+            window.RequestAnimationFrame(CountFrame);
+        }
+    }
+
     private static string KeyOfFit(PanelPreview panel) =>
         KeyHintSource.GetHints(panel)!.Single(hint => hint.Words == "fit").Keys.Single();
 
