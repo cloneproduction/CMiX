@@ -853,7 +853,7 @@ public class EngineListTests
             Read(Engine("a", "A"), Engine("restart " + round, "B"));
             Read(Engine("a", "A"), Engine("restart " + round, "B"));
             Assert.Same(row, Row("B"));
-            Assert.Contains(row, list.Others);
+            Assert.Contains(row, list.Slots.Others);
             Assert.Equal(EngineState.Running, row.State);
         }
     }

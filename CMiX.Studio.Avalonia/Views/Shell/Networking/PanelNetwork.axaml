@@ -66,7 +66,7 @@
             <Setter Property="Caption" Value="Slowest Frame" />
         </Style>
         <Style Selector="ui|ButtonSort.sorted">
-            <Setter Property="Direction" Value="{Binding Engines.SortDirection}" />
+            <Setter Property="Direction" Value="{Binding Engines.Slots.SortDirection}" />
         </Style>
 
         <!-- The panel around this view is 18 wider: OutlineThickness and PaddingPanel at both sides. So this is GridEngine.WideLimit. -->
@@ -251,7 +251,7 @@
                         <ListBoxItem
                             x:Name="primaryEntry"
                             Focusable="False"
-                            IsSelected="{Binding Engines.IsPrimarySelected, Mode=OneWay}">
+                            IsSelected="{Binding Engines.Slots.IsPrimarySelected, Mode=OneWay}">
                             <Panel>
                                 <ViewsNetworking:EntryEngine
                                     DataContext="{Binding Engines.Primary}"
@@ -297,39 +297,39 @@
                                 <ui:ButtonSort
                                     ViewsNetworking:GridEngine.Column="Name"
                                     Caption="Others"
-                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.Name}}"
-                                    Command="{Binding Engines.SortByCommand}"
+                                    Classes.sorted="{Binding Engines.Slots.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.Name}}"
+                                    Command="{Binding Engines.Slots.SortByCommand}"
                                     CommandParameter="{x:Static ShellNetworking:EngineColumn.Name}"
                                     HorizontalContentAlignment="Left" />
                                 <ui:ButtonSort
                                     ViewsNetworking:GridEngine.Column="GpuPercent"
                                     Classes="gpu"
-                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.GpuPercent}}"
-                                    Command="{Binding Engines.SortByCommand}"
+                                    Classes.sorted="{Binding Engines.Slots.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.GpuPercent}}"
+                                    Command="{Binding Engines.Slots.SortByCommand}"
                                     CommandParameter="{x:Static ShellNetworking:EngineColumn.GpuPercent}" />
                                 <ui:ButtonSort
                                     ViewsNetworking:GridEngine.Column="VramUsed"
                                     Classes="vram"
-                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.VramUsed}}"
-                                    Command="{Binding Engines.SortByCommand}"
+                                    Classes.sorted="{Binding Engines.Slots.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.VramUsed}}"
+                                    Command="{Binding Engines.Slots.SortByCommand}"
                                     CommandParameter="{x:Static ShellNetworking:EngineColumn.VramUsed}" />
                                 <ui:ButtonSort
                                     ViewsNetworking:GridEngine.Column="CpuPercent"
                                     Classes="cpu"
-                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.CpuPercent}}"
-                                    Command="{Binding Engines.SortByCommand}"
+                                    Classes.sorted="{Binding Engines.Slots.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.CpuPercent}}"
+                                    Command="{Binding Engines.Slots.SortByCommand}"
                                     CommandParameter="{x:Static ShellNetworking:EngineColumn.CpuPercent}" />
                                 <ui:ButtonSort
                                     ViewsNetworking:GridEngine.Column="SlowestFrame"
                                     Classes="slowestFrame"
-                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.SlowestFrame}}"
-                                    Command="{Binding Engines.SortByCommand}"
+                                    Classes.sorted="{Binding Engines.Slots.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.SlowestFrame}}"
+                                    Command="{Binding Engines.Slots.SortByCommand}"
                                     CommandParameter="{x:Static ShellNetworking:EngineColumn.SlowestFrame}" />
                                 <ui:ButtonSort
                                     ViewsNetworking:GridEngine.Column="FramesPerSecond"
                                     Caption="FPS"
-                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.FramesPerSecond}}"
-                                    Command="{Binding Engines.SortByCommand}"
+                                    Classes.sorted="{Binding Engines.Slots.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.FramesPerSecond}}"
+                                    Command="{Binding Engines.Slots.SortByCommand}"
                                     CommandParameter="{x:Static ShellNetworking:EngineColumn.FramesPerSecond}" />
                             </ViewsNetworking:GridEngine>
                         </Border>
@@ -338,11 +338,11 @@
                     <ui:ListBoxCMiX
                         x:Name="engineList"
                         DetachedFromVisualTree="OnListDetached"
-                        ItemsSource="{Binding Engines.Slots}"
+                        ItemsSource="{Binding Engines.Slots.Items}"
                         MinItemCount="{DynamicResource ListVisibleItems}"
                         PointerEntered="OnListPointerEntered"
                         PointerExited="OnListPointerExited"
-                        SelectedItem="{Binding Engines.SelectedSlot, Mode=TwoWay}"
+                        SelectedItem="{Binding Engines.Slots.SelectedSlot, Mode=TwoWay}"
                         ShownItemCount="{Binding Interface.EngineListCount, Mode=TwoWay}"
                         Theme="{StaticResource ListBoxCMiXPlain}">
                         <ui:ListBoxCMiX.ItemTemplate>

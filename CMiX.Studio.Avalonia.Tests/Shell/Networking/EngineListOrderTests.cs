@@ -25,7 +25,7 @@ public class EngineListOrderTests
     public EngineListOrderTests()
     {
         list = new EngineList(SyncTimings.Default, time);
-        list.Slots.CollectionChanged += (_, e) => changes.Add(e.Action);
+        list.Slots.Items.CollectionChanged += (_, e) => changes.Add(e.Action);
     }
 
     private static PeerInfo Engine(string name, EngineReport? report) =>
@@ -62,8 +62,8 @@ public class EngineListOrderTests
 
     private string Names()
     {
-        Assert.Equal(list.Others, list.Slots.Select(slot => slot.Engine));
-        return string.Concat(list.Others.Select(row => row.Name));
+        Assert.Equal(list.Slots.Others, list.Slots.Items.Select(slot => slot.Engine));
+        return string.Concat(list.Slots.Others.Select(row => row.Name));
     }
 
     [Fact]
@@ -72,8 +72,8 @@ public class EngineListOrderTests
         Read(Gpu("C", 1), Gpu("a", 2), Gpu("B", 3));
 
         Assert.Equal("aBC", Names());
-        Assert.Equal(EngineColumn.Name, list.SortColumn);
-        Assert.Equal(SortDirection.Down, list.SortDirection);
+        Assert.Equal(EngineColumn.Name, list.Slots.SortColumn);
+        Assert.Equal(SortDirection.Down, list.Slots.SortDirection);
     }
 
     [Fact]
@@ -81,12 +81,12 @@ public class EngineListOrderTests
     {
         Read(Gpu("B", 1), Gpu("A", 2), Gpu("C", null));
 
-        list.SortBy(EngineColumn.Name);
+        list.Slots.SortBy(EngineColumn.Name);
         Assert.Equal("CBA", Names());
-        Assert.Equal(SortDirection.Up, list.SortDirection);
-        list.SortBy(EngineColumn.Name);
+        Assert.Equal(SortDirection.Up, list.Slots.SortDirection);
+        list.Slots.SortBy(EngineColumn.Name);
         Assert.Equal("ABC", Names());
-        Assert.Equal(SortDirection.Down, list.SortDirection);
+        Assert.Equal(SortDirection.Down, list.Slots.SortDirection);
     }
 
     // B is the highest number, D has a report without the number, and E has no report.
@@ -103,16 +103,16 @@ public class EngineListOrderTests
 
         for (var round = 1; round <= 2; round++)
         {
-            list.SortBy(column);
+            list.Slots.SortBy(column);
             Assert.Equal(down, Names());
-            Assert.Equal((column, SortDirection.Down), (list.SortColumn, list.SortDirection));
-            list.SortBy(column);
+            Assert.Equal((column, SortDirection.Down), (list.Slots.SortColumn, list.Slots.SortDirection));
+            list.Slots.SortBy(column);
             Assert.Equal(up, Names());
-            Assert.Equal((column, SortDirection.Up), (list.SortColumn, list.SortDirection));
+            Assert.Equal((column, SortDirection.Up), (list.Slots.SortColumn, list.Slots.SortDirection));
         }
 
         // Another column starts with its first order again.
-        list.SortBy(EngineColumn.Name);
+        list.Slots.SortBy(EngineColumn.Name);
         Assert.Equal("ABCDE", Names());
     }
 
@@ -127,9 +127,9 @@ public class EngineListOrderTests
 
         for (var round = 1; round <= 2; round++)
         {
-            list.SortBy(column);
+            list.Slots.SortBy(column);
             Assert.Equal(down, Names());
-            list.SortBy(column);
+            list.Slots.SortBy(column);
             Assert.Equal(up, Names());
         }
     }
@@ -140,7 +140,7 @@ public class EngineListOrderTests
     {
         Read(Engine("A", new EngineReport { VramUsed = 5, VramTotal = 8 }), Engine("B", new EngineReport { VramUsed = 6, VramTotal = 24 }));
 
-        list.SortBy(EngineColumn.VramUsed);
+        list.Slots.SortBy(EngineColumn.VramUsed);
 
         Assert.Equal("BA", Names());
     }
@@ -150,24 +150,24 @@ public class EngineListOrderTests
     {
         Read(Gpu("B", 5) with { PeerID = "1", Host = "PC-2" }, Gpu("B", 5) with { PeerID = "2", Host = "PC-1" }, Gpu("A", 5), Gpu("C", 9));
 
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
         Assert.Equal("CABB", Names());
-        Assert.Equal(["PC-1", "PC-2"], list.Others.Skip(2).Select(row => row.Host));
-        list.SortBy(EngineColumn.GpuPercent);
+        Assert.Equal(["PC-1", "PC-2"], list.Slots.Others.Skip(2).Select(row => row.Host));
+        list.Slots.SortBy(EngineColumn.GpuPercent);
         Assert.Equal("ABBC", Names());
-        Assert.Equal(["PC-1", "PC-2"], list.Others.Skip(1).Take(2).Select(row => row.Host));
+        Assert.Equal(["PC-1", "PC-2"], list.Slots.Others.Skip(1).Take(2).Select(row => row.Host));
 
-        list.SortBy(EngineColumn.Name);
-        list.SortBy(EngineColumn.Name);
+        list.Slots.SortBy(EngineColumn.Name);
+        list.Slots.SortBy(EngineColumn.Name);
         Assert.Equal("CBBA", Names());
-        Assert.Equal(["PC-1", "PC-2"], list.Others.Skip(1).Take(2).Select(row => row.Host));
+        Assert.Equal(["PC-1", "PC-2"], list.Slots.Others.Skip(1).Take(2).Select(row => row.Host));
     }
 
     [Fact]
     public void Tick_AfterNewNumbers_MakesTheOrderAgainAfterTenSeconds()
     {
         Read(Gpu("A", 30), Gpu("B", 20), Gpu("C", 10));
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
 
         for (var round = 1; round <= 2; round++)
         {
@@ -181,8 +181,8 @@ public class EngineListOrderTests
 
             // A press starts the time again.
             Read(Gpu("A", 30), Gpu("B", 20), Gpu("C", 10));
-            list.SortBy(EngineColumn.Name);
-            list.SortBy(EngineColumn.GpuPercent);
+            list.Slots.SortBy(EngineColumn.Name);
+            list.Slots.SortBy(EngineColumn.GpuPercent);
             Assert.Equal("ABC", Names());
         }
     }
@@ -191,16 +191,16 @@ public class EngineListOrderTests
     public void HoldOrder_WhileNumbersChange_WaitsUntilThePointerLeft()
     {
         Read(Gpu("A", 30), Gpu("B", 20));
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
 
         for (var round = 1; round <= 2; round++)
         {
-            list.HoldOrder();
+            list.Slots.HoldOrder();
             for (var number = 0; number < 20; number++)
                 Read(Gpu("A", 10), Gpu("B", 20));
             Assert.Equal("AB", Names());
 
-            list.ReleaseOrder();
+            list.Slots.ReleaseOrder();
             Assert.Equal("AB", Names());
             TickFor(Second);
             Assert.Equal("BA", Names());
@@ -216,18 +216,18 @@ public class EngineListOrderTests
     public void ReleaseOrder_OfOneOfTwoLists_LeavesTheHoldOfTheOther()
     {
         Read(Gpu("A", 30), Gpu("B", 20));
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
 
         for (var round = 1; round <= 2; round++)
         {
-            list.HoldOrder();
-            list.HoldOrder();
-            list.ReleaseOrder();
+            list.Slots.HoldOrder();
+            list.Slots.HoldOrder();
+            list.Slots.ReleaseOrder();
             for (var number = 0; number < 20; number++)
                 Read(Gpu("A", 10), Gpu("B", 20));
             Assert.Equal("AB", Names());
 
-            list.ReleaseOrder();
+            list.Slots.ReleaseOrder();
             TickFor(Second);
             Assert.Equal("BA", Names());
 
@@ -241,9 +241,9 @@ public class EngineListOrderTests
     public void SortBy_WhileTheOrderIsHeld_SortsAtOnce()
     {
         Read(Gpu("A", 10), Gpu("B", 20));
-        list.HoldOrder();
+        list.Slots.HoldOrder();
 
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
 
         Assert.Equal("BA", Names());
     }
@@ -252,7 +252,7 @@ public class EngineListOrderTests
     public void AddReading_WithANewLine_PutsItInItsPlace()
     {
         Read(Gpu("A", 30), Gpu("C", 10));
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
         changes.Clear();
 
         Read(Gpu("A", 30), Gpu("C", 10), Gpu("B", 20));
@@ -269,19 +269,19 @@ public class EngineListOrderTests
 
         foreach (var name in new[] { "C", "B" })
         {
-            var before = list.Others.ToArray();
-            var peers = list.Others.Select(row => Gpu(row.Name, 1)).Append(Gpu(name, 1)).ToArray();
-            list.HoldOrder();
+            var before = list.Slots.Others.ToArray();
+            var peers = list.Slots.Others.Select(row => Gpu(row.Name, 1)).Append(Gpu(name, 1)).ToArray();
+            list.Slots.HoldOrder();
             changes.Clear();
             Read(peers);
             Read(peers);
-            Assert.Equal(before, list.Others.SkipLast(1));
-            Assert.Equal(name, list.Others[^1].Name);
+            Assert.Equal(before, list.Slots.Others.SkipLast(1));
+            Assert.Equal(name, list.Slots.Others[^1].Name);
             Assert.Equal([NotifyCollectionChangedAction.Add], changes);
 
-            list.ReleaseOrder();
+            list.Slots.ReleaseOrder();
             TickFor(Second);
-            Assert.Equal(name, list.Others[0].Name);
+            Assert.Equal(name, list.Slots.Others[0].Name);
         }
 
         Assert.Equal("BCDE", Names());
@@ -292,8 +292,8 @@ public class EngineListOrderTests
     public void AddReading_WithAReturnedLine_MovesItToItsPlace()
     {
         Read(Gpu("A", 30), Gpu("B", 20), Gpu("C", 10));
-        list.SortBy(EngineColumn.GpuPercent);
-        var row = list.Others[0];
+        list.Slots.SortBy(EngineColumn.GpuPercent);
+        var row = list.Slots.Others[0];
 
         for (var round = 1; round <= 2; round++)
         {
@@ -306,7 +306,7 @@ public class EngineListOrderTests
             changes.Clear();
             Read(Gpu("A", 30), Gpu("B", 20), Gpu("C", 10));
             Assert.Equal("ABC", Names());
-            Assert.Same(row, list.Others[0]);
+            Assert.Same(row, list.Slots.Others[0]);
             Assert.Empty(changes);
         }
     }
@@ -315,15 +315,15 @@ public class EngineListOrderTests
     public void AddReading_WithAReturnedLineUnderThePointer_LeavesItUntilThePointerLeft()
     {
         Read(Gpu("A", 30), Gpu("B", 20));
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
         for (var number = 0; number < 7; number++)
             Read(Gpu("B", 20));
         Assert.Equal("BA", Names());
 
-        list.HoldOrder();
+        list.Slots.HoldOrder();
         Read(Gpu("A", 30), Gpu("B", 20));
         Assert.Equal("BA", Names());
-        list.ReleaseOrder();
+        list.Slots.ReleaseOrder();
         TickFor(Second);
         Assert.Equal("AB", Names());
     }
@@ -333,7 +333,7 @@ public class EngineListOrderTests
     public void Tick_WithNoReading_OrdersTheLinesByName()
     {
         Read(Gpu("A", 10), Gpu("B", 20));
-        list.SortBy(EngineColumn.GpuPercent);
+        list.Slots.SortBy(EngineColumn.GpuPercent);
         Assert.Equal("BA", Names());
 
         TickFor(20 * Second);
@@ -367,7 +367,7 @@ public class EngineListOrderTests
             Assert.Equal("BC", Names());
         }
 
-        Assert.All(list.Others, row => Assert.Contains(row, rows));
+        Assert.All(list.Slots.Others, row => Assert.Contains(row, rows));
     }
 
     [Fact]
@@ -377,28 +377,28 @@ public class EngineListOrderTests
         Read(Gpu("A", 1), Gpu("C", 1));
         changes.Clear();
 
-        list.RemoveLost(list.Others[1]);
+        list.RemoveLost(list.Slots.Others[1]);
 
         Assert.Equal("AC", Names());
         Assert.Equal([NotifyCollectionChangedAction.Remove], changes);
         list.Clear();
-        Assert.Empty(list.Others);
-        Assert.Empty(list.Slots);
+        Assert.Empty(list.Slots.Others);
+        Assert.Empty(list.Slots.Items);
     }
 
     [Fact]
     public void Selected_InANewOrder_StaysWithItsEngine()
     {
         Read(Gpu("A", 30), Gpu("B", 20), Gpu("C", 10));
-        list.SelectedSlot = list.Slots[0];
-        var row = list.Selected;
+        list.Slots.SelectedSlot = list.Slots.Items[0];
+        var row = list.Slots.Selected;
         Assert.Equal("A", row?.Name);
 
         for (var round = 1; round <= 2; round++)
         {
-            list.SortBy(EngineColumn.Name);
-            Assert.Same(row, list.Selected);
-            Assert.Same(list.Slots[Names().IndexOf('A')], list.SelectedSlot);
+            list.Slots.SortBy(EngineColumn.Name);
+            Assert.Same(row, list.Slots.Selected);
+            Assert.Same(list.Slots.Items[Names().IndexOf('A')], list.Slots.SelectedSlot);
         }
     }
 
@@ -408,14 +408,14 @@ public class EngineListOrderTests
         for (var round = 1; round <= 2; round++)
         {
             Read(Gpu("A", 1), Gpu("B", 1));
-            list.Selected = list.Others[1];
+            list.Slots.Selected = list.Slots.Others[1];
             Read(Gpu("A", 1));
-            Assert.Equal("B", list.Selected?.Name);
+            Assert.Equal("B", list.Slots.Selected?.Name);
 
-            list.RemoveLost(list.Others[1]);
+            list.RemoveLost(list.Slots.Others[1]);
 
-            Assert.Null(list.Selected);
-            Assert.Null(list.SelectedSlot);
+            Assert.Null(list.Slots.Selected);
+            Assert.Null(list.Slots.SelectedSlot);
         }
     }
 
@@ -425,20 +425,20 @@ public class EngineListOrderTests
         Read(Primary("A"), Engine("B", null), Engine("C", null));
         for (var round = 1; round <= 2; round++)
         {
-            list.Seek(list.Primary!);
-            Assert.True(list.IsPrimarySelected);
-            Assert.Null(list.SelectedSlot);
+            list.Slots.Seek(list.Primary!);
+            Assert.True(list.Slots.IsPrimarySelected);
+            Assert.Null(list.Slots.SelectedSlot);
 
             // The list on the screen writes the null back.
-            list.SelectedSlot = null;
-            list.SortBy(EngineColumn.Name);
+            list.Slots.SelectedSlot = null;
+            list.Slots.SortBy(EngineColumn.Name);
             Read(Primary("A"), Engine("B", null), Engine("C", null));
-            Assert.Same(list.Primary, list.Selected);
+            Assert.Same(list.Primary, list.Slots.Selected);
 
-            list.SelectedSlot = list.Slots[1];
-            Assert.False(list.IsPrimarySelected);
-            list.SelectedSlot = null;
-            Assert.Null(list.Selected);
+            list.Slots.SelectedSlot = list.Slots.Items[1];
+            Assert.False(list.Slots.IsPrimarySelected);
+            list.Slots.SelectedSlot = null;
+            Assert.Null(list.Slots.Selected);
         }
     }
 
@@ -447,16 +447,16 @@ public class EngineListOrderTests
     {
         Read(Primary("A"), Engine("B", null));
         var row = list.Primary!;
-        list.Seek(row);
+        list.Slots.Seek(row);
         for (var round = 1; round <= 2; round++)
         {
             Read(Engine("A", null), Primary("B"));
-            Assert.False(list.IsPrimarySelected);
-            Assert.Same(row, list.SelectedSlot?.Engine);
+            Assert.False(list.Slots.IsPrimarySelected);
+            Assert.Same(row, list.Slots.SelectedSlot?.Engine);
 
             Read(Primary("A"), Engine("B", null));
-            Assert.True(list.IsPrimarySelected);
-            Assert.Same(row, list.Selected);
+            Assert.True(list.Slots.IsPrimarySelected);
+            Assert.Same(row, list.Slots.Selected);
         }
     }
 
@@ -469,15 +469,15 @@ public class EngineListOrderTests
         {
             Read(Primary("A"), Engine("B", null));
             Read(Engine("B", null));
-            list.Seek(list.Primary!);
+            list.Slots.Seek(list.Primary!);
 
             if (isRemoved)
                 list.RemoveLost(list.Primary!);
             else
                 list.Clear();
 
-            Assert.Null(list.Selected);
-            Assert.False(list.IsPrimarySelected);
+            Assert.Null(list.Slots.Selected);
+            Assert.False(list.Slots.IsPrimarySelected);
         }
     }
 
@@ -486,14 +486,14 @@ public class EngineListOrderTests
     {
         Read(Gpu("A", 1));
         var asked = 0;
-        list.SeekRequested += (_, _) =>
+        list.Slots.SeekRequested += (_, _) =>
         {
-            Assert.Same(list.Rows[0], list.Selected);
+            Assert.Same(list.Rows[0], list.Slots.Selected);
             asked++;
         };
 
-        list.Seek(list.Rows[0]);
-        list.Seek(list.Rows[0]);
+        list.Slots.Seek(list.Rows[0]);
+        list.Slots.Seek(list.Rows[0]);
 
         Assert.Equal(2, asked);
     }
@@ -506,23 +506,23 @@ public class EngineListOrderTests
         PeerInfo[] NewNumbers() => Enumerable.Range(0, 43)
             .Select(number => Gpu($"{number:00}", random.Next(5) == 0 ? null : random.Next(30))).ToArray();
         Read(NewNumbers());
-        var rows = list.Others.ToHashSet();
+        var rows = list.Slots.Others.ToHashSet();
 
         for (var round = 0; round < 100; round++)
         {
             changes.Clear();
             var engines = NewNumbers();
             Read(engines);
-            list.SortBy(EngineColumn.GpuPercent);
+            list.Slots.SortBy(EngineColumn.GpuPercent);
 
             var numbers = engines.OrderBy(engine => engine.Report!.GpuPercent is null);
-            var sorted = list.SortDirection == SortDirection.Down
+            var sorted = list.Slots.SortDirection == SortDirection.Down
                 ? numbers.ThenByDescending(engine => engine.Report!.GpuPercent)
                 : numbers.ThenBy(engine => engine.Report!.GpuPercent);
-            Assert.Equal(sorted.ThenBy(engine => engine.Name).Select(engine => engine.Name), list.Others.Select(row => row.Name));
-            Assert.Equal(list.Others, list.Slots.Select(slot => slot.Engine));
+            Assert.Equal(sorted.ThenBy(engine => engine.Name).Select(engine => engine.Name), list.Slots.Others.Select(row => row.Name));
+            Assert.Equal(list.Slots.Others, list.Slots.Items.Select(slot => slot.Engine));
             Assert.Empty(changes);
-            Assert.True(rows.SetEquals(list.Others));
+            Assert.True(rows.SetEquals(list.Slots.Others));
         }
     }
 }

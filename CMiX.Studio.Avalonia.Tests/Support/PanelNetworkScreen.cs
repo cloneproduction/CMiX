@@ -59,7 +59,7 @@ internal class PanelNetworkScreen
 
     public List<ButtonSort> SortButtons => Part<GridEngine>("othersNames").Children.Cast<ButtonSort>().ToList();
 
-    public string[] Names => Status.Engines.Others.Select(row => row.Name).ToArray();
+    public string[] Names => Status.Engines.Slots.Others.Select(row => row.Name).ToArray();
 
     // The primary, then the engines of the list from top to bottom.
     public List<EntryEngine> Entries =>

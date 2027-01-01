@@ -44,7 +44,7 @@ public class PanelNetworkAreaTests : IDisposable
 
     private EngineList Engines => main.NetworkStatus.Engines;
 
-    private string[] Names => Engines.Others.Select(row => row.Name).ToArray();
+    private string[] Names => Engines.Slots.Others.Select(row => row.Name).ToArray();
 
     private void Show(PanelChoice choice, PanelSidePosition position)
     {
@@ -88,7 +88,7 @@ public class PanelNetworkAreaTests : IDisposable
     public void Show_AfterAnotherChoice_KeepsTheEnginesAndTheSelection()
     {
         Read(PanelNetworkScreen.Engines(6));
-        Engines.SelectedSlot = Engines.Slots[2];
+        Engines.Slots.SelectedSlot = Engines.Slots.Items[2];
 
         for (var round = 0; round < 3; round++)
         {
@@ -98,7 +98,7 @@ public class PanelNetworkAreaTests : IDisposable
             Show(PanelChoice.Log, PanelSidePosition.Left);
             Assert.Empty(window.GetVisualDescendants().OfType<PanelNetwork>());
             Assert.Empty(window.GetVisualDescendants().OfType<ToolbarNetwork>());
-            Assert.Equal("DL-WALL-04", Engines.Selected?.Name);
+            Assert.Equal("DL-WALL-04", Engines.Slots.Selected?.Name);
             Read(PanelNetworkScreen.Engines(6));
         }
     }
@@ -107,7 +107,7 @@ public class PanelNetworkAreaTests : IDisposable
     public void Show_InTwoAreas_ShowsTheEnginesInBothAndHidesOneAlone()
     {
         Read(PanelNetworkScreen.Engines(6));
-        Engines.SelectedSlot = Engines.Slots[2];
+        Engines.Slots.SelectedSlot = Engines.Slots.Items[2];
         Show(PanelChoice.Network, PanelSidePosition.Left);
 
         foreach (var (hidden, kept) in new[] { (PanelSidePosition.Right, PanelSidePosition.Left), (PanelSidePosition.Left, PanelSidePosition.Right) })
@@ -134,13 +134,13 @@ public class PanelNetworkAreaTests : IDisposable
             var hidden = ListAt(PanelSidePosition.Left);
             Show(PanelChoice.Log, PanelSidePosition.Left);
             var offset = hidden.Scroll!.Offset;
-            Engines.Seek(Engines.Others[15]);
+            Engines.Slots.Seek(Engines.Slots.Others[15]);
             window.Settle();
             Assert.Equal(offset, hidden.Scroll!.Offset);
 
             Show(PanelChoice.Network, PanelSidePosition.Left);
             Assert.Null(ListAt(PanelSidePosition.Left).ContainerFromIndex(30));
-            Engines.Seek(Engines.Others[30]);
+            Engines.Slots.Seek(Engines.Slots.Others[30]);
             window.Settle();
             Assert.NotNull(ListAt(PanelSidePosition.Left).ContainerFromIndex(30));
         }
@@ -155,7 +155,7 @@ public class PanelNetworkAreaTests : IDisposable
     private void SeekWhileRightIsMaximized(int index)
     {
         ToggleMaximizeRight();
-        Engines.Seek(Engines.Others[index]);
+        Engines.Slots.Seek(Engines.Slots.Others[index]);
         window.Settle();
         ToggleMaximizeRight();
     }
@@ -181,7 +181,7 @@ public class PanelNetworkAreaTests : IDisposable
         Show(PanelChoice.Network, PanelSidePosition.Left);
         ToggleMaximizeRight();
         Read(PanelNetworkScreen.Engines(43));
-        Engines.Seek(Engines.Others[30]);
+        Engines.Slots.Seek(Engines.Slots.Others[30]);
         window.Settle();
         ToggleMaximizeRight();
 
@@ -195,7 +195,7 @@ public class PanelNetworkAreaTests : IDisposable
         Read(PanelNetworkScreen.Engines(43));
         ToggleMaximizeRight();
         Show(PanelChoice.Network, PanelSidePosition.Left);
-        Engines.Seek(Engines.Others[30]);
+        Engines.Slots.Seek(Engines.Slots.Others[30]);
         window.Settle();
         ToggleMaximizeRight();
         Assert.Equal(0, ListAt(PanelSidePosition.Left).Scroll!.Offset.Y);
@@ -299,7 +299,7 @@ public class PanelNetworkAreaTests : IDisposable
         Show(PanelChoice.Network, PanelSidePosition.Left);
         Show(PanelChoice.Network, PanelSidePosition.Right);
         Read(PanelNetworkScreen.Engines(6));
-        Engines.SortBy(EngineColumn.GpuPercent);
+        Engines.Slots.SortBy(EngineColumn.GpuPercent);
         window.Settle();
     }
 

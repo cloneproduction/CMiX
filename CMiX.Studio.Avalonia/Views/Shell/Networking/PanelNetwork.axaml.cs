@@ -16,11 +16,11 @@ namespace CMiX.Studio.Avalonia.Views.Shell.Networking;
 // The facts of the network, the primary engine and the list of the other engines.
 public partial class PanelNetwork : UserControl
 {
-    // The engines whose order this list holds. The data context can be gone when the list leaves the window.
-    private EngineList? heldEngines;
+    // The lines whose order this list holds. The data context can be gone when the list leaves the window.
+    private EngineSlots? heldSlots;
 
-    // The engines whose SeekRequested this panel listens to.
-    private EngineList? watchedEngines;
+    // The lines whose SeekRequested this panel listens to.
+    private EngineSlots? watchedSlots;
 
     public PanelNetwork()
     {
@@ -33,12 +33,12 @@ public partial class PanelNetwork : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        WatchEngines();
+        WatchSlots();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        StopWatchingEngines();
+        StopWatchingSlots();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -46,28 +46,28 @@ public partial class PanelNetwork : UserControl
     {
         base.OnDataContextChanged(e);
         if (this.IsAttachedToVisualTree())
-            WatchEngines();
+            WatchSlots();
     }
 
-    private void WatchEngines()
+    private void WatchSlots()
     {
-        StopWatchingEngines();
-        watchedEngines = (DataContext as NetworkStatus)?.Engines;
-        if (watchedEngines is not null)
-            watchedEngines.SeekRequested += OnSeekRequested;
+        StopWatchingSlots();
+        watchedSlots = (DataContext as NetworkStatus)?.Engines.Slots;
+        if (watchedSlots is not null)
+            watchedSlots.SeekRequested += OnSeekRequested;
     }
 
-    private void StopWatchingEngines()
+    private void StopWatchingSlots()
     {
-        if (watchedEngines is not null)
-            watchedEngines.SeekRequested -= OnSeekRequested;
+        if (watchedSlots is not null)
+            watchedSlots.SeekRequested -= OnSeekRequested;
 
-        watchedEngines = null;
+        watchedSlots = null;
     }
 
     private void OnSeekRequested(object? sender, EventArgs e)
     {
-        if (watchedEngines is { IsPrimarySelected: true })
+        if (watchedSlots is { IsPrimarySelected: true })
             primaryEntry.BringIntoView();
         else
             ShowLine(engineList.SelectedIndex);
@@ -92,8 +92,8 @@ public partial class PanelNetwork : UserControl
     private void OnListPointerEntered(object? sender, PointerEventArgs e)
     {
         ReleaseOrder();
-        heldEngines = (DataContext as NetworkStatus)?.Engines;
-        heldEngines?.HoldOrder();
+        heldSlots = (DataContext as NetworkStatus)?.Engines.Slots;
+        heldSlots?.HoldOrder();
     }
 
     private void OnListPointerExited(object? sender, PointerEventArgs e) => ReleaseOrder();
@@ -134,7 +134,7 @@ public partial class PanelNetwork : UserControl
 
     private void ReleaseOrder()
     {
-        heldEngines?.ReleaseOrder();
-        heldEngines = null;
+        heldSlots?.ReleaseOrder();
+        heldSlots = null;
     }
 }

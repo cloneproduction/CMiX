@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Shell.Networking;
 
 // Remembers each engine that the Studio saw, and says which one is late, lost or primary. The owner gives it each reading
 // of the peers and a tick. All the calls come on the UI thread.
-public sealed partial class EngineList : ObservableObject
+public sealed class EngineList : ObservableObject
 {
     // With more, the Studio forgets the engine that was removed first.
     internal const int MaxRemoved = 100;
@@ -46,11 +46,14 @@ public sealed partial class EngineList : ObservableObject
         this.time = time;
         start = time.GetTimestamp();
         lateness = new EngineLateness(timings);
+        Slots = new EngineSlots(this);
         Grace = GraceOf(timings);
     }
 
     // In the order in which the engines came.
     public ObservableCollection<EngineRow> Rows { get; } = [];
+
+    public EngineSlots Slots { get; }
 
     // The first engine by name that says primary. A lost one stays until another engine says primary or the user removes it.
     public EngineRow? Primary
@@ -59,7 +62,7 @@ public sealed partial class EngineList : ObservableObject
         private set
         {
             if (SetProperty(ref primary, value))
-                OnPropertyChanged(nameof(IsPrimarySelected));
+                Slots.OnPrimaryChanged();
         }
     }
 
@@ -75,6 +78,9 @@ public sealed partial class EngineList : ObservableObject
         private set => SetProperty(ref runningCount, value);
     }
 
+    // The time since the start of the list.
+    internal TimeSpan Now => time.GetElapsedTime(start);
+
     // How long an engine has to come back after an outage.
     internal TimeSpan Grace { get; }
 
@@ -88,7 +94,7 @@ public sealed partial class EngineList : ObservableObject
 
     public void AddReading(PeersListedEventArgs reading)
     {
-        var now = time.GetElapsedTime(start);
+        var now = Now;
         if (IsAfterOutage(now))
             StartGrace(now);
 
@@ -122,7 +128,7 @@ public sealed partial class EngineList : ObservableObject
         ShowSharedNames();
         ShowPrimary();
         ShowRunning();
-        ShowOthers(missing.Where(IsInLastReading).ToList());
+        Slots.Show(missing.Where(IsInLastReading).ToList());
     }
 
     // Call it about each second. Only a reading can say that an engine is lost.
@@ -131,7 +137,7 @@ public sealed partial class EngineList : ObservableObject
         if (lastReading is not { } last)
             return;
 
-        var now = time.GetElapsedTime(start);
+        var now = Now;
         var isReadingOld = now - last > timings.PeerTimeToLive;
         foreach (var row in Rows)
         {
@@ -144,7 +150,7 @@ public sealed partial class EngineList : ObservableObject
         if (isReadingOld)
             RunningCount = null;
 
-        OrderWhenDue(now);
+        Slots.OrderWhenDue(now);
     }
 
     // The keys of the engines can be gone at the next reading. Before the first reading, no engine can be missing.
@@ -163,7 +169,7 @@ public sealed partial class EngineList : ObservableObject
 
         ShowSharedNames();
         ShowPrimary();
-        ShowOthers([]);
+        Slots.Show([]);
     }
 
     // For another Redis: its engines and its stream are other ones.
@@ -171,7 +177,7 @@ public sealed partial class EngineList : ObservableObject
     {
         Rows.Clear();
         ShowPrimary();
-        ClearOthers();
+        Slots.Clear();
         removed.Clear();
         lateness = new EngineLateness(timings);
         lastReading = null;

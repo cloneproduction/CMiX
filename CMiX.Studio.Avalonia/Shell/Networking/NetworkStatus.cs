@@ -167,7 +167,7 @@ public sealed partial class NetworkStatus : ObservableObject
         if (problem.Kind == NetworkProblemKind.SyncError)
             preferences.OpenPageCommand.Execute(PreferencesPage.Sync);
         else if (problem.Target is { } engine)
-            Engines.Seek(engine);
+            Engines.Slots.Seek(engine);
     }
 
     [RelayCommand]
@@ -390,7 +390,7 @@ public sealed partial class NetworkStatus : ObservableObject
     // In the order of the panel: the primary, then the others.
     private List<EngineRow> RowsOf(EngineState state)
     {
-        var rows = Engines.Others.Where(row => row.State == state).ToList();
+        var rows = Engines.Slots.Others.Where(row => row.State == state).ToList();
         if (Engines.Primary is { } first && first.State == state)
             rows.Insert(0, first);
 

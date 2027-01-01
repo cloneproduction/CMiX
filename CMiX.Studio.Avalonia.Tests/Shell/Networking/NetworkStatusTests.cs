@@ -373,10 +373,10 @@ public class NetworkStatusTests : IAsyncLifetime
         status.RemoveLostCommand.Execute(status.Engines.Primary);
         Assert.Equal("A", Problem(NetworkProblemKind.Lost).Target?.Name);
 
-        status.Engines.SortBy(EngineColumn.Name);
-        status.Engines.SortBy(EngineColumn.Name);
+        status.Engines.Slots.SortBy(EngineColumn.Name);
+        status.Engines.Slots.SortBy(EngineColumn.Name);
         status.Tick();
-        Assert.Equal(status.Engines.Others.First(row => row.State == EngineState.Lost), Problem(NetworkProblemKind.Lost).Target);
+        Assert.Equal(status.Engines.Slots.Others.First(row => row.State == EngineState.Lost), Problem(NetworkProblemKind.Lost).Target);
     }
 
     [AvaloniaFact]

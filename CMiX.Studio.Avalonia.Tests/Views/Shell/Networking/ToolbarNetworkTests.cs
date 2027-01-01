@@ -434,7 +434,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
 
                 screen.Window.Click(screen.ProblemButton(kind));
 
-                Assert.Equal(name, screen.Status.Engines.Selected?.Name);
+                Assert.Equal(name, screen.Status.Engines.Slots.Selected?.Name);
                 Assert.Equal([name], screen.Panel.GetVisualDescendants().OfType<ListBoxItem>()
                     .Where(line => line.IsSelected).Select(line => line.GetVisualDescendants().OfType<EntryEngine>().Single().DataContext).Cast<EngineRow>().Select(row => row.Name));
                 Assert.True(ShowsLineOf(screen, name), $"{kind}, press {press + 1}");
@@ -453,7 +453,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
 
         for (var press = 0; press < 2; press++)
         {
-            screen.Status.Engines.SelectedSlot = screen.Status.Engines.Slots[0];
+            screen.Status.Engines.Slots.SelectedSlot = screen.Status.Engines.Slots.Items[0];
             screen.Window.Settle();
             var selected = FillOf(LineOf(screen, "DL-WALL-02"));
             Assert.NotEqual(rest, selected);
@@ -485,7 +485,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
         for (var press = 0; press < 2; press++)
         {
             screen.Window.Click(screen.ProblemButton(NetworkProblemKind.Primary));
-            Assert.Same(screen.Status.Engines.Primary, screen.Status.Engines.Selected);
+            Assert.Same(screen.Status.Engines.Primary, screen.Status.Engines.Slots.Selected);
             Assert.True(screen.PrimaryEntry.IsSelected);
         }
     }
@@ -495,13 +495,13 @@ public class ToolbarNetworkTests : IAsyncLifetime
     {
         var screen = Show(WidePanel, Engines(5)[1..]);
         var button = screen.ProblemButton(NetworkProblemKind.Primary);
-        screen.Status.Engines.SelectedSlot = screen.Status.Engines.Slots[1];
+        screen.Status.Engines.Slots.SelectedSlot = screen.Status.Engines.Slots.Items[1];
 
         for (var press = 0; press < 2; press++)
         {
             screen.Window.Click(button);
             Assert.False(button.IsPointerOver);
-            Assert.Same(screen.Status.Engines.Others[1], screen.Status.Engines.Selected);
+            Assert.Same(screen.Status.Engines.Slots.Others[1], screen.Status.Engines.Slots.Selected);
             Assert.Equal(global::Avalonia.Media.Colors.Transparent, ColorOf(button.GetVisualDescendants().OfType<BorderPositioned>().First().Background));
             Assert.All(button.GetSelfAndVisualDescendants(), part => Assert.Equal(1, part.Opacity));
         }

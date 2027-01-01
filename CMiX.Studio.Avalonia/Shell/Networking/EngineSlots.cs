@@ -11,10 +11,12 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 
-// The engines without the primary, in the order that the user chose.
-public sealed partial class EngineList
+// The lines of the list on the screen: the engines without the primary in the order that the user chose, and the engine that the user selected.
+public sealed partial class EngineSlots : ObservableObject
 {
     private static readonly TimeSpan OrderInterval = TimeSpan.FromSeconds(10);
+
+    private readonly EngineList engines;
 
     private EngineColumn sortColumn = EngineColumn.Name;
     private SortDirection sortDirection = SortDirection.Down;
@@ -29,10 +31,16 @@ public sealed partial class EngineList
 
     private readonly List<EngineRow> others = [];
 
+    internal EngineSlots(EngineList engines)
+    {
+        this.engines = engines;
+    }
+
+    // The engines without the primary.
     public IReadOnlyList<EngineRow> Others => others;
 
-    // The lines of the list on the screen, with the engines of Others. A new line is slow to make, so a new order changes only the engines.
-    public ObservableCollection<EngineSlot> Slots { get; } = [];
+    // One line for each engine of Others. A new line is slow to make, so a new order changes only the engines.
+    public ObservableCollection<EngineSlot> Items { get; } = [];
 
     public EngineColumn SortColumn
     {
@@ -55,7 +63,7 @@ public sealed partial class EngineList
     // The line of the selected engine, for the list on the screen. The list writes null when the primary is selected.
     public EngineSlot? SelectedSlot
     {
-        get => Slots.FirstOrDefault(slot => slot.Engine == Selected);
+        get => Items.FirstOrDefault(slot => slot.Engine == Selected);
         set
         {
             if (value is not null || !IsPrimarySelected)
@@ -63,7 +71,9 @@ public sealed partial class EngineList
         }
     }
 
-    public bool IsPrimarySelected => Selected is not null && Selected == Primary;
+    public bool IsPrimarySelected => Selected is not null && Selected == engines.Primary;
+
+    internal void OnPrimaryChanged() => OnPropertyChanged(nameof(IsPrimarySelected));
 
     // Raised when the line of the selected engine must come into view.
     public event EventHandler? SeekRequested;
@@ -85,7 +95,7 @@ public sealed partial class EngineList
             SortDirection = SortDirection.Down;
 
         SortColumn = column;
-        Order(time.GetElapsedTime(start));
+        Order(engines.Now);
     }
 
     private bool IsOrderHeld => orderHolds > 0;
@@ -98,7 +108,7 @@ public sealed partial class EngineList
 
     private EngineOrder CurrentOrder() => new(SortColumn, SortDirection);
 
-    private void OrderWhenDue(TimeSpan now)
+    internal void OrderWhenDue(TimeSpan now)
     {
         if (IsOrderHeld)
             return;
@@ -114,45 +124,45 @@ public sealed partial class EngineList
         var ordered = others.Order(CurrentOrder()).ToList();
         others.Clear();
         others.AddRange(ordered);
-        ShowSlots();
+        ShowItems();
     }
 
-    private void ClearOthers()
+    internal void Clear()
     {
         others.Clear();
-        ShowSlots();
+        ShowItems();
     }
 
     // The selection goes with its engine before a line goes away.
-    private void ShowSlots()
+    private void ShowItems()
     {
         for (var index = 0; index < others.Count; index++)
         {
-            if (index < Slots.Count)
-                Slots[index].Engine = others[index];
+            if (index < Items.Count)
+                Items[index].Engine = others[index];
             else
-                Slots.Add(new EngineSlot(others[index]));
+                Items.Add(new EngineSlot(others[index]));
         }
 
         if (!IsPrimarySelected && Selected is not null && !others.Contains(Selected))
             Selected = null;
 
         OnPropertyChanged(nameof(SelectedSlot));
-        while (Slots.Count > others.Count)
-            Slots.RemoveAt(Slots.Count - 1);
+        while (Items.Count > others.Count)
+            Items.RemoveAt(Items.Count - 1);
     }
 
     // Takes in and takes out lines after the primary or the rows changed. The other lines stay where they are.
-    private void ShowOthers(IReadOnlyList<EngineRow> returned)
+    internal void Show(IReadOnlyList<EngineRow> returned)
     {
-        others.RemoveAll(row => row == Primary || !Rows.Contains(row));
+        others.RemoveAll(row => row == engines.Primary || !engines.Rows.Contains(row));
         foreach (var row in returned.Where(others.Contains))
             PlaceReturned(row);
 
-        foreach (var row in Rows.Where(row => row != Primary && !others.Contains(row)).ToList())
+        foreach (var row in engines.Rows.Where(row => row != engines.Primary && !others.Contains(row)).ToList())
             PlaceNew(row);
 
-        ShowSlots();
+        ShowItems();
     }
 
     private void PlaceReturned(EngineRow row)

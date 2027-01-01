@@ -99,7 +99,7 @@ public class PanelNetworkTests : IDisposable
             Engine("C", report with { GpuPercent = 30, VramUsed = 1, CpuPercent = 10, SlowestFrame = 30, FramesPerSecond = 50 }),
             Engine("D", report with { GpuPercent = 20, VramUsed = 3, CpuPercent = 20, SlowestFrame = 10, FramesPerSecond = 40 }));
         if (column == EngineColumn.Name)
-            screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+            screen.Status.Engines.Slots.SortBy(EngineColumn.GpuPercent);
 
         foreach (var isUp in new[] { false, true, false })
         {
@@ -119,7 +119,7 @@ public class PanelNetworkTests : IDisposable
     public void Order_UnderThePointer_WaitsUntilThePointerLeaves()
     {
         var screen = Show(WidePanel, Engines(6));
-        screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+        screen.Status.Engines.Slots.SortBy(EngineColumn.GpuPercent);
         var loads = new[] { EnginesTurned(6), Engines(6) };
 
         for (var round = 0; round < 2; round++)
@@ -140,7 +140,7 @@ public class PanelNetworkTests : IDisposable
     public void Order_AfterTheListLeftTheWindow_DoesNotWait()
     {
         var screen = Show(WidePanel, Engines(6));
-        screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+        screen.Status.Engines.Slots.SortBy(EngineColumn.GpuPercent);
         var loads = new[] { EnginesTurned(6), Engines(6) };
 
         for (var round = 0; round < 2; round++)
@@ -168,17 +168,17 @@ public class PanelNetworkTests : IDisposable
     public void Selection_AndTheKeyboard_StayWithTheEngineInANewOrder()
     {
         var screen = Show(WidePanel, Engines(30));
-        screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+        screen.Status.Engines.Slots.SortBy(EngineColumn.GpuPercent);
         screen.Window.Settle();
         screen.Window.Click(screen.List.ContainerFromIndex(1)!);
         screen.Window.Hover(screen.PrimaryEntry);
-        var selected = screen.Status.Engines.Selected!;
+        var selected = screen.Status.Engines.Slots.Selected!;
         Assert.Equal("DL-WALL-29", selected.Name);
 
         screen.ReadFor(12, EnginesTurned(30));
 
         Assert.Equal("DL-WALL-29", screen.Names[27]);
-        Assert.Same(selected, screen.Status.Engines.Selected);
+        Assert.Same(selected, screen.Status.Engines.Slots.Selected);
         Assert.Equal(27, screen.List.SelectedIndex);
         Assert.Null(screen.List.ContainerFromIndex(27));
         Assert.DoesNotContain(VisibleLinesOf(screen), line => line.IsSelected);
@@ -186,10 +186,10 @@ public class PanelNetworkTests : IDisposable
 
         ScrollTo(screen, 200);
         screen.Window.Press(PhysicalKey.ArrowDown);
-        Assert.Equal("DL-WALL-30", screen.Status.Engines.Selected!.Name);
+        Assert.Equal("DL-WALL-30", screen.Status.Engines.Slots.Selected!.Name);
         AssertSelectedLineShows(screen, 28);
         screen.Window.Press(PhysicalKey.ArrowUp);
-        Assert.Same(selected, screen.Status.Engines.Selected);
+        Assert.Same(selected, screen.Status.Engines.Slots.Selected);
     }
 
     // In an area of 260 the list is higher than the panel.
@@ -246,7 +246,7 @@ public class PanelNetworkTests : IDisposable
         Assert.Equal(index, screen.List.SelectedIndex);
         var line = Assert.Single(VisibleLinesOf(screen), line => line.IsSelected);
         Assert.Same(screen.List.ContainerFromIndex(index), line);
-        Assert.Same(screen.Status.Engines.Selected, EntryOf(line).DataContext);
+        Assert.Same(screen.Status.Engines.Slots.Selected, EntryOf(line).DataContext);
         Assert.True(line.IsKeyboardFocusWithin);
         var view = screen.PlaceOf(ScrollOf(screen)).Intersect(screen.PlaceOf(screen.Scroll));
         Assert.InRange(screen.PlaceOf(line).Top, view.Top, view.Bottom - 24);
@@ -266,7 +266,7 @@ public class PanelNetworkTests : IDisposable
         screen.Read(EnginesOfEachState());
         screen.ReadFor(10, EnginesOfEachState().Where((_, index) => index % 5 != 4).ToArray());
         Assert.Equal([EngineState.Running, EngineState.Late, EngineState.OtherVersion, EngineState.Lost],
-            screen.Status.Engines.Others.Select(row => row.State).Distinct().Order());
+            screen.Status.Engines.Slots.Others.Select(row => row.State).Distinct().Order());
     }
 
     // What the user sees in a line: its texts and bars with their places and colours, the dot and the ×.
@@ -291,7 +291,7 @@ public class PanelNetworkTests : IDisposable
         var screen = Show(WidePanel);
         ReadEachState(screen);
         screen.Window.Hover(screen.PrimaryEntry);
-        var rows = screen.Status.Engines.Others.ToArray();
+        var rows = screen.Status.Engines.Slots.Others.ToArray();
         var others = new EngineLinesScreen(windows, WidePanel, null, rows.Prepend(screen.Status.Engines.Primary!).ToArray());
         var expected = others.List.GetVisualDescendants().OfType<EntryEngine>().ToDictionary(entry => entry.DataContext!, LookOf);
         Assert.Equal(rows.Length, expected.Count);
@@ -507,12 +507,12 @@ public class PanelNetworkTests : IDisposable
     {
         var screen = Show(WidePanel, Engines(AllEngines));
         screen.Window.Click(screen.List.ContainerFromIndex(2)!);
-        var selected = screen.Status.Engines.Selected;
+        var selected = screen.Status.Engines.Slots.Selected;
 
         for (var round = 0; round < 2; round++)
         {
             ScrollTo(screen, 832);
-            Assert.Same(selected, screen.Status.Engines.Selected);
+            Assert.Same(selected, screen.Status.Engines.Slots.Selected);
             Assert.DoesNotContain(VisibleLinesOf(screen), line => line.IsSelected);
 
             ScrollTo(screen, 0);
@@ -524,7 +524,7 @@ public class PanelNetworkTests : IDisposable
     public void Order_WhileTheListScrollsUnderThePointer_Waits()
     {
         var screen = Show(WidePanel, Engines(AllEngines));
-        screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+        screen.Status.Engines.Slots.SortBy(EngineColumn.GpuPercent);
         var loads = new[] { EnginesTurned(AllEngines), Engines(AllEngines) };
 
         for (var round = 0; round < 2; round++)
@@ -625,7 +625,7 @@ public class PanelNetworkTests : IDisposable
             engines[4] = engines[4] with { LastAppliedId = new StreamPosition(1, 0) };
             for (var reading = 0; reading < 5; reading++)
                 screen.Read(engines);
-            Assert.Equal(EngineState.Late, screen.Status.Engines.Others[3].State);
+            Assert.Equal(EngineState.Late, screen.Status.Engines.Slots.Others[3].State);
             Assert.Equal(before, Places());
 
             screen.Read(engines.Where((_, index) => index is not 0 and not 4 and not 6).ToArray());
@@ -754,7 +754,7 @@ public class PanelNetworkTests : IDisposable
 
         foreach (var column in Enum.GetValues<EngineColumn>())
         {
-            status.Engines.SortBy(column);
+            status.Engines.Slots.SortBy(column);
             screen.Window.Settle();
             var names = screen.SortButtons.Where(button => button.Bounds.Width > 0 && button.Bounds.X < screen.Part<GridEngine>("othersNames").Bounds.Width);
             foreach (var button in names)
@@ -994,7 +994,7 @@ public class PanelNetworkTests : IDisposable
             screen.Read(Engines(4));
             screen.Read(Engines(4)[1..]);
             screen.Status.RemoveLostCommand.Execute(screen.Status.Engines.Primary);
-            screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+            screen.Status.Engines.Slots.SortBy(EngineColumn.GpuPercent);
             screen.Read(Engines(AllEngines));
             ScrollTo(screen, 832);
             ScrollTo(screen, 0);
