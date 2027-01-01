@@ -436,6 +436,7 @@ public class InterfaceStateTests : IDisposable
         var changes = new List<string?>();
         state.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
+        file.Load();
         state.Load();
 
         Assert.Same(LanguageChoice.English, state.Language);

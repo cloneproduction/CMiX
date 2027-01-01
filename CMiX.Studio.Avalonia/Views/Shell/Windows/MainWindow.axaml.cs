@@ -71,7 +71,14 @@ public partial class MainWindow : Window
             copies.WriteLastSession();
             autoSave.Detach();
             networkStatus.Detach();
-            settingsFile.SaveCurrent();
+            try
+            {
+                settingsFile.SaveCurrent();
+            }
+            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+            {
+                // A disk that refuses the write must not stop the close.
+            }
         };
     }
 

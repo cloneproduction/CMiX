@@ -1040,7 +1040,8 @@ The file holds a `Redis` object with nine fields:
 }
 ```
 
-A missing file, an empty file or a broken file gives the fallbacks. An empty
+A missing file, an empty file or a broken file gives the fallbacks. Before the first save over a file that it could not
+read, the Studio copies this file to `studio-settings.json.unread`. When the copy fails, the Studio writes nothing. An empty
 field gives the same fallback:
 
 | Field | Fallback |

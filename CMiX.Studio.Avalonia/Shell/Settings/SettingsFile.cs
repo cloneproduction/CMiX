@@ -9,6 +9,8 @@ namespace CMiX.Studio.Avalonia.Shell.Settings;
 // One settings file at one path. A test gives a temp path.
 public sealed class SettingsFile<T> where T : class, new()
 {
+    public const string UnreadSuffix = ".unread";
+
     private readonly string shippedPath = string.Empty;
 
     public SettingsFile(string filePath) => FilePath = filePath;
@@ -17,6 +19,9 @@ public sealed class SettingsFile<T> where T : class, new()
     public SettingsFile(string filePath, string shippedPath) : this(filePath) => this.shippedPath = shippedPath;
 
     public string FilePath { get; }
+
+    // True when the file exists, the last load could not read it, and no copy of it exists yet.
+    public bool IsUnread { get; private set; }
 
     private T? current;
 
@@ -28,7 +33,9 @@ public sealed class SettingsFile<T> where T : class, new()
     // A missing, empty, broken or locked file falls back to defaults. The Studio must start in every case.
     public T Load()
     {
-        current = JsonSettingsFile.Load<T>(PathToLoad());
+        var read = JsonSettingsFile.Read<T>(PathToLoad());
+        IsUnread = read is null && File.Exists(FilePath);
+        current = read ?? new T();
         lastText = JsonSettingsFile.Serialize(current);
         return current;
     }
@@ -55,25 +62,30 @@ public sealed class SettingsFile<T> where T : class, new()
     public void Save(T settings)
     {
         current = settings;
+        Write(settings);
+    }
+
+    // A close with no change touches no disk. A write that fails throws, and the next call tries again.
+    public void SaveCurrent()
+    {
+        if (JsonSettingsFile.Serialize(Current) != lastText)
+            Write(Current);
+    }
+
+    private void Write(T settings)
+    {
+        lastText = null;
+        KeepUnreadFile();
         JsonSettingsFile.Save(FilePath, settings);
         lastText = JsonSettingsFile.Serialize(settings);
     }
 
-    // A close with no change touches no disk.
-    public void SaveCurrent()
+    // A copy that fails throws, so the write does not replace the only copy of the file.
+    private void KeepUnreadFile()
     {
-        var text = JsonSettingsFile.Serialize(Current);
-        if (text == lastText)
-            return;
+        if (IsUnread && File.Exists(FilePath))
+            File.Copy(FilePath, FilePath + UnreadSuffix, overwrite: true);
 
-        try
-        {
-            JsonSettingsFile.Save(FilePath, Current);
-            lastText = text;
-        }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
-        {
-            // A disk that refuses the write throws nothing here. The next call tries again.
-        }
+        IsUnread = false;
     }
 }

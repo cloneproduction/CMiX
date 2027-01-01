@@ -71,7 +71,7 @@ public sealed partial class InterfaceState : ObservableObject
         if (file is null)
             return;
 
-        var settings = file.Load().Interface ?? new InterfaceSettings();
+        var settings = file.Current.Interface ?? new InterfaceSettings();
         ShowKeyHints = settings.ShowKeyHints;
         LogRenderList = settings.LogRenderList;
         EngineListCount = EngineListCountOf(settings);

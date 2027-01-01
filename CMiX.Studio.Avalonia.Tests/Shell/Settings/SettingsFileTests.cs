@@ -258,7 +258,7 @@ public class SettingsFileTests
         {
             var changed = new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.6" } };
             Assert.Throws<IOException>(() => file.Save(changed));
-            file.SaveCurrent();
+            Assert.Throws<IOException>(file.SaveCurrent);
             Assert.Equal("10.0.0.5", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
         }
 
@@ -266,6 +266,130 @@ public class SettingsFileTests
 
         Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
         Assert.False(File.Exists(file.FilePath + ".tmp"));
+    }
+
+    [Theory]
+    [InlineData("{ \"Redis\": { \"Ip\": \"10.0.0.5\" ")]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("\0\0\0\0")]
+    [InlineData("[1, 2]")]
+    [InlineData("{ \"Redis\": \"10.0.0.5\" }")]
+    public void SaveCurrent_TheFileCannotBeRead_KeepsOneCopyOfIt(string text)
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, text));
+        var copy = file.FilePath + SettingsFile<StudioSettings>.UnreadSuffix;
+        var bytes = File.ReadAllBytes(file.FilePath);
+
+        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+        Assert.True(file.IsUnread);
+        Assert.Equal(bytes, File.ReadAllBytes(file.FilePath));
+        Assert.False(File.Exists(copy));
+
+        file.Current.Redis.Ip = "10.0.0.6";
+        file.SaveCurrent();
+        Assert.False(file.IsUnread);
+        Assert.Equal(bytes, File.ReadAllBytes(copy));
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+
+        file.Current.Redis.Ip = "10.0.0.7";
+        file.SaveCurrent();
+        Assert.Equal(bytes, File.ReadAllBytes(copy));
+        Assert.Equal("10.0.0.7", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
+    [Fact]
+    public void SaveCurrent_MissingFile_MakesNoCopy()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        file.Load();
+        Assert.False(file.IsUnread);
+
+        file.Current.Redis.Ip = "10.0.0.6";
+        file.SaveCurrent();
+        file.Current.Redis.Ip = "10.0.0.7";
+        file.SaveCurrent();
+
+        Assert.Equal("10.0.0.7", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+        Assert.False(File.Exists(file.FilePath + SettingsFile<StudioSettings>.UnreadSuffix));
+    }
+
+    // Its own thread ends the lock: a busy thread pool could end it too late.
+    [Fact]
+    public void Load_FileLockedForAMoment_ReadsTheFile()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }"));
+        file.Load();
+        var fileLock = File.Open(file.FilePath, FileMode.Open, FileAccess.Read, FileShare.None);
+        var release = new Thread(() =>
+        {
+            Thread.Sleep(30);
+            fileLock.Dispose();
+        }) { Priority = ThreadPriority.Highest };
+
+        release.Start();
+        var loaded = file.Load();
+        release.Join();
+
+        Assert.Equal("10.0.0.5", loaded.Redis.Ip);
+        Assert.False(file.IsUnread);
+        Assert.Equal("10.0.0.5", file.Load().Redis.Ip);
+    }
+
+    [Fact]
+    public void SaveCurrent_LockedFile_FailsUntilTheLockEndsAndThenKeepsACopy()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        const string text = "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }";
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, text));
+        var copy = file.FilePath + SettingsFile<StudioSettings>.UnreadSuffix;
+
+        using (File.Open(file.FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+            Assert.True(file.IsUnread);
+            file.Current.Redis.Ip = "10.0.0.6";
+            Assert.Throws<IOException>(file.SaveCurrent);
+            Assert.Throws<IOException>(file.SaveCurrent);
+            Assert.True(file.IsUnread);
+        }
+
+        Assert.Equal(text, File.ReadAllText(file.FilePath));
+        Assert.False(File.Exists(copy));
+
+        file.SaveCurrent();
+
+        Assert.Equal(text, File.ReadAllText(copy));
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
+    // The settings are the defaults, so only the failed write tells SaveCurrent to write again.
+    [Fact]
+    public void Save_TheCopyFails_WritesNothingAndTheNextSaveCurrentTriesAgain()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{ not json"));
+        var copy = temp.File(StudioSettings.FileName + SettingsFile<StudioSettings>.UnreadSuffix, "older");
+        file.Load();
+
+        using (File.Open(copy, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Throws<IOException>(() => file.Save(new StudioSettings()));
+            Assert.Throws<IOException>(file.SaveCurrent);
+            Assert.Equal("{ not json", File.ReadAllText(file.FilePath));
+            Assert.True(file.IsUnread);
+        }
+
+        file.SaveCurrent();
+
+        Assert.Equal("{ not json", File.ReadAllText(copy));
+        Assert.False(file.IsUnread);
+        var saved = new SettingsFile<StudioSettings>(file.FilePath);
+        saved.Load();
+        Assert.False(saved.IsUnread);
     }
 
     [Fact]
