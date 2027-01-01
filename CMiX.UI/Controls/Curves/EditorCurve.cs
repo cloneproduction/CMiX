@@ -24,8 +24,6 @@ namespace CMiX.UI.Controls.Curves;
 // In the Time axis an Alt press on a segment that starts at a Corner point bends it.
 public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptioned, IDragTarget
 {
-    private const float SmallStep = 0.01f;
-    private const float BigStep = 0.05f;
     private static readonly TimeGrid DefaultGrid = TimeGrid.Beats(4);
 
     // A drag over the height of the graph changes the bend by this amount.
@@ -71,44 +69,18 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     // The drag of a bend: Shift makes it fine. A bend does not snap.
     private static readonly IReadOnlyList<KeyHint> BendDragHints = [ValueKeyHints.Fine, ValueKeyHints.Cancel];
 
-    // The control is the one writer of its key hints. A read only editor takes no gesture.
-    // A drag shows its modifiers and the cancel. Else the editor shows the actions on a point.
-    private void ShowKeyHints()
+    // The modifiers and the cancel of the open drag. Null when no drag is open.
+    private IReadOnlyList<KeyHint>? DragHints()
     {
-        if (IsReadOnly)
-        {
-            KeyHintSource.SetHints(this, []);
-            return;
-        }
-
-        if (_gesture is not null)
-        {
-            var dragHints = ValueKeyHints.Dragging;
-            if (_dragKind == DragKind.Bend)
-                dragHints = BendDragHints;
-            KeyHintSource.SetHints(this, dragHints);
-            return;
-        }
-
-        var hints = new List<KeyHint?>
-        {
-            new KeyHint(ValueKeyHints.Click, "add"),
-            ValueKeyHints.Move,
-        };
-        if (CurveAxisStrategy.Of(Axis).BendsOnAlt)
-            hints.Add(new KeyHint(ValueKeyHints.AltDrag, "bend") { Modifiers = KeyModifiers.Alt });
-        hints.Add(KeyHint.Of("remove", RemoveGesture));
-        hints.Add(KeyHint.Of("move point", NudgeLeftGesture, NudgeRightGesture, NudgeUpGesture, NudgeDownGesture));
-        hints.Add(KeyHint.Of("copy / paste", CopyGesture, PasteGesture));
-        hints.Add(ValueKeyHints.Menu);
-
-        KeyHintSource.SetHints(this, hints.OfType<KeyHint>().ToList());
+        if (_gesture is null)
+            return null;
+        if (_dragKind == DragKind.Bend)
+            return BendDragHints;
+        return ValueKeyHints.Dragging;
     }
 
-    private static bool IsHintProperty(AvaloniaProperty property) =>
-        property == IsReadOnlyProperty || property == AxisProperty || property == RemoveGestureProperty
-        || property == NudgeLeftGestureProperty || property == NudgeRightGestureProperty || property == NudgeUpGestureProperty
-        || property == NudgeDownGestureProperty || property == CopyGestureProperty || property == PasteGestureProperty;
+    // The control is the one writer of its key hints.
+    private void ShowKeyHints() => KeyHintSource.SetHints(this, CurveKeyHints.Of(this, DragHints()));
 
     public static readonly StyledProperty<CurveEdit?> CurveProperty =
         AvaloniaProperty.Register<EditorCurve, CurveEdit?>(nameof(Curve), defaultBindingMode: BindingMode.TwoWay);
@@ -327,7 +299,7 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (IsHintProperty(change.Property))
+        if (CurveKeyHints.Read(change.Property))
             ShowKeyHints();
 
         if (change.Property == AxisProperty || change.Property == CurveProperty)
@@ -565,98 +537,12 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
         if (e.Handled || IsReadOnly || e.Source != this || curve is null)
             return;
 
-        e.Handled = HandleKey(curve, e);
+        e.Handled = CurveKeys.Handle(this, curve, e);
     }
-
-    private bool HandleKey(CurveEdit curve, KeyEventArgs e)
-    {
-        if (Matches(RemoveGesture, e))
-        {
-            curve.RemoveSelection();
-            return true;
-        }
-
-        if (MatchesWithoutShift(NudgeLeftGesture, e))
-        {
-            curve.Nudge(-StepX(curve, e), 0f);
-            return true;
-        }
-
-        if (MatchesWithoutShift(NudgeRightGesture, e))
-        {
-            curve.Nudge(StepX(curve, e), 0f);
-            return true;
-        }
-
-        if (MatchesWithoutShift(NudgeUpGesture, e))
-        {
-            curve.Nudge(0f, StepY(e));
-            return true;
-        }
-
-        if (MatchesWithoutShift(NudgeDownGesture, e))
-        {
-            curve.Nudge(0f, -StepY(e));
-            return true;
-        }
-
-        if (Matches(CopyGesture, e))
-        {
-            _ = ValueMenu.CopyAsync(this, this);
-            return true;
-        }
-
-        if (Matches(PasteGesture, e))
-        {
-            _ = ValueMenu.PasteAsync(this, this);
-            return true;
-        }
-
-        if (Matches(GridFinerGesture, e))
-        {
-            GridFiner(curve);
-            return true;
-        }
-
-        if (Matches(GridCoarserGesture, e))
-        {
-            GridCoarser(curve);
-            return true;
-        }
-
-        return false;
-    }
-
-    // The Time axis steps the cells of a unit. The Value axis steps its square grid.
-    private void GridFiner(CurveEdit curve) => CurveAxisStrategy.Of(Axis).GridFiner(this, curve);
-
-    private void GridCoarser(CurveEdit curve) => CurveAxisStrategy.Of(Axis).GridCoarser(this, curve);
 
     // A new length from the owner of the grid sets its own cells again.
     internal void StepCellsPerUnit(int cellsPerUnit) =>
         SetCurrentValue(GridProperty, Grid with { CellsPerUnit = cellsPerUnit });
-
-    private static bool Matches(KeyGesture? gesture, KeyEventArgs e) => gesture is not null && gesture.Matches(e);
-
-    // KeyGesture.Matches compares the modifiers exactly. A nudge leaves Shift out, because Shift gives the big step.
-    private static bool MatchesWithoutShift(KeyGesture? gesture, KeyEventArgs e)
-    {
-        if (gesture is null || gesture.Key != e.Key)
-            return false;
-
-        return (gesture.KeyModifiers & ~KeyModifiers.Shift) == (e.KeyModifiers & ~KeyModifiers.Shift);
-    }
-
-    internal static bool IsBigStep(KeyEventArgs e) => e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-
-    private float StepX(CurveEdit curve, KeyEventArgs e) => CurveAxisStrategy.Of(Axis).StepX(curve, e);
-
-    internal static float StepY(KeyEventArgs e)
-    {
-        if (IsBigStep(e))
-            return BigStep;
-        return SmallStep;
-    }
 
     // The Value axis keeps its grid square.
     internal void SetGrid(CurveEdit curve, int cells)

@@ -88,7 +88,7 @@ internal abstract class CurveAxisStrategy
         public override float StepX(CurveEdit curve, KeyEventArgs e)
         {
             var columns = 1;
-            if (EditorCurve.IsBigStep(e))
+            if (CurveKeys.IsBigStep(e))
                 columns = BigStepColumns;
             return (float)columns / curve.GridColumns;
         }
@@ -126,6 +126,6 @@ internal abstract class CurveAxisStrategy
         public override void GridCoarser(EditorCurve editor, CurveEdit curve) =>
             editor.SetGrid(curve, GridSteps.LastOrDefault(step => step < curve.GridColumns, curve.GridColumns));
 
-        public override float StepX(CurveEdit curve, KeyEventArgs e) => EditorCurve.StepY(e);
+        public override float StepX(CurveEdit curve, KeyEventArgs e) => CurveKeys.StepY(e);
     }
 }
