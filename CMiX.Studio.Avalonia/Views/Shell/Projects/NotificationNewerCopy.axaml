@@ -29,7 +29,7 @@
                     Content="{ui:Text Recover}"
                     DockPanel.Dock="Right" />
                 <!-- The time keeps its width, and a long name is cut. -->
-                <DockPanel HorizontalAlignment="Left" HorizontalSpacing="{DynamicResource SpacingContent}">
+                <DockPanel HorizontalAlignment="Left">
                     <ui:TextBlockShadowed
                         x:Name="timeTodayText"
                         DockPanel.Dock="Right"
@@ -45,7 +45,9 @@
                         Text="{ui:Text '{}{0:yyyy-MM-dd HH:mm}', Value={Binding NewerCopy.SavedAt}}" />
                     <ui:TextBlockTrimmed
                         x:Name="copyNameText"
+                        Margin="{DynamicResource GapEndSM}"
                         Foreground="{DynamicResource TextMutedBrush}"
+                        IsVisible="{Binding NewerCopy.Name, Converter={x:Static ObjectConverters.IsNotNull}}"
                         Text="{ui:Text '{}{0},', Value={Binding NewerCopy.Name}}" />
                 </DockPanel>
             </DockPanel>

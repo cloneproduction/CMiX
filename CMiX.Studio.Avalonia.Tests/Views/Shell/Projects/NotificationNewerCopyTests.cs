@@ -77,6 +77,24 @@ public class NotificationNewerCopyTests : IDisposable
         Assert.Equal(["Newer copy", "Dataland_Night,", "2020-12-28 14:20", "Recover"], TextsOf(shown));
     }
 
+    [AvaloniaTheory]
+    [InlineData("Dataland_Night", "timeTodayText", true)]
+    [InlineData("28624", "timeTodayText", false)]
+    [InlineData("28624", "dayAndTimeText", false)]
+    public async Task Show_WithAndWithoutAName_LeavesNoGapBeforeTheTime(string name, string timeText, bool hasName)
+    {
+        var shown = await Show();
+
+        await ShowTheBox(shown, name, timeText == "dayAndTimeText" ? new DateTime(2020, 12, 28, 14, 20, 0) : null);
+
+        var title = BoxIn(shown).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Newer copy");
+        var nameText = StartPageScreen.PartIn<TextBlock>(BoxIn(shown), "copyNameText");
+        var time = StartPageScreen.PartIn<TextBlock>(BoxIn(shown), timeText);
+        Assert.Equal(hasName, nameText.IsVisible);
+        Assert.Equal(hasName ? 4 : 3, TextsOf(shown).Count);
+        Assert.Equal(8, shown.BoxOf(hasName ? nameText : time).Left - shown.BoxOf(title).Right, 0.5);
+    }
+
     [AvaloniaFact]
     public async Task Show_InChineseAndBack_TranslatesTheBox()
     {

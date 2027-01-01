@@ -19,8 +19,7 @@ public sealed class NewerCopy : ObservableObject
     private readonly Func<IReadOnlyList<string>, FoundProject?> find;
     private bool isProjectReplaced;
 
-    public NewerCopy(ProjectFile projectFile, RecentProjects recent, ProjectCopies copies)
-        : this(projectFile, recent, projects => Find(copies, projects)) { }
+    public NewerCopy(ProjectFile projectFile, RecentProjects recent, ProjectCopies copies) : this(projectFile, recent, projects => Find(copies, projects)) { }
 
     internal NewerCopy(ProjectFile projectFile, RecentProjects recent, Func<IReadOnlyList<string>, FoundProject?> find)
     {
@@ -33,7 +32,7 @@ public sealed class NewerCopy : ObservableObject
 
     public bool IsShown => Copy is not null;
 
-    public string? Name => Copy is null ? null : AutoSaveFolder.ProjectNameOf(Copy.Path);
+    public string? Name => Copy is null || (AutoSaveFolder.IsCopyOfProcess(Copy.Path) && ProjectOf(Copy, recent.Paths) is null) ? null : AutoSaveFolder.ProjectNameOf(Copy.Path);
 
     public DateTime? SavedAt => Copy?.SavedAt;
 
@@ -61,15 +60,16 @@ public sealed class NewerCopy : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
-    // Two projects can have the name of the copy. It is compared with the one that was opened last.
     private static FoundProject? Find(ProjectCopies copies, IReadOnlyList<string> projects)
     {
         if (copies.FindNewestCopy() is not { } copy)
             return null;
-        var name = AutoSaveFolder.ProjectNameOf(copy.Path);
-        var project = projects.FirstOrDefault(path => StringComparer.OrdinalIgnoreCase.Equals(Path.GetFileNameWithoutExtension(path), name));
-        if (project is not null && !ProjectCopies.IsNewerThan(copy, project))
+        if (ProjectOf(copy, projects) is { } project && !ProjectCopies.IsNewerThan(copy, project))
             return null;
         return copy;
     }
+
+    // Two projects can have the name of the copy. The one that was opened last counts.
+    private static string? ProjectOf(FoundProject copy, IReadOnlyList<string> projects) =>
+        projects.FirstOrDefault(path => StringComparer.OrdinalIgnoreCase.Equals(Path.GetFileNameWithoutExtension(path), AutoSaveFolder.ProjectNameOf(copy.Path)));
 }

@@ -50,6 +50,23 @@ public class NewerCopyTests : IDisposable
         Assert.Equal(QuitAt.AddMinutes(5), newerCopy.SavedAt);
     }
 
+    [AvaloniaTheory]
+    [InlineData("28624_autosave.cmix", null)]
+    [InlineData("28624_crash.cmix", null)]
+    [InlineData("2027_autosave.cmix", "2027")]
+    [InlineData("2027b_autosave.cmix", "2027b")]
+    public async Task Name_ANameOfDigitsOnly_IsNullWhenNoRecentProjectHasIt(string copy, string? name)
+    {
+        Create(Project("2027.cmix", 0));
+        Copy(copy, 5);
+
+        var newerCopy = await ReadAsync();
+
+        Assert.True(newerCopy.IsShown);
+        Assert.Equal(name, newerCopy.Name);
+        Assert.Equal(QuitAt.AddMinutes(5), newerCopy.SavedAt);
+    }
+
     // The close with Don't Save writes the last session too.
     [AvaloniaTheory]
     [InlineData("Show_autosave.cmix")]

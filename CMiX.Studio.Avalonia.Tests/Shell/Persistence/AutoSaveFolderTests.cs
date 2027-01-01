@@ -86,6 +86,16 @@ public class AutoSaveFolderTests : IDisposable
     }
 
     [Theory]
+    [InlineData(@"C:\temp\28624_autosave.cmix", true)]
+    [InlineData(@"C:\temp\28624_crash.cmix", true)]
+    [InlineData(@"C:\temp\2027b_autosave.cmix", false)]
+    [InlineData(@"C:\28624\Show_crash.cmix", false)]
+    public void IsCopyOfProcess_ACopy_IsTrueWhenItsNameHasDigitsOnly(string path, bool isCopyOfProcess)
+    {
+        Assert.Equal(isCopyOfProcess, AutoSaveFolder.IsCopyOfProcess(path));
+    }
+
+    [Theory]
     [InlineData(@"C:\temp\Show_autosave.cmix", "Show")]
     [InlineData(@"C:\temp\Show_Crash.cmix", "Show")]
     [InlineData(@"C:\temp\Show_crash_autosave.cmix", "Show_crash")]

@@ -3,6 +3,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
@@ -40,6 +41,9 @@ public static class AutoSaveFolder
     // The copy of a project that was never saved.
     public static string CopyOfProcess(string folder, int processId) =>
         Path.Combine(folder, processId + CopySuffix + ProjectExtension);
+
+    // True too for the copy of a project whose name has digits only.
+    public static bool IsCopyOfProcess(string copyPath) => ProjectNameOf(copyPath).All(char.IsAsciiDigit);
 
     // The copy of a crash has its own name, so it never replaces the autosave copy.
     public static string CrashCopyOf(string folder, string? projectPath, int processId)
