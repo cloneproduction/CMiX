@@ -34,7 +34,7 @@ public sealed class StudioStartup
         _provider = provider;
     }
 
-    // Starts the sync and the messages of the engine, applies the theme roles to the resources, starts the beat animations and the autosave timer, creates the main window, starts the save of the settings, warns about an old settings file that cannot be read, starts the network status, and opens the start page when the setting is on.
+    // Starts the sync and the messages of the engine, applies the theme roles to the resources, starts the beat animations, the search for a newer copy and the autosave timer, creates the main window, starts the save of the settings, warns about an old settings file that cannot be read, starts the network status, and opens the start page when the setting is on.
     public MainWindow Start(IResourceDictionary resources)
     {
         var connectionFile = Get<SettingsFile<ConnectionSettings>>();
@@ -47,6 +47,7 @@ public sealed class StudioStartup
         ThemeColors.Apply(resources, Get<ThemeSettingsFile>().Load().Roles());
 
         Get<BeatAnimations>().Attach();
+        _ = Get<NewerCopy>().ReadAsync();
         Get<AutoSave>().Attach();
 
         var mainWindow = CreateMainWindow();

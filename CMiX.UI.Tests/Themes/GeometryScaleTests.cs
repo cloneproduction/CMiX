@@ -71,6 +71,7 @@ public class GeometryScaleTests
         ["TextButtonWidth"] = "owner question: 64, a width of a button with a short text",
         ["TreeSearchWidth"] = "owner question: 160, a width of the search field of the tree",
         ["StartPictureMinHeight"] = "owner decision: 260, the least height of the large picture in the mockup of the start page",
+        ["NotificationWidth"] = "owner decision: 360, the width of a box in the mockup of the start page",
         ["CardProjectMinWidth"] = "owner decision: 190, the least width of a card in the mockup of the start page",
     };
 

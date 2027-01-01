@@ -1,0 +1,55 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Projects.NotificationNewerCopy"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Projects="clr-namespace:CMiX.Studio.Avalonia.Shell.Projects"
+    x:DataType="Projects:StartPage">
+
+    <Panel MaxWidth="{DynamicResource NotificationWidth}">
+        <!-- It asks for the full width. The box fills the panel, so it is narrower when there is less room. -->
+        <Border Width="{DynamicResource NotificationWidth}" />
+        <ui:BorderPositioned
+            x:Name="box"
+            Padding="{DynamicResource PaddingSection}"
+            Background="{DynamicResource SurfacePopupBrush}"
+            BorderBrush="{DynamicResource OutlinePopupBrush}">
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
+                <ui:AppIcon
+                    DockPanel.Dock="Left"
+                    Foreground="{DynamicResource StatusWarningBrush}"
+                    IconKey="Warning" />
+                <ui:TextBlockShadowed DockPanel.Dock="Left" Text="{ui:Text 'Newer copy'}" />
+                <Button
+                    x:Name="recoverCopyButton"
+                    MinWidth="{DynamicResource TextButtonWidth}"
+                    Classes="main"
+                    Command="{Binding Opener.RecoverCopyCommand}"
+                    CommandParameter="{Binding NewerCopy.Copy}"
+                    Content="{ui:Text Recover}"
+                    DockPanel.Dock="Right" />
+                <!-- The time keeps its width, and a long name is cut. -->
+                <DockPanel HorizontalAlignment="Left" HorizontalSpacing="{DynamicResource SpacingContent}">
+                    <ui:TextBlockShadowed
+                        x:Name="timeTodayText"
+                        DockPanel.Dock="Right"
+                        Foreground="{DynamicResource TextMutedBrush}"
+                        IsVisible="{Binding NewerCopy.IsOfToday}"
+                        Text="{ui:Text 'Today, {0:HH:mm}', Value={Binding NewerCopy.SavedAt}}" />
+                    <!-- The day is in numbers: {ui:Text} writes the name of a month in the language of Windows. -->
+                    <ui:TextBlockShadowed
+                        x:Name="dayAndTimeText"
+                        DockPanel.Dock="Right"
+                        Foreground="{DynamicResource TextMutedBrush}"
+                        IsVisible="{Binding !NewerCopy.IsOfToday}"
+                        Text="{ui:Text '{}{0:yyyy-MM-dd HH:mm}', Value={Binding NewerCopy.SavedAt}}" />
+                    <ui:TextBlockTrimmed
+                        x:Name="copyNameText"
+                        Foreground="{DynamicResource TextMutedBrush}"
+                        Text="{ui:Text '{}{0},', Value={Binding NewerCopy.Name}}" />
+                </DockPanel>
+            </DockPanel>
+        </ui:BorderPositioned>
+    </Panel>
+
+</UserControl>

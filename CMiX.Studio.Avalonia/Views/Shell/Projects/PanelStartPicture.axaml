@@ -45,31 +45,40 @@
         <Border Padding="{DynamicResource GapStartMD}">
             <Grid ColumnDefinitions="3*,2*">
 
-                <ui:StackPanelSections VerticalAlignment="Top">
-                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
-                        <ui:TextBlockShadowed
-                            x:Name="brandText"
-                            FontSize="{DynamicResource FontSizeXL}"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource ActiveForegroundBrush}"
-                            Text="{ui:Text CMiX}" />
-                        <!-- The fade is weak here. The outline keeps this small text readable on a white picture. -->
-                        <ui:TextOutlined
-                            x:Name="versionText"
-                            VerticalAlignment="Center"
-                            Foreground="{DynamicResource TextQuietBrush}"
-                            OutlineBrush="{DynamicResource SurfaceWindowBrush}"
-                            OutlineThickness="{DynamicResource BadgeCountOutline}" />
-                    </StackPanel>
-                    <Button
-                        x:Name="backButton"
-                        HorizontalAlignment="Left"
-                        ui:ContentIconLead.IconKey="ArrowLeft"
-                        ui:StackPanelSections.IsGroup="True"
-                        Command="{Binding ToggleCommand}"
-                        Content="{ui:Text 'Back to {0}', Value={Binding OpenProjectName}}"
-                        IsVisible="{Binding OpenProjectName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                </ui:StackPanelSections>
+                <!-- The boxes take their room first, so they never cover the button Back. -->
+                <DockPanel Grid.ColumnSpan="2" VerticalAlignment="Top">
+                    <Border DockPanel.Dock="Right" Padding="{DynamicResource PaddingSection}">
+                        <StackPanel x:Name="notifications" Spacing="{DynamicResource SpacingSM}">
+                            <ViewsProjects:NotificationNewerCopy x:Name="newerCopy" IsVisible="{Binding NewerCopy.IsShown}" />
+                        </StackPanel>
+                    </Border>
+
+                    <ui:StackPanelSections>
+                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
+                            <ui:TextBlockShadowed
+                                x:Name="brandText"
+                                FontSize="{DynamicResource FontSizeXL}"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource ActiveForegroundBrush}"
+                                Text="{ui:Text CMiX}" />
+                            <!-- The fade is weak here. The outline keeps this small text readable on a white picture. -->
+                            <ui:TextOutlined
+                                x:Name="versionText"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextQuietBrush}"
+                                OutlineBrush="{DynamicResource SurfaceWindowBrush}"
+                                OutlineThickness="{DynamicResource BadgeCountOutline}" />
+                        </StackPanel>
+                        <Button
+                            x:Name="backButton"
+                            HorizontalAlignment="Left"
+                            ui:ContentIconLead.IconKey="ArrowLeft"
+                            ui:StackPanelSections.IsGroup="True"
+                            Command="{Binding ToggleCommand}"
+                            Content="{ui:Text 'Back to {0}', Value={Binding OpenProjectName}}"
+                            IsVisible="{Binding OpenProjectName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </ui:StackPanelSections>
+                </DockPanel>
 
                 <ui:StackPanelSections VerticalAlignment="Bottom">
 

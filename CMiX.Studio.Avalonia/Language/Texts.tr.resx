@@ -2028,6 +2028,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="New Texture" xml:space="preserve">
     <value>Yeni Doku</value>
   </data>
+  <data name="Newer copy" xml:space="preserve">
+    <value>Daha yeni kopya</value>
+  </data>
   <data name="Next" xml:space="preserve">
     <value>Sonraki</value>
   </data>
@@ -3695,6 +3698,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0:d MMMM}" xml:space="preserve">
     <value>{0:d MMMM}</value>
+  </data>
+  <data name="{0:yyyy-MM-dd HH:mm}" xml:space="preserve">
+    <value>{0:dd.MM.yyyy HH:mm}</value>
   </data>
   <data name="{0} / s" xml:space="preserve">
     <value>{0} / sn</value>

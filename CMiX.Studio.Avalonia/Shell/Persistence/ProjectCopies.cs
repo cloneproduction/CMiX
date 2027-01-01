@@ -61,6 +61,19 @@ public sealed class ProjectCopies
         }
     }
 
+    // True too when the file of the project is gone or cannot be read.
+    public static bool IsNewerThan(FoundProject copy, string projectPath)
+    {
+        try
+        {
+            return !File.Exists(projectPath) || copy.SavedAt > File.GetLastWriteTime(projectPath);
+        }
+        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        {
+            return true;
+        }
+    }
+
     private static FoundProject? NewestCopyIn(string folder)
     {
         var copies = CopiesIn(folder);
@@ -71,8 +84,7 @@ public sealed class ProjectCopies
     }
 
     private static List<FoundProject> CopiesIn(string folder) =>
-        new DirectoryInfo(folder).EnumerateFiles()
-            .Where(file => AutoSaveFolder.IsCopy(file.Name))
+        new DirectoryInfo(folder).EnumerateFiles().Where(file => AutoSaveFolder.IsCopy(file.Name))
             .Select(file => new FoundProject(file.FullName, file.LastWriteTime))
             .ToList();
 }

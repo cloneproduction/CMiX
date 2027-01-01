@@ -53,6 +53,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ProjectChoice>();
         services.AddSingleton<RunningShowQuestion>();
         services.AddSingleton<ProjectOpener>();
+        services.AddSingleton<NewerCopy>();
         services.AddSingleton<StartPage>();
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<NetworkStatus>();

@@ -549,6 +549,7 @@ The start page shows in the place of the areas. The title bar and the footer sta
 - A click on the card of the open project closes the page and loads nothing. Another card opens through `ProjectOpener`, one at a time.
 - The page asks about unsaved changes, then `RunningShowQuestion` asks before the change reaches the engines: for a card, New, Open File and Recover Last Session. It asks when the peer can reach the engines and the number of running engines is not 0. An unknown number asks too. The File menu and its keys do not ask this question.
 - The condition of this question never uses `IsInSync`: it is false for a moment at each edit, so a click in that moment would change the wall with no question.
+- `NewerCopy` shows a box when a copy of Auto Save or of a crash is newer than `quit.cmix` and than the recent project of the same name. It reads the disk one time, at the start and before the first Auto Save, on its own thread. Each project that opens hides the box until the next start.
 - While the page shows, the keys that act on the areas stop: Undo, Redo, `Window.MaximizeArea`, the keys of a panel and the keys of the Preview. The `File` keys and `Tree.ClearSearch` work.
 
 ## Views and folders

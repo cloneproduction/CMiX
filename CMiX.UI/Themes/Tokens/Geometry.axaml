@@ -154,8 +154,9 @@
     <!-- The width of the strip of text tabs of a TabControlVertical with the class text. -->
     <x:Double x:Key="TabStripWidth">140</x:Double>
 
-    <!-- The start page: the least height of the large picture, and the least width of the card of a project. -->
+    <!-- The start page: the least height of the large picture, the width of a box over it, and the least width of the card of a project. -->
     <x:Double x:Key="StartPictureMinHeight">260</x:Double>
+    <x:Double x:Key="NotificationWidth">360</x:Double>
     <x:Double x:Key="CardProjectMinWidth">190</x:Double>
 
     <!-- The width of the list inside the Add panel, without the card around it. -->

@@ -20,11 +20,12 @@ public sealed partial class StartPage : ObservableObject
     [ObservableProperty]
     private ProjectCard? pointedCard;
 
-    public StartPage(ProjectFile projectFile, ProjectList projects, ProjectOpener opener)
+    public StartPage(ProjectFile projectFile, ProjectList projects, ProjectOpener opener, NewerCopy newerCopy)
     {
         this.projectFile = projectFile;
         Projects = projects;
         Opener = opener;
+        NewerCopy = newerCopy;
         projectFile.Replaced += Close;
         projectFile.PropertyChanged += OnProjectFileChanged;
         projects.Changed += UpdateCard;
@@ -33,6 +34,8 @@ public sealed partial class StartPage : ObservableObject
     public ProjectList Projects { get; }
 
     public ProjectOpener Opener { get; }
+
+    public NewerCopy NewerCopy { get; }
 
     public bool IsOpen
     {

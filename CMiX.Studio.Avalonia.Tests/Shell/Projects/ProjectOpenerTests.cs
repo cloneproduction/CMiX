@@ -23,7 +23,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Projects;
 
-// The open project has one composition, the last session has two, and the next project has three.
+// The open project has one composition, the last session has two, the next project has three, and the newer copy has four.
 public class ProjectOpenerTests : IAsyncLifetime
 {
     private const string Card = "a card";
@@ -31,12 +31,14 @@ public class ProjectOpenerTests : IAsyncLifetime
     private const string New = "New";
     private const string OpenFile = "Open File";
     private const string Recover = "Recover Last Session";
+    private const string RecoverCopy = "Recover of the newer copy";
 
     private readonly TempFolder temp = TempFolder.Create("projectopener");
     private readonly InMemorySyncStore store = new();
     private readonly string shown;
     private readonly string next;
     private readonly string broken;
+    private readonly string copy;
     private readonly string gone;
     private readonly Lazy<IServiceProvider> created;
 
@@ -47,6 +49,7 @@ public class ProjectOpenerTests : IAsyncLifetime
     {
         shown = WriteProject("shown.cmix", 1);
         next = WriteProject("next.cmix", 3);
+        copy = WriteProject("shown_autosave.cmix", 4);
         broken = temp.File("broken.cmix", "not a project");
         gone = temp.PathOf("gone.cmix");
         File.Move(WriteProject("last.cmix", 2), AutoSaveFolder.QuitFile(temp.Path));
@@ -88,6 +91,7 @@ public class ProjectOpenerTests : IAsyncLifetime
     [InlineData(New, "The engines show this project. A new project makes the wall empty. [New]", 0)]
     [InlineData(OpenFile, "The engines show this project. Open next on the wall? [Open]", 3)]
     [InlineData(Recover, "The engines show this project. Recover the last session on the wall? [Recover]", 2)]
+    [InlineData(RecoverCopy, "The engines show this project. Open shown_autosave on the wall? [Recover]", 4)]
     public async Task EachAction_WhileTheEnginesShowTheProject_AsksAndChangesItOnlyWithAYes(string action, string question, int compositions)
     {
         await ShowProjectOnTheWall();
@@ -132,6 +136,7 @@ public class ProjectOpenerTests : IAsyncLifetime
     [InlineData(New)]
     [InlineData(OpenFile)]
     [InlineData(Recover)]
+    [InlineData(RecoverCopy)]
     public async Task EachAction_WithUnsavedChangesAndCancel_StopsBeforeTheOtherQuestions(string action)
     {
         await ShowProjectOnTheWall();
@@ -267,6 +272,8 @@ public class ProjectOpenerTests : IAsyncLifetime
                 return Opener.OpenProjectCommand.ExecuteAsync(null);
             case Recover:
                 return Opener.RecoverLastSessionCommand.ExecuteAsync(null);
+            case RecoverCopy:
+                return Opener.RecoverCopyCommand.ExecuteAsync(new FoundProject(copy, DateTime.Now));
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, null);
         }

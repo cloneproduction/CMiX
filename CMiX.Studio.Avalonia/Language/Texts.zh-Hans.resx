@@ -2028,6 +2028,9 @@
   <data name="New Texture" xml:space="preserve">
     <value>新建纹理</value>
   </data>
+  <data name="Newer copy" xml:space="preserve">
+    <value>较新的副本</value>
+  </data>
   <data name="Next" xml:space="preserve">
     <value>下一个</value>
   </data>
@@ -3695,6 +3698,9 @@
   </data>
   <data name="{0:d MMMM}" xml:space="preserve">
     <value>{0:M月d日}</value>
+  </data>
+  <data name="{0:yyyy-MM-dd HH:mm}" xml:space="preserve">
+    <value>{0:yyyy-MM-dd HH:mm}</value>
   </data>
   <data name="{0} / s" xml:space="preserve">
     <value>{0} 条/秒</value>

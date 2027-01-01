@@ -146,6 +146,20 @@ public class StudioStartupTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
+    public async Task Start_ACopyOfACrash_ShowsTheBoxOfTheNewerCopyAfterTheStart()
+    {
+        provider.GetRequiredService<TempFolder>().File(Path.Combine(AutoSaveFolder.TempFolderName, "Show_crash.cmix"));
+        var newerCopy = provider.GetRequiredService<NewerCopy>();
+
+        Start();
+        Assert.False(newerCopy.IsShown);
+
+        for (var i = 0; i < 1000 && !newerCopy.IsShown; i++)
+            await Task.Delay(10);
+        Assert.Equal("Show", newerCopy.Name);
+    }
+
+    [AvaloniaFact]
     public void Start_TheStudio_StartsTheNetworkStatusOfTheMainViewModel()
     {
         Start();

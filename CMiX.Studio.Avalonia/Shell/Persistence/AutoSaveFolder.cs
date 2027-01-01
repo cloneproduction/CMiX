@@ -50,6 +50,17 @@ public static class AutoSaveFolder
         return Path.Combine(folder, Path.GetFileNameWithoutExtension(projectPath) + CrashSuffix + ProjectExtension);
     }
 
+    // The name of the project in the copy. A project that was never saved has the id of its process.
+    public static string ProjectNameOf(string copyPath)
+    {
+        var name = Path.GetFileNameWithoutExtension(copyPath);
+        if (name.EndsWith(CopySuffix, StringComparison.OrdinalIgnoreCase))
+            return name[..^CopySuffix.Length];
+        if (name.EndsWith(CrashSuffix, StringComparison.OrdinalIgnoreCase))
+            return name[..^CrashSuffix.Length];
+        return name;
+    }
+
     public static string QuitFile(string folder) => Path.Combine(folder, QuitFileName);
 
     // Says if the name of the file is the name of a copy, not of a project that the user saved.

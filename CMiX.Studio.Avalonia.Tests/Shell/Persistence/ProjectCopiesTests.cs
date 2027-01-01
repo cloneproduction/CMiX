@@ -139,6 +139,25 @@ public class ProjectCopiesTests : IDisposable
         Assert.Null(copies.FindNewestCopy());
     }
 
+    [AvaloniaTheory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    [InlineData(-1, false)]
+    public void IsNewerThan_AProject_ComparesTheTimes(int minutes, bool isNewer)
+    {
+        var project = Copy("Show.cmix", 0);
+
+        Assert.Equal(isNewer, ProjectCopies.IsNewerThan(Copy("Show_autosave.cmix", minutes), project.Path));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(@"X:\gone.cmix")]
+    [InlineData("a\0path")]
+    public void IsNewerThan_AProjectThatIsGone_IsTrue(string path)
+    {
+        Assert.True(ProjectCopies.IsNewerThan(Copy("Show_autosave.cmix", 0), path));
+    }
+
     [AvaloniaFact]
     public void FindNewestCopy_NoLastSession_GivesTheNewestCopy()
     {

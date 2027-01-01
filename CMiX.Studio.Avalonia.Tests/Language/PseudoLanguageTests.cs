@@ -275,8 +275,9 @@ public class PseudoLanguageTests : IDisposable
         settingsFile.Change(settings => settings.RecentProjects = [new RecentProjectSettings { Path = "1" }]);
         page.Projects.Refresh();
         Show(new PanelStartPage(), page);
+        Show(new NotificationNewerCopy(), page);
 
-        AssertTranslated("⟦Welcome⟧", "⟦Make your first project⟧", "⟦Recent⟧", "⟦Recover Last Session⟧");
+        AssertTranslated("⟦Welcome⟧", "⟦Make your first project⟧", "⟦Recent⟧", "⟦Recover Last Session⟧", "⟦Newer copy⟧");
     }
 
     private void ShowThePopups(IServiceProvider provider)
