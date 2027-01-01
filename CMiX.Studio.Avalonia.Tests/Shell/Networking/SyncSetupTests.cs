@@ -35,7 +35,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
         FillGoodValues(viewModel);
         viewModel.Port = "0";
 
@@ -50,7 +50,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
         FillGoodValues(viewModel);
         viewModel.Database = "-1";
 
@@ -67,7 +67,7 @@ public class SyncSetupTests
         using var blocker = TempFolder.PathOnly("settingssync-blocker");
         File.WriteAllText(blocker.Path, string.Empty);
         var provider = TestServiceProviderFactory.Create(services =>
-            services.AddSingleton(_ => new SettingsFile<StudioSettings>(blocker.PathOf(StudioSettings.FileName))));
+            services.AddSingleton(_ => new SettingsFile<ConnectionSettings>(blocker.PathOf(ConnectionSettings.FileName))));
         var viewModel = provider.GetRequiredService<SyncSetup>();
         var applied = false;
         viewModel.ConnectionApplied += (_, _) => applied = true;
@@ -80,13 +80,12 @@ public class SyncSetupTests
     }
 
     [AvaloniaFact]
-    public void Connect_GoodValues_SavesTheFileAndKeepsTheInterfacePart()
+    public void Connect_GoodValues_SavesTheFile()
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
-        file.Save(new StudioSettings { Interface = new InterfaceSettings { ShowKeyHints = false } });
         var applied = false;
         viewModel.ConnectionApplied += (_, _) => applied = true;
         FillGoodValues(viewModel);
@@ -99,7 +98,6 @@ public class SyncSetupTests
             Assert.Equal(string.Empty, viewModel.ErrorText);
             Assert.Equal(1, saved.Redis.Port);
             Assert.Equal("cmix:test-settingssync", saved.Redis.KeyPrefix);
-            Assert.False(saved.Interface.ShowKeyHints);
             Assert.True(applied);
         }
         finally
@@ -109,21 +107,128 @@ public class SyncSetupTests
         }
     }
 
+    // The name, the text and the write time of each file of the user folder.
+    private static List<string> FilesOf(string folder) =>
+        Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Order()
+            .Select(path => $"{path} {File.GetLastWriteTimeUtc(path):O} {File.ReadAllText(path)}")
+            .ToList();
+
     [AvaloniaFact]
-    public void Connect_AfterAChangeOfTheInterface_KeepsTheChange()
+    public void Connect_Twice_WritesOnlyTheConnectionFile()
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
+        var studioFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
-        file.Current.Interface.ShowKeyHints = false;
+        studioFile.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.9" } });
+        File.SetLastWriteTimeUtc(studioFile.FilePath, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var folder = Path.GetDirectoryName(studioFile.FilePath)!;
+        var before = FilesOf(folder);
+        FillGoodValues(viewModel);
+
+        try
+        {
+            foreach (var prefix in new[] { "cmix:test-first", "cmix:test-second" })
+            {
+                viewModel.KeyPrefix = prefix;
+                viewModel.ConnectCommand.Execute(null);
+
+                Assert.Equal(prefix, new SettingsFile<ConnectionSettings>(file.FilePath).Load().Redis.KeyPrefix);
+                Assert.Equal(before, FilesOf(folder).Where(text => !text.StartsWith(file.FilePath + " ")));
+            }
+        }
+        finally
+        {
+            peer.Dispose();
+            TestServiceProviderFactory.RemoveSettingsFolderOf(file);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Connect_WhileTheFileIsLocked_ShowsTheMessageAndWorksAfterTheLock()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        file.Save(new ConnectionSettings { Redis = new RedisSettings { Ip = "10.0.0.5" } });
+        var applied = 0;
+        viewModel.ConnectionApplied += (_, _) => applied++;
+        FillGoodValues(viewModel);
+
+        try
+        {
+            using (File.Open(file.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                for (var attempt = 0; attempt < 2; attempt++)
+                {
+                    viewModel.ErrorText = string.Empty;
+                    viewModel.ConnectCommand.Execute(null);
+                    Assert.StartsWith("The sync settings are not saved: ", viewModel.ErrorText);
+                }
+
+                Assert.Equal("10.0.0.5", new SettingsFile<ConnectionSettings>(file.FilePath).Load().Redis.Ip);
+                Assert.Equal(0, applied);
+            }
+
+            viewModel.ConnectCommand.Execute(null);
+
+            Assert.Equal(string.Empty, viewModel.ErrorText);
+            Assert.Equal("127.0.0.1", new SettingsFile<ConnectionSettings>(file.FilePath).Load().Redis.Ip);
+            Assert.Equal(1, applied);
+        }
+        finally
+        {
+            peer.Dispose();
+            TestServiceProviderFactory.RemoveSettingsFolderOf(file);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Connect_AFileWithUnknownKeys_KeepsThemAfterEachConnect()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        Directory.CreateDirectory(Path.GetDirectoryName(file.FilePath)!);
+        File.WriteAllText(file.FilePath, "{ \"Later\": 1, \"Redis\": { \"Ip\": \"10.0.0.5\", \"Inside\": \"kept\" } }");
+        FillGoodValues(viewModel);
+
+        try
+        {
+            viewModel.ConnectCommand.Execute(null);
+            viewModel.ConnectCommand.Execute(null);
+
+            var saved = new SettingsFile<ConnectionSettings>(file.FilePath).Load();
+            Assert.Equal("127.0.0.1", saved.Redis.Ip);
+            Assert.Equal(1, saved.ExtensionData!["Later"].GetInt32());
+            Assert.Equal("kept", saved.Redis.ExtensionData!["Inside"].GetString());
+        }
+        finally
+        {
+            peer.Dispose();
+            TestServiceProviderFactory.RemoveSettingsFolderOf(file);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Connect_AFileWithRedisNull_SavesTheValues()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        Directory.CreateDirectory(Path.GetDirectoryName(file.FilePath)!);
+        File.WriteAllText(file.FilePath, "{ \"Redis\": null }");
         FillGoodValues(viewModel);
 
         try
         {
             viewModel.ConnectCommand.Execute(null);
 
-            Assert.False(file.Load().Interface.ShowKeyHints);
+            Assert.Equal(1, new SettingsFile<ConnectionSettings>(file.FilePath).Load().Redis.Port);
         }
         finally
         {
@@ -137,8 +242,8 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
-        file.Save(new StudioSettings
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
+        file.Save(new ConnectionSettings
         {
             Redis = new RedisSettings { Ip = "10.0.0.5", Port = 6390, Database = 2, KeyPrefix = "cmix:test-load", UseCredentialManager = true, CredentialName = "MyRedis" }
         });
@@ -167,7 +272,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        provider.GetRequiredService<SettingsFile<StudioSettings>>().Current.Redis.Port = 6390;
+        provider.GetRequiredService<SettingsFile<ConnectionSettings>>().Current.Redis.Port = 6390;
 
         viewModel.LoadConnectionOnce();
         Assert.Equal("6390", viewModel.Port);
@@ -216,13 +321,14 @@ public class SyncSetupTests
     }
 
     [AvaloniaFact]
-    public void Connect_WithChangedAutoSaveSettings_KeepsThemInTheFileAfterEachConnect()
+    public void Connect_WithChangedInterfaceAndAutoSaveSettings_KeepsThemForTheirOwnFile()
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
         var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
         var autoSave = provider.GetRequiredService<AutoSaveState>();
+        file.Change(settings => settings.Interface.ShowKeyHints = false);
         autoSave.Minutes = 10;
         autoSave.Folder = @"D:\Backups";
         FillGoodValues(viewModel);
@@ -231,11 +337,12 @@ public class SyncSetupTests
         {
             viewModel.ConnectCommand.Execute(null);
             viewModel.ConnectCommand.Execute(null);
+            file.SaveCurrent();
 
-            var saved = new SettingsFile<StudioSettings>(file.FilePath).Load().AutoSave;
-            Assert.Equal(10, saved.Minutes);
-            Assert.Equal(@"D:\Backups", saved.Folder);
-            Assert.Equal(10, file.Current.AutoSave.Minutes);
+            var saved = new SettingsFile<StudioSettings>(file.FilePath).Load();
+            Assert.False(saved.Interface.ShowKeyHints);
+            Assert.Equal(10, saved.AutoSave.Minutes);
+            Assert.Equal(@"D:\Backups", saved.AutoSave.Folder);
         }
         finally
         {

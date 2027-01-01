@@ -4,16 +4,15 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Credentials;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The settings of the Studio in studio-settings.json: the Redis connection, the interface and the autosave. docs/DEVELOPMENT.md shows the file.
+// The settings of the Studio in studio-settings.json: the interface and the autosave. docs/DEVELOPMENT.md shows the file.
 public class StudioSettings
 {
     public const string FileName = "studio-settings.json";
 
+    // The connection of a file from before connection.json. Only FirstSettings uses it.
     public RedisSettings Redis { get; set; } = new();
 
     public InterfaceSettings Interface { get; set; } = new();
@@ -23,41 +22,4 @@ public class StudioSettings
     // The keys that this build does not know. A save writes them back.
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
-    // The file values with fallbacks. Resolve adds the Credential Manager.
-    // WithFallbacks would give the machine name, so the Studio sets its own default first.
-    public SyncOptions ToSyncOptions()
-    {
-        var peerName = string.IsNullOrEmpty(Redis.PeerName) ? "Studio" : Redis.PeerName;
-        return new SyncOptions(Redis.Ip, Redis.Port, Redis.Database, Redis.User, Redis.Password, Redis.KeyPrefix, peerName, "studio")
-            .WithFallbacks();
-    }
-
-    public ResolvedSyncOptions Resolve(ICredentialStore store)
-    {
-        return ToSyncOptions().WithCredential(UsedCredentialName(), store, "file");
-    }
-
-    // Empty when the file gives the user.
-    public string UsedCredentialName()
-    {
-        if (Redis.UseCredentialManager)
-            return Redis.CredentialName;
-
-        return string.Empty;
-    }
-
-    public static StudioSettings FromSyncOptions(SyncOptions options) => new()
-    {
-        Redis = new RedisSettings
-        {
-            Ip = options.Ip,
-            Port = options.Port,
-            Database = options.Database,
-            User = options.User,
-            Password = options.Password,
-            KeyPrefix = options.KeyPrefix,
-            PeerName = options.PeerName
-        }
-    };
 }

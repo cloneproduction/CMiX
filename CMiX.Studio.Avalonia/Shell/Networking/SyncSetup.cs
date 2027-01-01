@@ -23,7 +23,7 @@ public sealed partial class SyncSetup : ObservableObject
     public const string PortErrorText = "The port must be a whole number above zero.";
     public const string DatabaseErrorText = "The database must be a whole number of zero or more.";
 
-    public SyncSetup(SyncPeer peer, ICredentialStore store, SettingsFile<StudioSettings> file, ProjectFile projectFile)
+    public SyncSetup(SyncPeer peer, ICredentialStore store, SettingsFile<ConnectionSettings> file, ProjectFile projectFile)
     {
         Peer = peer;
         _store = store;
@@ -32,7 +32,7 @@ public sealed partial class SyncSetup : ObservableObject
     }
 
     private readonly ICredentialStore _store;
-    private readonly SettingsFile<StudioSettings> _file;
+    private readonly SettingsFile<ConnectionSettings> _file;
     private readonly ProjectFile _projectFile;
 
     public SyncPeer Peer { get; }
@@ -153,19 +153,18 @@ public sealed partial class SyncSetup : ObservableObject
         ConnectionApplied?.Invoke(this, EventArgs.Empty);
     }
 
-    private StudioSettings EditedSettings(int portNumber, int databaseNumber)
+    private ConnectionSettings EditedSettings(int portNumber, int databaseNumber)
     {
         var edited = new SyncOptions(Ip, portNumber, databaseNumber, User ?? string.Empty,
             Password ?? string.Empty, KeyPrefix ?? string.Empty,
             PeerName ?? string.Empty, "studio");
-        var settings = StudioSettings.FromSyncOptions(edited);
+        var settings = ConnectionSettings.FromSyncOptions(edited);
         settings.Redis.UseCredentialManager = UseCredentialManager;
         settings.Redis.CredentialName = CredentialName ?? string.Empty;
-        // The file also holds the interface settings, the autosave settings and unknown keys. They stay as they are.
+        // The unknown keys of the file stay as they are.
         var saved = _file.Current;
-        settings.Interface = saved.Interface ?? new InterfaceSettings();
-        settings.AutoSave = saved.AutoSave ?? new AutoSaveSettings();
         settings.ExtensionData = saved.ExtensionData;
+        settings.Redis.ExtensionData = saved.Redis.ExtensionData;
         return settings;
     }
 

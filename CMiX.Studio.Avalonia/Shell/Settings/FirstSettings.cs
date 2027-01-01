@@ -8,11 +8,34 @@ namespace CMiX.Studio.Avalonia.Shell.Settings;
 // The settings of a user who has no settings file.
 public sealed class FirstSettings
 {
-    private readonly string programFolder;
+    private readonly string userPath;
+    private readonly string programPath;
 
-    public FirstSettings(string userFolder, string programFolder) => this.programFolder = programFolder;
+    public FirstSettings(string userFolder, string programFolder)
+    {
+        userPath = Path.Combine(userFolder, StudioSettings.FileName);
+        programPath = Path.Combine(programFolder, StudioSettings.FileName);
+    }
 
     // Reads the file next to the program at each call. Null when it is missing or cannot be read.
-    public StudioSettings? Studio() =>
-        JsonSettingsFile.Read<StudioSettings>(Path.Combine(programFolder, StudioSettings.FileName));
+    public StudioSettings? Studio() => JsonSettingsFile.Read<StudioSettings>(programPath);
+
+    // Reads studio-settings.json at each call. Null when it is missing or cannot be read.
+    public ConnectionSettings? Connection()
+    {
+        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        if (old is null)
+            return null;
+
+        return new ConnectionSettings { Redis = old.Redis };
+    }
+
+    // A damaged file of the user also wins: the file next to the program can name another Redis.
+    private string OldPath()
+    {
+        if (File.Exists(userPath))
+            return userPath;
+
+        return programPath;
+    }
 }

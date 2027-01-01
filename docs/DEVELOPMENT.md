@@ -602,7 +602,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
 - `Shell`: the parts that run the application. It holds:
   - `Shell/Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
   - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`, and the question before a change of a running show (`IRunningShowPrompt`).
-  - `Shell/Settings`: the files of the user: `studio-settings.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
+  - `Shell/Settings`: the files of the user: `connection.json`, `studio-settings.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
   - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
   - `Shell/Projects`: the start page and the recent projects (see The start page).
   - `Shell/Networking`: the connection settings of the sync (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
@@ -1046,10 +1046,22 @@ The sync is described in [sync.md](sync.md): the three parts, the keys, the rule
 
 ## The Studio settings file
 
-The Studio reads and writes `%AppData%\CMiX\studio-settings.json`, next to the shortcuts.
-When this file is missing, the Studio copies the shipped `studio-settings.json` from the directory of its executable.
+The Studio keeps its settings in `%AppData%\CMiX`, next to the shortcuts. Each file has one class and one `SettingsFile`:
+
+| File | Holds | Class |
+|---|---|---|
+| `connection.json` | the Redis connection | `ConnectionSettings` |
+| `studio-settings.json` | the interface and the autosave | `StudioSettings` |
+
+A missing file takes its first settings from `FirstSettings`. The next save writes them, also with no change:
+
+- `connection.json` takes the `Redis` object of `studio-settings.json` in `%AppData%\CMiX`. When that file is missing, it takes the one of the shipped `studio-settings.json`, in the directory of the executable.
+- `studio-settings.json` takes the shipped file.
+
 So the shipped file gives the first settings of a new user, for example the Redis address. After that, a change of the shipped file changes nothing for this user.
-The file holds a `Redis` object with nine fields:
+The `Redis` object that stays in `studio-settings.json` is the one of before `connection.json`. Connect does not change it.
+
+`connection.json` holds a `Redis` object with nine fields:
 
 ```json
 {
@@ -1069,11 +1081,13 @@ The file holds a `Redis` object with nine fields:
 
 The Studio saves a change one second after the last change, when the main window closes, and after an error that no code
 catches (`SettingsSave`). When a write fails, the Log says it one time per file and session, and the next save tries again.
-A change goes through `SettingsFile.Change`. Connect saves the `Redis` object at once.
+A change goes through `SettingsFile.Change`. Connect saves `connection.json` at once, and no other file.
 
-A missing file, an empty file or a broken file gives the fallbacks. Before the first save over a file that it could not
-read, the Studio copies this file to `studio-settings.json.unread`. When the copy fails, the Studio writes nothing. An empty
-field gives the same fallback:
+An empty file, a broken file or a locked file gives the fallbacks, never the first settings. Before the first save over a
+file that it could not read, the Studio copies this file to `<name>.unread`. When the copy fails, the Studio writes nothing.
+A file can also appear after the start, for example on a slow network drive. When the user changed nothing, the Studio leaves
+this file alone. Else it first copies the file to `<name>.unread`. A missing file with no first settings gives the fallbacks.
+An empty field gives the same fallback:
 
 | Field | Fallback |
 |---|---|
@@ -1102,7 +1116,7 @@ reads wrong. Example:
 
     cmdkey /generic:cmix_redis /user:alice /pass:secret
 
-The same file holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
+`studio-settings.json` holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
 
 ```json
 { "Interface": { "ShowKeyHints": true, "ShowStartPage": true, "Language": "en", "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
@@ -1111,7 +1125,7 @@ The same file holds an `Interface` object (`InterfaceSettings`, read and written
 `ShowStartPage` opens the start page at the start, also when the key is missing. `LogRenderList` writes the render list to the Log after each change. `RecentAdds` holds the ids of the last types that the
 user added, newest first (`RecentAddsState`, see The Add panel in [popups.md](popups.md)).
 `Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
-file, also the `Redis` object.
+file.
 
 The same file holds an `AutoSave` object (`AutoSaveSettings`, read and written by `AutoSaveState`):
 

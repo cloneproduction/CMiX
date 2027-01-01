@@ -34,7 +34,7 @@ public class CrashSaveTests : IDisposable
     private readonly Project project;
     private readonly ProjectSession session;
     private readonly ProjectFile projectFile;
-    private readonly SettingsFile<StudioSettings> settingsFile;
+    private readonly SettingsFile<ConnectionSettings> settingsFile;
     private readonly SettingsSave settingsSave;
 
     public CrashSaveTests()
@@ -49,7 +49,7 @@ public class CrashSaveTests : IDisposable
         project = provider.GetRequiredService<Project>();
         session = provider.GetRequiredService<ProjectSession>();
         projectFile = provider.GetRequiredService<ProjectFile>();
-        settingsFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        settingsFile = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
         settingsSave = provider.GetRequiredService<SettingsSave>();
     }
 
@@ -192,7 +192,7 @@ public class CrashSaveTests : IDisposable
 
         Create().Handle(new InvalidOperationException());
 
-        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(settingsFile.FilePath).Load().Redis.Ip);
+        Assert.Equal("10.0.0.6", new SettingsFile<ConnectionSettings>(settingsFile.FilePath).Load().Redis.Ip);
         Assert.Empty(log.All);
     }
 
@@ -208,11 +208,11 @@ public class CrashSaveTests : IDisposable
             crashSave.Handle(new InvalidOperationException());
 
         Assert.False(File.Exists(settingsFile.FilePath));
-        Assert.StartsWith(StudioSettings.FileName + " is not saved: ", Assert.Single(log.All).Text);
+        Assert.StartsWith(ConnectionSettings.FileName + " is not saved: ", Assert.Single(log.All).Text);
 
         crashSave.Handle(new InvalidOperationException());
 
-        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(settingsFile.FilePath).Load().Redis.Ip);
+        Assert.Equal("10.0.0.6", new SettingsFile<ConnectionSettings>(settingsFile.FilePath).Load().Redis.Ip);
     }
 
     [AvaloniaFact]

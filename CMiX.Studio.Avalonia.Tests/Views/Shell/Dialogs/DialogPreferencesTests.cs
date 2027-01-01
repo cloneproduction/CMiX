@@ -606,7 +606,7 @@ public class DialogPreferencesTests : IDisposable
     private static Preferences PreferencesWithPort7001(IServiceProvider provider)
     {
         var preferences = provider.GetRequiredService<Preferences>();
-        provider.GetRequiredService<SettingsFile<StudioSettings>>().Current.Redis.Port = 7001;
+        provider.GetRequiredService<SettingsFile<ConnectionSettings>>().Current.Redis.Port = 7001;
         return preferences;
     }
 
@@ -661,7 +661,7 @@ public class DialogPreferencesTests : IDisposable
     public void Click_Connect_KeepsPreferencesOpen()
     {
         var provider = TestServiceProviderFactory.Create();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
         var (window, dialog) = ShowSyncInWindow(provider);
         var sync = ((Preferences)dialog.DataContext!).Sync;

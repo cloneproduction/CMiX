@@ -56,7 +56,7 @@ public class StudioServiceCollectionExtensionsTests
 
         var paths = provider.GetRequiredService<SettingsSave>().Files.Select(file => file.FilePath);
 
-        string[] names = ["studio-settings.json", "studio-shortcuts.json", "start-page.json"];
+        string[] names = ["connection.json", "studio-settings.json", "studio-shortcuts.json", "start-page.json"];
         Assert.Equal(names.Select(name => Path.Combine(temp.PathOf("user"), name)), paths);
     }
 
@@ -79,7 +79,7 @@ public class StudioServiceCollectionExtensionsTests
         temp.File(Path.Combine("program", "studio-settings.json"), "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
         using var provider = CreateProvider(temp);
 
-        Assert.Equal("10.0.0.5", provider.GetRequiredService<SettingsFile<StudioSettings>>().Load().Redis.Ip);
+        Assert.Equal("10.0.0.5", provider.GetRequiredService<SettingsFile<ConnectionSettings>>().Load().Redis.Ip);
         Assert.Equal(Path.Combine(temp.PathOf("program"), "theme.json"), provider.GetRequiredService<ThemeSettingsFile>().FilePath);
     }
 

@@ -49,12 +49,12 @@ public class StudioStartupTests : IAsyncLifetime
         peer.Stop();
         await peer.Stopped;
         provider.GetRequiredService<TempFolder>().Dispose();
-        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<SettingsFile<StudioSettings>>());
+        TestServiceProviderFactory.RemoveSettingsFolderOf(SettingsFile);
     }
 
-    private SettingsFile<StudioSettings> SettingsFile => provider.GetRequiredService<SettingsFile<StudioSettings>>();
+    private SettingsFile<ConnectionSettings> SettingsFile => provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
 
-    private string SavedIp() => new SettingsFile<StudioSettings>(SettingsFile.FilePath).Load().Redis.Ip;
+    private string SavedIp() => new SettingsFile<ConnectionSettings>(SettingsFile.FilePath).Load().Redis.Ip;
 
     private void ChangeIp(string ip) => SettingsFile.Change(settings => settings.Redis.Ip = ip);
 

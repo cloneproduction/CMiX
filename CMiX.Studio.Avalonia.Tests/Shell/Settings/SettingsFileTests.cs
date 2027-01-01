@@ -71,7 +71,7 @@ public class SettingsFileTests
     public void Load_MissingFile_ToSyncOptionsGivesAllFallbacks()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<ConnectionSettings>(temp.PathOf(ConnectionSettings.FileName));
 
         var options = file.Load().ToSyncOptions();
 
@@ -89,7 +89,7 @@ public class SettingsFileTests
     public void Load_FileWithEmptyFieldsAndZeroPort_ToSyncOptionsGivesAllFallbacks()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<ConnectionSettings>(temp.PathOf(ConnectionSettings.FileName));
         File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"\", \"Port\": 0, \"Database\": 0, \"User\": \"\", \"Password\": \"\", \"KeyPrefix\": \"\", \"PeerName\": \"\" } }");
 
         var options = file.Load().ToSyncOptions();
@@ -143,7 +143,7 @@ public class SettingsFileTests
     public void Load_BrokenFile_GivesDefaults()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<ConnectionSettings>(temp.PathOf(ConnectionSettings.FileName));
         File.WriteAllText(file.FilePath, "{ not json");
 
         var options = file.Load().ToSyncOptions();
@@ -238,7 +238,7 @@ public class SettingsFileTests
         using var temp = TempFolder.Create("studiosettingsfile");
         var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => null);
 
-        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+        Assert.Equal("", file.Load().Redis.Ip);
         file.SaveCurrent();
         file.SaveCurrent();
 
@@ -259,8 +259,8 @@ public class SettingsFileTests
             return SettingsWith("10.0.0.5");
         });
 
-        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
-        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+        Assert.Equal("", file.Load().Redis.Ip);
+        Assert.Equal("", file.Load().Redis.Ip);
 
         Assert.True(file.IsUnread);
         Assert.Equal(0, asked);
@@ -357,7 +357,7 @@ public class SettingsFileTests
         var copy = file.FilePath + SettingsFile<StudioSettings>.UnreadSuffix;
         var bytes = File.ReadAllBytes(file.FilePath);
 
-        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+        Assert.Equal("", file.Load().Redis.Ip);
         Assert.True(file.IsUnread);
         Assert.Equal(bytes, File.ReadAllBytes(file.FilePath));
         Assert.False(File.Exists(copy));
@@ -523,7 +523,7 @@ public class SettingsFileTests
 
         using (File.Open(file.FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+            Assert.Equal("", file.Load().Redis.Ip);
             Assert.True(file.IsUnread);
             file.Current.Redis.Ip = "10.0.0.6";
             Assert.Throws<IOException>(file.SaveCurrent);

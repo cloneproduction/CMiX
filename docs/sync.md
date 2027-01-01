@@ -155,7 +155,7 @@ Up to 42 peers send about 255 commands per second while the show is idle, and
 about 3,000 commands per second while the user drags a slider.
 
 The Studio finds the peers with a SCAN over the whole database. Give CMiX its
-own database number in the settings file if other tools fill the same database
+own database number in `connection.json` if other tools fill the same database
 with many keys.
 
 ## The headless engine

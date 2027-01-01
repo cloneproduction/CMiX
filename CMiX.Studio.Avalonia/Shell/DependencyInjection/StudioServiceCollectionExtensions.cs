@@ -92,11 +92,14 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();
         services.AddSingleton(_ => new FirstSettings(userFolder, programFolder));
+        services.AddSingleton(provider => new SettingsFile<ConnectionSettings>(Path.Combine(userFolder, ConnectionSettings.FileName),
+                                                                               provider.GetRequiredService<FirstSettings>().Connection));
         services.AddSingleton(provider => new SettingsFile<StudioSettings>(Path.Combine(userFolder, StudioSettings.FileName),
                                                                            provider.GetRequiredService<FirstSettings>().Studio));
         services.AddSingleton(_ => new SettingsFile<ShortcutFile>(Path.Combine(userFolder, ShortcutMap.FileName)));
         services.AddSingleton(_ => new SettingsFile<StartPageSettings>(Path.Combine(userFolder, StartPageSettings.FileName)));
-        services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<StudioSettings>>(),
+        services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<ConnectionSettings>>(),
+                                                            provider.GetRequiredService<SettingsFile<StudioSettings>>(),
                                                             provider.GetRequiredService<SettingsFile<ShortcutFile>>(),
                                                             provider.GetRequiredService<SettingsFile<StartPageSettings>>()],
                                                            provider.GetRequiredService<Log>(),
