@@ -34,7 +34,8 @@ public static class TestServiceProviderFactory
         // The copies of the project go here, never into the temp folder of the system. The close of the main window removes it.
         var tempFolder = TempFolder.PathOnly("studiotemp");
         serviceCollection.AddSingleton(tempFolder);
-        serviceCollection.AddCMiXStudio(settingsPath, shortcutsPath, tempFolder.Path);
+        // No shipped file exists there, so each test starts with the defaults.
+        serviceCollection.AddCMiXStudio(settingsPath, tempFolder.PathOf(StudioSettings.FileName), shortcutsPath, tempFolder.Path);
         serviceCollection.AddSingleton<FakeUnsavedChangesPrompt>();
         serviceCollection.AddSingleton<IUnsavedChangesPrompt>(provider => provider.GetRequiredService<FakeUnsavedChangesPrompt>());
         // The defaults, with no file. A test never reads or writes the settings file of the Studio.

@@ -33,8 +33,8 @@ namespace CMiX.Studio.Avalonia.Shell.DependencyInjection;
 // The object graph of the Studio. The app and the tests call it; a test registers its fakes after the call.
 public static class StudioServiceCollectionExtensions
 {
-    public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath,
-                                                      string tempFolder)
+    public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shippedSettingsPath,
+                                                      string shortcutsPath, string tempFolder)
     {
         services.AddSingleton<Views.Shell.Windows.MainWindow>();
         services.AddSingleton<Main>();
@@ -84,9 +84,9 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();
-        services.AddSingleton(_ => new StudioSettingsFile(settingsPath));
-        // The theme file is in the folder of the settings file.
-        var themePath = Path.Combine(Path.GetDirectoryName(settingsPath) ?? string.Empty, ThemeSettings.FileName);
+        services.AddSingleton(_ => new StudioSettingsFile(settingsPath, shippedSettingsPath));
+        // The theme file is in the folder of the shipped settings file.
+        var themePath = Path.Combine(Path.GetDirectoryName(shippedSettingsPath) ??string.Empty, ThemeSettings.FileName);
         services.AddSingleton(_ => new ThemeSettingsFile(themePath));
         services.AddSingleton<ICredentialStore, WindowsCredentialStore>();
         services.AddSingleton(provider =>

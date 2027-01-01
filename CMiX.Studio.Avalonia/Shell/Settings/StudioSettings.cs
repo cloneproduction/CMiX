@@ -16,7 +16,11 @@ public class StudioSettings
 {
     public const string FileName = "studio-settings.json";
 
-    public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, FileName);
+    public static string DefaultPath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CMiX", FileName);
+
+    // The file that the package installs next to the executable.
+    public static string ShippedPath => Path.Combine(AppContext.BaseDirectory, FileName);
 
     public RedisSettings Redis { get; set; } = new();
 

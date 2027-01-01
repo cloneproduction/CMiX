@@ -385,7 +385,7 @@ tokens while it runs.
 
 ## The theme file
 
-The Studio reads `theme.json` from the directory of its executable, next to `studio-settings.json`. The shape is
+The Studio reads `theme.json` from the directory of its executable. The shape is
 `ThemeSettings` and the reader is `ThemeSettingsFile`, both in `CMiX.Studio.Avalonia/Shell/Settings/Theme`. Each value is a color as
 Avalonia parses it, `#RRGGBB` or `#AARRGGBB`. Each key is one role of `Themes/Tokens/Colors.axaml`:
 

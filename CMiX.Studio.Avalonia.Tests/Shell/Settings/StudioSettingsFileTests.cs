@@ -183,6 +183,46 @@ public class StudioSettingsFileTests
     }
 
     [Fact]
+    public void Load_NoFileOfTheUser_CopiesTheShippedFile()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" }, \"Interface\": { \"Language\": \"tr\" } }");
+        var file = new StudioSettingsFile(Path.Combine(temp.Path, "CMiX", StudioSettings.FileName), shipped);
+
+        var loaded = file.Load();
+
+        Assert.Equal("10.0.0.5", loaded.Redis.Ip);
+        Assert.Equal("tr", loaded.Interface.Language);
+        Assert.Equal(File.ReadAllText(shipped), File.ReadAllText(file.FilePath));
+    }
+
+    [Fact]
+    public void Load_ShippedFileReplacedAfterTheCopy_KeepsTheSettingsOfTheUser()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
+        var path = temp.PathOf(StudioSettings.FileName);
+        new StudioSettingsFile(path, shipped).Load();
+        File.WriteAllText(shipped, "{ \"Redis\": { \"Ip\": \"127.0.0.1\" } }");
+
+        var loaded = new StudioSettingsFile(path, shipped).Load();
+
+        Assert.Equal("10.0.0.5", loaded.Redis.Ip);
+    }
+
+    // A file with the name of the folder stands for a folder that refuses the copy.
+    [Fact]
+    public void Load_TheCopyFails_GivesTheShippedSettings()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
+        var blocker = temp.File("CMiX");
+        var file = new StudioSettingsFile(Path.Combine(blocker, StudioSettings.FileName), shipped);
+
+        Assert.Equal("10.0.0.5", file.Load().Redis.Ip);
+    }
+
+    [Fact]
     public void Save_Called_MakesTheSettingsCurrent()
     {
         using var temp = TempFolder.Create("studiosettingsfile");

@@ -184,7 +184,7 @@ This command pushes the package. Fallout also reads both values from the environ
 
     .\build.ps1 Push --feed <url> --api-key <key>
 
-The file `version.txt` holds the version of the zip, the package and the executable. The package installs the Studio into `C:\tools\CMiX.Studio` and adds a desktop shortcut. The Studio needs the .NET 10 runtime (package `dotnet-10.0-runtime`). An upgrade replaces `studio-settings.json` in that folder with the shipped file.
+The file `version.txt` holds the version of the zip, the package and the executable. The package installs the Studio into `C:\tools\CMiX.Studio` and adds a desktop shortcut. The Studio needs the .NET 10 runtime (package `dotnet-10.0-runtime`). An upgrade keeps the `studio-settings.json` of that folder, so a new shipped file reaches only a PC without an earlier install. See The Studio settings file.
 
 ## Values, defaults and reset
 
@@ -1013,7 +1013,9 @@ The sync is described in [sync.md](sync.md): the three parts, the keys, the rule
 
 ## The Studio settings file
 
-The Studio reads `studio-settings.json` from the directory of its executable.
+The Studio reads and writes `%AppData%\CMiX\studio-settings.json`, next to the shortcuts.
+When this file is missing, the Studio copies the shipped `studio-settings.json` from the directory of its executable.
+So the shipped file gives the first settings of a new user, for example the Redis address. After that, a change of the shipped file changes nothing for this user.
 The file holds a `Redis` object with nine fields:
 
 ```json
