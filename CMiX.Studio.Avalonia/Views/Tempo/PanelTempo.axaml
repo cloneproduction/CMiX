@@ -147,7 +147,7 @@
                         IconKey="Sub"
                         Tip="{ui:Text 'Half as fast'}" />
 
-                    <Panel MinWidth="{DynamicResource TempoTapMinWidth}">
+                    <Panel MinWidth="{DynamicResource TextButtonWidth}">
                         <Button
                             x:Name="tapButton"
                             ui:PositionedControl.Position="None"

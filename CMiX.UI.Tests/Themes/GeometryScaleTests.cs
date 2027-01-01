@@ -68,7 +68,7 @@ public class GeometryScaleTests
         ["TabStripWidth"] = "owner question: 140, a width of a tab strip",
         ["AddPanelWidth"] = "owner question: 240, a width of the Add panel",
         ["SettingsSyncErrorMinHeight"] = "owner question: 40, a height of the room of an error",
-        ["TempoTapMinWidth"] = "owner question: 64, a width of the Tap slot",
+        ["TextButtonWidth"] = "owner question: 64, a width of a button with a short text",
         ["TreeSearchWidth"] = "owner question: 160, a width of the search field of the tree",
     };
 

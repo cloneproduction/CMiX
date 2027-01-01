@@ -97,7 +97,7 @@
                         </MenuItem>
                     </MenuFlyout>
                 </Button.Flyout>
-                <Border Width="{DynamicResource TempoTapMinWidth}" Padding="{DynamicResource PaddingContent}">
+                <Border Width="{DynamicResource TextButtonWidth}" Padding="{DynamicResource PaddingContent}">
                     <ui:DockPanelContent>
                         <ui:Chevron
                             VerticalAlignment="Center"
