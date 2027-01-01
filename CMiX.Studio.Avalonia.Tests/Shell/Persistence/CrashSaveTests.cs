@@ -409,8 +409,8 @@ public class CrashSaveTests : IDisposable
     {
         var chosen = temp.Folder("Chosen");
         var provider = TestServiceProviderFactory.Create();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
-        file.Save(new StudioSettings { AutoSave = new AutoSaveSettings { Folder = chosen } });
+        var file = provider.GetRequiredService<SettingsFile<PreferencesSettings>>();
+        file.Save(new PreferencesSettings { AutoSave = new AutoSaveSettings { Folder = chosen } });
 
         Assert.NotNull(provider.GetRequiredService<CrashSave>());
         Assert.Equal(chosen, provider.GetRequiredService<AutoSaveState>().Folder);

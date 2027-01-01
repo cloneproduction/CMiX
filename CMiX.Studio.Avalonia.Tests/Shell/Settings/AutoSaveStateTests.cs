@@ -13,8 +13,8 @@ public class AutoSaveStateTests : IDisposable
 
     public void Dispose() => temp.Dispose();
 
-    private SettingsFile<StudioSettings> FileWith(string autoSave) =>
-        new(temp.File(StudioSettings.FileName, $"{{ \"AutoSave\": {autoSave} }}"));
+    private SettingsFile<PreferencesSettings> FileWith(string autoSave) =>
+        new(temp.File(PreferencesSettings.FileName, $"{{ \"AutoSave\": {autoSave} }}"));
 
     [Fact]
     public void Load_AFileWithTheThreeKeys_ReadsTheThreeValues()
@@ -229,6 +229,37 @@ public class AutoSaveStateTests : IDisposable
         state.SelectedFolderChoice = null;
 
         Assert.Equal("D:/Copies", state.Folder);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Minutes_ChangedWithAChangeOfTheInterface_KeepsBothChanges(bool isAutoSaveFirst)
+    {
+        var file = FileWith("{ }");
+        var autoSave = new AutoSaveState(file);
+        autoSave.Load();
+        var look = new InterfaceState(file, new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName)));
+        look.Load();
+
+        if (isAutoSaveFirst)
+        {
+            autoSave.Minutes = 7;
+            file.SaveCurrent();
+            look.ShowKeyHints = false;
+        }
+        else
+        {
+            look.ShowKeyHints = false;
+            file.SaveCurrent();
+            autoSave.Minutes = 7;
+        }
+
+        file.SaveCurrent();
+
+        var saved = new SettingsFile<PreferencesSettings>(file.FilePath).Load();
+        Assert.Equal(7, saved.AutoSave.Minutes);
+        Assert.False(saved.Interface.ShowKeyHints);
     }
 
     private static void AssertDefaults(AutoSaveState state)

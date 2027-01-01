@@ -523,7 +523,7 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 - One tick captures the project on the UI thread (`ProjectSession.CaptureProject`). The hash and the write run on a background task.
 - A tick writes when the project has unsaved changes, and the project or the path of the copy changed since the last copy. It does nothing when Auto Save is off, or while the write of the tick before still runs.
 - A failed write adds one error to the Log with `Log.Error`, so no popup opens. The next tick tries again. A second failure in a row adds no entry.
-- The folder: `AutoSaveFolder.Resolve` gives the folder that the user chose in Preferences, when it exists. Else it gives the folder `CMiX` in the temp folder of Windows.
+- The folder: `AutoSaveFolder.Resolve` gives the folder that the user chose in Preferences (`AutoSave.Folder` in `preferences.json`), when it exists. Else it gives the folder `CMiX` in the temp folder of Windows.
 - The names: the copy of `Show.cmix` is `Show_autosave.cmix`. The copy of a project that was never saved is `<process id>_autosave.cmix`. Two projects with the same file name share one copy.
 - `CrashSave` writes its copy into the same folder as `Show_crash.cmix`, else `<process id>_crash.cmix`, with the crash log `cmix-crash.txt`. It does this also when Auto Save is off.
 - An error on the UI thread that no code catches does not close the Studio. `CrashSave` adds it to the Log with `Log.Error`, so no popup opens. It writes the crash copy at the first error, then at most once each 10 seconds. An error of a task that nobody awaits writes its line in the crash log at once, and the UI thread writes the crash copy, within the same limit. An error before the main loop runs, or directly in a Windows message, still closes the Studio.
@@ -534,7 +534,7 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 
 ## The start page
 
-The start page shows in the place of the areas. The title bar and the footer stay. It shows a large picture of one project, and a card for each recent project with its name, its picture and the time of its last save. The home button of the title bar opens and closes it. `StudioStartup.Start` opens it when `Interface.ShowStartPage` is on. The code is in `Shell/Projects` (`StartPage` holds the state) and the views are in `Views/Shell/Projects` (`PanelStartPage`).
+The start page shows in the place of the areas. The title bar and the footer stay. It shows a large picture of one project, and a card for each recent project with its name, its picture and the time of its last save. The home button of the title bar opens and closes it. `StudioStartup.Start` opens it when `Interface.ShowStartPage` in `preferences.json` is on. The code is in `Shell/Projects` (`StartPage` holds the state) and the views are in `Views/Shell/Projects` (`PanelStartPage`).
 
 - `%AppData%\CMiX\start-page.json` holds the recent projects of this PC, the newest first, 20 at most. `RecentProjects` adds a project when it opens or gets a new path. `SettingsSave` saves the file with the other settings. A project with no path, as a recovered one, is not in the list.
 - `ProjectFile.Replaced` closes the page. It comes when the session holds another project, also after a load that fails, and before the push to the engines. A file that cannot be read keeps the page and the project.
@@ -602,7 +602,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
 - `Shell`: the parts that run the application. It holds:
   - `Shell/Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
   - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`, and the question before a change of a running show (`IRunningShowPrompt`).
-  - `Shell/Settings`: the files of the user: `connection.json`, `studio-settings.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
+  - `Shell/Settings`: the files of the user: `connection.json`, `preferences.json`, `studio-settings.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
   - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
   - `Shell/Projects`: the start page and the recent projects (see The start page).
   - `Shell/Networking`: the connection settings of the sync (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
@@ -631,7 +631,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
 
 ## Language
 
-The Studio shows English, 简体中文 or Türkçe. The user picks the language on the Interface page of Preferences, and the screen changes at once. The key of a word is the English text. `studio-settings.json` keeps the code of the language (`Interface.Language`).
+The Studio shows English, 简体中文 or Türkçe. The user picks the language on the Interface page of Preferences, and the screen changes at once. The key of a word is the English text. `preferences.json` keeps the code of the language (`Interface.Language`).
 
 ### How to write a text
 
@@ -797,7 +797,7 @@ The page draws a keyboard above the lists (`PanelShortcutKeyboard`, with its sta
 
 The title bar of the main window is one line of `TitleBarHeight` (32): the home button of the start page, the main menu, the name of the project, the sync status and the window buttons (`TitleBarButtonWidth`, 46). `PanelTitleBar` puts the name in the middle and moves or cuts it when the sides need the room. The sync status is `ButtonSyncStatus`, as in the bar of the Network panel: when the projects are not in sync, it is a button that opens Resolve Sync. Below a width of 640 it shows its dot only. A drag of the bar moves the window. A double click maximizes it, or restores it.
 
-The footer of the main window shows the key hints of the control under the pointer, at the left. The latest entry (`PanelLog`) is centered after the hints. `PanelFooter` gives it `LogEntryMinWidth` (240) and its width is at most `LogEntryMaxWidth` (800). The entry keeps its zone while the hints are empty. An Info and a Warning end after 5 s, an Error after 10 s (`Log.LatestDuration`, `LatestErrorDuration`). The level gives the color: the icon box, and the text band at `OpacityLow` (`LogLevelStyles`). `Log.All` keeps the entries of the session, 100 at most. A click on the entry opens the Log window (`WindowLog` on `WindowOwned`, one window), a list of the log with a Copy button on each row (`ListLog`). An error of an action that the user started (Open Project, Save Project, Add Assets) uses `Log.ErrorOfAction`: it adds the Error and opens `DialogError` at `CenterOfWindow`. Any other error uses `Log.Error` and shows in the footer only. The popup moves by its title. A press outside or Escape closes it. A running temporary mode keeps the hints of its owner. `KeyHintSource.Hints` holds the hints of a control. `KeyHintPointer` finds the nearest control with hints and sets its content on the window. The `KeyHintStrip` of the footer shows it. Over the tree, the footer shows the keys of the current mode of the tree (`TreeHints`): the entries (Arrows move, Enter select, E open, W menu, Shift+A add, Ctrl+Z undo) and the search field (Enter next, Shift+Enter previous, Down to tree, Escape clear). Over the image of the Preview, the footer shows the keys of the zoom and the sources (`PreviewKeyHints`). While a popup or a menu is open, the footer shows only the hints of the control under the pointer inside it, else nothing. It shows the gestures of the shortcut file, so a changed key shows correctly. The strip takes no click and no focus. The entry takes a click. The toggle "Show key hints" in the card Footer of the Preferences hides it. The Studio saves the toggle in `studio-settings.json` one second after the change, as `Interface.ShowKeyHints`.
+The footer of the main window shows the key hints of the control under the pointer, at the left. The latest entry (`PanelLog`) is centered after the hints. `PanelFooter` gives it `LogEntryMinWidth` (240) and its width is at most `LogEntryMaxWidth` (800). The entry keeps its zone while the hints are empty. An Info and a Warning end after 5 s, an Error after 10 s (`Log.LatestDuration`, `LatestErrorDuration`). The level gives the color: the icon box, and the text band at `OpacityLow` (`LogLevelStyles`). `Log.All` keeps the entries of the session, 100 at most. A click on the entry opens the Log window (`WindowLog` on `WindowOwned`, one window), a list of the log with a Copy button on each row (`ListLog`). An error of an action that the user started (Open Project, Save Project, Add Assets) uses `Log.ErrorOfAction`: it adds the Error and opens `DialogError` at `CenterOfWindow`. Any other error uses `Log.Error` and shows in the footer only. The popup moves by its title. A press outside or Escape closes it. A running temporary mode keeps the hints of its owner. `KeyHintSource.Hints` holds the hints of a control. `KeyHintPointer` finds the nearest control with hints and sets its content on the window. The `KeyHintStrip` of the footer shows it. Over the tree, the footer shows the keys of the current mode of the tree (`TreeHints`): the entries (Arrows move, Enter select, E open, W menu, Shift+A add, Ctrl+Z undo) and the search field (Enter next, Shift+Enter previous, Down to tree, Escape clear). Over the image of the Preview, the footer shows the keys of the zoom and the sources (`PreviewKeyHints`). While a popup or a menu is open, the footer shows only the hints of the control under the pointer inside it, else nothing. It shows the gestures of the shortcut file, so a changed key shows correctly. The strip takes no click and no focus. The entry takes a click. The toggle "Show key hints" in the card Footer of the Preferences hides it. The Studio saves the toggle in `preferences.json` one second after the change, as `Interface.ShowKeyHints`.
 
 While a text box has the focus, the text box gets the keys first. In the tree, the shortcuts do nothing while a name is edited.
 
@@ -1051,15 +1051,18 @@ The Studio keeps its settings in `%AppData%\CMiX`, next to the shortcuts. Each f
 | File | Holds | Class |
 |---|---|---|
 | `connection.json` | the Redis connection | `ConnectionSettings` |
-| `studio-settings.json` | the interface and the autosave | `StudioSettings` |
+| `preferences.json` | the preferences of the interface and the autosave | `PreferencesSettings` |
+| `studio-settings.json` | the areas, the last added types and the engine count of the Network panel | `StudioSettings` |
 
 A missing file takes its first settings from `FirstSettings`. The next save writes them, also with no change:
 
 - `connection.json` takes the `Redis` object of `studio-settings.json` in `%AppData%\CMiX`. When that file is missing, it takes the one of the shipped `studio-settings.json`, in the directory of the executable.
+- `preferences.json` takes the language, the key hints, the start page, the render list log and the autosave of the same file.
 - `studio-settings.json` takes the shipped file.
 
 So the shipped file gives the first settings of a new user, for example the Redis address. After that, a change of the shipped file changes nothing for this user.
 The `Redis` object that stays in `studio-settings.json` is the one of before `connection.json`. Connect does not change it.
+The preferences and the `AutoSave` object that stay in it are the ones of before `preferences.json`. Only `FirstSettings` reads them.
 
 `connection.json` holds a `Redis` object with nine fields:
 
@@ -1116,16 +1119,14 @@ reads wrong. Example:
 
     cmdkey /generic:cmix_redis /user:alice /pass:secret
 
-`studio-settings.json` holds an `Interface` object (`StudioInterfaceSettings`, read and written by `InterfaceState`):
+`preferences.json` holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
 
 ```json
-{ "Interface": { "ShowKeyHints": true, "ShowStartPage": true, "Language": "en", "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
+{ "Interface": { "ShowKeyHints": true, "ShowStartPage": true, "LogRenderList": false, "Language": "en" } }
 ```
 
-`ShowStartPage` opens the start page at the start, also when the key is missing. `LogRenderList` writes the render list to the Log after each change. `RecentAdds` holds the ids of the last types that the
-user added, newest first (`RecentAddsState`, see The Add panel in [popups.md](popups.md)).
-`Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
-file.
+`ShowStartPage` opens the start page at the start, also when the key is missing. `LogRenderList` writes the render list to the Log after each change.
+A save of one key keeps the other keys of the file.
 
 The same file holds an `AutoSave` object (`AutoSaveSettings`, read and written by `AutoSaveState`):
 
@@ -1135,12 +1136,22 @@ The same file holds an `AutoSave` object (`AutoSaveSettings`, read and written b
 
 These values are the defaults. An empty `Folder` gives the folder `CMiX` in the temp folder of Windows (see Auto Save and Recover).
 
+`studio-settings.json` holds an `Interface` object of its own (`StudioInterfaceSettings`):
+
+```json
+{ "Interface": { "EngineListCount": 10, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
+```
+
+`EngineListCount` is the number of engines that the list of the Network panel shows. `Areas` is the tree of the areas of the main window (see The areas).
+`InterfaceState` reads and writes these two. `RecentAdds` holds the ids of the last types that the user added, newest first
+(`RecentAddsState`, see The Add panel in [popups.md](popups.md)).
+
 ## Preferences
 
 Edit > Preferences opens `WindowPreferences`, an OS window that the main window owns, in the middle of the main window.
 It is a window and not a popup, so the user can copy a value from another application while it stays open, as in Blender.
 
-- What goes in Preferences: a setting of the user or of the machine. It is saved in `studio-settings.json` or in its own
+- What goes in Preferences: a setting of the user or of the machine. It is saved in `preferences.json` or in its own
   file, never in the `.cmix` project.
 - What stays on the main UI: the data of the project, and the live state of a show (the sync status, Send to engine and Load from engine).
 - The pages and the state that each binds: Interface (`InterfaceState`), Save & Load (`AutoSaveState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).

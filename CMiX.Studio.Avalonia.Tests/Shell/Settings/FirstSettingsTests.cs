@@ -5,8 +5,11 @@ using System.Text.Json;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.UI.Areas.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -308,5 +311,132 @@ public sealed class FirstSettingsTests : IDisposable
         var saved = new SettingsFile<StudioSettings>(Path.Combine(temp.PathOf("user"), StudioSettings.FileName)).Load();
         Assert.Equal("10.0.0.5", saved.Redis.Ip);
         Assert.Equal("tr", saved.Interface.Language);
+        Assert.Equal("tr", SavedPreferences().Interface.Language);
+    }
+
+    private string PreferencesPath => Path.Combine(temp.PathOf("user"), PreferencesSettings.FileName);
+
+    private PreferencesSettings SavedPreferences() => new SettingsFile<PreferencesSettings>(PreferencesPath).Load();
+
+    private StudioSettings SavedStudioSettings() =>
+        new SettingsFile<StudioSettings>(Path.Combine(temp.PathOf("user"), StudioSettings.FileName)).Load();
+
+    private const string OldFile = "{ \"Interface\": { \"Language\": \"tr\", \"ShowKeyHints\": false, \"ShowStartPage\": false, " +
+        "\"LogRenderList\": true, \"EngineListCount\": 12, \"RecentAdds\": [\"entry.add-text-entity\"], \"Areas\": { \"Choice\": \"Assets\" } }, " +
+        "\"AutoSave\": { \"IsEnabled\": false, \"Minutes\": 7, \"Folder\": \"D:/Copies\" } }";
+
+    // Starts the states and the save, checks each value of OldFile before and after the save.
+    private void AssertAStartHasTheValuesOfTheOldFile()
+    {
+        using var provider = CreateProvider();
+        AssertTheValuesOfTheOldFile(provider);
+        var save = provider.GetRequiredService<SettingsSave>();
+
+        save.Attach();
+        save.Detach();
+
+        AssertTheValuesOfTheOldFile(provider);
+    }
+
+    private static void AssertTheValuesOfTheOldFile(ServiceProvider provider)
+    {
+        var look = provider.GetRequiredService<InterfaceState>();
+        Assert.Same(LanguageChoice.Turkish, look.Language);
+        Assert.False(look.ShowKeyHints);
+        Assert.False(look.ShowStartPage);
+        Assert.True(look.LogRenderList);
+        Assert.Equal(12, look.EngineListCount);
+        Assert.Equal("Assets", Assert.IsType<AreaLeaf>(look.Areas.Root).Key);
+        var autoSave = provider.GetRequiredService<AutoSaveState>();
+        Assert.False(autoSave.IsEnabled);
+        Assert.Equal(7, autoSave.Minutes);
+        Assert.Equal("D:/Copies", autoSave.Folder);
+        Assert.Equal(["entry.add-text-entity"], provider.GetRequiredService<SettingsFile<StudioSettings>>().Current.Interface.RecentAdds!);
+    }
+
+    [AvaloniaFact]
+    public void Attach_AnOldFileWithEachSetting_KeepsAllOfThemAtTheFirstAndTheSecondStart()
+    {
+        WriteUserFile(OldFile);
+
+        AssertAStartHasTheValuesOfTheOldFile();
+        var text = File.ReadAllText(PreferencesPath);
+        AssertAStartHasTheValuesOfTheOldFile();
+
+        Assert.Equal(text, File.ReadAllText(PreferencesPath));
+        Assert.Contains("\"Language\": \"tr\"", text);
+        Assert.Contains("\"Minutes\": 7", text);
+        Assert.DoesNotContain("Areas", text);
+        Assert.DoesNotContain("RecentAdds", text);
+        Assert.DoesNotContain("EngineListCount", text);
+        Assert.Equal(OldFile, File.ReadAllText(Path.Combine(temp.PathOf("user"), StudioSettings.FileName)));
+    }
+
+    [AvaloniaFact]
+    public void Attach_AnOldFileThatChangedAfterTheFirstStart_KeepsThePreferences()
+    {
+        WriteUserFile(OldFile);
+        AssertAStartHasTheValuesOfTheOldFile();
+
+        WriteUserFile(OldFile.Replace("\"tr\"", "\"zh-Hans\"").Replace("\"Minutes\": 7", "\"Minutes\": 9"));
+
+        AssertAStartHasTheValuesOfTheOldFile();
+        AssertAStartHasTheValuesOfTheOldFile();
+    }
+
+    [AvaloniaFact]
+    public void SaveAll_AChangeOfEachKindAfterTheFirstStart_KeepsTheOldPreferencesInTheOldFile()
+    {
+        WriteUserFile(OldFile);
+        using var provider = CreateProvider();
+        var look = provider.GetRequiredService<InterfaceState>();
+        var autoSave = provider.GetRequiredService<AutoSaveState>();
+
+        look.Language = LanguageChoice.Chinese;
+        autoSave.Minutes = 9;
+        look.EngineListCount = 15;
+        provider.GetRequiredService<SettingsSave>().SaveAll();
+
+        Assert.Equal("zh-Hans", SavedPreferences().Interface.Language);
+        Assert.Equal(9, SavedPreferences().AutoSave.Minutes);
+        var old = SavedStudioSettings();
+        Assert.Equal(15, old.Interface.EngineListCount);
+        Assert.Equal("tr", old.Interface.Language);
+        Assert.Equal(7, old.AutoSave.Minutes);
+    }
+
+    [AvaloniaFact]
+    public void Attach_DamagedPreferences_GivesTheDefaultsAndAWarningAndKeepsACopyAndTheAreas()
+    {
+        const string damaged = "{ not json";
+        WriteUserFile(OldFile);
+        temp.File(Path.Combine("user", PreferencesSettings.FileName), damaged);
+        var copyPath = PreferencesPath + SettingsFile<PreferencesSettings>.UnreadSuffix;
+        using var provider = CreateProvider();
+        var look = provider.GetRequiredService<InterfaceState>();
+        var autoSave = provider.GetRequiredService<AutoSaveState>();
+        var save = provider.GetRequiredService<SettingsSave>();
+
+        save.Attach();
+        save.Detach();
+
+        Assert.Same(LanguageChoice.English, look.Language);
+        Assert.True(look.ShowKeyHints);
+        Assert.Equal(new AutoSaveSettings().Minutes, autoSave.Minutes);
+        Assert.Equal("Assets", Assert.IsType<AreaLeaf>(look.Areas.Root).Key);
+        Assert.StartsWith("preferences.json cannot be read.", Assert.Single(provider.GetRequiredService<Log>().All).Text);
+        Assert.Equal(damaged, File.ReadAllText(PreferencesPath));
+        Assert.False(File.Exists(copyPath));
+
+        foreach (var minutes in new[] { 8, 9 })
+        {
+            autoSave.Minutes = minutes;
+            save.SaveAll();
+
+            Assert.Equal(minutes, SavedPreferences().AutoSave.Minutes);
+            Assert.Equal(damaged, File.ReadAllText(copyPath));
+        }
+
+        Assert.Equal("Assets", SavedStudioSettings().Interface.Areas?.Choice);
     }
 }

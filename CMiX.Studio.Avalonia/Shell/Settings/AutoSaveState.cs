@@ -9,21 +9,21 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The autosave settings of the Studio (StudioSettings.AutoSave), live, for the timer and the Preferences.
+// The autosave settings of the Studio (PreferencesSettings.AutoSave), live, for the timer and the Preferences.
 // A change goes through SettingsFile.Change.
 public sealed partial class AutoSaveState : ObservableObject
 {
     public const int MinMinutes = 1;
     public const int MaxMinutes = 60;
 
-    private readonly SettingsFile<StudioSettings>? file;
+    private readonly SettingsFile<PreferencesSettings>? file;
 
     // With no file, nothing is read or saved.
     public AutoSaveState()
     {
     }
 
-    public AutoSaveState(SettingsFile<StudioSettings> file) => this.file = file;
+    public AutoSaveState(SettingsFile<PreferencesSettings> file) => this.file = file;
 
     // The default values come from AutoSaveSettings.
     private static readonly AutoSaveSettings Defaults = new();
@@ -45,7 +45,7 @@ public sealed partial class AutoSaveState : ObservableObject
         if (file is null)
             return;
 
-        var settings = file.Current.AutoSave ?? new AutoSaveSettings();
+        var settings = file.Current.AutoSave;
         IsEnabled = settings.IsEnabled;
         Minutes = settings.Minutes;
         Folder = settings.Folder ?? Defaults.Folder;
@@ -122,6 +122,6 @@ public sealed partial class AutoSaveState : ObservableObject
         if (file is null)
             return;
 
-        file.Change(settings => change(settings.AutoSave ??= new AutoSaveSettings()));
+        file.Change(settings => change(settings.AutoSave));
     }
 }

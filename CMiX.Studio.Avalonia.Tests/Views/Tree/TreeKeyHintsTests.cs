@@ -187,11 +187,12 @@ public class TreeKeyHintsTests : IDisposable
     }
 
     [Fact]
-    public void ShowKeyHints_Changed_IsSavedAndKeepsTheRedisSettings()
+    public void ShowKeyHints_Changed_IsSavedAndKeepsTheAutoSave()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        file.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.2", Port = 6390 } });
-        var options = new InterfaceState(file);
+        var file = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
+        var studioFile = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        file.Save(new PreferencesSettings { AutoSave = new AutoSaveSettings { Minutes = 7, Folder = "D:/Copies" } });
+        var options = new InterfaceState(file, studioFile);
         options.Load();
         Assert.True(options.ShowKeyHints);
 
@@ -200,9 +201,9 @@ public class TreeKeyHintsTests : IDisposable
 
         var saved = file.Load();
         Assert.False(saved.Interface.ShowKeyHints);
-        Assert.Equal("10.0.0.2", saved.Redis.Ip);
-        Assert.Equal(6390, saved.Redis.Port);
-        var loaded = new InterfaceState(file);
+        Assert.Equal(7, saved.AutoSave.Minutes);
+        Assert.Equal("D:/Copies", saved.AutoSave.Folder);
+        var loaded = new InterfaceState(file, studioFile);
         loaded.Load();
         Assert.False(loaded.ShowKeyHints);
     }
@@ -210,9 +211,9 @@ public class TreeKeyHintsTests : IDisposable
     [Fact]
     public void Load_AFileWithNoInterface_ShowsTheKeyHints()
     {
-        var path = temp.File(StudioSettings.FileName, JsonSerializer.Serialize(new { Redis = new { Ip = "127.0.0.1" } }));
+        var path = temp.File(PreferencesSettings.FileName, JsonSerializer.Serialize(new { AutoSave = new { Minutes = 7 } }));
 
-        var options = new InterfaceState(new SettingsFile<StudioSettings>(path));
+        var options = new InterfaceState(new SettingsFile<PreferencesSettings>(path), new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName)));
         options.Load();
 
         Assert.True(options.ShowKeyHints);

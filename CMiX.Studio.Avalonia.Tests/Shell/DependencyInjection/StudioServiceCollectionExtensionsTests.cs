@@ -56,7 +56,7 @@ public class StudioServiceCollectionExtensionsTests
 
         var paths = provider.GetRequiredService<SettingsSave>().Files.Select(file => file.FilePath);
 
-        string[] names = ["connection.json", "studio-settings.json", "studio-shortcuts.json", "start-page.json"];
+        string[] names = ["connection.json", "preferences.json", "studio-settings.json", "studio-shortcuts.json", "start-page.json"];
         Assert.Equal(names.Select(name => Path.Combine(temp.PathOf("user"), name)), paths);
     }
 

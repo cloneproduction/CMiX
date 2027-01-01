@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The section AutoSave of studio-settings.json. Example: { "AutoSave": { "IsEnabled": true, "Minutes": 2, "Folder": "" } }
+// The section AutoSave of preferences.json. Example: { "AutoSave": { "IsEnabled": true, "Minutes": 2, "Folder": "" } }
 public class AutoSaveSettings
 {
     public bool IsEnabled { get; set; } = true;

@@ -22,7 +22,7 @@ public sealed class LanguageChoice
         Name = name;
     }
 
-    // The code of the language in studio-settings.json and in the name of its file.
+    // The code of the language in preferences.json and in the name of its file.
     public string Code { get; }
 
     // The name of the language in the language itself. It is never translated.

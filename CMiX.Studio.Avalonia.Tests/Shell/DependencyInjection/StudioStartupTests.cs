@@ -230,14 +230,14 @@ public class StudioStartupTests : IAsyncLifetime
     [AvaloniaFact]
     public void CreateMainWindow_ChineseInTheSettingsFile_HasTheChineseWordsBeforeTheWindowExists()
     {
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
-        file.Save(new StudioSettings { Interface = new StudioInterfaceSettings { Language = "zh-Hans" } });
+        var file = provider.GetRequiredService<SettingsFile<PreferencesSettings>>();
+        file.Save(new PreferencesSettings { Interface = new InterfaceSettings { Language = "zh-Hans" } });
         var wordAtTheWindow = "";
         var chinese = TestServiceProviderFactory.Create(services =>
         {
             services.AddSingleton(_ =>
             {
-                var state = new InterfaceState(file);
+                var state = new InterfaceState(file, provider.GetRequiredService<SettingsFile<StudioSettings>>());
                 state.Load();
                 return state;
             });

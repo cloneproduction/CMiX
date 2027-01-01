@@ -121,6 +121,7 @@ public class SyncSetupTests
         var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
         var studioFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
+        provider.GetRequiredService<SettingsFile<PreferencesSettings>>().Save(new PreferencesSettings());
         studioFile.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.9" } });
         File.SetLastWriteTimeUtc(studioFile.FilePath, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var folder = Path.GetDirectoryName(studioFile.FilePath)!;
@@ -325,7 +326,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var file = provider.GetRequiredService<SettingsFile<PreferencesSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
         var autoSave = provider.GetRequiredService<AutoSaveState>();
         file.Change(settings => settings.Interface.ShowKeyHints = false);
@@ -339,7 +340,7 @@ public class SyncSetupTests
             viewModel.ConnectCommand.Execute(null);
             file.SaveCurrent();
 
-            var saved = new SettingsFile<StudioSettings>(file.FilePath).Load();
+            var saved = new SettingsFile<PreferencesSettings>(file.FilePath).Load();
             Assert.False(saved.Interface.ShowKeyHints);
             Assert.Equal(10, saved.AutoSave.Minutes);
             Assert.Equal(@"D:\Backups", saved.AutoSave.Folder);

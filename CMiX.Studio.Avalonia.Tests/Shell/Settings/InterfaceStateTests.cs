@@ -12,29 +12,37 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Settings;
 
-// The interface settings in studio-settings.json: a change of one key keeps the other parts of the file.
+// The preferences in preferences.json, the areas and the engine count in studio-settings.json.
+// A change of one key keeps the other parts of its file.
 public class InterfaceStateTests : IDisposable
 {
     private readonly TempFolder temp = TempFolder.Create("interfacestate");
+    private readonly SettingsFile<PreferencesSettings> preferences;
+    private readonly SettingsFile<StudioSettings> file;
+
+    public InterfaceStateTests()
+    {
+        preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
+        file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+    }
 
     public void Dispose() => temp.Dispose();
 
     [Fact]
-    public void ShowKeyHints_Changed_KeepsEveryKeyOfTheRedisPart()
+    public void EngineListCount_Changed_KeepsEveryKeyOfTheRedisPart()
     {
-        var path = temp.File(StudioSettings.FileName,
+        temp.File(StudioSettings.FileName,
             "{ \"Redis\": { \"Ip\": \"10.0.0.7\", \"Port\": 6391, \"Database\": 3, \"User\": \"u\", \"Password\": \"p\", " +
             "\"KeyPrefix\": \"cmix:test\", \"PeerName\": \"Desk\", \"UseCredentialManager\": true, \"CredentialName\": \"cred\" }, " +
-            "\"Interface\": { \"ShowKeyHints\": true } }");
-        var file = new SettingsFile<StudioSettings>(path);
-        var state = new InterfaceState(file);
+            "\"Interface\": { \"EngineListCount\": 3 } }");
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
-        state.ShowKeyHints = false;
+        state.EngineListCount = 12;
         file.SaveCurrent();
 
         var saved = file.Load();
-        Assert.False(saved.Interface.ShowKeyHints);
+        Assert.Equal(12, saved.Interface.EngineListCount);
         Assert.Equal("10.0.0.7", saved.Redis.Ip);
         Assert.Equal(6391, saved.Redis.Port);
         Assert.Equal(3, saved.Redis.Database);
@@ -49,14 +57,13 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void ShowKeyHints_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
     {
-        var path = temp.File(StudioSettings.FileName,
+        var path = temp.File(PreferencesSettings.FileName,
             "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"ShowKeyHints\": true, \"Zoom\": 2.5 } }");
-        var file = new SettingsFile<StudioSettings>(path);
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.ShowKeyHints = false;
-        file.SaveCurrent();
+        preferences.SaveCurrent();
 
         var text = File.ReadAllText(path);
         Assert.Contains("\"Future\"", text);
@@ -68,8 +75,7 @@ public class InterfaceStateTests : IDisposable
     {
         var path = temp.File(StudioSettings.FileName,
             "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"Zoom\": 2.5 } }");
-        var file = new SettingsFile<StudioSettings>(path);
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.Areas.Leaves()[0].Key = "Assets";
@@ -84,81 +90,145 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void ShowKeyHints_ChangedWithNoInterfacePart_WritesTheInterfacePart()
     {
-        var path = temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": null }");
-        var file = new SettingsFile<StudioSettings>(path);
-        var state = new InterfaceState(file);
+        var path = temp.File(PreferencesSettings.FileName, "{ \"AutoSave\": { \"Minutes\": 7 }, \"Interface\": null }");
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.ShowKeyHints = false;
-        file.SaveCurrent();
+        preferences.SaveCurrent();
 
-        Assert.False(file.Load().Interface.ShowKeyHints);
+        Assert.False(preferences.Load().Interface.ShowKeyHints);
         Assert.Contains("\"ShowKeyHints\": false", File.ReadAllText(path));
     }
 
     [Fact]
-    public void Properties_Changed_RaiseChangedOfTheFile()
+    public void EngineListCount_ChangedWithNoInterfacePart_WritesTheInterfacePart()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var path = temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": null }");
+        var state = new InterfaceState(preferences, file);
         state.Load();
-        var raised = 0;
-        file.Changed += (_, _) => raised++;
 
-        state.ShowKeyHints = false;
-        Assert.Equal(1, raised);
-        state.LogRenderList = true;
-        Assert.Equal(2, raised);
         state.EngineListCount = 12;
-        Assert.Equal(3, raised);
-        state.Language = LanguageChoice.Chinese;
-        Assert.Equal(4, raised);
-        ((AreaSplit)state.Areas.Root).Ratio = 0.7;
-        Assert.Equal(5, raised);
-        state.ShowStartPage = false;
-        Assert.Equal(6, raised);
+        file.SaveCurrent();
+
+        Assert.Equal(12, file.Load().Interface.EngineListCount);
+        Assert.Contains("\"EngineListCount\": 12", File.ReadAllText(path));
     }
 
     [Fact]
-    public void Load_AFileWithOtherValuesThanTheDefaults_KeepsTheFileAsItIs()
+    public void Properties_Changed_RaiseChangedOfTheirFile()
     {
-        const string text = "{ \"Interface\": { \"ShowKeyHints\": false, \"LogRenderList\": true, \"EngineListCount\": 12, " +
-            "\"Language\": \"tr\", \"Areas\": { \"Choice\": \"Assets\" } } }";
-        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, text));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
+        state.Load();
+        var preferencesRaised = 0;
+        var fileRaised = 0;
+        preferences.Changed += (_, _) => preferencesRaised++;
+        file.Changed += (_, _) => fileRaised++;
+
+        state.ShowKeyHints = false;
+        Assert.Equal(1, preferencesRaised);
+        state.LogRenderList = true;
+        Assert.Equal(2, preferencesRaised);
+        state.Language = LanguageChoice.Chinese;
+        Assert.Equal(3, preferencesRaised);
+        state.ShowStartPage = false;
+        Assert.Equal(4, preferencesRaised);
+        Assert.Equal(0, fileRaised);
+
+        state.EngineListCount = 12;
+        Assert.Equal(1, fileRaised);
+        ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+        Assert.Equal(2, fileRaised);
+        Assert.Equal(4, preferencesRaised);
+    }
+
+    [Fact]
+    public void Load_FilesWithOtherValuesThanTheDefaults_KeepsTheFilesAsTheyAre()
+    {
+        const string preferencesText = "{ \"Interface\": { \"ShowKeyHints\": false, \"LogRenderList\": true, \"Language\": \"tr\" } }";
+        const string fileText = "{ \"Interface\": { \"EngineListCount\": 12, \"Areas\": { \"Choice\": \"Assets\" } } }";
+        temp.File(PreferencesSettings.FileName, preferencesText);
+        temp.File(StudioSettings.FileName, fileText);
+        var state = new InterfaceState(preferences, file);
 
         state.Load();
-        file.SaveCurrent();
+        SaveBoth();
         state.Load();
-        file.SaveCurrent();
+        SaveBoth();
 
         Assert.False(state.ShowKeyHints);
-        Assert.Equal(text, File.ReadAllText(file.FilePath));
+        Assert.Equal(12, state.EngineListCount);
+        Assert.Equal(preferencesText, File.ReadAllText(preferences.FilePath));
+        Assert.Equal(fileText, File.ReadAllText(file.FilePath));
+    }
+
+    // Each save tries both files, as SettingsSave does.
+    private void SaveBoth()
+    {
+        preferences.SaveCurrent();
+        file.SaveCurrent();
+    }
+
+    [Fact]
+    public void Language_ChangedTwice_WritesOnlyThePreferences()
+    {
+        const string fileText = "{ \"Interface\": { \"EngineListCount\": 12, \"Language\": \"tr\" } }";
+        temp.File(StudioSettings.FileName, fileText);
+        var state = new InterfaceState(preferences, file);
+        state.Load();
+
+        foreach (var language in new[] { LanguageChoice.Chinese, LanguageChoice.English })
+        {
+            state.Language = language;
+            SaveBoth();
+
+            Assert.Equal(language.Code, new SettingsFile<PreferencesSettings>(preferences.FilePath).Load().Interface.Language);
+            Assert.Equal(fileText, File.ReadAllText(file.FilePath));
+        }
+    }
+
+    [Fact]
+    public void Ratio_ChangedTwice_WritesOnlyTheStudioSettings()
+    {
+        const string preferencesText = "{ \"Interface\": { \"Language\": \"tr\" } }";
+        temp.File(PreferencesSettings.FileName, preferencesText);
+        var state = new InterfaceState(preferences, file);
+        state.Load();
+
+        foreach (var ratio in new[] { 0.3, 0.7 })
+        {
+            ((AreaSplit)state.Areas.Root).Ratio = ratio;
+            SaveBoth();
+
+            Assert.Equal(ratio, new SettingsFile<StudioSettings>(file.FilePath).Load().Interface.Areas!.Ratio);
+            Assert.Equal(preferencesText, File.ReadAllText(preferences.FilePath));
+        }
     }
 
     [Fact]
     public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
     {
         var state = new InterfaceState();
-        var settings = new StudioInterfaceSettings();
+        var settings = new InterfaceSettings();
+        var old = new StudioInterfaceSettings();
 
         Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
         Assert.Equal(settings.ShowStartPage, state.ShowStartPage);
         Assert.Equal(settings.LogRenderList, state.LogRenderList);
-        Assert.Equal(settings.EngineListCount, state.EngineListCount);
+        Assert.Equal(old.EngineListCount, state.EngineListCount);
+        Assert.Null(old.Areas);
     }
 
     [Fact]
     public void EngineListCount_Change_IsSaved()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.EngineListCount = 12;
         file.SaveCurrent();
 
-        var loaded = new InterfaceState(file);
+        var loaded = new InterfaceState(preferences, file);
         loaded.Load();
         Assert.Equal(12, loaded.EngineListCount);
     }
@@ -184,7 +254,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Load_AFileWithNoShowStartPage_GivesTrue()
     {
-        var state = LoadFrom("{ \"Interface\": { \"ShowKeyHints\": false } }");
+        var state = LoadPreferencesFrom("{ \"Interface\": { \"ShowKeyHints\": false } }");
 
         Assert.True(state.ShowStartPage);
     }
@@ -192,14 +262,13 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void ShowStartPage_Change_IsSaved()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.ShowStartPage = false;
-        file.SaveCurrent();
+        preferences.SaveCurrent();
 
-        var loaded = new InterfaceState(new SettingsFile<StudioSettings>(file.FilePath));
+        var loaded = new InterfaceState(new SettingsFile<PreferencesSettings>(preferences.FilePath), file);
         loaded.Load();
         Assert.False(loaded.ShowStartPage);
     }
@@ -207,7 +276,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void LogRenderList_Default_IsOff()
     {
-        var state = LoadFrom("{ }");
+        var state = LoadPreferencesFrom("{ }");
 
         Assert.False(state.LogRenderList);
     }
@@ -215,22 +284,29 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void LogRenderList_Change_IsSaved()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.LogRenderList = true;
-        file.SaveCurrent();
+        preferences.SaveCurrent();
 
-        var loaded = new InterfaceState(file);
+        var loaded = new InterfaceState(preferences, file);
         loaded.Load();
         Assert.True(loaded.LogRenderList);
     }
 
     private InterfaceState LoadFrom(string json)
     {
-        var path = temp.File(StudioSettings.FileName, json);
-        var state = new InterfaceState(new SettingsFile<StudioSettings>(path));
+        temp.File(StudioSettings.FileName, json);
+        var state = new InterfaceState(preferences, file);
+        state.Load();
+        return state;
+    }
+
+    private InterfaceState LoadPreferencesFrom(string json)
+    {
+        temp.File(PreferencesSettings.FileName, json);
+        var state = new InterfaceState(preferences, file);
         state.Load();
         return state;
     }
@@ -305,15 +381,14 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void SplitArea_ThroughTheTree_WritesTheNewShape()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
         var right = (AreaLeaf)SidePanelsOf(state).Second;
 
         state.Areas.SplitArea(right, SplitDirection.Vertical);
         file.SaveCurrent();
 
-        var loaded = new InterfaceState(file);
+        var loaded = new InterfaceState(preferences, file);
         loaded.Load();
         var nested = Assert.IsType<AreaSplit>(SidePanelsOf(loaded).Second);
         Assert.Equal(SplitDirection.Vertical, nested.Direction);
@@ -324,9 +399,8 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void SplitArea_OfTheRoot_WritesTheNewShape()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Save(new StudioSettings { Interface = new StudioInterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.Areas.SplitArea((AreaLeaf)state.Areas.Root, SplitDirection.Horizontal);
@@ -340,8 +414,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Key_Changed_WritesTheTree()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
         var split = SidePanelsOf(state);
         state.Areas.SplitArea((AreaLeaf)split.First, SplitDirection.Vertical);
@@ -355,8 +428,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Source_Changed_WritesTheTree()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         ((AreaLeaf)SidePanelsOf(state).First).Source = "Output 1";
@@ -367,8 +439,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void PanelSettings_Changed_WritesTheTree()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         ((AreaLeaf)SidePanelsOf(state).First).PanelSettings = "{}";
@@ -379,8 +450,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Ratio_Changed_WritesTheTree()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         ((AreaSplit)state.Areas.Root).Ratio = 0.7;
@@ -391,8 +461,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Ratio_ChangedBeforeLoad_WritesNothingAndAfterLoadWritesTheTree()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
 
         ((AreaSplit)state.Areas.Root).Ratio = 0.7;
 
@@ -407,8 +476,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void MaximizeArea_ALeaf_DoesNotWrite()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.Areas.MaximizeArea((AreaLeaf)((AreaSplit)state.Areas.Root).First);
@@ -419,8 +487,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Key_OfALeafThatLeftTheTree_DoesNotWrite()
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
         var split = SidePanelsOf(state);
         var right = (AreaLeaf)split.Second;
@@ -432,18 +499,12 @@ public class InterfaceStateTests : IDisposable
         Assert.Null(file.Current.Interface.Areas);
     }
 
-    private (InterfaceState State, SettingsFile<StudioSettings> File) LoadLanguage(string interfaceJson)
-    {
-        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, $"{{ \"Interface\": {interfaceJson} }}"));
-        var state = new InterfaceState(file);
-        state.Load();
-        return (state, file);
-    }
+    private InterfaceState LoadLanguage(string interfaceJson) => LoadPreferencesFrom($"{{ \"Interface\": {interfaceJson} }}");
 
     [Fact]
     public void Load_ChineseCode_GivesChinese()
     {
-        var (state, _) = LoadLanguage("{ \"Language\": \"zh-Hans\" }");
+        var state = LoadLanguage("{ \"Language\": \"zh-Hans\" }");
 
         Assert.Same(LanguageChoice.Chinese, state.Language);
         Assert.Same(LanguageChoice.All, state.Languages);
@@ -452,59 +513,59 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Load_NoLanguageKey_GivesEnglishAndWritesNoKey()
     {
-        var (state, file) = LoadLanguage("{ }");
+        var state = LoadLanguage("{ }");
 
         Assert.Same(LanguageChoice.English, state.Language);
-        Assert.Null(file.Current.Interface.Language);
+        Assert.Null(preferences.Current.Interface.Language);
 
         state.ShowKeyHints = !state.ShowKeyHints;
-        file.SaveCurrent();
+        preferences.SaveCurrent();
 
-        Assert.DoesNotContain("Language", File.ReadAllText(file.FilePath));
+        Assert.DoesNotContain("Language", File.ReadAllText(preferences.FilePath));
     }
 
     [Fact]
     public void Language_Changed_WritesTheCode()
     {
-        var (state, file) = LoadLanguage("{ }");
+        var state = LoadLanguage("{ }");
 
         state.Language = LanguageChoice.Chinese;
-        file.SaveCurrent();
-        Assert.Equal("zh-Hans", new SettingsFile<StudioSettings>(file.FilePath).Load().Interface.Language);
+        preferences.SaveCurrent();
+        Assert.Equal("zh-Hans", new SettingsFile<PreferencesSettings>(preferences.FilePath).Load().Interface.Language);
 
         state.Language = LanguageChoice.English;
-        file.SaveCurrent();
-        Assert.Equal("en", new SettingsFile<StudioSettings>(file.FilePath).Load().Interface.Language);
+        preferences.SaveCurrent();
+        Assert.Equal("en", new SettingsFile<PreferencesSettings>(preferences.FilePath).Load().Interface.Language);
     }
 
     [Fact]
     public void Load_UnknownCode_GivesEnglishAndKeepsTheCodeUntilAPick()
     {
-        var (state, file) = LoadLanguage("{ \"Language\": \"xx\" }");
+        var state = LoadLanguage("{ \"Language\": \"xx\" }");
 
         Assert.Same(LanguageChoice.English, state.Language);
-        Assert.Equal("xx", file.Current.Interface.Language);
+        Assert.Equal("xx", preferences.Current.Interface.Language);
 
         state.Language = LanguageChoice.Chinese;
-        Assert.Equal("zh-Hans", file.Current.Interface.Language);
+        Assert.Equal("zh-Hans", preferences.Current.Interface.Language);
 
         state.Language = LanguageChoice.English;
-        Assert.Equal("en", file.Current.Interface.Language);
+        Assert.Equal("en", preferences.Current.Interface.Language);
     }
 
     [Fact]
     public void Load_UnknownCodeAfterChinese_GivesEnglishAndKeepsTheCode()
     {
-        var (state, file) = LoadLanguage("{ \"Language\": \"zh-Hans\" }");
-        File.WriteAllText(file.FilePath, "{ \"Interface\": { \"Language\": \"xx\" } }");
+        var state = LoadLanguage("{ \"Language\": \"zh-Hans\" }");
+        File.WriteAllText(preferences.FilePath, "{ \"Interface\": { \"Language\": \"xx\" } }");
         var changes = new List<string?>();
         state.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        file.Load();
+        preferences.Load();
         state.Load();
 
         Assert.Same(LanguageChoice.English, state.Language);
         Assert.Contains(nameof(InterfaceState.Language), changes);
-        Assert.Equal("xx", file.Current.Interface.Language);
+        Assert.Equal("xx", preferences.Current.Interface.Language);
     }
 }

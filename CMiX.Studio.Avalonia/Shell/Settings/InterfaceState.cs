@@ -11,21 +11,30 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The interface settings of the Studio (StudioSettings.Interface), live, for the views and the Settings panel.
+// The interface settings of the Studio, live, for the views and the Preferences. PreferencesSettings.Interface holds
+// the preferences. StudioSettings.Interface holds the areas and the engine count.
 // A change goes through SettingsFile.Change.
 public sealed partial class InterfaceState : ObservableObject
 {
+    private readonly SettingsFile<PreferencesSettings>? preferences;
     private readonly SettingsFile<StudioSettings>? file;
 
-    // With no file, nothing is read or saved.
+    // With no files, nothing is read or saved.
     public InterfaceState()
     {
     }
 
-    public InterfaceState(SettingsFile<StudioSettings> file) => this.file = file;
+    public InterfaceState(SettingsFile<PreferencesSettings> preferences, SettingsFile<StudioSettings> file)
+    {
+        this.preferences = preferences;
+        this.file = file;
+    }
 
-    // The default values come from StudioInterfaceSettings.
-    private static readonly StudioInterfaceSettings Defaults = new();
+    // The default values of the preferences.
+    private static readonly InterfaceSettings Defaults = new();
+
+    // The default values of the areas and the engine count.
+    private static readonly StudioInterfaceSettings StateDefaults = new();
 
     // The part of the height that the Tempo area takes in the default tree, from 0 to 1.
     private const double TempoRowShare = 0.12;
@@ -47,7 +56,7 @@ public sealed partial class InterfaceState : ObservableObject
 
     // How many engines the list of the Network panel shows.
     [ObservableProperty]
-    private int engineListCount = Defaults.EngineListCount;
+    private int engineListCount = StateDefaults.EngineListCount;
 
     private LanguageChoice language = LanguageChoice.English;
 
@@ -58,7 +67,7 @@ public sealed partial class InterfaceState : ObservableObject
         set
         {
             if (SetProperty(ref language, value))
-                Change(settings => settings.Language = value.Code);
+                ChangePreferences(settings => settings.Language = value.Code);
         }
     }
 
@@ -72,17 +81,19 @@ public sealed partial class InterfaceState : ObservableObject
     // A missing or broken file gives the defaults.
     public void Load()
     {
-        if (file is null)
+        if (preferences is null || file is null)
             return;
 
-        var settings = file.Current.Interface ?? new StudioInterfaceSettings();
+        var settings = preferences.Current.Interface;
         ShowKeyHints = settings.ShowKeyHints;
         ShowStartPage = settings.ShowStartPage;
         LogRenderList = settings.LogRenderList;
-        EngineListCount = EngineListCountOf(settings);
         SetProperty(ref language, LanguageOf(settings.Language), nameof(Language));
-        if (settings.Areas is not null)
-            Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
+
+        var state = file.Current.Interface ?? new StudioInterfaceSettings();
+        EngineListCount = EngineListCountOf(state);
+        if (state.Areas is not null)
+            Areas = new AreaTree(state.Areas.ToNode(PanelChoice.Tree.Key));
         else
             Areas = DefaultTree();
     }
@@ -93,7 +104,7 @@ public sealed partial class InterfaceState : ObservableObject
         if (settings.EngineListCount > 0)
             return settings.EngineListCount;
 
-        return Defaults.EngineListCount;
+        return StateDefaults.EngineListCount;
     }
 
     // No code and an unknown code give English.
@@ -118,18 +129,27 @@ public sealed partial class InterfaceState : ObservableObject
         newValue.Changed += OnAreasTreeChanged;
     }
 
-    private void OnAreasTreeChanged(object? sender, EventArgs e) => Change(settings => settings.Areas = AreaSettings.From(Areas.Root));
+    private void OnAreasTreeChanged(object? sender, EventArgs e) => ChangeState(settings => settings.Areas = AreaSettings.From(Areas.Root));
 
-    partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
+    partial void OnShowKeyHintsChanged(bool value) => ChangePreferences(settings => settings.ShowKeyHints = value);
 
-    partial void OnShowStartPageChanged(bool value) => Change(settings => settings.ShowStartPage = value);
+    partial void OnShowStartPageChanged(bool value) => ChangePreferences(settings => settings.ShowStartPage = value);
 
-    partial void OnLogRenderListChanged(bool value) => Change(settings => settings.LogRenderList = value);
+    partial void OnLogRenderListChanged(bool value) => ChangePreferences(settings => settings.LogRenderList = value);
 
-    partial void OnEngineListCountChanged(int value) => Change(settings => settings.EngineListCount = value);
+    partial void OnEngineListCountChanged(int value) => ChangeState(settings => settings.EngineListCount = value);
 
-    // Changes one key of the current interface settings. The other keys keep their values.
-    private void Change(Action<StudioInterfaceSettings> change)
+    // Changes one key of the current preferences. The other keys keep their values.
+    private void ChangePreferences(Action<InterfaceSettings> change)
+    {
+        if (preferences is null)
+            return;
+
+        preferences.Change(settings => change(settings.Interface));
+    }
+
+    // Changes the areas or the engine count. The other keys keep their values.
+    private void ChangeState(Action<StudioInterfaceSettings> change)
     {
         if (file is null)
             return;

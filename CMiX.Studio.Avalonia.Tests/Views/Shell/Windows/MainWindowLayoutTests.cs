@@ -298,9 +298,10 @@ public class MainWindowLayoutTests : IDisposable
     {
         var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Save(settings);
+        var preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
         var (_, shown, _) = windows.ShowMainWindow(services => services.AddSingleton(_ =>
         {
-            var state = new InterfaceState(file);
+            var state = new InterfaceState(preferences, file);
             state.Load();
             return state;
         }));
@@ -330,53 +331,69 @@ public class MainWindowLayoutTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_WithTheDefaultSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new StudioSettings());
+    public void Show_WithTheDefaultSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new PreferencesSettings(), new StudioSettings());
 
     [AvaloniaFact]
-    public void Show_WithSavedSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new StudioSettings
-    {
-        Interface = new StudioInterfaceSettings
+    public void Show_WithSavedSettings_ChangesNoSetting() => AssertShowChangesNoSetting(
+        new PreferencesSettings
         {
-            ShowKeyHints = false,
-            EngineListCount = 3,
-            Areas = AreaSettings.From(new AreaSplit(SplitDirection.Horizontal, 0.3, new AreaLeaf("Tree"), new AreaLeaf("Tabs")))
-        }
-    });
+            Interface = new InterfaceSettings { ShowKeyHints = false, Language = "en" },
+            AutoSave = new AutoSaveSettings { Minutes = 7 }
+        },
+        new StudioSettings
+        {
+            Interface = new StudioInterfaceSettings
+            {
+                EngineListCount = 3,
+                Areas = AreaSettings.From(new AreaSplit(SplitDirection.Horizontal, 0.3, new AreaLeaf("Tree"), new AreaLeaf("Tabs")))
+            }
+        });
 
-    private void AssertShowChangesNoSetting(StudioSettings settings)
+    private void AssertShowChangesNoSetting(PreferencesSettings preferencesSettings, StudioSettings settings)
     {
+        var preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
+        preferences.Save(preferencesSettings);
         var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Save(settings);
+        var preferencesBefore = JsonSettingsFile.Serialize(preferences.Current);
         var before = JsonSettingsFile.Serialize(file.Current);
         // The load raises Changed for each value that is not the default, so the count starts after it.
-        var state = new InterfaceState(file);
+        var state = new InterfaceState(preferences, file);
         state.Load();
+        var autoSave = new AutoSaveState(preferences);
+        autoSave.Load();
         var changes = 0;
+        preferences.Changed += (_, _) => changes++;
         file.Changed += (_, _) => changes++;
 
         var (_, shown, _) = windows.ShowMainWindow(services =>
         {
+            services.AddSingleton(_ => preferences);
             services.AddSingleton(_ => file);
             services.AddSingleton(_ => state);
+            services.AddSingleton(_ => autoSave);
         });
         shown.UpdateLayout();
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(0, changes);
+        Assert.Equal(preferencesBefore, JsonSettingsFile.Serialize(preferences.Current));
         Assert.Equal(before, JsonSettingsFile.Serialize(file.Current));
     }
 
     [AvaloniaFact]
     public void Close_TheWindow_WritesTheInterfaceSettings()
     {
+        var preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
         var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         // Not through ShowMainWindow: its close removes the folder of the file.
         var provider = TestServiceProviderFactory.Create(services =>
         {
+            services.AddSingleton(_ => preferences);
             services.AddSingleton(_ => file);
             services.AddSingleton(_ =>
             {
-                var state = new InterfaceState(file);
+                var state = new InterfaceState(preferences, file);
                 state.Load();
                 return state;
             });
@@ -385,10 +402,13 @@ public class MainWindowLayoutTests : IDisposable
         shown.Show();
         Dispatcher.UIThread.RunJobs();
 
-        ((AreaSplit)provider.GetRequiredService<InterfaceState>().Areas.Root).Ratio = 0.3;
+        var interfaceState = provider.GetRequiredService<InterfaceState>();
+        ((AreaSplit)interfaceState.Areas.Root).Ratio = 0.3;
+        interfaceState.ShowKeyHints = false;
         shown.Close();
 
         Assert.Equal(0.3, file.Load().Interface.Areas!.Ratio);
+        Assert.False(preferences.Load().Interface.ShowKeyHints);
     }
 
     [AvaloniaFact]

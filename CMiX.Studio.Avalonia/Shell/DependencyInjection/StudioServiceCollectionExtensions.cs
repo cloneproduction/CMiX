@@ -94,11 +94,14 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton(_ => new FirstSettings(userFolder, programFolder));
         services.AddSingleton(provider => new SettingsFile<ConnectionSettings>(Path.Combine(userFolder, ConnectionSettings.FileName),
                                                                                provider.GetRequiredService<FirstSettings>().Connection));
+        services.AddSingleton(provider => new SettingsFile<PreferencesSettings>(Path.Combine(userFolder, PreferencesSettings.FileName),
+                                                                                provider.GetRequiredService<FirstSettings>().Preferences));
         services.AddSingleton(provider => new SettingsFile<StudioSettings>(Path.Combine(userFolder, StudioSettings.FileName),
                                                                            provider.GetRequiredService<FirstSettings>().Studio));
         services.AddSingleton(_ => new SettingsFile<ShortcutFile>(Path.Combine(userFolder, ShortcutMap.FileName)));
         services.AddSingleton(_ => new SettingsFile<StartPageSettings>(Path.Combine(userFolder, StartPageSettings.FileName)));
         services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<ConnectionSettings>>(),
+                                                            provider.GetRequiredService<SettingsFile<PreferencesSettings>>(),
                                                             provider.GetRequiredService<SettingsFile<StudioSettings>>(),
                                                             provider.GetRequiredService<SettingsFile<ShortcutFile>>(),
                                                             provider.GetRequiredService<SettingsFile<StartPageSettings>>()],
@@ -108,13 +111,14 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ICredentialStore, WindowsCredentialStore>();
         services.AddSingleton(provider =>
         {
-            var state = new InterfaceState(provider.GetRequiredService<SettingsFile<StudioSettings>>());
+            var state = new InterfaceState(provider.GetRequiredService<SettingsFile<PreferencesSettings>>(),
+                                           provider.GetRequiredService<SettingsFile<StudioSettings>>());
             state.Load();
             return state;
         });
         services.AddSingleton(provider =>
         {
-            var state = new AutoSaveState(provider.GetRequiredService<SettingsFile<StudioSettings>>());
+            var state = new AutoSaveState(provider.GetRequiredService<SettingsFile<PreferencesSettings>>());
             state.Load();
             return state;
         });
