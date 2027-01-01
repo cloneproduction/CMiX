@@ -63,6 +63,9 @@ public static class CMiXServiceCollectionExtensions
         services.AddTransient<CollectionManager>();
         services.AddTransient<ModulatorHost>();
         services.AddTransient<PartFactory>();
+        services.AddSingleton<ListEditsFactory>(sp => (list, items) =>
+            new ListEdits(list, items, sp.GetRequiredService<ItemListFactory>(), sp.GetRequiredService<ControlFactory>(),
+                          sp.GetRequiredService<PrefabNames>(), sp.GetRequiredService<ChangeOrigins>()));
         services.AddSingleton<ItemListFactory>(sp => collection =>
             new CollectionSync(collection, sp.GetRequiredService<ControlMessenger>()));
         services.AddTransient<IValueSync, ValueSync>();

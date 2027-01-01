@@ -3,7 +3,6 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
@@ -18,9 +17,8 @@ namespace CMiX.Core.Prefabs.Managers;
 public partial class PrefabManager : ReceivableControl, IControl, ILoadableList, IDisposable
 {
     public PrefabManager(CollectionManager collection,
-                         ControlFactory controlFactory,
-                         PrefabNames prefabNames,
                          ItemListFactory listFor,
+                         ListEditsFactory editsFor,
                          ControlRegistry registry,
                          ChangeOrigins origins,
                          TransactionManager transactions)
@@ -34,19 +32,14 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         Registry.Rekey(this, Guid.Empty, _lastManagerId);
 
         Collection = collection;
-        _controlFactory = controlFactory;
-        _prefabNames = prefabNames;
         _origins = origins;
         collection.ManagerData.IdChanged += OnManagerIdChanged;
-        _listFor = listFor;
         _list = listFor(collection);
+        Edits = editsFor(this, _list);
         collection.ManagerData.PropertyChanged += OnManagerDataChanged;
     }
 
-    private readonly ControlFactory _controlFactory;
-    private readonly PrefabNames _prefabNames;
     private readonly ChangeOrigins _origins;
-    private readonly ItemListFactory _listFor;
     private readonly IItemList _list;
 
     public ControlRepository ControlRepository { get; }
@@ -60,6 +53,9 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
     }
 
     public CollectionManager Collection { get; }
+
+    // The edits of the list that are undo steps.
+    public ListEdits Edits { get; }
 
     [ObservableProperty]
     private bool isExpanded = true;
@@ -97,101 +93,30 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
                 ManagerData.ClearSelection();
                 return;
             }
-            EnsureItemInCollection(value);
-            if (Collection.ManagerData.Items.Contains(value))
-                SelectAt(Collection.ManagerData.Items.IndexOf(value));
+            Edits.AddExistingItem(value);
         }
     }
 
     // The owner of the manager can refuse an existing control, for example a texture that would loop back to it.
     public Func<IControl, bool> CanAddExistingItem { get; set; }
 
-    private void EnsureItemInCollection(IControl control)
-    {
-        if (Collection.ManagerData.Items.Contains(control))
-            return;
-        if (CanAddExistingItem?.Invoke(control) == false)
-            return;
-
-        Transactions.Run(new AddItemUndoCommand(_list, control, ManagerData.Items.Count));
-    }
-
     public void ClearItems() => _list.ClearItems();
 
-    public void AddItem(Type type) => AddItem(type, _ => { });
+    public void AddItem(Type type) => Edits.AddItem(type);
 
     public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
 
-    // Adds a deep copy right after the source, with new ids and the next free name, as one undo step.
-    // The copy shares the textures of the source (see CopyOf).
-    // A source that is not in this list gives a copy at the end of the list.
-    public IControl DuplicateItem(IControl source)
-    {
-        if (source is null)
-            return null;
+    public IControl DuplicateItem(IControl source) => Edits.DuplicateItem(source);
 
-        var index = ManagerData.Items.IndexOf(source);
-        var insertAt = index < 0 ? ManagerData.Items.Count : index + 1;
+    public void AddItem(Type type, Action<IControl> afterAdd) => Edits.AddItem(type, afterAdd);
 
-        var copy = _controlFactory.Create(CopyOf(source));
-        if (copy is IPrefab prefab)
-        {
-            // The rename is part of the copy: it sends no message and leaves no undo step of its own.
-            var name = prefab.Name;
-            var newName = _prefabNames.UniqueName(name.Value);
-            using (_origins.Enter(ChangeOrigin.Load))
-                name.Value = newName;
-        }
+    public void AddItemAt(Type type, int index, Action<IControl> afterAdd) => Edits.AddItemAt(type, index, afterAdd);
 
-        Transactions.Run(new AddItemUndoCommand(_list, copy, insertAt));
-        return copy;
-    }
+    public void AddExistingItem(IControl control) => Edits.AddExistingItem(control);
 
-    // The copy of a group shares nothing: each item in it is new.
-    // Another copy shares the textures and the composables that the source wears.
-    private IControlModel CopyOf(IControl source)
-    {
-        if (source is Composition)
-            return ControlCloner.CloneWithNewGuids(source.ToModel());
-
-        var textures = ControlRepository.Textures.Where(texture => texture != source).Select(texture => texture.ID);
-        var composables = ControlRepository.Controls.Where(control => control is IComposable && control != source).Select(control => control.ID);
-        return ControlCloner.CloneSharing(source.ToModel(), textures.Concat(composables));
-    }
-
-    public void AddItem(Type type, Action<IControl> afterAdd) => AddItemAt(type, ManagerData.Items.Count, afterAdd);
-
-    // The add and the action are one undo step.
-    public void AddItemAt(Type type, int index, Action<IControl> afterAdd)
-    {
-        using (Transactions.Begin())
-        {
-            var item = _controlFactory.Create(type);
-            if (item is null)
-                return;
-            Transactions.Run(new AddItemUndoCommand(_list, item, index));
-            afterAdd(item);
-        }
-    }
-
-    public void AddExistingItem(IControl control)
-    {
-        EnsureItemInCollection(control);
-        var index = Collection.ManagerData.Items.IndexOf(control);
-        if (index >= 0)
-            SelectAt(index);
-    }
-
-    public void RemoveItem(IControl control) => RemoveFrom(Collection, control);
+    public void RemoveItem(IControl control) => Edits.RemoveItem(control);
 
     public bool CanRemoveItem(IControl control) => Collection.ManagerData.Items.Contains(control);
-
-    private void RemoveFrom(CollectionManager collectionManager, IControl control)
-    {
-        if (!collectionManager.ManagerData.Items.Contains(control))
-            return;
-        Transactions.Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
-    }
 
     // Ends the list together with the item that owns it.
     public void Dispose()
@@ -202,23 +127,13 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
             ClearItems();
     }
 
-    public void RemoveEverywhere(IControl control)
-    {
-        control ??= SelectedItem;
-        using (Transactions.Begin())
-        {
-            foreach (var collectionManager in ControlRepository.GetCollectionManagers(control))
-                RemoveFrom(collectionManager, control);
-        }
-    }
+    public void RemoveEverywhere(IControl control) => Edits.RemoveEverywhere(control);
 
-    // Moves an item to a new index as one undoable step that peers also see. Does nothing for a bad index.
-    public void MoveItemTo(IControl item, int newIndex) =>
-        MoveItem(ManagerData.Items.IndexOf(item), newIndex);
+    public void MoveItemTo(IControl item, int newIndex) => Edits.MoveItemTo(item, newIndex);
 
-    public void MoveItemUp(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) - 1);
+    public void MoveItemUp(IControl item) => Edits.MoveItemUp(item);
 
-    public void MoveItemDown(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) + 1);
+    public void MoveItemDown(IControl item) => Edits.MoveItemDown(item);
 
     public bool CanMoveItemUp(IControl item) => ManagerData.Items.IndexOf(item) > 0;
 
@@ -228,48 +143,9 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         return index >= 0 && index < ManagerData.Items.Count - 1;
     }
 
-    public void MoveItem(int oldIndex, int newIndex)
-    {
-        var count = ManagerData.Items.Count;
-        if (oldIndex < 0 || oldIndex == newIndex || newIndex < 0 || newIndex >= count)
-            return;
+    public void MoveItem(int oldIndex, int newIndex) => Edits.MoveItem(oldIndex, newIndex);
 
-        Transactions.Run(new MoveItemUndoCommand(_list, oldIndex, newIndex));
-    }
-
-    // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
-    // On an error the item stays in the source list only.
-    public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index)
-    {
-        if (item is null || source is null || ReferenceEquals(source, this)
-            || !source.ManagerData.Items.Contains(item)
-            || CanAddExistingItem?.Invoke(item) == false)
-            return MoveResult.None;
-
-        if (item is IMoveRestricted restricted)
-        {
-            var blocking = restricted.GetItemsBlockingMove(source.ManagerData.Items);
-            if (blocking.Count > 0)
-                return MoveResult.BlockedBy(blocking);
-        }
-
-        using (var transaction = Transactions.Begin())
-        {
-            try
-            {
-                // The item enters this list before it leaves the source, so it is never orphaned.
-                Transactions.Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
-                source.RemoveItem(item);
-            }
-            catch
-            {
-                transaction.Revert();
-                throw;
-            }
-        }
-
-        return MoveResult.Done;
-    }
+    public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index) => Edits.MoveItemToManager(item, source, index);
 
     public void ClearSelection()
     {

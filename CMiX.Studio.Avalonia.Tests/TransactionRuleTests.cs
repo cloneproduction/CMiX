@@ -50,7 +50,8 @@ public class TransactionRuleTests
         ("CMiX.Foundation/Undo/UndoManager.cs", "Enter(ChangeOrigin.History)", "Undo, redo and revert send messages and record no step."),
         ("CMiX.Core/Networking/ProjectSyncTarget.cs", "Enter(ChangeOrigin.Peer)", "A message of a peer is not sent back and records no step."),
         ("CMiX.Core/Networking/ProjectSyncTarget.cs", "Enter(ChangeOrigin.Load)", "A snapshot replaces the project."),
-        ("CMiX.Core/Prefabs/Managers/PrefabManager.cs", "Enter(ChangeOrigin.Load)", "The name of a copy is part of the copy, and a removed item ends with its list."),
+        ("CMiX.Core/Prefabs/Managers/ListEdits.cs", "Enter(ChangeOrigin.Load)", "The name of a copy is part of the copy."),
+        ("CMiX.Core/Prefabs/Managers/PrefabManager.cs", "Enter(ChangeOrigin.Load)", "A removed item ends with its list."),
         ("CMiX.Studio.Avalonia/Shell/Persistence/ProjectSession.cs", "Enter(ChangeOrigin.Load)", "A file or a snapshot replaces the session."),
     ];
 
