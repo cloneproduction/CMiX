@@ -45,6 +45,7 @@ public class TextBindingTests
             (Views + "Shell/Networking/SettingsSyncConnection.axaml", "{Binding Password}"),
             (Views + "Shell/Networking/SettingsSyncConnection.axaml", "{Binding KeyPrefix}"),
             (Views + "Shell/Networking/SettingsSyncConnection.axaml", "{Binding PeerName}"),
+            (Views + "Shell/Projects/PanelStartPage.axaml", "{Binding Projects.Choice.SearchText}"),
             (Views + "Tree/TextBoxSearchTree.axaml", "{Binding Search.SearchText, Mode=TwoWay}"),
             ("CMiX.UI/Controls/Pickers/ListGroupedSearch.axaml", "{Binding SearchText, ElementName=listGroupedSearch, Mode=TwoWay}"),
             ("CMiX.UI/Controls/Pickers/ListPickerSearch.axaml", "{Binding SearchText, ElementName=listPickerSearch, Mode=TwoWay}"),
