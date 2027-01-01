@@ -100,6 +100,7 @@ The same code in two places. The third use makes the part shared (skill `cmix-re
 | 2026-12-31 | The JSON object of a text, empty when the text is not one | `TreeViewSettings`, `PreviewGuides` | 2 |
 | 2027-01-01 | The watch of the output of each item | `RenderStepWatcher`, `PreviewSources` | 2 |
 | 2027-01-01 | The list of folder choices: an empty one, then the chosen folder | `AutoSaveState`, `StartPageState` | 2 |
+| 2027-01-01 | The names and the load of the presets of a menu | `EditorCurve`, `EditorSteps` | 2 |
 
 ## Refused
 

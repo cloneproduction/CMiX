@@ -960,7 +960,7 @@ The shape of a point is a [`CurvePointShape`](../CMiX.Core/Curves/CurvePointShap
 
 ### The control
 
-[`EditorCurve`](../CMiX.UI/Controls/Curves/EditorCurve.cs) draws the graph and reads the input. [`CurveEdit`](../CMiX.UI/Controls/Curves/CurveEdit.cs) holds the points and the selection. [`CurveText`](../CMiX.UI/Controls/Curves/CurveText.cs) makes the text of copy and paste.
+[`EditorCurve`](../CMiX.UI/Controls/Curves/EditorCurve.cs) holds the curve and its settings. [`CurveDrag`](../CMiX.UI/Controls/Curves/CurveDrag.cs) takes the pointer, [`CurveKeys`](../CMiX.UI/Controls/Curves/CurveKeys.cs) takes the keys, and each part of the graph draws itself: [`CurveGrid`](../CMiX.UI/Controls/Curves/CurveGrid.cs), [`CurveGhosts`](../CMiX.UI/Controls/Curves/CurveGhosts.cs), [`CurveLine`](../CMiX.UI/Controls/Curves/CurveLine.cs), [`CurvePointMarks`](../CMiX.UI/Controls/Curves/CurvePointMarks.cs) and [`CurvePlayhead`](../CMiX.UI/Controls/Curves/CurvePlayhead.cs). [`CurveEdit`](../CMiX.UI/Controls/Curves/CurveEdit.cs) holds the points and the selection. [`CurveText`](../CMiX.UI/Controls/Curves/CurveText.cs) makes the text of copy and paste.
 
 CMiX.UI cannot reference Core. So the control has its own [`CurvePoint`](../CMiX.UI/Controls/Curves/CurvePoint.cs) and its own math in [`CurveEditMath`](../CMiX.UI/Controls/Curves/CurveEditMath.cs). [`CurveMathParityTests`](../CMiX.Studio.Avalonia.Tests/Shell/Editing/CurveMathParityTests.cs) keeps the two maths equal.
 
@@ -1005,7 +1005,7 @@ The chain is the chain of the Curve:
 | Layer | Type | Job |
 |---|---|---|
 | Core | [`StepPattern`](../CMiX.Core/Modulation/Modulators/Timed/StepPattern.cs), [`StepPatternMath`](../CMiX.Core/Modulation/Modulators/Timed/StepPatternMath.cs) | The value, and the math that the engine and the Studio both call. |
-| CMiX.UI | [`StepsEdit`](../CMiX.UI/Controls/Steps/StepsEdit.cs), [`EditorSteps`](../CMiX.UI/Controls/Steps/EditorSteps.cs) | The values, the count and the active bar. The control draws the bars and reads the input. |
+| CMiX.UI | [`StepsEdit`](../CMiX.UI/Controls/Steps/StepsEdit.cs), [`EditorSteps`](../CMiX.UI/Controls/Steps/EditorSteps.cs) | The values, the count and the active bar. The control holds the settings and the hover. [`StepsDrag`](../CMiX.UI/Controls/Steps/StepsDrag.cs) takes the pointer, [`StepsColumns`](../CMiX.UI/Controls/Steps/StepsColumns.cs) and [`StepsBars`](../CMiX.UI/Controls/Steps/StepsBars.cs) draw. |
 | Studio | [`StepsEditSync`](../CMiX.Studio.Avalonia/Shell/Editing/StepsEditSync.cs), [`EditorStepsValue`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/EditorStepsValue.axaml) | The sync of both directions, and the view with the tools under the graph. |
 
 The input of the editor:
