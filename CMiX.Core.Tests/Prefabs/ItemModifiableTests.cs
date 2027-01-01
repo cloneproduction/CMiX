@@ -38,7 +38,7 @@ public class ItemModifiableTests
     public void Dispose_CalledTwice_DisposesTheListWithNoError()
     {
         var camera = Create<Camera>();
-        camera.ModifierManager.AddItem(typeof(ScaleModifier));
+        camera.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
         Assert.Single(camera.ModifierManager.ManagerData.Items);
 
         camera.Dispose();
@@ -59,9 +59,9 @@ public class ItemModifiableTests
             entity.Texture.DiffuseTexture.TextureManager,
             entity.Texture.MaskTexture.TextureManager,
         };
-        modifiers.AddItem(typeof(ScaleModifier));
+        modifiers.Edits.AddItem(typeof(ScaleModifier));
         foreach (var list in textures)
-            list.AddItem(typeof(CheckerBoard));
+            list.Edits.AddItem(typeof(CheckerBoard));
         Assert.All(textures.Append(modifiers), list => Assert.Single(list.ManagerData.Items));
 
         // The base class calls the override of the entity.

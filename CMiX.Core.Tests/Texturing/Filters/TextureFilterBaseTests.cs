@@ -86,7 +86,7 @@ public class TextureFilterBaseTests
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var texture = (ITextureSource)factory.Create(typeof(Gradient));
-        texture.TextureModifierManager.AddItem(type);
+        texture.TextureModifierManager.Edits.AddItem(type);
         var filter = (TextureFilterBase)texture.TextureModifierManager.ManagerData.Items[0];
         Assert.True(TextureLoopRules.WouldLoop(filter, texture));
 
@@ -95,10 +95,10 @@ public class TextureFilterBaseTests
             // A loop overflows the stack and ends the test host, so a missing rule fails here first.
             Assert.NotNull(selector.CanAddExistingItem);
 
-            selector.AddExistingItem(texture);
+            selector.Edits.AddExistingItem(texture);
             Assert.Empty(selector.ManagerData.Items);
 
-            selector.AddExistingItem(texture);
+            selector.Edits.AddExistingItem(texture);
             Assert.Empty(selector.ManagerData.Items);
         }
     }
@@ -111,7 +111,7 @@ public class TextureFilterBaseTests
         var filter = (TextureFilterBase)factory.Create(type);
         foreach (var selector in filter.TextureSelectors)
         {
-            selector.AddExistingItem(factory.Create(typeof(Gradient)));
+            selector.Edits.AddExistingItem(factory.Create(typeof(Gradient)));
             Assert.Single(selector.ManagerData.Items);
         }
 

@@ -27,7 +27,7 @@ public class IntegratorModulatorViewTests : IDisposable
     private IntegratorModulator NewModulator()
     {
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(IntegratorModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(IntegratorModulator));
         return (IntegratorModulator)blur.ModulatorManager.SelectedItem;
     }
 

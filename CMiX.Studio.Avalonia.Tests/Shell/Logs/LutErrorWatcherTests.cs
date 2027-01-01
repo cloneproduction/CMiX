@@ -58,7 +58,7 @@ public class LutErrorWatcherTests : IDisposable
         var (provider, _, viewModel) = windows.ShowMainWindow();
         var log = provider.GetRequiredService<Log>();
         var layer = AddLayer(viewModel);
-        layer.TextureModifierManager.AddItem(typeof(ColorEncoderLUTZ));
+        layer.TextureModifierManager.Edits.AddItem(typeof(ColorEncoderLUTZ));
         var filter = (ColorEncoderLUTZ)layer.TextureModifierManager.ManagerData.Items.Last();
 
         await LanguageScope.RunInChineseAsync(async () =>
@@ -77,12 +77,12 @@ public class LutErrorWatcherTests : IDisposable
         var (provider, _, viewModel) = windows.ShowMainWindow();
         var log = provider.GetRequiredService<Log>();
         var layer = AddLayer(viewModel);
-        layer.TextureModifierManager.AddItem(typeof(ColorEncoderLUTZ));
+        layer.TextureModifierManager.Edits.AddItem(typeof(ColorEncoderLUTZ));
         var filter = (ColorEncoderLUTZ)layer.TextureModifierManager.ManagerData.Items.Last();
         filter.LutFile.FilePath.Value = folder.File("good.cube", Identity2);
         await WaitUntil(() => filter.Lut.Size > 0);
 
-        layer.TextureModifierManager.RemoveItem(filter);
+        layer.TextureModifierManager.Edits.RemoveItem(filter);
         filter.LutFile.FilePath.Value = folder.File("bad.cube", "LUT_3D_SIZE 129\n");
         await WaitUntil(() => filter.LutError.Length > 0);
         TestServiceProviderFactory.Pump();
@@ -92,9 +92,9 @@ public class LutErrorWatcherTests : IDisposable
 
     private static Layer AddLayer(Main viewModel)
     {
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)viewModel.Project.CompositionManager.SelectedItem).LayerManager;
-        layers.AddItem(typeof(Layer));
+        layers.Edits.AddItem(typeof(Layer));
         return (Layer)layers.SelectedItem;
     }
 

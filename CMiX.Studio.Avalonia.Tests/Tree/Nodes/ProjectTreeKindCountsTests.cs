@@ -62,12 +62,12 @@ public class ProjectTreeKindCountsTests
         var changes = new List<string?>();
         scene.LayerNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        scene.Layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
+        scene.Layer.CameraManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
 
         Assert.Contains(nameof(BadgesState.KindCounts), changes);
         Assert.Contains(new KindCount(TreeCategory.Camera, 1), scene.LayerNode.Badges.KindCounts);
 
-        scene.Layer.ModelEntityManager.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
+        scene.Layer.ModelEntityManager.Edits.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
         Assert.Contains(new KindCount(TreeCategory.Entity, 1), scene.LayerNode.Badges.KindCounts);
 
         scene.Layer.ModelEntityManager.ClearItems();
@@ -114,7 +114,7 @@ public class ProjectTreeKindCountsTests
         var changes = new List<string?>();
         scene.CompositionNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        scene.Composition.LayerManager.AddItem(typeof(Layer));
+        scene.Composition.LayerManager.Edits.AddItem(typeof(Layer));
 
         Assert.Contains(nameof(BadgesState.HasKindCounts), changes);
         Assert.Equal(new KindCount(TreeCategory.Layer, 3), scene.CompositionNode.Badges.KindCounts.Single());
@@ -125,7 +125,7 @@ public class ProjectTreeKindCountsTests
     {
         var scene = CreateScene();
 
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
 
         Assert.Contains(new KindCount(TreeCategory.Entity, 3), scene.LayerNode.Badges.KindCounts);
     }
@@ -133,7 +133,7 @@ public class ProjectTreeKindCountsTests
     private static void AddModulators(IControl item, int count)
     {
         for (var i = 0; i < count; i++)
-            ((IModulatable)item).ModulatorManager.AddItem(typeof(LFOModulator));
+            ((IModulatable)item).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
     }
 
     private static TreeNode FilterNode(Scene scene) => Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
@@ -152,7 +152,7 @@ public class ProjectTreeKindCountsTests
         AddModulators(node.Item!, 1);
         Assert.Equal([new KindCount(TreeCategory.Modulator, 3)], node.Badges.KindCounts);
 
-        manager.RemoveItem(manager.ManagerData.Items[0]);
+        manager.Edits.RemoveItem(manager.ManagerData.Items[0]);
         Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], node.Badges.KindCounts);
 
         manager.ClearItems();
@@ -190,9 +190,9 @@ public class ProjectTreeKindCountsTests
     {
         var scene = TreeFixtures.CreateScene([1], s =>
         {
-            s.Composition.LayerManager.AddItem(typeof(Gradient));
+            s.Composition.LayerManager.Edits.AddItem(typeof(Gradient));
             var gradient = (Gradient)s.Composition.LayerManager.ManagerData.Items.Single(item => item is Gradient);
-            gradient.TextureModifierManager.AddItem(typeof(Blur));
+            gradient.TextureModifierManager.Edits.AddItem(typeof(Blur));
             AddModulators(gradient, 2);
         });
         var node = scene.All().Single(entry => entry.Item is Gradient);
@@ -229,7 +229,7 @@ public class ProjectTreeKindCountsTests
         var node = FilterNode(scene);
         var filter = node.Item!;
         AddModulators(filter, 1);
-        scene.Layer.TextureModifierManager.RemoveItem(filter);
+        scene.Layer.TextureModifierManager.Edits.RemoveItem(filter);
         var changes = new List<string?>();
         node.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
@@ -243,7 +243,7 @@ public class ProjectTreeKindCountsTests
     public void ShowsKindCounts_AModulatorOnAFilterAddedToALiveTree_IsTrueAndTheEntryStaysExpanded()
     {
         var scene = TreeFixtures.CreateScene();
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var node = FilterNode(scene);
         var wasExpanded = node.IsExpanded;
 

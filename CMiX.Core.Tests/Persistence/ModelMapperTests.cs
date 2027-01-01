@@ -71,7 +71,7 @@ public class ModelMapperTests
     public void Load_OfAModulatedValue_FindsItsModulator()
     {
         var source = (ScaleModifier)CreateFactory().Create(typeof(ScaleModifier));
-        source.ModulatorManager.AddItem(typeof(LFOModulator));
+        source.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         source.Scale.X.ModulatorID = source.ModulatorManager.SelectedItem.ID;
 
         var loaded = (ScaleModifier)CreateFactory().Create(ModelMapper.Save(source));
@@ -84,7 +84,7 @@ public class ModelMapperTests
     {
         var factory = CreateFactory();
         var filter = (Displace)factory.Create(typeof(Displace));
-        filter.ModulatorManager.AddItem(typeof(LFOModulator));
+        filter.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var id = filter.ID;
         var name = filter.Name.Value;
         var model = new DisplaceModel { Amount = ModulatableOf(5f), PresetName = new("Other") };
@@ -117,8 +117,8 @@ public class ModelMapperTests
     public void Load_OfAControlWithAList_LoadsTheItemsOfTheList()
     {
         var source = (ScaleModifier)CreateFactory().Create(typeof(ScaleModifier));
-        source.ModulatorManager.AddItem(typeof(LFOModulator));
-        source.ModulatorManager.AddItem(typeof(LFOModulator));
+        source.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
+        source.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
 
         var loaded = (ScaleModifier)CreateFactory().Create(ModelMapper.Save(source));
 

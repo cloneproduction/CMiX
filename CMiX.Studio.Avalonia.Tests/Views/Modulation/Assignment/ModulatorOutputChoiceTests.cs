@@ -34,8 +34,8 @@ public class ModulatorOutputChoiceTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
 
         var items = blur.ModulatorManager.ManagerData.Items;
         return (blur, items.OfType<RandomModulator>().Single(), items.OfType<FFTModulator>().Single());
@@ -69,7 +69,7 @@ public class ModulatorOutputChoiceTests : IDisposable
     public void ForBindable_ABindableThatRefusesAnOutput_LeavesItOut()
     {
         var (blur, _, _) = CreateBlurWithModulators();
-        blur.ModulatorManager.AddItem(typeof(RedisBoolModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisBoolModulator));
         var refused = blur.ModulatorManager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
 
         var entries = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, blur.Radius);
@@ -84,7 +84,7 @@ public class ModulatorOutputChoiceTests : IDisposable
     public void ForBindable_NoBindable_GivesEveryOutput()
     {
         var (blur, random, fft) = CreateBlurWithModulators();
-        blur.ModulatorManager.AddItem(typeof(RedisBoolModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisBoolModulator));
         var redisBool = blur.ModulatorManager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
 
         var entries = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, null);
@@ -98,9 +98,9 @@ public class ModulatorOutputChoiceTests : IDisposable
     public void Build_AnAddressedOutput_ShowsItsAddressInTheLabel()
     {
         var (blur, _, _) = CreateBlurWithModulators();
-        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
-        modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
+        modulator.Registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
         address.Value = "cmix:speed";
         modulator.SelectedAddress = address;
@@ -115,9 +115,9 @@ public class ModulatorOutputChoiceTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var player = (VideoPlayer)provider.GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
-        player.ModulatorManager.AddItem(typeof(RedisBoolModulator));
+        player.ModulatorManager.Edits.AddItem(typeof(RedisBoolModulator));
         var modulator = player.ModulatorManager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
-        modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
+        modulator.Registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
         address.Value = "cmix:play";
         modulator.SelectedAddress = address;
@@ -134,9 +134,9 @@ public class ModulatorOutputChoiceTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RedisIntModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisIntModulator));
         var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisIntModulator>().Single();
-        modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
+        modulator.Registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
         address.Value = "cmix:samples";
         modulator.SelectedAddress = address;
@@ -152,7 +152,7 @@ public class ModulatorOutputChoiceTests : IDisposable
     public void AnAddressedOutput_WithoutASelection_ShowsValueInTheLabel()
     {
         var (blur, _, _) = CreateBlurWithModulators();
-        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
 
         var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Radius);
@@ -219,12 +219,12 @@ public class ModulatorOutputChoiceTests : IDisposable
     public void LabelOf_ARedisModulatorInChinese_KeepsTheAddress()
     {
         var (blur, _, _) = CreateBlurWithModulators();
-        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
 
         LanguageScope.RunInChinese(() => Assert.Equal(["Redis 浮点 数值"], LabelsOf(modulator)));
 
-        modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
+        modulator.Registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
         address.Value = "Bass";
         modulator.SelectedAddress = address;
@@ -318,8 +318,8 @@ public class ModulatorOutputChoiceTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
 
         var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
         var window = windows.Add(new Window { Content = view, Width = 500, Height = 800 });
@@ -419,7 +419,7 @@ public class ModulatorOutputChoiceTests : IDisposable
         FlyoutOf(button).Hide();
         Dispatcher.UIThread.RunJobs();
 
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var entries = Open(window, button);
 
         Assert.Equal(before + 1, entries.Count);

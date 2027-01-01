@@ -57,7 +57,7 @@ public class CompositionTests
 
     private static T Add<T>(PrefabManager list)
     {
-        list.AddItem(typeof(T));
+        list.Edits.AddItem(typeof(T));
         return (T)list.SelectedItem;
     }
 

@@ -47,7 +47,7 @@ public class BlendModeListTests : IDisposable
     private (SpreadingFilter Filter, Control Editor) ShowSpreading()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(SpreadingFilter));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(SpreadingFilter));
         TestServiceProviderFactory.Pump();
         var node = screen.Rows<FiltersGroup>().Single(child => child.Item is SpreadingFilter);
         screen.Select(node);

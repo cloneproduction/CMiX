@@ -23,8 +23,8 @@ public class PrefabManagerToReorderTargetConverterTests
     public void Convert_AList_GivesATargetThatMovesItsItems()
     {
         var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(TouchBlob));
-        manager.AddItem(typeof(TouchBlob));
+        manager.Edits.AddItem(typeof(TouchBlob));
+        manager.Edits.AddItem(typeof(TouchBlob));
         var first = manager.ManagerData.Items[0];
 
         var target = Assert.IsType<ManagerReorder>(Convert(manager));

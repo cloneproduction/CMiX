@@ -121,10 +121,10 @@ public class ScrollBarOverlayTests : IDisposable
     private (double EntryWidth, bool BarShown) FirstEntryOfTheTree(int layers)
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
         for (var i = 0; i < layers; i++)
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         Support.TreeTestScreen.Settle(window);

@@ -21,7 +21,7 @@ public class OpenProjectRestoreTests : IDisposable
         var path = temp.PathOf("project.cmix");
         var (_, _, saving) = windows.ShowMainWindow();
         for (var i = 0; i < 3; i++)
-            saving.Project.CompositionManager.AddItem(typeof(Composition));
+            saving.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         saving.Project.CompositionManager.ManagerData.ClearSelection();
         ProjectSerializer.Save((ProjectModel)saving.Project.ToModel(), path);
         Assert.Equal(-1, ProjectSerializer.Load(path).CompositionManager.ManagerData.SelectedIndex);

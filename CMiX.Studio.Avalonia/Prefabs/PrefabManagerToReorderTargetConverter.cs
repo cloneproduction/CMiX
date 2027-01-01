@@ -15,7 +15,7 @@ public sealed class PrefabManagerToReorderTargetConverter : IValueConverter
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is PrefabManager list)
-            return new ManagerReorder(list.ManagerData, list.MoveItem);
+            return new ManagerReorder(list.ManagerData, list.Edits.MoveItem);
 
         return null;
     }

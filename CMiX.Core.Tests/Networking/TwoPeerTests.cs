@@ -182,10 +182,10 @@ public class TwoPeerTests
     {
         var (studio, engine) = NewPeers();
         var root = studio.Project.CompositionManager;
-        root.AddItem(typeof(Composition));
-        root.AddItem(typeof(Composition));
+        root.Edits.AddItem(typeof(Composition));
+        root.Edits.AddItem(typeof(Composition));
 
-        root.AddItemAt(typeof(Composition), 1, _ => { });
+        root.Edits.AddItemAt(typeof(Composition), 1, _ => { });
 
         var received = engine.Project.CompositionManager.ManagerData.Items;
         Assert.Equal(root.SelectedItem.ID, received[1].ID);
@@ -209,7 +209,7 @@ public class TwoPeerTests
         var (studio, engine) = PeersAfterASnapshot();
         var layers = ((Composition)studio.Project.CompositionManager.ManagerData.Items[0]).LayerManager;
 
-        var copy = layers.DuplicateItem(studio.Layer);
+        var copy = layers.Edits.DuplicateItem(studio.Layer);
         ChangeEveryValue(studio);
 
         Assert.NotEqual(studio.Layer.ID, copy.ID);
@@ -222,8 +222,8 @@ public class TwoPeerTests
     {
         var (studio, engine) = NewPeers();
         var root = studio.Project.CompositionManager;
-        root.AddItem(typeof(Composition));
-        root.AddItem(typeof(Composition));
+        root.Edits.AddItem(typeof(Composition));
+        root.Edits.AddItem(typeof(Composition));
         var items = root.ManagerData.Items.ToList();
 
         var group = (Composition)studio.StackRules.GroupItems(root, items, items[0]);
@@ -265,9 +265,9 @@ public class TwoPeerTests
         var root = studio.Project.CompositionManager;
         var group = (Composition)studio.StackRules.AddItem(root, typeof(Composition), 0);
         group.SelectedOutput.Value = 3;
-        group.LayerManager.AddItem(typeof(Layer));
+        group.LayerManager.Edits.AddItem(typeof(Layer));
         var from = (Layer)group.LayerManager.ManagerData.Items[0];
-        from.ModelEntityManager.AddItem(typeof(Entity));
+        from.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = from.ModelEntityManager.ManagerData.Items[0];
 
         var scene = (Layer)studio.StackRules.MoveItemInNewScene(entity, from.ModelEntityManager, root, 0);

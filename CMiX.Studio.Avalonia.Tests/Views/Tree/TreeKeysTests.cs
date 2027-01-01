@@ -351,7 +351,7 @@ public class TreeKeysTests : IDisposable
         var screen = ShowMainWindow();
         var target = screen.LayerNode(0);
         var other = screen.LayerNode(1);
-        ((Layer)other.Item!).TextureModifierManager.AddItem(typeof(Echo));
+        ((Layer)other.Item!).TextureModifierManager.Edits.AddItem(typeof(Echo));
         screen.Tree.Selection.SelectedNode = target;
         screen.Window.Settle();
         screen.View.Entries.EntryOf(target)!.Focus();

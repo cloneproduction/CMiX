@@ -62,7 +62,7 @@ public class ModulatorRangeViewsTests : IDisposable
     private IModulator NewModulator(Type type)
     {
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(type);
+        blur.ModulatorManager.Edits.AddItem(type);
         return (IModulator)blur.ModulatorManager.SelectedItem;
     }
 

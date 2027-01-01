@@ -67,10 +67,10 @@ public class ProjectTreeAddsTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var a = (Composition)project.CompositionManager.ManagerData.Items[0];
-        a.LayerManager.AddItem(typeof(Layer));
-        ((Layer)a.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity));
+        a.LayerManager.Edits.AddItem(typeof(Layer));
+        ((Layer)a.LayerManager.ManagerData.Items[0]).ModelEntityManager.Edits.AddItem(typeof(Entity));
 
         var tree = TreeFixtures.CreateTree(provider);
         var (window, view) = TreeTestScreen.Show(tree, 400, 900);

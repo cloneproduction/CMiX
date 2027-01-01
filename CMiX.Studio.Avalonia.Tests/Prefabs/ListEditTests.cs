@@ -20,7 +20,7 @@ public class ListEditTests
         var provider = TestServiceProviderFactory.Create();
         var list = provider.GetRequiredService<PrefabManager>();
         for (var i = 0; i < itemCount; i++)
-            list.AddItem(typeof(Entity));
+            list.Edits.AddItem(typeof(Entity));
 
         return (list, provider.GetRequiredService<UndoManager>(), list.ManagerData.Items.ToArray());
     }

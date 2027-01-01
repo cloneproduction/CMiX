@@ -58,7 +58,7 @@ public class TextureSourceTests
     public void FromModel_OfASourceWithAModulator_KeepsTheModulator(Type type)
     {
         var source = Create(type);
-        Modulatable(source).ModulatorManager.AddItem(typeof(LFOModulator));
+        Modulatable(source).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
 
         var copy = Create(type);
         copy.FromModel(source.ToModel());
@@ -255,13 +255,13 @@ public class TextureSourceTests
     public void RemoveItem_OfTheModulatorOfTime_UnbindsTime(Type type)
     {
         var source = Modulatable(Create(type));
-        source.ModulatorManager.AddItem(typeof(LFOModulator));
+        source.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var modulator = (LFOModulator)source.ModulatorManager.ManagerData.Items[0];
         var time = (ModulatableValue<float>)type.GetProperty("Time")!.GetValue(source)!;
         time.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
         Assert.Equal(modulator.ID, time.ModulatorID);
 
-        source.ModulatorManager.RemoveItem(modulator);
+        source.ModulatorManager.Edits.RemoveItem(modulator);
 
         Assert.Null(time.ModulatorID);
     }
@@ -270,7 +270,7 @@ public class TextureSourceTests
     public void FromModel_OfALiquishWithABoundShade_KeepsTheBinding()
     {
         var liquish = Create<Liquish>();
-        liquish.ModulatorManager.AddItem(typeof(LFOModulator));
+        liquish.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var modulator = (LFOModulator)liquish.ModulatorManager.ManagerData.Items[0];
         liquish.Shade.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
 
@@ -532,12 +532,12 @@ public class TextureSourceTests
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
         using var host = new ModulatorHost(provider.GetRequiredService<PrefabManager>());
         host.Add(blur.Radius);
-        host.Manager.AddItem(typeof(RandomModulator));
+        host.Manager.Edits.AddItem(typeof(RandomModulator));
         var modulator = (RandomModulator)host.Manager.ManagerData.Items[0];
         blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
         Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
 
-        host.Manager.RemoveItem(modulator);
+        host.Manager.Edits.RemoveItem(modulator);
 
         Assert.Null(blur.Radius.ModulatorID);
     }
@@ -549,9 +549,9 @@ public class TextureSourceTests
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
         using var host = new ModulatorHost(provider.GetRequiredService<PrefabManager>());
         host.Add(blur.Radius);
-        host.Manager.AddItem(typeof(RandomModulator));
+        host.Manager.Edits.AddItem(typeof(RandomModulator));
         var modulator = (RandomModulator)host.Manager.ManagerData.Items[0];
-        host.Manager.AddItem(typeof(RandomModulator));
+        host.Manager.Edits.AddItem(typeof(RandomModulator));
         blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
 
         host.Manager.ManagerData.Items.Move(0, 1);

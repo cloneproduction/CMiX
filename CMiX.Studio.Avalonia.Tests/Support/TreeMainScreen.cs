@@ -32,10 +32,10 @@ internal record TreeMainScreen(IServiceProvider Provider, CMiX.Studio.Avalonia.V
         var (provider, window, viewModel) = windows.ShowMainWindow();
         if (panel is not null)
             TestServiceProviderFactory.ShowChoice(viewModel, panel, PanelSidePosition.Left);
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
         for (var i = 0; i < layers; i++)
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
         fill?.Invoke(composition);
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);

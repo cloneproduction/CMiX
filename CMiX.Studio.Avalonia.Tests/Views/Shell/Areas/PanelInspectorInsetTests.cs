@@ -174,7 +174,7 @@ public class PanelInspectorInsetTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var manager = screen.Layer.TextureModifierManager;
         foreach (var kind in KindsOf<ITextureFilter>())
-            manager.AddItem(kind);
+            manager.Edits.AddItem(kind);
         TestServiceProviderFactory.Pump();
 
         Assert.NotEmpty(manager.ManagerData.Items);
@@ -187,7 +187,7 @@ public class PanelInspectorInsetTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var manager = ((Composition)screen.CompositionNode.Item!).LayerManager;
         foreach (var kind in KindsOf<ITextureSource>().Where(kind => typeof(IComposable).IsAssignableFrom(kind)))
-            manager.AddItem(kind);
+            manager.Edits.AddItem(kind);
         TestServiceProviderFactory.Pump();
         var textures = manager.ManagerData.Items.OfType<ITextureSource>().ToList();
         var wrong = new List<string>();
@@ -213,7 +213,7 @@ public class PanelInspectorInsetTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         foreach (var kind in KindsOf<ITextureFilter>())
-            screen.Layer.TextureModifierManager.AddItem(kind);
+            screen.Layer.TextureModifierManager.Edits.AddItem(kind);
         TestServiceProviderFactory.Pump();
         var nodes = NodesOf<ITextureFilter>(screen);
 
@@ -227,7 +227,7 @@ public class PanelInspectorInsetTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var manager = screen.Layer.ModelEntityManager.ManagerData.Items.OfType<Entity>().First().Texture.DiffuseTexture.TextureManager;
         foreach (var kind in KindsOf<ITextureSource>())
-            manager.AddItem(kind);
+            manager.Edits.AddItem(kind);
         TestServiceProviderFactory.Pump();
         var nodes = NodesOf<ITextureSource>(screen);
 
@@ -241,7 +241,7 @@ public class PanelInspectorInsetTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var kinds = KindsOf<ITextureSource>().Where(kind => typeof(IComposable).IsAssignableFrom(kind)).ToList();
         foreach (var kind in kinds)
-            ((Composition)screen.CompositionNode.Item!).LayerManager.AddItem(kind);
+            ((Composition)screen.CompositionNode.Item!).LayerManager.Edits.AddItem(kind);
         TestServiceProviderFactory.Pump();
         var nodes = NodesOf<ITextureSource>(screen);
 
@@ -257,7 +257,7 @@ public class PanelInspectorInsetTests : IDisposable
         var kinds = KindsOf<IModifier>();
         foreach (var list in WithChildren(screen.CompositionNode).SelectMany(node => node.Lists).Where(list => list.Group is ModifiersGroup).ToList())
             foreach (var kind in kinds.Where(kind => ListRules.CanHold(list.OwnerItem.GetType(), kind)))
-                list.Manager.AddItem(kind);
+                list.Manager.Edits.AddItem(kind);
         TestServiceProviderFactory.Pump();
         var nodes = NodesOf<IModifier>(screen);
 
@@ -272,10 +272,10 @@ public class PanelInspectorInsetTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var entities = screen.Layer.ModelEntityManager;
         foreach (var kind in KindsOf<IModelEntity>().Except(entities.ManagerData.Items.Select(item => item.GetType())).ToList())
-            entities.AddItem(kind);
+            entities.Edits.AddItem(kind);
         foreach (var mask in entities.ManagerData.Items.OfType<ITexturable>().Select(entity => entity.Texture.MaskTexture.TextureManager).ToList())
         {
-            mask.AddItem(typeof(CheckerBoard));
+            mask.Edits.AddItem(typeof(CheckerBoard));
             mask.SelectedItem = mask.ManagerData.Items[0];
         }
         TestServiceProviderFactory.Pump();

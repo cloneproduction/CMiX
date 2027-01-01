@@ -15,14 +15,14 @@ internal static class ProjectFixtures
         using var windows = new TestWindows();
         var (_, _, viewModel) = windows.ShowMainWindow();
 
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
-        entity.Texture.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CheckerBoard));
+        entity.Texture.MaskTexture.TextureManager.Edits.AddItem(typeof(BubbleNoise));
         TestServiceProviderFactory.Pump();
 
         ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
@@ -37,10 +37,10 @@ internal static class ProjectFixtures
 
         foreach (var suffix in new[] { "A", "B", "C" })
         {
-            compositionManager.AddItem(typeof(Composition));
+            compositionManager.Edits.AddItem(typeof(Composition));
             var composition = (Composition)compositionManager.SelectedItem;
             composition.Name.Value = "Composition" + suffix;
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
             var layer = (Layer)composition.LayerManager.SelectedItem;
             layer.Name.Value = "Layer" + suffix;
         }
@@ -69,14 +69,14 @@ internal static class ProjectFixtures
         using var windows = new TestWindows();
         var (_, _, viewModel) = windows.ShowMainWindow();
 
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)layer.ModelEntityManager.SelectedItem;
         var textureManager = entity.Texture.DiffuseTexture.TextureManager;
-        textureManager.AddItem(typeof(Image));
+        textureManager.Edits.AddItem(typeof(Image));
         ((Image)textureManager.SelectedItem).AssetSelector.SetAssetFromPath(imagePath);
         TestServiceProviderFactory.Pump();
 
@@ -91,10 +91,10 @@ internal static class ProjectFixtures
         var compositionManager = viewModel.Project.CompositionManager;
         var slots = viewModel.Project.OutputMappingManager.Items;
 
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[1];
 
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[2];
 
         TestServiceProviderFactory.Pump();
@@ -114,7 +114,7 @@ internal static class ProjectFixtures
         slots[3].Resolution.X.Value = 3840;
         slots[3].Resolution.Y.Value = 1200;
 
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[3];
 
         TestServiceProviderFactory.Pump();

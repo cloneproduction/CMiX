@@ -27,10 +27,10 @@ public class TreePickTests
 
     private static void Fill(Scene scene)
     {
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(0).TextureModifierManager.AddItem(typeof(Blur));
-        scene.LayerOfA(1).ModifierManager.AddItem(typeof(AlphaModifier));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(0).TextureModifierManager.Edits.AddItem(typeof(Blur));
+        scene.LayerOfA(1).ModifierManager.Edits.AddItem(typeof(AlphaModifier));
     }
 
     private static TreeNode ModifierOfTheSecondLayer(Scene scene) => scene.Rows<ModifiersGroup>(1)[0];

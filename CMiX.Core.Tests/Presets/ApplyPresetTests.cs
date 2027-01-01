@@ -35,11 +35,11 @@ public class ApplyPresetTests
     private static PrefabManager FilterListWithAMosaic(IServiceProvider provider)
     {
         var compositionManager = provider.GetRequiredService<PrefabManager>();
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.TextureModifierManager.AddItem(typeof(Mosaic));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Mosaic));
         return layer.TextureModifierManager;
     }
 
@@ -65,7 +65,7 @@ public class ApplyPresetTests
 
     private static LFOModulator AddLFO(TextureFilterBase filter)
     {
-        filter.ModulatorManager.AddItem(typeof(LFOModulator));
+        filter.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         return (LFOModulator)filter.ModulatorManager.SelectedItem;
     }
 
@@ -199,7 +199,7 @@ public class ApplyPresetTests
     {
         var provider = TestServiceProviderFactory.Create();
         var manager = provider.GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(Ascii));
+        manager.Edits.AddItem(typeof(Ascii));
         var ascii = (Ascii)manager.SelectedItem;
         var lfo = AddLFO(ascii);
         Assign(ascii.GlyphCount, lfo);
@@ -262,7 +262,7 @@ public class ApplyPresetTests
         var undoManager = provider.GetRequiredService<UndoManager>();
         var manager = FilterListWithAMosaic(provider);
         var control = (Mosaic)manager.ManagerData.Items[0];
-        control.ModulatorManager.AddItem(typeof(LFOModulator));
+        control.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)control.ModulatorManager.ManagerData.Items[0];
         control.Roundness.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
         var roundness = control.Roundness.Value;
@@ -283,7 +283,7 @@ public class ApplyPresetTests
     {
         var provider = TestServiceProviderFactory.Create();
         var manager = provider.GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(ColorMatrix));
+        manager.Edits.AddItem(typeof(ColorMatrix));
         provider.GetRequiredService<ControlRegistry>().ActivateAll();
         var sender = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(sender);
@@ -400,7 +400,7 @@ public class ApplyPresetTests
         var filter = (SetAlpha)factory.Create(typeof(SetAlpha));
         var empty = filter.ToModel();
 
-        filter.AlphaSelector.AddExistingItem(factory.Create(typeof(Gradient)));
+        filter.AlphaSelector.Edits.AddExistingItem(factory.Create(typeof(Gradient)));
 
         Assert.Single(((SetAlphaModel)filter.ToModel()).AlphaSelector.ManagerData.Items);
         Assert.True(PresetComparer.AreSame(empty, filter.ToModel()));

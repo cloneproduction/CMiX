@@ -32,7 +32,7 @@ public class ProjectFileTests : IDisposable
     private static ProjectModel BuildMinimalProjectModel(IServiceProvider provider)
     {
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         return (ProjectModel)project.ToModel();
     }
 
@@ -41,11 +41,11 @@ public class ProjectFileTests : IDisposable
     public void Load_AProjectWithTheOldRedisAddressModulatorType_GivesARedisFloatModulator()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Blur));
+        composition.LayerManager.Edits.AddItem(typeof(Blur));
         var blur = (Blur)composition.LayerManager.SelectedItem;
-        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         var path = Path.Combine(_directory, "old-modulator.cmix");
         ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
         var json = ProjectArchive.ReadProject(path);
@@ -67,12 +67,12 @@ public class ProjectFileTests : IDisposable
     public void SaveThenLoad_OfADuplicatedFilter_KeepsTheSharedTexture()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var filters = ((Composition)project.CompositionManager.SelectedItem).LayerManager;
-        filters.AddItem(typeof(Displace));
+        filters.Edits.AddItem(typeof(Displace));
         var displace = (Displace)filters.SelectedItem;
-        displace.MapSelector.AddItem(typeof(CheckerBoard));
-        filters.DuplicateItem(displace);
+        displace.MapSelector.Edits.AddItem(typeof(CheckerBoard));
+        filters.Edits.DuplicateItem(displace);
         var path = Path.Combine(_directory, "shared-texture.cmix");
         ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
 
@@ -179,14 +179,14 @@ public class ProjectFileTests : IDisposable
     private static ProjectModel BuildModelWithAssetPath(string assetPath)
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)layer.ModelEntityManager.SelectedItem;
         var textureManager = entity.Texture.DiffuseTexture.TextureManager;
-        textureManager.AddItem(typeof(Image));
+        textureManager.Edits.AddItem(typeof(Image));
         ((Image)textureManager.SelectedItem).AssetSelector.FilePath.Value = assetPath;
         return (ProjectModel)project.ToModel();
     }
@@ -364,15 +364,15 @@ public class ProjectFileTests : IDisposable
         var source = TestServiceProviderFactory.Create();
         var sourceProject = source.GetRequiredService<Project>();
 
-        sourceProject.CompositionManager.AddItem(typeof(Composition));
+        sourceProject.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)sourceProject.CompositionManager.SelectedItem;
         composition.Name.Value = "Opening Scene";
 
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
         layer.Name.Value = "Background";
 
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)layer.ModelEntityManager.SelectedItem;
         entity.Name.Value = "Hero";
 
@@ -410,7 +410,7 @@ public class ProjectFileTests : IDisposable
         var source = TestServiceProviderFactory.Create();
         var sourceProject = source.GetRequiredService<Project>();
 
-        sourceProject.CompositionManager.AddItem(typeof(Composition));
+        sourceProject.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)sourceProject.CompositionManager.SelectedItem;
         var slot = sourceProject.OutputMappingManager.Items[3];
         composition.SelectedOutputMapping = slot;
@@ -435,7 +435,7 @@ public class ProjectFileTests : IDisposable
     public void SaveThenLoad_WithAnUnknownOutput_KeepsTheFirstOutput(int number)
     {
         var sourceProject = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        sourceProject.CompositionManager.AddItem(typeof(Composition));
+        sourceProject.CompositionManager.Edits.AddItem(typeof(Composition));
         ((Composition)sourceProject.CompositionManager.SelectedItem).SelectedOutput.Value = number;
 
         var path = Path.Combine(_directory, "unknown-output.cmix");
@@ -471,17 +471,17 @@ public class ProjectFileTests : IDisposable
         var source = TestServiceProviderFactory.Create();
         var sourceProject = source.GetRequiredService<Project>();
 
-        sourceProject.CompositionManager.AddItem(typeof(Composition));
+        sourceProject.CompositionManager.Edits.AddItem(typeof(Composition));
         var compositionA = (Composition)sourceProject.CompositionManager.SelectedItem;
         compositionA.Name.Value = "CompositionA";
-        compositionA.LayerManager.AddItem(typeof(Layer));
+        compositionA.LayerManager.Edits.AddItem(typeof(Layer));
         var layerA = (Layer)compositionA.LayerManager.SelectedItem;
         layerA.Name.Value = "LayerA";
 
-        sourceProject.CompositionManager.AddItem(typeof(Composition));
+        sourceProject.CompositionManager.Edits.AddItem(typeof(Composition));
         var compositionB = (Composition)sourceProject.CompositionManager.SelectedItem;
         compositionB.Name.Value = "CompositionB";
-        compositionB.LayerManager.AddItem(typeof(Layer));
+        compositionB.LayerManager.Edits.AddItem(typeof(Layer));
         var layerB = (Layer)compositionB.LayerManager.SelectedItem;
         layerB.Name.Value = "LayerB";
 
@@ -522,7 +522,7 @@ public class ProjectFileTests : IDisposable
     private static void AddAddress(Project project, string text)
     {
         var manager = project.RedisAddressRegistry.AddressManager;
-        manager.AddItem(typeof(RedisAddress));
+        manager.Edits.AddItem(typeof(RedisAddress));
         ((RedisAddress)manager.SelectedItem).Value = text;
     }
 

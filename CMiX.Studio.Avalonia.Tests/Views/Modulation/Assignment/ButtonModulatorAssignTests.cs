@@ -43,7 +43,7 @@ public class ButtonModulatorAssignTests : IDisposable
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
         foreach (var type in modulatorTypes)
-            blur.ModulatorManager.AddItem(type);
+            blur.ModulatorManager.Edits.AddItem(type);
 
         var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
         windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
@@ -111,8 +111,8 @@ public class ButtonModulatorAssignTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
 
         var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
         windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
@@ -213,7 +213,7 @@ public class ButtonModulatorAssignTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var model = (CMiX.Core.Texturing.Filters.Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Filters.Blur));
-        model.ModulatorManager.AddItem(typeof(CMiX.Core.Modulation.Modulators.RandomModulator));
+        model.ModulatorManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modulators.RandomModulator));
         var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = model };
         var window = windows.Add(new Window { Content = view, Width = 900, Height = 900 });
         window.Show();
@@ -250,8 +250,8 @@ public class ButtonModulatorAssignTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
         // The view is narrower than the window, so the card has room on the right of the dot.
         var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur, Width = 900, HorizontalAlignment = HorizontalAlignment.Left };
         var content = new Border { Padding = new Thickness(0, viewTop, 0, 0), Child = view };
@@ -308,9 +308,9 @@ public class ButtonModulatorAssignTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
-        modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
+        modulator.Registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
         address.Value = "cmix:" + string.Concat(Enumerable.Repeat("a.very.long.redis.address.", 10));
         modulator.SelectedAddress = address;

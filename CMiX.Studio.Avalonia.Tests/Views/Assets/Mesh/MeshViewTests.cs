@@ -138,8 +138,8 @@ public class MeshViewTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var source = (CMiX.Core.Mesh)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Mesh));
-        source.ExplodeTriangleTextureManager.AddItem(typeof(BubbleNoise));
-        source.DisplacementTextureManager.AddItem(typeof(BubbleNoise));
+        source.ExplodeTriangleTextureManager.Edits.AddItem(typeof(BubbleNoise));
+        source.DisplacementTextureManager.Edits.AddItem(typeof(BubbleNoise));
         var view = new CMiX.Studio.Avalonia.Views.Mesh { DataContext = source };
         var window = windows.Add(new Window { Content = view, Width = 500, Height = 3000 });
         CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());

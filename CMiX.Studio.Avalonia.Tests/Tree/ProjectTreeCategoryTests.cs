@@ -20,14 +20,14 @@ public class ProjectTreeCategoryTests
     {
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.ManagerData.Items[0];
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.ManagerData.Items[0];
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var entity = (Entity)layer.ModelEntityManager.ManagerData.Items[0];
-        entity.ModifierManager.AddItem(typeof(TranslateModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
         return TreeFixtures.CreateTree(provider);
     }
 
@@ -70,7 +70,7 @@ public class ProjectTreeCategoryTests
         var composition = tree.CompositionNodes()[0];
         var source = (Composition)composition.Item!;
 
-        source.LayerManager.AddItem(typeof(Layer));
+        source.LayerManager.Edits.AddItem(typeof(Layer));
 
         var added = composition.Rows<LayersGroup>().Last();
         Assert.Equal(TreeCategory.Layer, added.Category);

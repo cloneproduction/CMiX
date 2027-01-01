@@ -141,7 +141,7 @@ public class PanelInspectorTabTests : IDisposable
         screen.Select(screen.LayerNode);
         Assert.Equal("Settings", RightChoice(screen));
 
-        screen.Layer.CameraManager.AddItem(typeof(CameraModel));
+        screen.Layer.CameraManager.Edits.AddItem(typeof(CameraModel));
         TestServiceProviderFactory.Pump();
         screen.Layer.CameraManager.SelectAt(0);
         TestServiceProviderFactory.Pump();
@@ -189,14 +189,14 @@ public class PanelInspectorTabTests : IDisposable
         const int layers = 20;
         const int entitiesPerLayer = 100;
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
         for (var i = 0; i < layers; i++)
         {
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
             var layer = (Layer)composition.LayerManager.ManagerData.Items[i];
             for (var j = 0; j < entitiesPerLayer; j++)
-                layer.ModelEntityManager.AddItem(typeof(Entity));
+                layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         }
 
         var tree = viewModel.ProjectTree;

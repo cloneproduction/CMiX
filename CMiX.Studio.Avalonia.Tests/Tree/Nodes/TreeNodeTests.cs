@@ -87,7 +87,7 @@ public class TreeNodeTests
         var scene = CreateScene();
         var node = scene.LayerNodeOfA(1);
         var layer = scene.LayerOfA(1);
-        scene.A.LayerManager.RemoveItem(layer);
+        scene.A.LayerManager.Edits.RemoveItem(layer);
         var changed = new List<string?>();
         node.Visibility.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -134,7 +134,7 @@ public class TreeNodeTests
     [Fact]
     public void IsInStack_ATextureInACompositionStack_IsTrue()
     {
-        var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Gradient)));
+        var scene = CreateScene(fill: s => s.A.LayerManager.Edits.AddItem(typeof(Gradient)));
 
         var node = Scene.LayersOf(scene.NodeA).Single(child => child.Item is Gradient);
 
@@ -144,7 +144,7 @@ public class TreeNodeTests
     [Fact]
     public void IsInStack_ATextureAtTheRoot_IsTrue()
     {
-        var scene = CreateScene(fill: s => s.Project.CompositionManager.AddItem(typeof(Gradient)));
+        var scene = CreateScene(fill: s => s.Project.CompositionManager.Edits.AddItem(typeof(Gradient)));
 
         var node = scene.Tree.Roots.Single(child => child.Item is Gradient);
 
@@ -157,7 +157,7 @@ public class TreeNodeTests
         var scene = CreateScene(fill: s =>
         {
             AddKinds(s.LayerOfA(0));
-            ((Entity)s.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+            ((Entity)s.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(Gradient));
         });
         var entity = scene.Rows<EntitiesGroup>(0)[0];
 
@@ -180,7 +180,7 @@ public class TreeNodeTests
         var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
         using var entry = EntryOfEntitiesAndCameras(scene);
 
-        scene.Layer.CameraManager.AddItem(typeof(Camera));
+        scene.Layer.CameraManager.Edits.AddItem(typeof(Camera));
 
         Assert.Equal(EntitiesThenCameras(scene.Layer), entry.Children.Select(child => child.Item));
         Assert.Same(entry.Lists[1], entry.Children[^1].List);
@@ -193,7 +193,7 @@ public class TreeNodeTests
         using var entry = EntryOfEntitiesAndCameras(scene);
         var cameras = scene.Layer.CameraManager;
 
-        cameras.RemoveItem(cameras.ManagerData.Items[0]);
+        cameras.Edits.RemoveItem(cameras.ManagerData.Items[0]);
 
         Assert.Equal(EntitiesThenCameras(scene.Layer), entry.Children.Select(child => child.Item));
         Assert.Equal(3, entry.Children.Count);
@@ -208,7 +208,7 @@ public class TreeNodeTests
         var selectedAtRemoval = new List<TreeNode?>();
         scene.NodeA.Children.CollectionChanged += (_, _) => selectedAtRemoval.Add(scene.Tree.Selection.SelectedNode);
 
-        scene.A.LayerManager.RemoveItem(scene.LayerOfA(0));
+        scene.A.LayerManager.Edits.RemoveItem(scene.LayerOfA(0));
 
         Assert.NotSame(row, Assert.Single(selectedAtRemoval));
     }
@@ -221,7 +221,7 @@ public class TreeNodeTests
         var before = EntitiesThenCameras(scene.Layer);
         var cameras = scene.Layer.CameraManager;
 
-        cameras.MoveItemTo(cameras.ManagerData.Items[1], 0);
+        cameras.Edits.MoveItemTo(cameras.ManagerData.Items[1], 0);
         var moved = entry.Children.Select(child => child.Item).ToArray();
         scene.Undo.Undo();
 
@@ -262,7 +262,7 @@ public class TreeNodeTests
     {
         var scene = CreateScene();
 
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
 
         var blur = Assert.Single(scene.Rows<FiltersGroup>(0));
         Assert.Empty(blur.Children);
@@ -278,10 +278,10 @@ public class TreeNodeTests
         Assert.True(layer.IsExpanded);
         Assert.False(layer.Badges.IsOpen);
 
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         Assert.True(layer.Badges.IsOpen);
 
-        scene.Layer.TextureModifierManager.RemoveItem(scene.Layer.TextureModifierManager.ManagerData.Items[0]);
+        scene.Layer.TextureModifierManager.Edits.RemoveItem(scene.Layer.TextureModifierManager.ManagerData.Items[0]);
         Assert.False(layer.Badges.IsOpen);
         Assert.True(layer.IsExpanded);
     }
@@ -315,9 +315,9 @@ public class TreeNodeTests
     [Fact]
     public void BadgesShowsMissingSign_AnImageWithNoFile_IsTrueWhenOpenAndWhenClosed()
     {
-        var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Image)));
+        var scene = CreateScene(fill: s => s.A.LayerManager.Edits.AddItem(typeof(Image)));
         var node = Scene.LayersOf(scene.NodeA).Single(child => child.Item is Image);
-        ((Image)node.Item!).TextureModifierManager.AddItem(typeof(Blur));
+        ((Image)node.Item!).TextureModifierManager.Edits.AddItem(typeof(Blur));
 
         ((Image)node.Item!).AssetSelector.FilePath.Value = "missing.png";
         Assert.True(node.Badges.IsOpen);
@@ -330,7 +330,7 @@ public class TreeNodeTests
     // A in a stack holds an image. The image has no filter yet.
     private static (Scene Scene, TreeNode Image) WithAnImageInTheStack()
     {
-        var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Image)));
+        var scene = CreateScene(fill: s => s.A.LayerManager.Edits.AddItem(typeof(Image)));
         return (scene, Scene.LayersOf(scene.NodeA).Single(child => child.Item is Image));
     }
 
@@ -340,8 +340,8 @@ public class TreeNodeTests
         var (_, image) = WithAnImageInTheStack();
         var filters = ((Image)image.Item!).TextureModifierManager;
 
-        filters.AddItem(typeof(Blur));
-        filters.AddItem(typeof(Blur));
+        filters.Edits.AddItem(typeof(Blur));
+        filters.Edits.AddItem(typeof(Blur));
 
         Assert.Equal(filters.ManagerData.Items.ToArray(), ItemsOf(image.Children));
         Assert.All(image.Children, child => Assert.Same(filters, child.Owner));
@@ -355,9 +355,9 @@ public class TreeNodeTests
 
         for (var i = 0; i < 2; i++)
         {
-            filters.AddItem(typeof(Blur));
+            filters.Edits.AddItem(typeof(Blur));
             Assert.Equal(filters.ManagerData.Items.ToArray(), ItemsOf(image.Children));
-            filters.RemoveItem(filters.ManagerData.Items[0]);
+            filters.Edits.RemoveItem(filters.ManagerData.Items[0]);
 
             Assert.Empty(image.Children);
         }
@@ -366,10 +366,10 @@ public class TreeNodeTests
     // A layer with an entity, a camera, a light and a modifier. The layer has no filter yet.
     private static Scene WithALayerOfEveryKind() => CreateScene(fill: s =>
     {
-        s.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        s.Layer.CameraManager.AddItem(typeof(Camera));
-        s.Layer.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
-        s.Layer.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
+        s.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        s.Layer.CameraManager.Edits.AddItem(typeof(Camera));
+        s.Layer.LightManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+        s.Layer.ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
     });
 
     private static IControl[] ItemsOf(IEnumerable<TreeNode> rows) => rows.Select(row => row.Item!).ToArray();
@@ -380,7 +380,7 @@ public class TreeNodeTests
         var scene = WithALayerOfEveryKind();
         var layer = scene.Layer;
 
-        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
 
         var node = scene.LayerNode;
         Assert.Equal(
@@ -407,13 +407,13 @@ public class TreeNodeTests
 
         for (var i = 0; i < 2; i++)
         {
-            layer.TextureModifierManager.AddItem(typeof(Blur));
+            layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
             Assert.IsType<Blur>(node.Children[0].Item);
             Assert.Equal(content, node.Children.Skip(1));
             Assert.False(content[0].IsExpanded);
             Assert.True(content[1].IsExpanded);
 
-            layer.TextureModifierManager.RemoveItem(layer.TextureModifierManager.ManagerData.Items[0]);
+            layer.TextureModifierManager.Edits.RemoveItem(layer.TextureModifierManager.ManagerData.Items[0]);
             Assert.Equal(content, node.Children);
             Assert.False(content[0].IsExpanded);
             Assert.True(content[1].IsExpanded);
@@ -424,7 +424,7 @@ public class TreeNodeTests
     public void IsUnderHiddenParent_ASceneWithAFilterHiddenTwice_GreysEveryRowUnderItEachTime()
     {
         var scene = WithALayerOfEveryKind();
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var node = scene.LayerNode;
 
         for (var i = 0; i < 2; i++)
@@ -444,7 +444,7 @@ public class TreeNodeTests
     public void KindCounts_AClosedSceneWithAFilter_CountsEveryRowUnderIt()
     {
         var scene = WithALayerOfEveryKind();
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         scene.LayerNode.IsExpanded = false;
 
         var kinds = scene.LayerNode.Badges.KindCounts.Select(count => (count.Category, count.Count)).ToArray();

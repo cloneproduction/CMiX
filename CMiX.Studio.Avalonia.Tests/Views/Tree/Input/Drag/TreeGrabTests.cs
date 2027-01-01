@@ -245,19 +245,19 @@ public class TreeGrabTests : IDisposable
         screen.Window.Press(PhysicalKey.ArrowDown);
         Assert.Same(last, View.Grab.Drag!.Look!.Candidate.Slot.Target);
 
-        screen.Composition.LayerManager.RemoveItem(screen.Layer(1));
+        screen.Composition.LayerManager.Edits.RemoveItem(screen.Layer(1));
         Settle(screen.Window);
         Assert.True(View.Grab.IsGrabbing);
         Assert.Same(last, View.Grab.Drag!.Look!.Candidate.Slot.Target);
 
         var before = View.Grab.Drag!.Look!.Candidate.Place.Y;
-        screen.Composition.LayerManager.RemoveItem(last.Item!);
+        screen.Composition.LayerManager.Edits.RemoveItem(last.Item!);
         Settle(screen.Window);
         var drag = View.Grab.Drag!;
         Assert.All(drag.Candidates, candidate => Assert.True(TreeWalk.IsInTree(candidate.Slot.Target)));
         Assert.Equal(drag.Candidates.Min(candidate => Math.Abs(candidate.Place.Y - before)), Math.Abs(drag.Look!.Candidate.Place.Y - before));
 
-        screen.Composition.LayerManager.RemoveItem(grabbed);
+        screen.Composition.LayerManager.Edits.RemoveItem(grabbed);
         Settle(screen.Window);
         Assert.False(View.Grab.IsGrabbing);
         Assert.False(screen.Tree.Drag.IsDragging);

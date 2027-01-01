@@ -124,7 +124,7 @@ public class KeptBodyTests : IDisposable
 
     private static RedisAddress NewAddress(PrefabManager addresses)
     {
-        addresses.AddItem(typeof(RedisAddress));
+        addresses.Edits.AddItem(typeof(RedisAddress));
         return (RedisAddress)addresses.ManagerData.Items[^1];
     }
 
@@ -192,10 +192,10 @@ public class KeptBodyTests : IDisposable
     {
         var types = AddableTypes.ForInterface(typeof(IModulator));
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(Wave));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
         var modulators = ((IModulatable)screen.Layer.TextureModifierManager.ManagerData.Items[0]).ModulatorManager;
         foreach (var type in types)
-            modulators.AddItem(type);
+            modulators.Edits.AddItem(type);
 
         AssertChecked(12, types, CheckEveryCard(screen, screen.Rows<FiltersGroup>()[0], types));
     }
@@ -209,7 +209,7 @@ public class KeptBodyTests : IDisposable
         var types = AddableTypes.ForInterface(typeof(ITextureFilter)).Where((_, index) => index % 2 == half).ToList();
         var screen = PanelInspectorScreen.Show(windows);
         foreach (var type in types)
-            screen.Layer.TextureModifierManager.AddItem(type);
+            screen.Layer.TextureModifierManager.Edits.AddItem(type);
 
         AssertChecked(count, types, CheckEveryCard(screen, screen.LayerNode, types));
     }
@@ -240,7 +240,7 @@ public class KeptBodyTests : IDisposable
             // Enough cards, so each body has a place far from the view.
             for (var added = 0; added < 8; added += held.Count)
                 foreach (var type in held)
-                    owner.ModifierManager.AddItem(type);
+                    owner.ModifierManager.Edits.AddItem(type);
             found.AddRange(CheckEveryCard(screen, node, held));
             left.ExceptWith(held);
         }
@@ -258,10 +258,10 @@ public class KeptBodyTests : IDisposable
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static List<WeakReference> InspectAFilter(PanelInspectorScreen screen)
     {
-        screen.Layer.TextureModifierManager.AddItem(typeof(Wave));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
         var filter = screen.Layer.TextureModifierManager.ManagerData.Items[^1];
         for (var i = 0; i < 12; i++)
-            ((IModulatable)filter).ModulatorManager.AddItem(typeof(LFOModulator));
+            ((IModulatable)filter).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>()[^1]);
 
@@ -272,7 +272,7 @@ public class KeptBodyTests : IDisposable
         var references = bodies.Select(body => new WeakReference(Made(body))).Append(new WeakReference(filter)).ToList();
 
         screen.Select(screen.Rows<CamerasGroup>()[0]);
-        screen.Layer.TextureModifierManager.RemoveItem(filter);
+        screen.Layer.TextureModifierManager.Edits.RemoveItem(filter);
         screen.UndoManager.Clear();
         TestServiceProviderFactory.Pump();
         return references;

@@ -80,12 +80,12 @@ internal static class TreeFixtures
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
         foreach (var _ in layers)
-            project.CompositionManager.AddItem(typeof(Composition));
+            project.CompositionManager.Edits.AddItem(typeof(Composition));
         for (var i = 0; i < layers.Length; i++)
         {
             var composition = (Composition)project.CompositionManager.ManagerData.Items[i];
             for (var j = 0; j < layers[i]; j++)
-                composition.LayerManager.AddItem(typeof(Layer));
+                composition.LayerManager.Edits.AddItem(typeof(Layer));
         }
 
         var undo = provider.GetRequiredService<UndoManager>();
@@ -124,10 +124,10 @@ internal static class TreeFixtures
     // Adds two entities and two cameras to the layer.
     public static void AddEntitiesAndCameras(Layer layer)
     {
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.CameraManager.AddItem(typeof(Camera));
-        layer.CameraManager.AddItem(typeof(Camera));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
     }
 
     // The items of the entities, then the items of the cameras: the rows of EntryOfEntitiesAndCameras.
@@ -137,10 +137,10 @@ internal static class TreeFixtures
     // Adds two entities, one filter and three modifiers to the layer.
     public static void AddKinds(Layer layer)
     {
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         for (var i = 0; i < 3; i++)
-            layer.ModifierManager.AddItem(typeof(TranslateModifier));
+            layer.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
     }
 }

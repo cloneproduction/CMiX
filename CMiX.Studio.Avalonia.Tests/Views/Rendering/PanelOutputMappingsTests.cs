@@ -65,7 +65,7 @@ public class PanelOutputMappingsTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
         var output = new OutputState(composition, project.CompositionManager, provider.GetRequiredService<OutputRules>(), project.OutputMappingManager);
         return (project, composition, output);

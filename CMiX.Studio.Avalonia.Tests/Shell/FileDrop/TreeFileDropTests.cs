@@ -167,9 +167,9 @@ public class TreeFileDropTests : IDisposable
     public void Drop_FilesOnATextureOfAnEntity_AddsTheEntityToTheLayer()
     {
         Show([1]);
-        Shown.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        Shown.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)Shown.Layer.ModelEntityManager.ManagerData.Items[^1];
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
         var entityNode = Entities.Single(child => child.Item == entity);
         var texture = Assert.Single(Scene.Rows<TexturesGroup>(entityNode));
         var before = Shown.Layer.ModelEntityManager.ManagerData.Items.Count;

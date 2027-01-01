@@ -93,7 +93,7 @@ public class TreeSnapshotTests
     public void Of_ACompositionWithAModifier_KeepsTheModifierAfterTheLayers()
     {
         var scene = CreateOpenScene();
-        scene.Composition.ModifierManager.AddItem(typeof(AlphaModifier));
+        scene.Composition.ModifierManager.Edits.AddItem(typeof(AlphaModifier));
         var modifier = Assert.Single(Scene.Rows<ModifiersGroup>(scene.NodeA));
 
         var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
@@ -107,9 +107,9 @@ public class TreeSnapshotTests
     public void Of_OneEntityUnderTwoLayers_GivesTwoEntries()
     {
         var scene = CreateOpenScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
 
         var entries = AllEntries(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(entry => ReferenceEquals(entry.Node!.Item, entity)).ToArray();
 
@@ -123,9 +123,9 @@ public class TreeSnapshotTests
     public void Of_OneEntityUnderTwoLayers_GivesTwoKeysOfOneModel()
     {
         var scene = CreateOpenScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
 
         var entries = AllEntries(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(entry => ReferenceEquals(entry.Key.Model, entity)).ToArray();
 
@@ -198,7 +198,7 @@ public class TreeSnapshotTests
     {
         var (scene, _, changes) = Watched();
 
-        scene.A.LayerManager.AddItem(typeof(Layer));
+        scene.A.LayerManager.Edits.AddItem(typeof(Layer));
 
         Assert.True(changes() > 0);
     }
@@ -224,7 +224,7 @@ public class TreeSnapshotTests
         watch.Unwatch();
 
         scene.NodeA.IsExpanded = false;
-        scene.A.LayerManager.AddItem(typeof(Layer));
+        scene.A.LayerManager.Edits.AddItem(typeof(Layer));
 
         Assert.Equal(0, changes());
     }

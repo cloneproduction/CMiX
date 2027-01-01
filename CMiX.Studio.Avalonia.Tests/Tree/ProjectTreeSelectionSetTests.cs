@@ -25,7 +25,7 @@ public class ProjectTreeSelectionSetTests
     private static void AddEntities(Scene scene)
     {
         for (var index = 0; index < 3; index++)
-            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+            scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
     }
 
     private ProjectTree Tree => scene.Tree;

@@ -42,10 +42,10 @@ public class CommandBindingTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)compositions.SelectedItem).LayerManager;
         for (var i = 0; i < count; i++)
-            layers.AddItem(typeof(Layer));
+            layers.Edits.AddItem(typeof(Layer));
         return layers;
     }
 
@@ -192,8 +192,8 @@ public class CommandBindingTests : IDisposable
     public void Scan_EachEntryOfTheListCardModifier_ClosesWithTheRemoveCommandOfTheManager()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
         Show(view);
 
@@ -302,7 +302,7 @@ public class CommandBindingTests : IDisposable
     public void EditorStepsValue_EditorAndStepsField_HoldTheResetCommandsOfTheirValues()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(StepModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(StepModulator));
         var modulator = (StepModulator)blur.ModulatorManager.SelectedItem;
         var view = new CMiX.Studio.Avalonia.Views.Modulation.EditorStepsValue { Value = modulator.Steps, Count = modulator.StepCount };
         Show(view);
@@ -318,7 +318,7 @@ public class CommandBindingTests : IDisposable
     public void PanelBeat_BpmRow_HoldsTheResetCommandOfTheBeatIndex()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var modulator = (LFOModulator)blur.ModulatorManager.SelectedItem;
         var view = new CMiX.Studio.Avalonia.Views.Modulation.PanelBeat { DataContext = modulator };
         Show(view);
@@ -346,7 +346,7 @@ public class CommandBindingTests : IDisposable
     public void CurveModulator_TriggerButton_HoldsTheClickCommandOfPlay()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(CurveModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(CurveModulator));
         var modulator = (CurveModulator)blur.ModulatorManager.SelectedItem;
         var view = new CMiX.Studio.Avalonia.Views.CurveModulator { DataContext = modulator };
         Show(view);
@@ -416,11 +416,11 @@ public class CommandBindingTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)compositions.SelectedItem).LayerManager;
-        layers.AddItem(typeof(Layer));
+        layers.Edits.AddItem(typeof(Layer));
         var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
-        filters.AddItem(typeof(Mosaic));
+        filters.Edits.AddItem(typeof(Mosaic));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
         CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
@@ -443,11 +443,11 @@ public class CommandBindingTests : IDisposable
         var provider = TestServiceProviderFactory.Create(services =>
             services.AddSingleton(_ => new PresetFiles(presetsRoot.Path)));
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)compositions.SelectedItem).LayerManager;
-        layers.AddItem(typeof(Layer));
+        layers.Edits.AddItem(typeof(Layer));
         var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
-        filters.AddItem(typeof(Mosaic));
+        filters.Edits.AddItem(typeof(Mosaic));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
         CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());

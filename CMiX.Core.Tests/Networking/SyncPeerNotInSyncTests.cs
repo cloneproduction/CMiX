@@ -89,7 +89,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         await StartWithCompositionsAsync();
         _store.SetFail(true);
         await WaitUntilAsync(() => !_studio.IsConnected);
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
         await ReplaceWithOlderDataAsync();
         var phases = new ConcurrentQueue<SyncPhase>();
         _studio.PropertyChanged += (_, _) => phases.Enqueue(_studio.Phase);
@@ -140,7 +140,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         var sent = _studio.LastSentId;
         _store.SetFail(true);
         await WaitUntilAsync(() => !_studio.IsConnected);
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
         Assert.Equal(1, _studio.PendingMessages);
 
         _store.SetFail(false);
@@ -234,7 +234,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
     {
         await StartWithCompositionsAsync();
         var sent = _studio.LastSentId;
-        _project.CompositionManager.MoveItem(0, CompositionCount - 1);
+        _project.CompositionManager.Edits.MoveItem(0, CompositionCount - 1);
         await WaitUntilAsync(() => _studio.LastSentId > sent && _studio.PendingMessages == 0, detail: () => $"status={_studio.Status}");
         var hash = ProjectStateHash.Compute(_project);
         var move = _studio.LastSentId;
@@ -297,7 +297,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         await StartWithCompositionsAsync();
         var gate = new StoreGate();
         _store.BeforeAppend = gate.Hold;
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
         await WaitUntilAsync(() => gate.IsReached);
         _store.BeforeAppend = null;
 
@@ -317,7 +317,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         await SettleAsync();
         var gate = new StoreGate();
         _store.BeforeWriteSnapshot = gate.Hold;
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
         await WaitUntilAsync(() => gate.IsReached);
         _store.BeforeWriteSnapshot = null;
 
@@ -371,7 +371,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         await WriteEntryAndSnapshotAsync(_older, (ProjectModel)_project.ToModel());
         _store.SetFail(true);
         await WaitUntilAsync(() => !_studio.IsConnected);
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
         _store.Replace(_older);
         _store.SetFail(false);
         await WaitForNotInSyncAsync();
@@ -419,7 +419,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
 
         await WaitForTheWallAsync();
         Assert.Equal(hash, ProjectStateHash.Compute(_wall));
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
         await WaitForTheWallAsync();
     }
 
@@ -535,7 +535,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         _older.SetClock(LaterClock);
 
         await _studio.JoinAsync();
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
         await WaitUntilAsync(() => _studio.PendingMessages == 0, detail: () => $"status={_studio.Status}");
         engineStore.SetFail(false);
 
@@ -551,7 +551,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         _older.SetClock(LaterClock);
 
         await _studio.JoinAsync();
-        _project.CompositionManager.AddItem(typeof(Composition));
+        _project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         await WaitForTheWallAsync();
         Assert.Equal(2, _wall.CompositionManager.ManagerData.Items.Count);
@@ -686,7 +686,7 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         await WaitUntilAsync(() => _studio.IsJoined, detail: () => $"status={_studio.Status}");
 
         for (var i = 0; i < CompositionCount; i++)
-            _project.CompositionManager.AddItem(typeof(Composition));
+            _project.CompositionManager.Edits.AddItem(typeof(Composition));
         await WaitUntilAsync(() => _studio.PendingMessages == 0 && _studio.LastAppliedId >= _studio.LastSentId && _studio.IsInSync,
             detail: () => $"status={_studio.Status} pending={_studio.PendingMessages}");
     }

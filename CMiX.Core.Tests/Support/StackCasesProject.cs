@@ -230,7 +230,7 @@ internal static class StackCasesProject
     private static void AddEntityWearsAComposable(PrefabManager root, Composition nested)
     {
         var scene = AddScene(AddRootGroup(root, "C5", 1).LayerManager, "C5 Scene");
-        AddCube(scene, "C5 Cube A", -1.0f).AddExistingItem(nested);
+        AddCube(scene, "C5 Cube A", -1.0f).Edits.AddExistingItem(nested);
         Add<Blur>(Add<CheckerBoard>(AddCube(scene, "C5 Cube B", 1.0f)).TextureModifierManager);
     }
 
@@ -241,7 +241,7 @@ internal static class StackCasesProject
         var scene = AddScene(group.LayerManager, "C10 S");
         var worn = AddGroup(group.LayerManager, "C10 W");
         AddEchoOfAMovingRectangle(worn, Red, 1.0f);
-        AddCube(scene, "C10 Cube", 0.0f).AddExistingItem(worn);
+        AddCube(scene, "C10 Cube", 0.0f).Edits.AddExistingItem(worn);
     }
 
     // Adds a box entity to the scene, moved on X. Gives its texture list.
@@ -306,11 +306,11 @@ internal static class StackCasesProject
         var first = AddRootGroup(root, "C9 A", 1);
         first.Compositing.BlendMode.Value = BlendMode.Add;
         var gradient = Add<Gradient>(first.LayerManager);
-        AddRootGroup(root, "C9 B", 1).LayerManager.AddExistingItem(gradient);
+        AddRootGroup(root, "C9 B", 1).LayerManager.Edits.AddExistingItem(gradient);
 
         front.Compositing.BlendMode.Value = BlendMode.Add;
-        AddQuadTextures(front).AddExistingItem(gradient);
-        AddQuadTextures(back).AddExistingItem(gradient);
+        AddQuadTextures(front).Edits.AddExistingItem(gradient);
+        AddQuadTextures(back).Edits.AddExistingItem(gradient);
     }
 
     private static Composition AddRootFilterTwinA(PrefabManager root)
@@ -422,7 +422,7 @@ internal static class StackCasesProject
     private static T Add<T>(PrefabManager list) where T : IControl
     {
         T added = default;
-        list.AddItem(typeof(T), item => added = (T)item);
+        list.Edits.AddItem(typeof(T), item => added = (T)item);
         return added;
     }
 }

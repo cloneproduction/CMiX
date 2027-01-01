@@ -97,12 +97,12 @@ public class ItemNamesTests
     public void Of_ACopyOfACopy_KeepsTheNumberOfTheProject()
     {
         var stack = TestServiceProviderFactory.Create().GetRequiredService<Project>().CompositionManager;
-        stack.AddItem(typeof(Layer));
+        stack.Edits.AddItem(typeof(Layer));
         var layer = (Layer)stack.ManagerData.Items[^1];
         layer.Name.Value = "Scene";
 
-        var first = (Layer)stack.DuplicateItem(layer);
-        var second = (Layer)stack.DuplicateItem(first);
+        var first = (Layer)stack.Edits.DuplicateItem(layer);
+        var second = (Layer)stack.Edits.DuplicateItem(first);
 
         Assert.Equal(["Scene.001", "Scene.002"], [first.Name.Value, second.Name.Value]);
         LanguageScope.RunInChinese(() =>

@@ -74,7 +74,7 @@ public class VideoPlayerModulationViewTests : IDisposable
     public void Click_PlayToggleWhileAModulatorIsBound_ChangesNothing()
     {
         var (player, view) = Show();
-        player.ModulatorManager.AddItem(typeof(LFOModulator));
+        player.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)player.ModulatorManager.ManagerData.Items[0];
         var gate = lfo.Outputs.Single(o => o is ModulatorOutput<bool>);
         var toggle = PlayToggle(view);
@@ -147,7 +147,7 @@ public class VideoPlayerModulationViewTests : IDisposable
     public void Press_DoSeekWhileAModulatorIsBound_ChangesNothing()
     {
         var (player, view) = Show();
-        player.ModulatorManager.AddItem(typeof(LFOModulator));
+        player.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)player.ModulatorManager.ManagerData.Items[0];
         var gate = lfo.Outputs.Single(o => o is ModulatorOutput<bool>);
         var doSeek = DoSeekButton(view);

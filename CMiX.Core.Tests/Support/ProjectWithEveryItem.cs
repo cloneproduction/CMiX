@@ -109,7 +109,7 @@ internal static class ProjectWithEveryItem
 
     private static IControl Add(PrefabManager list, Type type)
     {
-        list.AddItem(type);
+        list.Edits.AddItem(type);
         return list.SelectedItem;
     }
 

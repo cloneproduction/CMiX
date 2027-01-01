@@ -66,7 +66,7 @@ internal sealed class MixedLoad : IDisposable
         });
         var filter = MeasuredScreen.LayersOf(screen.Compositions[0])[0].TextureModifierManager.ManagerData.Items.OfType<Blur>().First();
         for (var i = 0; i < modulators; i++)
-            filter.ModulatorManager.AddItem(typeof(LFOModulator));
+            filter.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         screen.UndoManager.Clear();
 
         // A delay that is longer than a scene keeps the copy after a value out of it. The copy after an add or a removal has no delay.
@@ -254,8 +254,8 @@ internal sealed class MixedLoad : IDisposable
         var composition = Screen.Compositions[^1];
         while (Screen.UndoManager.StepCount < UndoManager.MaxSteps)
         {
-            composition.LayerManager.AddItem(typeof(Layer));
-            composition.LayerManager.RemoveItem(composition.LayerManager.ManagerData.Items[^1]);
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.RemoveItem(composition.LayerManager.ManagerData.Items[^1]);
         }
 
         CatchUpBoth();

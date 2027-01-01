@@ -61,7 +61,7 @@ public class CardModulatorCountTests : IDisposable
     private static void AddModulators(IModulatable item, int count)
     {
         for (var i = 0; i < count; i++)
-            item.ModulatorManager.AddItem(typeof(LFOModulator));
+            item.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
     }
 
     private Shown Show(Type type, int modulators)
@@ -70,7 +70,7 @@ public class CardModulatorCountTests : IDisposable
         var scene = TreeFixtures.CreateScene([1], s =>
         {
             list = CardItems.ListOf(s, type);
-            list.AddItem(type);
+            list.Edits.AddItem(type);
             AddModulators((IModulatable)list.ManagerData.Items[^1], modulators);
         });
         var item = list.ManagerData.Items[^1];
@@ -110,10 +110,10 @@ public class CardModulatorCountTests : IDisposable
         AddModulators(shown.Item, 1);
         shown.AssertCounts(2);
 
-        shown.Modulators.RemoveItem(shown.Modulators.ManagerData.Items[0]);
+        shown.Modulators.Edits.RemoveItem(shown.Modulators.ManagerData.Items[0]);
         shown.AssertCounts(1);
 
-        shown.Modulators.RemoveItem(shown.Modulators.ManagerData.Items[0]);
+        shown.Modulators.Edits.RemoveItem(shown.Modulators.ManagerData.Items[0]);
         shown.AssertCounts(0);
     }
 

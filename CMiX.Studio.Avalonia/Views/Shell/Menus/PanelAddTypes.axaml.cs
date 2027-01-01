@@ -88,5 +88,5 @@ public partial class PanelAddTypes : UserControl
         execute();
     }
 
-    private void AddItem(Type type) => ((PrefabManager)DataContext!).AddItem(type);
+    private void AddItem(Type type) => ((PrefabManager)DataContext!).Edits.AddItem(type);
 }

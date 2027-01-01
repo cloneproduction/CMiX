@@ -26,16 +26,16 @@ public class RemovedItemMemoryTests : IDisposable
     private static List<WeakReference> AddAndRemoveAComposition(Main viewModel)
     {
         var compositions = viewModel.Project.CompositionManager;
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositions.ManagerData.Items[^1];
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.ManagerData.Items[^1];
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = layer.ModelEntityManager.ManagerData.Items[^1];
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
 
-        compositions.RemoveItem(composition);
+        compositions.Edits.RemoveItem(composition);
         TestServiceProviderFactory.Pump();
         return [new(composition), new(layer), new(entity)];
     }

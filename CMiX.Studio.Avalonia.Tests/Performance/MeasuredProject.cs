@@ -46,7 +46,7 @@ internal sealed class MeasuredProject
         var presets = provider.GetRequiredService<PresetApplier>();
 
         for (var i = 0; i < Compositions; i++)
-            project.CompositionManager.AddItem(typeof(Composition), item => AddLayers((Composition)item, presets));
+            project.CompositionManager.Edits.AddItem(typeof(Composition), item => AddLayers((Composition)item, presets));
 
         provider.GetRequiredService<UndoManager>().Clear();
     }
@@ -65,18 +65,18 @@ internal sealed class MeasuredProject
     private void AddLayers(Composition composition, PresetApplier presets)
     {
         for (var i = 0; i < LayersPerComposition; i++)
-            composition.LayerManager.AddItem(typeof(Layer), item => Fill((Layer)item, presets));
+            composition.LayerManager.Edits.AddItem(typeof(Layer), item => Fill((Layer)item, presets));
     }
 
     private static void Fill(Layer layer, PresetApplier presets)
     {
-        layer.ModelEntityManager.AddItem(typeof(Entity), item => ((Entity)item).Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard)));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.CameraManager.AddItem(typeof(Camera));
-        layer.LightManager.AddItem(typeof(LightEntity));
-        layer.TextureModifierManager.AddItem(typeof(Blur), item => ChangePreset((Blur)item, presets));
-        layer.TextureModifierManager.AddItem(typeof(Wave), item => AddModulators((Wave)item));
-        layer.TextureModifierManager.AddItem(typeof(Mosaic));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity), item => ((Entity)item).Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CheckerBoard)));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
+        layer.LightManager.Edits.AddItem(typeof(LightEntity));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur), item => ChangePreset((Blur)item, presets));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Wave), item => AddModulators((Wave)item));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Mosaic));
     }
 
     private static void ChangePreset(Blur blur, PresetApplier presets)
@@ -87,8 +87,8 @@ internal sealed class MeasuredProject
 
     private static void AddModulators(Wave wave)
     {
-        wave.ModulatorManager.AddItem(typeof(LFOModulator), item => Drive(wave.Angle, (IModulator)item));
-        wave.ModulatorManager.AddItem(typeof(RandomModulator), item => Drive(wave.Noise, (IModulator)item));
+        wave.ModulatorManager.Edits.AddItem(typeof(LFOModulator), item => Drive(wave.Angle, (IModulator)item));
+        wave.ModulatorManager.Edits.AddItem(typeof(RandomModulator), item => Drive(wave.Noise, (IModulator)item));
     }
 
     private static void Drive(IModulatorBindable value, IModulator modulator) =>

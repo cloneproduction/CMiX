@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes;
 // The walks over the entries of the tree.
 public class TreeWalkTests
 {
-    private readonly Scene scene = CreateScene([2], s => s.Layer.ModelEntityManager.AddItem(typeof(Entity)));
+    private readonly Scene scene = CreateScene([2], s => s.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity)));
 
     [Fact]
     public void IsInTree_ANodeOfTheProject_IsTrue()
@@ -26,7 +26,7 @@ public class TreeWalkTests
         var layer = scene.LayerNode;
         var entity = scene.Rows<EntitiesGroup>(0)[0];
 
-        scene.A.LayerManager.RemoveItem(layer.Item!);
+        scene.A.LayerManager.Edits.RemoveItem(layer.Item!);
 
         Assert.False(TreeWalk.IsInTree(layer));
         Assert.False(TreeWalk.IsInTree(entity));

@@ -247,7 +247,7 @@ public class PanelSideTests : IDisposable
     {
         var screen = Show(PanelChoice.Tree);
         var composition = AddRootGroup(screen.ViewModel, 1);
-        composition.LayerManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        composition.LayerManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         TestServiceProviderFactory.Pump();
         var (toggle, popup) = OpenTreeFilter(screen);
         var tree = screen.Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
@@ -341,7 +341,7 @@ public class PanelSideTests : IDisposable
 
     private static Composition AddRootGroup(Main viewModel, int output)
     {
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var group = (Composition)viewModel.Project.CompositionManager.SelectedItem;
         group.SelectedOutput.Value = output;
         TestServiceProviderFactory.Pump();

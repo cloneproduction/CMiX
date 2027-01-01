@@ -33,7 +33,7 @@ public class RandomModulatorViewTests : IDisposable
     {
         _provider.GetRequiredService<BeatAnimations>().Attach();
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         return (RandomModulator)blur.ModulatorManager.SelectedItem;
     }
 

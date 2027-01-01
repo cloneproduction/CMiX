@@ -47,7 +47,7 @@ public class TextureFilterApplyTests
     {
         var scene = SetAlphaAndAModelWithGreen();
         var texture = scene.Factory.Create(typeof(Gradient));
-        scene.Live.AlphaSelector.AddExistingItem(texture);
+        scene.Live.AlphaSelector.Edits.AddExistingItem(texture);
         var id = scene.Live.ID;
 
         scene.Live.ApplyFrom(scene.Model);
@@ -62,7 +62,7 @@ public class TextureFilterApplyTests
     public void ApplyFrom_AFilterWithABoundLFOAndAModelWithNoModulator_KeepsTheLFOAndItsAssignment()
     {
         var scene = SetAlphaAndAModelWithGreen();
-        scene.Live.ModulatorManager.AddItem(typeof(LFOModulator));
+        scene.Live.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)scene.Live.ModulatorManager.ManagerData.Items[0];
         scene.Live.Opacity.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
 
@@ -78,7 +78,7 @@ public class TextureFilterApplyTests
     public void ApplyFrom_AFilterWithAModulator_SendsNoListMessage()
     {
         var scene = SetAlphaAndAModelWithGreen();
-        scene.Live.ModulatorManager.AddItem(typeof(LFOModulator));
+        scene.Live.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         scene.Sent.Sent.Clear();
 
         scene.Live.ApplyFrom(scene.Model);

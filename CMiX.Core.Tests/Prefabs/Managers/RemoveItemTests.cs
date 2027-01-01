@@ -32,7 +32,7 @@ public class RemoveItemTests
         var provider = TestServiceProviderFactory.Create();
         var manager = provider.GetRequiredService<PrefabManager>();
         for (var i = 0; i < 3; i++)
-            manager.AddItem(typeof(CheckerBoard));
+            manager.Edits.AddItem(typeof(CheckerBoard));
         manager.SelectAt(selectedIndex);
 
         var recorder = new RecordingMessageSender();
@@ -44,11 +44,11 @@ public class RemoveItemTests
 
     private static (Composition composition, Layer layer, Entity entity) CompositionWithALayerAndAnEntity(PrefabManager compositionManager)
     {
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)layer.ModelEntityManager.SelectedItem;
         return (composition, layer, entity);
     }
@@ -65,7 +65,7 @@ public class RemoveItemTests
         var setup = ThreeItemsWithTheSelectionOn(selected);
         var selectedItem = setup.Items[selected];
 
-        setup.Manager.RemoveItem(setup.Items[removed]);
+        setup.Manager.Edits.RemoveItem(setup.Items[removed]);
 
         Assert.Same(selectedItem, setup.Manager.SelectedItem);
         Assert.Equal(expectedIndex, setup.Manager.ManagerData.SelectedIndex);
@@ -76,7 +76,7 @@ public class RemoveItemTests
     {
         var setup = ThreeItemsWithTheSelectionOn(2);
 
-        setup.Manager.RemoveItem(setup.Items[2]);
+        setup.Manager.Edits.RemoveItem(setup.Items[2]);
 
         Assert.Same(setup.Items[1], setup.Manager.SelectedItem);
     }
@@ -86,7 +86,7 @@ public class RemoveItemTests
     {
         var setup = ThreeItemsWithTheSelectionOn(2);
 
-        setup.Manager.RemoveItem(setup.Items[0]);
+        setup.Manager.Edits.RemoveItem(setup.Items[0]);
 
         Assert.Equal(1, Assert.Single(setup.Sent.Sent.OfType<MessageRemoveItem>()).SelectedIndex);
         Assert.Empty(setup.Sent.Sent.OfType<MessageSelectItem>());
@@ -96,7 +96,7 @@ public class RemoveItemTests
     public void Undo_OfARemoveOfAnItemThatWasNotSelected_SelectsTheSameItemAsBefore()
     {
         var setup = ThreeItemsWithTheSelectionOn(2);
-        setup.Manager.RemoveItem(setup.Items[0]);
+        setup.Manager.Edits.RemoveItem(setup.Items[0]);
         setup.Sent.Sent.Clear();
 
         setup.Undo.Undo();
@@ -113,7 +113,7 @@ public class RemoveItemTests
     public void Undo_OfARemoveOfTheSelectedItem_SelectsTheRestoredItem()
     {
         var setup = ThreeItemsWithTheSelectionOn(1);
-        setup.Manager.RemoveItem(setup.Items[1]);
+        setup.Manager.Edits.RemoveItem(setup.Items[1]);
 
         setup.Undo.Undo();
 
@@ -125,7 +125,7 @@ public class RemoveItemTests
     public void Redo_OfARemoveOfAnItemThatWasNotSelected_KeepsTheSelectionOnTheSameItem()
     {
         var setup = ThreeItemsWithTheSelectionOn(2);
-        setup.Manager.RemoveItem(setup.Items[0]);
+        setup.Manager.Edits.RemoveItem(setup.Items[0]);
         setup.Undo.Undo();
 
         setup.Undo.Redo();
@@ -152,11 +152,11 @@ public class RemoveItemTests
         var provider = TestServiceProviderFactory.Create();
         var undo = provider.GetRequiredService<UndoManager>();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositions.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
 
-        compositions.RemoveItem(composition);
+        compositions.Edits.RemoveItem(composition);
 
         Assert.Empty(compositions.ManagerData.Items);
         Assert.Null(compositions.SelectedItem);
@@ -174,7 +174,7 @@ public class RemoveItemTests
         var undo = provider.GetRequiredService<UndoManager>();
         var compositions = provider.GetRequiredService<PrefabManager>();
         var (composition, layer, _) = CompositionWithALayerAndAnEntity(compositions);
-        compositions.RemoveItem(composition);
+        compositions.Edits.RemoveItem(composition);
         var recorder = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
@@ -193,7 +193,7 @@ public class RemoveItemTests
         var repository = provider.GetRequiredService<ControlRepository>();
         var (composition, layer, entity) = CompositionWithALayerAndAnEntity(provider.GetRequiredService<PrefabManager>());
 
-        composition.LayerManager.RemoveItem(layer);
+        composition.LayerManager.Edits.RemoveItem(layer);
 
         Assert.DoesNotContain(layer, composition.LayerManager.ManagerData.Items);
 
@@ -212,7 +212,7 @@ public class RemoveItemTests
         var repository = provider.GetRequiredService<ControlRepository>();
         var (composition, layer, entity) = CompositionWithALayerAndAnEntity(provider.GetRequiredService<PrefabManager>());
 
-        composition.LayerManager.RemoveItem(layer);
+        composition.LayerManager.Edits.RemoveItem(layer);
         undoManager.Clear();
 
         Assert.Empty(layer.ModelEntityManager.ManagerData.Items);
@@ -229,15 +229,15 @@ public class RemoveItemTests
         var managerA = provider.GetRequiredService<PrefabManager>();
         var managerB = provider.GetRequiredService<PrefabManager>();
 
-        managerA.AddItem(typeof(Entity));
+        managerA.Edits.AddItem(typeof(Entity));
         var entity = (Entity)managerA.SelectedItem;
-        managerB.AddExistingItem(entity);
+        managerB.Edits.AddExistingItem(entity);
 
         Assert.Contains(entity, managerA.ManagerData.Items);
         Assert.Contains(entity, managerB.ManagerData.Items);
         undoManager.Clear();
 
-        managerA.RemoveEverywhere(entity);
+        managerA.Edits.RemoveEverywhere(entity);
 
         Assert.DoesNotContain(entity, managerA.ManagerData.Items);
         Assert.DoesNotContain(entity, managerB.ManagerData.Items);
@@ -253,12 +253,12 @@ public class RemoveItemTests
         var managerA = provider.GetRequiredService<PrefabManager>();
         var managerB = provider.GetRequiredService<PrefabManager>();
 
-        managerA.AddItem(typeof(Entity));
+        managerA.Edits.AddItem(typeof(Entity));
         var entity = (Entity)managerA.SelectedItem;
-        managerB.AddExistingItem(entity);
+        managerB.Edits.AddExistingItem(entity);
         undoManager.Clear();
 
-        managerA.RemoveEverywhere(entity);
+        managerA.Edits.RemoveEverywhere(entity);
         Assert.True(undoManager.CanUndo);
 
         undoManager.Undo();
@@ -274,10 +274,10 @@ public class RemoveItemTests
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)compositions.SelectedItem).LayerManager;
         for (var i = 0; i < 3; i++)
-            layers.AddItem(typeof(Layer));
+            layers.Edits.AddItem(typeof(Layer));
         var items = layers.ManagerData.Items.ToList();
 
         var added = provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
@@ -308,7 +308,7 @@ public class RemoveItemTests
     {
         var scene = ThreeItemsWithTheSelectionOn(1);
         var other = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        other.AddItem(typeof(CheckerBoard));
+        other.Edits.AddItem(typeof(CheckerBoard));
 
         Assert.False(scene.Manager.CanRemoveItem(other.ManagerData.Items[0]));
     }
@@ -318,7 +318,7 @@ public class RemoveItemTests
     {
         var scene = ThreeItemsWithTheSelectionOn(1);
 
-        scene.Manager.RemoveItem(scene.Items[1]);
+        scene.Manager.Edits.RemoveItem(scene.Items[1]);
 
         Assert.False(scene.Manager.CanRemoveItem(scene.Items[1]));
         Assert.False(scene.Manager.CanRemoveItem(scene.Items[1]));

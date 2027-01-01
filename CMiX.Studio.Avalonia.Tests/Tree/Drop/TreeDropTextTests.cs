@@ -26,9 +26,9 @@ public class TreeDropTextTests
     private static Scene CreateNamedScene()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
         entity.Name.Value = "E";
         scene.A.Name.Value = "A";
         scene.B.Name.Value = "B";

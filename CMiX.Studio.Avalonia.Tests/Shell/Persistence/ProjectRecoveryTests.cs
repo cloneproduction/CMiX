@@ -176,7 +176,7 @@ public class ProjectRecoveryTests : IDisposable
     private static void AddFourCompositions(Main viewModel)
     {
         for (var i = 0; i < 4; i++)
-            viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+            viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
     }
 
     private static int CompositionsOf(Project project) => project.CompositionManager.ManagerData.Items.Count;

@@ -37,7 +37,7 @@ public class ListPrefabSlotItemButtonsTests : IDisposable
     {
         var (view, manager) = Show();
         for (var i = 0; i < 3; i++)
-            manager.AddItem(typeof(Entity));
+            manager.Edits.AddItem(typeof(Entity));
         manager.SelectAt(index);
         Dispatcher.UIThread.RunJobs();
         return (view, manager);
@@ -66,7 +66,7 @@ public class ListPrefabSlotItemButtonsTests : IDisposable
     {
         var (view, manager) = Show();
 
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal([Duplicate, Remove], EnabledButtons(view));
@@ -76,10 +76,10 @@ public class ListPrefabSlotItemButtonsTests : IDisposable
     public void RemoveItem_TheLastItemOfASlot_DisablesTheButtonsAgain()
     {
         var (view, manager) = Show();
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
 
-        manager.RemoveItem(manager.ManagerData.Items[0]);
+        manager.Edits.RemoveItem(manager.ManagerData.Items[0]);
         Dispatcher.UIThread.RunJobs();
 
         Assert.Empty(EnabledButtons(view));

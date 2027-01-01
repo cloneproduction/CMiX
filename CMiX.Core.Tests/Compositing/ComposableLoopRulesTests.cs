@@ -28,7 +28,7 @@ public class ComposableLoopRulesTests
 
     private static IControl AddTo(PrefabManager manager, Type type)
     {
-        manager.AddItem(type);
+        manager.Edits.AddItem(type);
         return manager.SelectedItem;
     }
 
@@ -71,7 +71,7 @@ public class ComposableLoopRulesTests
         var other = (Composition)AddTo(scene.Compositions, typeof(Composition));
         var otherLayer = (Layer)AddTo(other.LayerManager, typeof(Layer));
         var otherEntity = AddTo(otherLayer.ModelEntityManager, typeof(Entity));
-        WornBy(otherEntity).AddExistingItem(scene.Group);
+        WornBy(otherEntity).Edits.AddExistingItem(scene.Group);
 
         Assert.True(ComposableLoopRules.WouldLoop(scene.Entity, other));
     }
@@ -83,7 +83,7 @@ public class ComposableLoopRulesTests
     {
         var scene = GroupWith(kind);
 
-        WornBy(scene.Entity).AddExistingItem(scene.Group);
+        WornBy(scene.Entity).Edits.AddExistingItem(scene.Group);
 
         Assert.Empty(WornBy(scene.Entity).ManagerData.Items);
     }
@@ -96,7 +96,7 @@ public class ComposableLoopRulesTests
         var scene = GroupWith(kind);
         var beside = (Composition)AddTo(scene.Compositions, typeof(Composition));
 
-        WornBy(scene.Entity).AddExistingItem(beside);
+        WornBy(scene.Entity).Edits.AddExistingItem(beside);
 
         Assert.Same(beside, Assert.Single(WornBy(scene.Entity).ManagerData.Items));
     }
@@ -107,8 +107,8 @@ public class ComposableLoopRulesTests
         var scene = GroupWith(typeof(Entity));
         var nested = (Composition)AddTo(scene.Group.LayerManager, typeof(Composition));
 
-        Assert.False(nested.LayerManager.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
-        Assert.False(nested.LayerManager.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
+        Assert.False(nested.LayerManager.Edits.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
+        Assert.False(nested.LayerManager.Edits.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
 
         Assert.Contains(scene.Group, scene.Compositions.ManagerData.Items);
         Assert.Empty(nested.LayerManager.ManagerData.Items);
@@ -121,10 +121,10 @@ public class ComposableLoopRulesTests
         var other = (Composition)AddTo(scene.Compositions, typeof(Composition));
         var otherLayer = (Layer)AddTo(other.LayerManager, typeof(Layer));
         var entity = AddTo(otherLayer.ModelEntityManager, typeof(Entity));
-        WornBy(entity).AddExistingItem(scene.Group);
+        WornBy(entity).Edits.AddExistingItem(scene.Group);
 
-        Assert.False(scene.Layer.ModelEntityManager.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
-        Assert.False(scene.Layer.ModelEntityManager.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
+        Assert.False(scene.Layer.ModelEntityManager.Edits.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
+        Assert.False(scene.Layer.ModelEntityManager.Edits.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
 
         Assert.DoesNotContain(entity, scene.Layer.ModelEntityManager.ManagerData.Items);
         Assert.Same(entity, Assert.Single(otherLayer.ModelEntityManager.ManagerData.Items));
@@ -138,9 +138,9 @@ public class ComposableLoopRulesTests
         var otherLayer = (Layer)AddTo(other.LayerManager, typeof(Layer));
         var entity = AddTo(otherLayer.ModelEntityManager, typeof(Entity));
         var beside = (Composition)AddTo(scene.Compositions, typeof(Composition));
-        WornBy(entity).AddExistingItem(beside);
+        WornBy(entity).Edits.AddExistingItem(beside);
 
-        Assert.True(scene.Layer.ModelEntityManager.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
+        Assert.True(scene.Layer.ModelEntityManager.Edits.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
 
         Assert.Contains(entity, scene.Layer.ModelEntityManager.ManagerData.Items);
     }
@@ -151,7 +151,7 @@ public class ComposableLoopRulesTests
         var scene = GroupWith(typeof(Entity));
         var beside = (Composition)AddTo(scene.Compositions, typeof(Composition));
 
-        Assert.True(beside.LayerManager.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
+        Assert.True(beside.LayerManager.Edits.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
 
         Assert.Same(scene.Group, Assert.Single(beside.LayerManager.ManagerData.Items));
     }

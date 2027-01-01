@@ -271,7 +271,7 @@ public class PseudoLanguageTests : IDisposable
             view => view.GetVisualDescendants().OfType<ToggleButtonPopup>().First().Open());
 
         var blur = (Blur)factory.Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(CMiX.Core.Modulation.Modulators.RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modulators.RandomModulator));
         ShowOpen(new CMiX.Studio.Avalonia.Views.Blur(), blur, view =>
         {
             var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().First(assign => assign.IsEffectivelyVisible).FindControl<Button>("assignButton")!;
@@ -333,21 +333,21 @@ public class PseudoLanguageTests : IDisposable
 
     private static Layer AddALayer(Main viewModel)
     {
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         return (Layer)composition.LayerManager.ManagerData.Items[0];
     }
 
     private void ShowTheMainWindow(MainWindow window, Main viewModel)
     {
         var layer = AddALayer(viewModel);
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.FullscreenQuad));
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.TextEntity));
-        layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
-        layer.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
-        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.FullscreenQuad));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.TextEntity));
+        layer.CameraManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
+        layer.LightManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         layer.Mask.IsMask.Value = true;
         Read(window);
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);

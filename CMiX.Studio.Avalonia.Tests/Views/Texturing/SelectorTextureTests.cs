@@ -157,7 +157,7 @@ public class SelectorTextureTests : IDisposable
     private SelectorTexture ShowSelectorWithATextureNamed(string name)
     {
         var emboss = (Emboss)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Emboss));
-        emboss.HeightMapSelector.AddItem(typeof(BubbleNoise));
+        emboss.HeightMapSelector.Edits.AddItem(typeof(BubbleNoise));
         ((IPrefab)emboss.HeightMapSelector.SelectedItem!).Name.Value = name;
         var selector = new SelectorTexture { Role = "Height Map", DataContext = emboss.HeightMapSelector };
         windows.Add(new Window { Content = selector, Width = 250, Height = 100 }).Show();

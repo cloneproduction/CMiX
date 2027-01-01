@@ -34,7 +34,7 @@ public class ModulatorHoverBehaviorTests : IDisposable
     private static FFTModulator NewModulator()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
         return blur.ModulatorManager.ManagerData.Items.OfType<FFTModulator>().Single();
     }
 

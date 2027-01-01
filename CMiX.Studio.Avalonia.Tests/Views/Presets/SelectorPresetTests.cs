@@ -68,11 +68,11 @@ public class SelectorPresetTests : IDisposable
     private static PrefabManager AddFilter(IServiceProvider provider, Type filterType)
     {
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositions.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var manager = ((Layer)composition.LayerManager.SelectedItem).TextureModifierManager;
-        manager.AddItem(filterType);
+        manager.Edits.AddItem(filterType);
         return manager;
     }
 
@@ -695,7 +695,7 @@ public class SelectorPresetTests : IDisposable
     public void SaveAndRemove_OnOneCard_ShowAtOnceInTheOpenListOfAnotherCard()
     {
         var screen = Show(typeof(Mosaic));
-        screen.Manager.AddItem(typeof(Mosaic));
+        screen.Manager.Edits.AddItem(typeof(Mosaic));
         Dispatcher.UIThread.RunJobs();
         var selectors = screen.View.GetVisualDescendants().OfType<SelectorPreset>().ToList();
         var first = selectors[0].ShaderPreset!;
@@ -955,7 +955,7 @@ public class SelectorPresetTests : IDisposable
     public void IsModified_AfterANewPresetOfTheSameNameOnAnotherCard_ComparesWithTheNewPreset()
     {
         var screen = Show(typeof(Mosaic));
-        screen.Manager.AddItem(typeof(Mosaic));
+        screen.Manager.Edits.AddItem(typeof(Mosaic));
         Dispatcher.UIThread.RunJobs();
         var selectors = screen.View.GetVisualDescendants().OfType<SelectorPreset>().ToList();
         var first = selectors[0].ShaderPreset!;

@@ -74,7 +74,7 @@ public sealed class TimedPlayheadConverterTests : IDisposable
     private Control Show(Type type, Timebase timebase)
     {
         var blur = (Blur)engine.Provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(type);
+        blur.ModulatorManager.Edits.AddItem(type);
         var modulator = (TimedModulatorBase)blur.ModulatorManager.SelectedItem;
         modulator.Timing.Timebase.Value = timebase;
         modulator.Timing.Seconds.Value = 1;

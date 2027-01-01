@@ -45,7 +45,7 @@ public class ButtonDuplicateTests : IDisposable
         Assert.Equal("Duplicate", IconOf(button));
         Assert.False(button.IsEffectivelyEnabled);
 
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(button.IsEffectivelyEnabled);
@@ -76,7 +76,7 @@ public class ButtonDuplicateTests : IDisposable
         var manager = CreateManager();
         var view = new ListPrefabSlot { DataContext = manager };
         Show(view);
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
         var button = ButtonIn(view, "duplicateButton");
 

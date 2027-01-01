@@ -73,11 +73,11 @@ internal sealed class PanelInspectorScreen
         var main = TreeMainScreen.Show(windows, layers: 1, fill: composition =>
         {
             var first = (Layer)composition.LayerManager.ManagerData.Items[0];
-            first.ModelEntityManager.AddItem(typeof(Entity));
-            first.ModelEntityManager.AddItem(typeof(FullscreenQuad));
-            first.ModelEntityManager.AddItem(typeof(TextEntity));
-            first.CameraManager.AddItem(typeof(CameraModel));
-            first.LightManager.AddItem(typeof(LightModel));
+            first.ModelEntityManager.Edits.AddItem(typeof(Entity));
+            first.ModelEntityManager.Edits.AddItem(typeof(FullscreenQuad));
+            first.ModelEntityManager.Edits.AddItem(typeof(TextEntity));
+            first.CameraManager.Edits.AddItem(typeof(CameraModel));
+            first.LightManager.Edits.AddItem(typeof(LightModel));
         });
         var (window, viewModel, layer) = (main.Window, main.ViewModel, main.Layer(0));
         viewModel.ProjectTree.Selection.SelectedNode = null;

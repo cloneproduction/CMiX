@@ -161,7 +161,7 @@ public sealed class TreeAddCatalogue
         else if (IsInStack(place))
             stackRules.AddItem(list, type, index);
         else
-            list.AddItemAt(type, index, _ => { });
+            list.Edits.AddItemAt(type, index, _ => { });
     }
 
     private static bool IsInStack(TreeAddPlace place) =>
@@ -210,7 +210,7 @@ public sealed class TreeAddCatalogue
     }
 
     private static TreeAdd ExistingItem(IControl item, TreeCategory category, TreeAddPlace place, Layer? scene) =>
-        new(TreeAddIds.ForExistingItem(item), ItemNames.Of(item), () => place.Place.List.AddExistingItem(item), category, Enabled: true)
+        new(TreeAddIds.ForExistingItem(item), ItemNames.Of(item), () => place.Place.List.Edits.AddExistingItem(item), category, Enabled: true)
         {
             EnglishHeader = (item as IPrefab)?.Name.Value ?? string.Empty,
             Type = item.GetType(),

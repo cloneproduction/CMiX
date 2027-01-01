@@ -24,11 +24,11 @@ public class OutputRulesTests
         rules = provider.GetRequiredService<OutputRules>();
         project = provider.GetRequiredService<Project>();
 
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         root = (Composition)project.CompositionManager.SelectedItem;
         root.SelectedOutput.Value = 3;
 
-        root.LayerManager.AddItem(typeof(Composition));
+        root.LayerManager.Edits.AddItem(typeof(Composition));
         nested = (Composition)root.LayerManager.SelectedItem;
     }
 
@@ -127,7 +127,7 @@ public class OutputRulesTests
     [Fact]
     public void OutputAfterMove_IntoAGroup_GivesZero()
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var other = (Composition)project.CompositionManager.SelectedItem;
         other.SelectedOutput.Value = 5;
 
@@ -153,14 +153,14 @@ public class OutputRulesTests
 
     private void AddRootGroup(int output)
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         ((Composition)project.CompositionManager.SelectedItem).SelectedOutput.Value = output;
     }
 
     // A second root group on output 5 that also has a use in the root group.
     private Composition AddSharedItem()
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var shared = (Composition)project.CompositionManager.SelectedItem;
         shared.SelectedOutput.Value = 5;
         root.LayerManager.Collection.InsertItem(shared, 0);

@@ -34,7 +34,7 @@ public class SelectionTests
         var provider = TestServiceProviderFactory.Create();
         var manager = provider.GetRequiredService<PrefabManager>();
         for (var i = 0; i < 3; i++)
-            manager.AddItem(typeof(CheckerBoard));
+            manager.Edits.AddItem(typeof(CheckerBoard));
 
         var recorder = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(recorder);
@@ -155,11 +155,11 @@ public class SelectionTests
         provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
         for (var i = 0; i < 3; i++)
-            manager.AddItem(typeof(CheckerBoard));
+            manager.Edits.AddItem(typeof(CheckerBoard));
         Assert.Equal([0, 1, 2], recorder.Sent.OfType<MessageAddItem>().Select(message => message.SelectedIndex));
 
         recorder.Sent.Clear();
-        manager.RemoveItem(manager.ManagerData.Items[2]);
+        manager.Edits.RemoveItem(manager.ManagerData.Items[2]);
         Assert.Equal(1, Assert.Single(recorder.Sent.OfType<MessageRemoveItem>()).SelectedIndex);
 
         recorder.Sent.Clear();
@@ -171,7 +171,7 @@ public class SelectionTests
         Assert.Equal(0, Assert.Single(recorder.Sent.OfType<MessageSelectItem>()).Index);
 
         recorder.Sent.Clear();
-        manager.RemoveItem(manager.ManagerData.Items[0]);
+        manager.Edits.RemoveItem(manager.ManagerData.Items[0]);
         Assert.Equal(0, Assert.Single(recorder.Sent.OfType<MessageRemoveItem>()).SelectedIndex);
     }
 
@@ -181,7 +181,7 @@ public class SelectionTests
         var factory = provider.GetRequiredService<ControlFactory>();
         var layer = (Layer)factory.Create(typeof(Layer));
         for (var i = 0; i < 3; i++)
-            layer.ModelEntityManager.AddItem(typeof(Entity));
+            layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         if (selectedIndex < 0)
             layer.ModelEntityManager.ClearSelection();
         else

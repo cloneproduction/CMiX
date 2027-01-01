@@ -26,10 +26,10 @@ public class RenderListProcessorTests
 
     private static Composition AddComposition(Project project, int layerCount)
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.ManagerData.SelectedItem;
         for (var i = 0; i < layerCount; i++)
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
 
         return composition;
     }
@@ -42,9 +42,9 @@ public class RenderListProcessorTests
         var (processor, project) = Create();
         var composition = AddComposition(project, 1);
         var layer = (Layer)Layers(composition)[0];
-        layer.LightManager.AddItem(typeof(LightEntity));
-        layer.CameraManager.AddItem(typeof(Camera));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.LightManager.Edits.AddItem(typeof(LightEntity));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var expected = layer.ModelEntityManager.ManagerData.Items
             .Concat(layer.LightManager.ManagerData.Items)
             .Select(item => item.ID);
@@ -72,9 +72,9 @@ public class RenderListProcessorTests
         var (processor, project) = Create();
         var composition = AddComposition(project, 1);
         var layer = (Layer)Layers(composition)[0];
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.CameraManager.AddItem(typeof(Camera));
-        layer.CameraManager.AddItem(typeof(Camera));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
 
         Assert.Equal(layer.CameraManager.ManagerData.Items.Select(item => item.ID), processor.GetCameraIds(layer));
     }
@@ -85,8 +85,8 @@ public class RenderListProcessorTests
         var (processor, project) = Create();
         var composition = AddComposition(project, 1);
         var layer = (Layer)Layers(composition)[0];
-        layer.CameraManager.AddItem(typeof(Camera));
-        layer.CameraManager.AddItem(typeof(Camera));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
         var cameras = layer.CameraManager.ManagerData.Items.ToList();
         var hidden = (IPrefab)cameras[0];
 
@@ -111,8 +111,8 @@ public class RenderListProcessorTests
         var (processor, project) = Create();
         var composition = AddComposition(project, 1);
         var layer = (Layer)Layers(composition)[0];
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entities = layer.ModelEntityManager.ManagerData.Items.ToList();
         var hidden = (IPrefab)entities[0];
 
@@ -130,10 +130,10 @@ public class RenderListProcessorTests
         var composition = AddComposition(project, 2);
         var layer = FirstLayer(composition);
         var other = Layers(composition)[1];
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.LightManager.AddItem(typeof(LightEntity));
-        layer.CameraManager.AddItem(typeof(Camera));
-        layer.CameraManager.AddItem(typeof(Camera));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.LightManager.Edits.AddItem(typeof(LightEntity));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
         var cameras = layer.CameraManager.ManagerData.Items.ToList();
         ((IPrefab)cameras[0]).Hidden.Value = true;
         var shownItems = layer.ModelEntityManager.ManagerData.Items
@@ -216,7 +216,7 @@ public class RenderListProcessorTests
         var second = AddComposition(project, 1);
         var source = AddSourceTo(AddEntity(first).Texture.DiffuseTexture.TextureManager);
 
-        AddEntity(second).Texture.DiffuseTexture.TextureManager.AddExistingItem(source);
+        AddEntity(second).Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(source);
 
         Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
         Assert.Equal([source.ID], processor.GetTextureSourceIds(second.ID));
@@ -231,7 +231,7 @@ public class RenderListProcessorTests
         var entity = AddEntity(first);
         var source = AddSourceTo(entity.Texture.DiffuseTexture.TextureManager);
 
-        FirstLayer(second).ModelEntityManager.AddExistingItem(entity);
+        FirstLayer(second).ModelEntityManager.Edits.AddExistingItem(entity);
 
         Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
         Assert.Equal([source.ID], processor.GetTextureSourceIds(second.ID));
@@ -246,9 +246,9 @@ public class RenderListProcessorTests
         var entity = AddEntity(first);
         var source = AddSourceTo(entity.Texture.DiffuseTexture.TextureManager);
         var secondEntities = FirstLayer(second).ModelEntityManager;
-        secondEntities.AddExistingItem(entity);
+        secondEntities.Edits.AddExistingItem(entity);
 
-        secondEntities.RemoveItem(entity);
+        secondEntities.Edits.RemoveItem(entity);
 
         Assert.Equal([source.ID], processor.GetTextureSourceIds(first.ID));
         Assert.Empty(processor.GetTextureSourceIds(second.ID));
@@ -263,7 +263,7 @@ public class RenderListProcessorTests
         var entity = AddEntity(composition);
         var source = AddSourceTo(entity.Texture.DiffuseTexture.TextureManager);
 
-        FirstLayer(composition).ModelEntityManager.RemoveItem(entity);
+        FirstLayer(composition).ModelEntityManager.Edits.RemoveItem(entity);
         Assert.Empty(processor.GetTextureSourceIds(composition.ID));
 
         provider.GetRequiredService<UndoManager>().Undo();
@@ -280,7 +280,7 @@ public class RenderListProcessorTests
         var second = AddComposition(project, 1);
         var source = AddSourceTo(AddEntity(first).Texture.DiffuseTexture.TextureManager);
 
-        second.LayerManager.MoveItemToManager(FirstLayer(first), first.LayerManager, 0);
+        second.LayerManager.Edits.MoveItemToManager(FirstLayer(first), first.LayerManager, 0);
         Assert.Empty(processor.GetTextureSourceIds(first.ID));
         Assert.Equal([source.ID], processor.GetTextureSourceIds(second.ID));
 
@@ -310,15 +310,15 @@ public class RenderListProcessorTests
         var first = AddComposition(project, 1);
         var second = AddComposition(project, 1);
         var source = AddSourceTo(AddEntity(first).Texture.DiffuseTexture.TextureManager);
-        source.TextureModifierManager.AddItem(typeof(Displace));
+        source.TextureModifierManager.Edits.AddItem(typeof(Displace));
         var map = AddSourceTo(((Displace)source.TextureModifierManager.SelectedItem).MapSelector);
         var secondList = AddEntity(second).Texture.DiffuseTexture.TextureManager;
 
-        secondList.AddExistingItem(source);
+        secondList.Edits.AddExistingItem(source);
         Assert.Contains(map.ID, processor.GetTextureSourceIds(first.ID));
         Assert.Contains(map.ID, processor.GetTextureSourceIds(second.ID));
 
-        secondList.RemoveItem(source);
+        secondList.Edits.RemoveItem(source);
         Assert.Contains(map.ID, processor.GetTextureSourceIds(first.ID));
         Assert.Empty(processor.GetTextureSourceIds(second.ID));
     }
@@ -331,7 +331,7 @@ public class RenderListProcessorTests
         var hidden = AddEntity(composition).Texture.DiffuseTexture.TextureManager;
         var shown = AddEntity(composition).Texture.DiffuseTexture.TextureManager;
         var source = AddSourceTo(hidden);
-        shown.AddExistingItem(source);
+        shown.Edits.AddExistingItem(source);
 
         hidden.Hidden.Value = true;
         Assert.Equal([source.ID], processor.GetTextureSourceIds(composition.ID));
@@ -380,8 +380,8 @@ public class RenderListProcessorTests
     {
         var (processor, project) = Create();
         var composition = AddComposition(project, 1);
-        project.CompositionManager.AddItem(typeof(CheckerBoard));
-        project.CompositionManager.AddItem(typeof(Blur));
+        project.CompositionManager.Edits.AddItem(typeof(CheckerBoard));
+        project.CompositionManager.Edits.AddItem(typeof(Blur));
 
         Assert.Equal([composition.ID], processor.CompositionIds);
         Assert.Equal([composition.ID], processor.CompositionIds);
@@ -397,7 +397,7 @@ public class RenderListProcessorTests
         Assert.Empty(processor.CompositionIds);
         Assert.Empty(processor.CompositionIds);
 
-        composition.LayerManager.RemoveItem(texture);
+        composition.LayerManager.Edits.RemoveItem(texture);
         Assert.Equal([composition.ID], processor.CompositionIds);
     }
 
@@ -438,13 +438,13 @@ public class RenderListProcessorTests
     private static Entity AddEntity(Composition composition)
     {
         var layer = FirstLayer(composition);
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         return (Entity)layer.ModelEntityManager.SelectedItem;
     }
 
     private static CheckerBoard AddSourceTo(PrefabManager manager)
     {
-        manager.AddItem(typeof(CheckerBoard));
+        manager.Edits.AddItem(typeof(CheckerBoard));
         return (CheckerBoard)manager.SelectedItem;
     }
 
@@ -513,7 +513,7 @@ public class RenderListProcessorTests
         var (processor, project) = Create();
         var composition = AddComposition(project, 1);
         var layer = (Layer)Layers(composition)[0];
-        layer.TextureModifierManager.AddItem(filterType);
+        layer.TextureModifierManager.Edits.AddItem(filterType);
         var filter = (TextureFilterBase)layer.TextureModifierManager.SelectedItem;
 
         foreach (var selector in filter.TextureSelectors)

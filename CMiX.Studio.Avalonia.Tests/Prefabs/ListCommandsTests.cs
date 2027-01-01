@@ -29,7 +29,7 @@ public class ListCommandsTests
     private static IControl[] AddEntities(PrefabManager target, int count)
     {
         for (var i = 0; i < count; i++)
-            target.AddItem(typeof(Entity));
+            target.Edits.AddItem(typeof(Entity));
 
         return target.ManagerData.Items.ToArray();
     }
@@ -118,7 +118,7 @@ public class ListCommandsTests
     {
         var items = AddEntities(list, 2);
         var other = provider.GetRequiredService<PrefabManager>();
-        other.AddExistingItem(items[1]);
+        other.Edits.AddExistingItem(items[1]);
 
         commands.RemoveEverywhereCommand.Execute(null);
 
@@ -173,9 +173,9 @@ public class ListCommandsTests
         commands.Of(action).CanExecuteChanged += (_, _) => raised++;
 
         AssertAsksAgain(() => list.SelectAt(0));
-        AssertAsksAgain(() => list.AddItem(typeof(Entity)));
-        AssertAsksAgain(() => list.RemoveItem(items[1]));
-        AssertAsksAgain(() => list.MoveItemDown(items[0]));
+        AssertAsksAgain(() => list.Edits.AddItem(typeof(Entity)));
+        AssertAsksAgain(() => list.Edits.RemoveItem(items[1]));
+        AssertAsksAgain(() => list.Edits.MoveItemDown(items[0]));
 
         void AssertAsksAgain(Action change)
         {

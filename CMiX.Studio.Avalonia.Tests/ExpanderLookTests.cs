@@ -213,16 +213,16 @@ public class ExpanderLookTests : IDisposable
     public void Inspect_EveryKindOfNode_ShowsOnlyOpenExpandersOutsideTheFilters()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(CMiX.Core.Compositing.Composition));
         var composition = (CMiX.Core.Compositing.Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
-        composition.LayerManager.AddItem(typeof(CMiX.Core.Compositing.Layer));
+        composition.LayerManager.Edits.AddItem(typeof(CMiX.Core.Compositing.Layer));
         var layer = (CMiX.Core.Compositing.Layer)composition.LayerManager.ManagerData.Items[0];
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.FullscreenQuad));
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.TextEntity));
-        layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
-        layer.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
-        layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.FullscreenQuad));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.TextEntity));
+        layer.CameraManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
+        layer.LightManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+        layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();

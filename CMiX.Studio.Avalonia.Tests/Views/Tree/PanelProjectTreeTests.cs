@@ -209,9 +209,9 @@ public class PanelProjectTreeTests : IDisposable
     [AvaloniaFact]
     public void CollapseOthersRequested_TwoViews_OnlyTheActiveViewMovesItsEntries()
     {
-        var scene = CreateScene([12], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
+        var scene = CreateScene([12], s => s.Layer.TextureModifierManager.Edits.AddItem(typeof(Echo)));
         for (var i = 1; i < 12; i++)
-            scene.LayerOfA(i).TextureModifierManager.AddItem(typeof(Echo));
+            scene.LayerOfA(i).TextureModifierManager.Edits.AddItem(typeof(Echo));
         foreach (var node in scene.All())
             node.IsExpanded = true;
         var (first, second) = Show(scene, firstHeight: 150, secondHeight: 880);
@@ -240,7 +240,7 @@ public class PanelProjectTreeTests : IDisposable
     {
         var (_, mainWindow, viewModel) = windows.ShowMainWindow();
         window = mainWindow;
-        viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(CMiX.Core.Compositing.Composition));
         TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Right);
         TestServiceProviderFactory.Pump();
         var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(mainWindow);
@@ -263,7 +263,7 @@ public class PanelProjectTreeTests : IDisposable
     {
         var (_, mainWindow, viewModel) = windows.ShowMainWindow();
         window = mainWindow;
-        viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(CMiX.Core.Compositing.Composition));
         TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Right);
         TestServiceProviderFactory.Pump();
         var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(mainWindow);

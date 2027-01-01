@@ -140,7 +140,7 @@ public class CrashSaveTests : IDisposable
     [AvaloniaFact]
     public void Handle_AProjectWithNoPath_WritesTheCopyOfTheProcessInANewFolder()
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         Assert.False(Directory.Exists(DefaultFolder));
 
         Create().Handle(new InvalidOperationException());
@@ -152,7 +152,7 @@ public class CrashSaveTests : IDisposable
     [AvaloniaFact]
     public void Handle_AProjectWithAPath_WritesTheCopyWithItsName()
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         projectFile.ProjectPath = temp.PathOf("Show.cmix");
 
         Create().Handle(new InvalidOperationException());
@@ -220,7 +220,7 @@ public class CrashSaveTests : IDisposable
     {
         var crashSave = Create();
         crashSave.Handle(new InvalidOperationException("the first crash"));
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         crashSave.Handle(new InvalidOperationException("the second crash"));
 
@@ -250,7 +250,7 @@ public class CrashSaveTests : IDisposable
     {
         using var crashSave = Install();
         Throw("the error of a timer");
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         MoveTime(CrashSave.SaveInterval - TimeSpan.FromSeconds(1));
 
         Throw("the error of a timer");
@@ -268,7 +268,7 @@ public class CrashSaveTests : IDisposable
     {
         using var crashSave = Install();
         Throw("the first error");
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         MoveTime(CrashSave.SaveInterval);
 
         Throw("the second error");
@@ -283,7 +283,7 @@ public class CrashSaveTests : IDisposable
     {
         using var crashSave = Install();
         Throw("the first error");
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         CleanMemory();
         Assert.Equal(1, CrashLines("the first error"));
 
@@ -300,7 +300,7 @@ public class CrashSaveTests : IDisposable
     {
         using var crashSave = Install();
         Run(() => throw new AggregateException(new InvalidOperationException("the error of a wait")));
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         CleanMemory();
 
@@ -332,7 +332,7 @@ public class CrashSaveTests : IDisposable
             CleanMemory();
             Assert.False(File.Exists(ProcessCopy));
 
-            project.CompositionManager.AddItem(typeof(Composition));
+            project.CompositionManager.Edits.AddItem(typeof(Composition));
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(call, CompositionsOfTheCopy());
@@ -351,7 +351,7 @@ public class CrashSaveTests : IDisposable
             FailInATask($"the error of task {call}");
             CleanMemory();
             Dispatcher.UIThread.RunJobs();
-            project.CompositionManager.AddItem(typeof(Composition));
+            project.CompositionManager.Edits.AddItem(typeof(Composition));
         }
 
         Assert.NotEqual(0, CrashLines("the error of task 1"));

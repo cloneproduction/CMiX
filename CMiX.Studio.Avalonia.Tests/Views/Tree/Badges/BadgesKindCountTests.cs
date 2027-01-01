@@ -367,8 +367,8 @@ public class BadgesKindCountTests : IDisposable
     {
         Show(s =>
         {
-            s.Layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
-            s.Layer.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+            s.Layer.CameraManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
+            s.Layer.LightManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
         });
         Close(Layer);
 

@@ -73,7 +73,7 @@ public class ProjectTreeInspectTests
     public void NodeRemoved_TheLastRowOfAList_ShowsTheParent()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = Assert.Single(scene.Rows<EntitiesGroup>(0));
         scene.Tree.Selection.SelectedNode = entity;
         scene.Tree.Inspector.Inspect(entity);
@@ -157,9 +157,9 @@ public class ProjectTreeInspectTests
     public void DropBlock_ARefusedBlockWithTheShownRow_ShowsTheSelectedRowAndThenStaysThere()
     {
         var scene = CreateScene([1]);
-        scene.Layer.ModifierManager.AddItem(typeof(TranslateModifier));
-        scene.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
-        scene.Layer.LightManager.AddItem(typeof(LightEntity));
+        scene.Layer.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+        scene.Layer.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
+        scene.Layer.LightManager.Edits.AddItem(typeof(LightEntity));
         var modifiers = scene.Rows<ModifiersGroup>(0);
         scene.Tree.Selection.SelectedNode = modifiers[0];
         scene.Tree.Inspector.Inspect(modifiers[0]);

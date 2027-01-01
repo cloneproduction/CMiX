@@ -283,8 +283,8 @@ public class SyncPeerJoinTests
         var store = new InMemorySyncStore();
         var studioProvider = TestServiceProviderFactory.Create();
         var compositions = studioProvider.GetRequiredService<Project>().CompositionManager;
-        compositions.AddItem(typeof(Composition));
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var messenger = studioProvider.GetRequiredService<ControlMessenger>();
         using var studio = CreatePeer(studioProvider.GetRequiredService<ISyncTarget>(), store, messenger);
         messenger.Register(studio);

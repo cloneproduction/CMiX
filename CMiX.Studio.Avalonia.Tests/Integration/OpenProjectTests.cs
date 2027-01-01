@@ -132,9 +132,9 @@ public class OpenProjectTests : IDisposable
 
         if (withEditsBeforeTheOpen)
         {
-            compositionManager.AddItem(typeof(Composition));
+            compositionManager.Edits.AddItem(typeof(Composition));
             discarded = (Composition)compositionManager.SelectedItem;
-            compositionManager.RemoveItem(discarded);
+            compositionManager.Edits.RemoveItem(discarded);
             TestServiceProviderFactory.Pump();
             Assert.True(undoManager.CanUndo);
         }
@@ -192,7 +192,7 @@ public class OpenProjectTests : IDisposable
 
         var loaded = repository.Controls.ToList();
 
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var added = (Composition)viewModel.Project.CompositionManager.SelectedItem;
         TestServiceProviderFactory.Pump();
 
@@ -432,12 +432,12 @@ public class OpenProjectTests : IDisposable
         var compositionManager = viewModel.Project.CompositionManager;
         var slots = viewModel.Project.OutputMappingManager.Items;
 
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         var original = (Composition)compositionManager.SelectedItem;
         original.SelectedOutputMapping = slots[1];
         TestServiceProviderFactory.Pump();
 
-        compositionManager.DuplicateItem(original);
+        compositionManager.Edits.DuplicateItem(original);
         TestServiceProviderFactory.Pump();
 
         var duplicate = (Composition)compositionManager.SelectedItem;

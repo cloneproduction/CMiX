@@ -25,7 +25,7 @@ public class MessageEnvelopeTests
     public void Envelope_OfATransaction_ComesBackTheSame()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var listID = project.CompositionManager.ManagerData.ID;
         var value = new MessageValueChanged(Guid.NewGuid(), new GenericValueModel<float>(0.25f));
         var add = new MessageAddItem(listID, project.CompositionManager.ManagerData.Items[0].ToModel(), 1);

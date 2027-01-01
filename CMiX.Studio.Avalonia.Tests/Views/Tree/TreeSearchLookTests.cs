@@ -28,7 +28,7 @@ public class TreeSearchLookTests : IDisposable
     // A with two layers and B with one. The first layer of A holds an Echo filter named Trail.
     private readonly Scene scene = CreateScene([2, 1], s =>
     {
-        s.Layer.TextureModifierManager.AddItem(typeof(EchoFilter));
+        s.Layer.TextureModifierManager.Edits.AddItem(typeof(EchoFilter));
         ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).Name.Value = "Trail";
     });
 

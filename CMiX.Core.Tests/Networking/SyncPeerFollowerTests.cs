@@ -77,7 +77,7 @@ public class SyncPeerFollowerTests
         peer.StartAndJoin(Options("B"));
         await WaitUntilAsync(() => peer.IsJoined);
 
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var opacity = ((Composition)project.CompositionManager.ManagerData.Items[0]).Compositing.Opacity;
         await WaitUntilAsync(() => peer.SentMessages >= 2);
 

@@ -35,7 +35,7 @@ public class PanelRedisAddressesTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         for (var i = 0; i < addressCount; i++)
-            registry.AddressManager.AddItem(typeof(RedisAddress));
+            registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         Dispatcher.UIThread.RunJobs();
         return (registry, panel, provider);
     }
@@ -53,8 +53,8 @@ public class PanelRedisAddressesTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         var registry = viewModel.Project.RedisAddressRegistry;
-        registry.AddressManager.AddItem(typeof(RedisAddress));
-        registry.AddressManager.AddItem(typeof(RedisAddress));
+        registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
+        registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         registry.AddressManager.SelectAt(0);
         TestServiceProviderFactory.ShowChoice(window, PanelChoice.Settings, PanelSidePosition.Right);
         // An expander makes its content when it opens, so one more pass finds the controls inside.
@@ -130,7 +130,7 @@ public class PanelRedisAddressesTests : IDisposable
         var (registry, panel, provider) = Show(0);
         foreach (var text in new[] { "cmix:a", "cmix:b" })
         {
-            registry.AddressManager.AddItem(typeof(RedisAddress));
+            registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
             ((RedisAddress)registry.AddressManager.SelectedItem).Value = text;
         }
         var list = panel.GetVisualDescendants().OfType<ListBoxEditable>().Single();
@@ -146,7 +146,7 @@ public class PanelRedisAddressesTests : IDisposable
         var (registry, panel, provider) = Show(1);
         var factory = provider.GetRequiredService<ControlFactory>();
         var blur = (Core.Texturing.Filters.Blur)factory.Create(typeof(Core.Texturing.Filters.Blur));
-        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
         modulator.SelectedAddress = registry.Addresses.Single();
         blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));

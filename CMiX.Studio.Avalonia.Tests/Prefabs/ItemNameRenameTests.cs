@@ -33,7 +33,7 @@ public sealed class ItemNameRenameTests : IDisposable
         var provider = TestServiceProviderFactory.Create();
         undo = provider.GetRequiredService<UndoManager>();
         var stack = provider.GetRequiredService<Project>().CompositionManager;
-        stack.AddItem(typeof(Layer));
+        stack.Edits.AddItem(typeof(Layer));
         layer = (Layer)stack.ManagerData.Items[^1];
 
         box = new TextBoxEditable { DataContext = layer };

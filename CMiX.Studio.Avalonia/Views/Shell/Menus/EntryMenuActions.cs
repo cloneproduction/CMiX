@@ -95,7 +95,7 @@ public static class EntryMenuActions
             with { CanRun = context.Place is not null, ReplacesData = true };
 
     private static MenuAction RemoveEverywhere(EntryMenuContext context) =>
-        Entry(ShortcutCommands.ListRemoveEverywhere, "Remove", () => context.Place!.List.RemoveEverywhere(context.Place.Item))
+        Entry(ShortcutCommands.ListRemoveEverywhere, "Remove", () => context.Place!.List.Edits.RemoveEverywhere(context.Place.Item))
             with { CanRun = context.Place is not null, ReplacesData = true };
 
     // The label is the label of the command in Preferences.

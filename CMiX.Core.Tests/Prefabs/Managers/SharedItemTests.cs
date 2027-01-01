@@ -20,10 +20,10 @@ public class SharedItemTests
     private static (Composition composition, Layer first, Layer second) CompositionWithTwoLayers(IServiceProvider provider)
     {
         var compositionManager = provider.GetRequiredService<PrefabManager>();
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layers = composition.LayerManager.ManagerData.Items;
         return (composition, (Layer)layers[0], (Layer)layers[1]);
     }
@@ -31,9 +31,9 @@ public class SharedItemTests
     private static (Composition composition, Layer first, Layer second, Entity entity) CreateSharedEntity(IServiceProvider provider)
     {
         var (composition, first, second) = CompositionWithTwoLayers(provider);
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)first.ModelEntityManager.SelectedItem;
-        second.ModelEntityManager.AddExistingItem(entity);
+        second.ModelEntityManager.Edits.AddExistingItem(entity);
         return (composition, first, second, entity);
     }
 
@@ -43,9 +43,9 @@ public class SharedItemTests
         var sender = TestServiceProviderFactory.Create();
         var senderFirst = sender.GetRequiredService<PrefabManager>();
         var senderSecond = sender.GetRequiredService<PrefabManager>();
-        senderFirst.AddItem(typeof(Entity));
+        senderFirst.Edits.AddItem(typeof(Entity));
         var entity = (Entity)senderFirst.SelectedItem;
-        senderSecond.AddExistingItem(entity);
+        senderSecond.Edits.AddExistingItem(entity);
 
         var receiver = TestServiceProviderFactory.Create();
         var first = receiver.GetRequiredService<PrefabManager>();
@@ -61,7 +61,7 @@ public class SharedItemTests
     {
         var provider = TestServiceProviderFactory.Create();
         var (_, first, second) = CompositionWithTwoLayers(provider);
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var shared = (Entity)first.ModelEntityManager.SelectedItem;
         return (provider.GetRequiredService<UndoManager>(), second.ModelEntityManager, shared);
     }
@@ -73,10 +73,10 @@ public class SharedItemTests
         var repository = provider.GetRequiredService<ControlRepository>();
         var (_, first, second, entity) = CreateSharedEntity(provider);
 
-        first.ModelEntityManager.RemoveItem(entity);
+        first.ModelEntityManager.Edits.RemoveItem(entity);
         Assert.Same(entity, repository.GetControl(entity.ID));
 
-        second.ModelEntityManager.RemoveItem(entity);
+        second.ModelEntityManager.Edits.RemoveItem(entity);
         Assert.Null(repository.GetControl(entity.ID));
         Assert.Empty(repository.Entities);
     }
@@ -88,7 +88,7 @@ public class SharedItemTests
         var repository = provider.GetRequiredService<ControlRepository>();
         var (_, first, second, entity) = CreateSharedEntity(provider);
 
-        first.ModelEntityManager.RemoveItem(entity);
+        first.ModelEntityManager.Edits.RemoveItem(entity);
         provider.GetRequiredService<UndoManager>().Clear();
 
         Assert.Empty(first.ModelEntityManager.ManagerData.Items);
@@ -144,8 +144,8 @@ public class SharedItemTests
         Assert.Single(repository.Entities);
 
         var entity = layers[0].ModelEntityManager.ManagerData.Items[0];
-        layers[0].ModelEntityManager.RemoveItem(entity);
-        layers[1].ModelEntityManager.RemoveItem(entity);
+        layers[0].ModelEntityManager.Edits.RemoveItem(entity);
+        layers[1].ModelEntityManager.Edits.RemoveItem(entity);
         Assert.Empty(repository.Entities);
     }
 
@@ -156,18 +156,18 @@ public class SharedItemTests
         var repository = provider.GetRequiredService<ControlRepository>();
         var (_, first, second) = CompositionWithTwoLayers(provider);
 
-        first.ModelEntityManager.AddItem(typeof(FullscreenQuad));
+        first.ModelEntityManager.Edits.AddItem(typeof(FullscreenQuad));
         var quad = first.ModelEntityManager.ManagerData.Items[0];
-        second.ModelEntityManager.AddExistingItem(quad);
+        second.ModelEntityManager.Edits.AddExistingItem(quad);
 
         Assert.Same(quad, second.ModelEntityManager.ManagerData.Items[0]);
         Assert.Same(quad, Assert.Single(repository.ModelEntities));
 
-        first.ModelEntityManager.RemoveItem(quad);
+        first.ModelEntityManager.Edits.RemoveItem(quad);
         Assert.Same(quad, repository.GetControl(quad.ID));
         Assert.Same(quad, Assert.Single(repository.ModelEntities));
 
-        second.ModelEntityManager.RemoveItem(quad);
+        second.ModelEntityManager.Edits.RemoveItem(quad);
         Assert.Null(repository.GetControl(quad.ID));
         Assert.Empty(repository.ModelEntities);
     }
@@ -182,17 +182,17 @@ public class SharedItemTests
 
         var heldBeforeTheQuad = HeldCollectionManagers.Count(repository);
 
-        layer.ModelEntityManager.AddItem(typeof(FullscreenQuad));
+        layer.ModelEntityManager.Edits.AddItem(typeof(FullscreenQuad));
         var quad = (FullscreenQuad)layer.ModelEntityManager.SelectedItem;
-        quad.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
-        quad.Texture.MaskTexture.TextureManager.AddItem(typeof(CheckerBoard));
+        quad.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CheckerBoard));
+        quad.Texture.MaskTexture.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         var textures = quad.Texture.DiffuseTexture.TextureManager.ManagerData.Items
             .Concat(quad.Texture.MaskTexture.TextureManager.ManagerData.Items)
             .ToList();
 
         Assert.True(HeldCollectionManagers.Count(repository) > heldBeforeTheQuad);
 
-        layer.ModelEntityManager.RemoveItem(quad);
+        layer.ModelEntityManager.Edits.RemoveItem(quad);
         undoManager.Clear();
 
         Assert.Null(repository.GetControl(quad.ID));
@@ -205,10 +205,10 @@ public class SharedItemTests
     {
         var (undo, slot, shared) = SlotAndAnEntityOfTheRepository();
 
-        slot.AddExistingItem(shared);
+        slot.Edits.AddExistingItem(shared);
         Assert.Contains(shared, slot.ManagerData.Items);
 
-        slot.RemoveItem(shared);
+        slot.Edits.RemoveItem(shared);
         Assert.DoesNotContain(shared, slot.ManagerData.Items);
 
         undo.Undo();
@@ -220,8 +220,8 @@ public class SharedItemTests
     public void Redo_AfterAddExistingRemoveAndUndo_RemovesTheItemAgain()
     {
         var (undo, slot, shared) = SlotAndAnEntityOfTheRepository();
-        slot.AddExistingItem(shared);
-        slot.RemoveItem(shared);
+        slot.Edits.AddExistingItem(shared);
+        slot.Edits.RemoveItem(shared);
 
         undo.Undo();
         undo.Redo();
@@ -233,7 +233,7 @@ public class SharedItemTests
     public void Redo_AfterAddExistingAndUndo_PutsTheItemBack()
     {
         var (undo, slot, shared) = SlotAndAnEntityOfTheRepository();
-        slot.AddExistingItem(shared);
+        slot.Edits.AddExistingItem(shared);
 
         undo.Undo();
         Assert.DoesNotContain(shared, slot.ManagerData.Items);

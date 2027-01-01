@@ -56,7 +56,7 @@ public partial class TreeDropRulesTests
 
     private static IControl Add(PrefabManager list, Type type)
     {
-        list.AddItem(type);
+        list.Edits.AddItem(type);
         return list.ManagerData.Items[^1];
     }
 
@@ -302,7 +302,7 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateTableScene();
         var worn = NodeOf(scene, "N");
-        ((Entity)NodeOf(scene, "EB").Item!).Texture.DiffuseTexture.TextureManager.AddExistingItem(worn.Item!);
+        ((Entity)NodeOf(scene, "EB").Item!).Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(worn.Item!);
         var source = NodeOf(scene, "B");
         scene.ClearUndo();
 
@@ -324,7 +324,7 @@ public partial class TreeDropRulesTests
     public void Drop_ASharedEntityOutOfItsStack_IsRefused(string place)
     {
         var scene = CreateTableScene();
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)NodeOf(scene, "EA").Item!);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)NodeOf(scene, "EA").Item!);
         var source = NodeOf(scene, "EA");
         var at = PlaceOf(scene, "entity", place);
         var before = StateOf(scene);
@@ -343,7 +343,7 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateTableScene();
         var entity = NodeOf(scene, "EA").Item!;
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)entity);
 
         scene.Tree.Drops.Drop(NodeOf(scene, "EA"), NodeOf(scene, "N"), DropPosition.Before);
 
@@ -366,7 +366,7 @@ public partial class TreeDropRulesTests
         }));
         var entity = NodeOf(scene, "EA").Item!;
         var other = NodeOf(scene, "EX").Item!;
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)entity);
         var block = new[] { NodeOf(scene, "EA"), NodeOf(scene, "EX") };
 
         scene.Tree.Drops.DropBlock(block, block[0], NodeOf(scene, "N"), DropPosition.Before);
@@ -424,7 +424,7 @@ public partial class TreeDropRulesTests
         var scene = CreateTableScene();
         var group = NodeOf(scene, "N").Item!;
         var textures = NodeOf(scene, "TEB").Owner!;
-        textures.AddExistingItem(group);
+        textures.Edits.AddExistingItem(group);
         var worn = WornRowOf(scene, "N");
         var at = PlaceOf(scene, "group", place);
         var before = StateOf(scene);
@@ -444,7 +444,7 @@ public partial class TreeDropRulesTests
     public void BlockReason_AWornGroupRowOntoAGroupOfAnotherStack_NamesTheStackThatHoldsIt()
     {
         var scene = CreateTableScene();
-        NodeOf(scene, "TEB").Owner!.AddExistingItem(NodeOf(scene, "N").Item!);
+        NodeOf(scene, "TEB").Owner!.Edits.AddExistingItem(NodeOf(scene, "N").Item!);
         var worn = WornRowOf(scene, "N");
 
         Assert.Equal("\"N\" is already in \"A\"", scene.DropRules.BlockReason(worn, NodeOf(scene, "B")));
@@ -458,8 +458,8 @@ public partial class TreeDropRulesTests
         var scene = CreateTableScene();
         var group = NodeOf(scene, "N").Item!;
         var textures = NodeOf(scene, "TEB").Owner!;
-        textures.AddExistingItem(group);
-        scene.A.LayerManager.RemoveItem(group);
+        textures.Edits.AddExistingItem(group);
+        scene.A.LayerManager.Edits.RemoveItem(group);
         var worn = WornRowOf(scene, "N");
 
         scene.Tree.Drops.Drop(worn, NodeOf(scene, "B"), DropPosition.Inside);

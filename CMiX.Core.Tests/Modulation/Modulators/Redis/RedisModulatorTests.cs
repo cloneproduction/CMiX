@@ -23,7 +23,7 @@ public class RedisModulatorTests
 
     private RedisAddress AddAddress(string text)
     {
-        Registry.AddressManager.AddItem(typeof(RedisAddress));
+        Registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)Registry.AddressManager.SelectedItem;
         address.Value = text;
         return address;

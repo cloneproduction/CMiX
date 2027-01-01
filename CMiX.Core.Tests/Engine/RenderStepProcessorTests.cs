@@ -34,10 +34,10 @@ public class RenderStepProcessorTests
 
     private Composition AddComposition(int layerCount)
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.ManagerData.SelectedItem;
         for (var i = 0; i < layerCount; i++)
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
 
         return composition;
     }
@@ -48,7 +48,7 @@ public class RenderStepProcessorTests
     private static IPrefab AddToStack(Composition group, Type type)
     {
         IPrefab added = null;
-        ((IStack)group).Stack.AddItem(type, item => added = (IPrefab)item);
+        ((IStack)group).Stack.Edits.AddItem(type, item => added = (IPrefab)item);
         return added;
     }
 
@@ -56,7 +56,7 @@ public class RenderStepProcessorTests
     private static IPrefab AddToTop(Composition group, Type type)
     {
         var added = AddToStack(group, type);
-        group.LayerManager.MoveItemTo(added, 0);
+        group.LayerManager.Edits.MoveItemTo(added, 0);
         return added;
     }
 
@@ -64,7 +64,7 @@ public class RenderStepProcessorTests
     private IPrefab AddToRoot(Type type)
     {
         IPrefab added = null;
-        ((IStack)project).Stack.AddItem(type, item => added = (IPrefab)item);
+        ((IStack)project).Stack.Edits.AddItem(type, item => added = (IPrefab)item);
         return added;
     }
 
@@ -326,7 +326,7 @@ public class RenderStepProcessorTests
         var first = AddComposition(0);
         var texture = AddToStack(first, typeof(CheckerBoard));
         var second = AddComposition(0);
-        second.LayerManager.AddExistingItem(texture);
+        second.LayerManager.Edits.AddExistingItem(texture);
 
         var steps = processor.GetSteps(1);
 
@@ -356,7 +356,7 @@ public class RenderStepProcessorTests
     {
         var group = AddComposition(0);
         var soloed = (Layer)AddToStack(group, typeof(Layer));
-        soloed.TextureModifierManager.AddItem(typeof(Blur));
+        soloed.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var ownFilter = soloed.TextureModifierManager.ManagerData.Items.Single();
         AddToStack(group, typeof(Layer));
 
@@ -559,7 +559,7 @@ public class RenderStepProcessorTests
     {
         var group = AddComposition(0);
         var texture = AddToStack(group, typeof(CheckerBoard));
-        project.CompositionManager.AddExistingItem(texture);
+        project.CompositionManager.Edits.AddExistingItem(texture);
         ((IComposable)texture).SelectedOutput.Value = 2;
 
         Assert.Equal([1, 2], processor.Outputs);
@@ -587,9 +587,9 @@ public class RenderStepProcessorTests
     // Adds a texture to the diffuse list of a new entity of the scene and gives it.
     private static CheckerBoard AddEntityTexture(Layer scene)
     {
-        scene.ModelEntityManager.AddItem(typeof(Entity));
+        scene.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var textures = ((Entity)scene.ModelEntityManager.SelectedItem).Texture.DiffuseTexture.TextureManager;
-        textures.AddItem(typeof(CheckerBoard));
+        textures.Edits.AddItem(typeof(CheckerBoard));
         return (CheckerBoard)textures.SelectedItem;
     }
 
@@ -612,7 +612,7 @@ public class RenderStepProcessorTests
         var texture = AddToStack(first, typeof(CheckerBoard));
         var second = AddComposition(0);
         second.SelectedOutput.Value = 2;
-        second.LayerManager.AddExistingItem(texture);
+        second.LayerManager.Edits.AddExistingItem(texture);
 
         Assert.Equal([texture.ID], processor.GetTextureSourceIds(1));
         Assert.Equal([texture.ID], processor.GetTextureSourceIds(2));
@@ -623,9 +623,9 @@ public class RenderStepProcessorTests
     {
         var first = AddComposition(0);
         var texture = (CheckerBoard)AddToStack(first, typeof(CheckerBoard));
-        texture.TextureModifierManager.AddItem(typeof(Displace));
+        texture.TextureModifierManager.Edits.AddItem(typeof(Displace));
         var inputs = ((Displace)texture.TextureModifierManager.SelectedItem).MapSelector;
-        inputs.AddItem(typeof(Rectangle));
+        inputs.Edits.AddItem(typeof(Rectangle));
         var input = inputs.SelectedItem;
         var second = AddComposition(0);
         second.SelectedOutput.Value = 2;
@@ -633,8 +633,8 @@ public class RenderStepProcessorTests
         Assert.Contains(input.ID, processor.GetTextureSourceIds(1));
         Assert.Empty(processor.GetTextureSourceIds(2));
 
-        second.LayerManager.AddExistingItem(texture);
-        first.LayerManager.RemoveItem(texture);
+        second.LayerManager.Edits.AddExistingItem(texture);
+        first.LayerManager.Edits.RemoveItem(texture);
 
         Assert.Empty(processor.GetTextureSourceIds(1));
         Assert.Contains(input.ID, processor.GetTextureSourceIds(2));
@@ -660,7 +660,7 @@ public class RenderStepProcessorTests
         var back = Layers(composition)[1];
         var before = processor.GetSteps(1);
 
-        composition.LayerManager.MoveItem(0, 1);
+        composition.LayerManager.Edits.MoveItem(0, 1);
         var first = processor.GetSteps(1);
         var second = processor.GetSteps(1);
 
@@ -721,7 +721,7 @@ public class RenderStepProcessorTests
         var count = 0;
         processor.Changed += () => count++;
 
-        composition.LayerManager.MoveItem(0, 1);
+        composition.LayerManager.Edits.MoveItem(0, 1);
         _ = processor.GetSteps(1);
         _ = processor.GetSteps(1);
 
@@ -736,12 +736,12 @@ public class RenderStepProcessorTests
         var count = 0;
         processor.Stale += () => count++;
 
-        composition.LayerManager.MoveItem(0, 1);
-        composition.LayerManager.MoveItem(0, 1);
+        composition.LayerManager.Edits.MoveItem(0, 1);
+        composition.LayerManager.Edits.MoveItem(0, 1);
         Assert.Equal(1, count);
 
         _ = processor.GetSteps(1);
-        composition.LayerManager.MoveItem(0, 1);
+        composition.LayerManager.Edits.MoveItem(0, 1);
         Assert.Equal(2, count);
     }
 
@@ -797,8 +797,8 @@ public class RenderStepProcessorTests
         var before = RootFilterStepOver(c, 1);
 
         var stack = ((IStack)project).Stack;
-        stack.MoveItem(3, 1);
-        stack.MoveItem(3, 2);
+        stack.Edits.MoveItem(3, 1);
+        stack.Edits.MoveItem(3, 2);
         var after = RootFilterStepOver(c, 1);
 
         Assert.Equal($"1/root/{c.ID}", before.Key);
@@ -928,9 +928,9 @@ public class RenderStepProcessorTests
     // Adds a new entity to the scene that wears the composable, and gives the entity.
     private static Entity Wear(Layer scene, ComposableBase worn)
     {
-        scene.ModelEntityManager.AddItem(typeof(Entity));
+        scene.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.ModelEntityManager.SelectedItem;
-        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(worn);
         return entity;
     }
 
@@ -1033,7 +1033,7 @@ public class RenderStepProcessorTests
         var entity = Wear((Layer)Layers(wall)[0], worn);
         Assert.Equal([-1, 1], processor.Outputs);
 
-        entity.Texture.DiffuseTexture.TextureManager.RemoveItem(worn);
+        entity.Texture.DiffuseTexture.TextureManager.Edits.RemoveItem(worn);
 
         Assert.Equal([1], processor.Outputs);
         Assert.Equal([1], processor.Outputs);
@@ -1085,7 +1085,7 @@ public class RenderStepProcessorTests
         var entity = Wear((Layer)Layers(wall)[0], worn);
         Assert.Same(worn, processor.GetComposable(-1));
 
-        entity.Texture.DiffuseTexture.TextureManager.RemoveItem(worn);
+        entity.Texture.DiffuseTexture.TextureManager.Edits.RemoveItem(worn);
 
         Assert.Null(processor.GetComposable(-1));
     }
@@ -1152,7 +1152,7 @@ public class RenderStepProcessorTests
     {
         var wall = AddComposition(1);
         var scene = (Layer)Layers(wall)[0];
-        scene.ModelEntityManager.AddItem(typeof(Entity));
+        scene.ModelEntityManager.Edits.AddItem(typeof(Entity));
         processor.DrawsPreview = true;
 
         project.PreviewItem.Value = scene.ModelEntityManager.SelectedItem.ID;

@@ -30,7 +30,7 @@ public class ContextMenuPrefabTests : IDisposable
         windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
         Dispatcher.UIThread.RunJobs();
         for (var i = 0; i < itemCount; i++)
-            manager.AddItem(typeof(Entity));
+            manager.Edits.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
         return (manager, view.GetVisualDescendants().OfType<ListBox>().First());
     }

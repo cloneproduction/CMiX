@@ -511,7 +511,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Press_CtrlFOverTheTree_FocusesTheField()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         window.Focus();
         var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
@@ -529,7 +529,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Press_CtrlFOverTheTreeDuringADrag_LeavesTheFieldWithoutTheFocus()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         window.Focus();
         var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();

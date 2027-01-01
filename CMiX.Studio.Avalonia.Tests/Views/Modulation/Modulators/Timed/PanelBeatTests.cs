@@ -34,7 +34,7 @@ public class PanelBeatTests : IDisposable
         var beatAnimations = _provider.GetRequiredService<BeatAnimations>();
         beatAnimations.Attach();
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var modulator = (LFOModulator)blur.ModulatorManager.SelectedItem;
         modulator.BeatIndex.Value = 1;
         var view = new PanelBeat { DataContext = modulator };
@@ -58,7 +58,7 @@ public class PanelBeatTests : IDisposable
     public void Hover_ASpeedButtonOfAModulator_OpensItsTooltip(string iconKey, string expected)
     {
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var view = new PanelBeat { DataContext = blur.ModulatorManager.SelectedItem };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 400 });
         window.Show();
@@ -77,7 +77,7 @@ public class PanelBeatTests : IDisposable
     public void ResetCommand_AfterTwoDivides_PutsTheBeatIndexBackAsOneUndoStep()
     {
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var modulator = (LFOModulator)blur.ModulatorManager.SelectedItem;
         var view = new PanelBeat { DataContext = modulator };
         windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();

@@ -34,7 +34,7 @@ public class EntryMenuInEditModeTests : IDisposable
             : new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = EntryMenuKind.Repository };
         windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
         return view.GetVisualDescendants().OfType<ListBoxItem>().First();
     }

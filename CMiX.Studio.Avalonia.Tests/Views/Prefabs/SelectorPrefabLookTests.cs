@@ -39,7 +39,7 @@ public class SelectorPrefabLookTests : IDisposable
     public void Show_APrefabSelected_JoinsTheDropDownTheNameAndRemoveInOneStitchedRow()
     {
         var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items };
         windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
         Dispatcher.UIThread.RunJobs();
@@ -86,7 +86,7 @@ public class SelectorPrefabLookTests : IDisposable
     private static PrefabManager CompositionsWithOne()
     {
         var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         return compositions;
     }
 

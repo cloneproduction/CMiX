@@ -123,7 +123,7 @@ public class SectionBadgesTests : IDisposable
     private static RandomModulator Bind(KaleidoscopeFilter filter, IModulatorBindable target)
     {
         if (filter.ModulatorManager.ManagerData.Items.Count == 0)
-            filter.ModulatorManager.AddItem(typeof(RandomModulator));
+            filter.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
 
         var modulator = (RandomModulator)filter.ModulatorManager.ManagerData.Items[0];
         target.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
@@ -172,9 +172,9 @@ public class SectionBadgesTests : IDisposable
     {
         var first = NewKaleidoscope();
         var second = NewKaleidoscope();
-        first.ModulatorManager.AddItem(typeof(RandomModulator));
-        second.ModulatorManager.AddItem(typeof(RandomModulator));
-        second.ModulatorManager.AddItem(typeof(RandomModulator));
+        first.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
+        second.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
+        second.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var card = ShowClosedCard(first);
         Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(card));
 
@@ -182,7 +182,7 @@ public class SectionBadgesTests : IDisposable
         TestServiceProviderFactory.Pump();
         Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], CountsOf(card));
 
-        first.ModulatorManager.AddItem(typeof(RandomModulator));
+        first.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         TestServiceProviderFactory.Pump();
         Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], CountsOf(card));
     }
@@ -208,7 +208,7 @@ public class SectionBadgesTests : IDisposable
         var card = ShowClosedCard(filter);
         var modulator = Bind(filter, filter.Iterations);
 
-        filter.ModulatorManager.RemoveItem(modulator);
+        filter.ModulatorManager.Edits.RemoveItem(modulator);
         TestServiceProviderFactory.Pump();
 
         Assert.Empty(SectionBadges.GetState(card)!.ShownKindCounts);
@@ -219,7 +219,7 @@ public class SectionBadgesTests : IDisposable
     private Card ShowFilterCard()
     {
         var composition = (Composition)provider.GetRequiredService<ControlFactory>().Create(typeof(Composition));
-        composition.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        composition.TextureModifierManager.Edits.AddItem(typeof(KaleidoscopeFilter));
         var filter = (KaleidoscopeFilter)composition.TextureModifierManager.ManagerData.Items.Single();
         var view = new ListCardModifier { DataContext = composition.TextureModifierManager, Caption = "Add Filter" };
         windows.Add(new Window { Content = view, Width = 400, Height = 1200 }).Show();
@@ -249,7 +249,7 @@ public class SectionBadgesTests : IDisposable
         Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(card));
         Assert.True(SectionBadges.GetState(card)!.ShowsBadges);
 
-        filter.ModulatorManager.RemoveItem(modulator);
+        filter.ModulatorManager.Edits.RemoveItem(modulator);
         TestServiceProviderFactory.Pump();
         Assert.False(SectionBadges.GetState(card)!.ShowsBadges);
     }
@@ -258,10 +258,10 @@ public class SectionBadgesTests : IDisposable
     public void Items_TheFiltersOfATextureWithAFilterThatHoldsModulators_CountTheFilterOnly()
     {
         var source = (BubbleNoise)provider.GetRequiredService<ControlFactory>().Create(typeof(BubbleNoise));
-        source.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        source.TextureModifierManager.Edits.AddItem(typeof(KaleidoscopeFilter));
         var filter = (KaleidoscopeFilter)source.TextureModifierManager.ManagerData.Items.Single();
         Bind(filter, filter.Iterations);
-        source.ModulatorManager.AddItem(typeof(RandomModulator));
+        source.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         source.TextureModifierManager.IsExpanded = true;
         var view = new CMiX.Studio.Avalonia.Views.Texture { DataContext = source };
         windows.Add(new Window { Content = view, Width = 400, Height = 1200 }).Show();
@@ -279,7 +279,7 @@ public class SectionBadgesTests : IDisposable
     public void Items_TheFiltersOfATextureNeverOpened_CountTheFilter()
     {
         var source = (BubbleNoise)provider.GetRequiredService<ControlFactory>().Create(typeof(BubbleNoise));
-        source.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        source.TextureModifierManager.Edits.AddItem(typeof(KaleidoscopeFilter));
         source.TextureModifierManager.IsExpanded = false;
         var view = new CMiX.Studio.Avalonia.Views.Texture { DataContext = source };
         windows.Add(new Window { Content = view, Width = 400, Height = 1200 }).Show();
@@ -291,7 +291,7 @@ public class SectionBadgesTests : IDisposable
         Assert.Equal([new KindCount(TreeCategory.Filter, 1)], CountsOf(section));
         Assert.True(BadgesOf(section).IsEffectivelyVisible);
 
-        source.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        source.TextureModifierManager.Edits.AddItem(typeof(KaleidoscopeFilter));
         TestServiceProviderFactory.Pump();
 
         Assert.Equal([new KindCount(TreeCategory.Filter, 2)], CountsOf(section));
@@ -301,7 +301,7 @@ public class SectionBadgesTests : IDisposable
     public void Style_TheCardOfAModulatorWithNoModulatorList_ShowsNoBadgeAndGivesNoBindingError()
     {
         var filter = NewKaleidoscope();
-        filter.ModulatorManager.AddItem(typeof(RandomModulator));
+        filter.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var modulators = new ListModulators { DataContext = filter };
         var originalSink = Logger.Sink;
         var sink = new RecordingLogSink(originalSink);

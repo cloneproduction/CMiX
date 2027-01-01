@@ -44,11 +44,11 @@ public class ProjectOpenSyncTests
         var source = TestServiceProviderFactory.Create().GetRequiredService<Project>();
 
         var addresses = source.RedisAddressRegistry.AddressManager;
-        addresses.AddItem(typeof(RedisAddress));
+        addresses.Edits.AddItem(typeof(RedisAddress));
         ((RedisAddress)addresses.SelectedItem).Value = "PouetPouet";
 
-        source.CompositionManager.AddItem(typeof(Composition));
-        source.CompositionManager.AddItem(typeof(Composition));
+        source.CompositionManager.Edits.AddItem(typeof(Composition));
+        source.CompositionManager.Edits.AddItem(typeof(Composition));
         source.MasterBeat.Period.Value = 437.5f;
         source.Name.Value = "Saved project";
         source.OutputMappingManager.Items[0].Name.Value = "Left wall";

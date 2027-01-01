@@ -30,7 +30,7 @@ public class ItemTests
     {
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var undoManager = provider.GetRequiredService<UndoManager>();
         undoManager.Clear();
         var sender = new RecordingMessageSender();

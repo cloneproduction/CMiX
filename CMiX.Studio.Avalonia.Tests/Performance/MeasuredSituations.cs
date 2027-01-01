@@ -214,7 +214,7 @@ internal sealed class MeasuredSituations
     private static void RemoveEvery(PrefabManager list)
     {
         foreach (var item in list.ManagerData.Items.ToList())
-            list.RemoveItem(item);
+            list.Edits.RemoveItem(item);
     }
 
     private bool HasTheViewOf(Type type, IEnumerable<IControl> items) =>

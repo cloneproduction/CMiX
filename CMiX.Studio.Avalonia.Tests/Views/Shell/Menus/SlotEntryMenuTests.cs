@@ -60,7 +60,7 @@ public class SlotEntryMenuTests : IDisposable
         var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
         var manager = ManagerOf(layer, kind);
         for (var i = 0; i < count; i++)
-            manager.AddItem(kind);
+            manager.Edits.AddItem(kind);
 
         var tab = new ListPrefabSlot { DataContext = manager, EntryMenu = EntryMenuKind.Slot, MinItemCount = 3 };
         var window = windows.Add(new Window { Content = tab, Width = 500, Height = 900 });
@@ -230,7 +230,7 @@ public class SlotEntryMenuTests : IDisposable
         var screen = Show(typeof(Entity), 3, provider);
         var items = screen.Manager.ManagerData.Items.ToList();
         var otherLayer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
-        otherLayer.ModelEntityManager.AddExistingItem(items[1]);
+        otherLayer.ModelEntityManager.Edits.AddExistingItem(items[1]);
 
         Click(screen.Entries[1], "Remove");
 

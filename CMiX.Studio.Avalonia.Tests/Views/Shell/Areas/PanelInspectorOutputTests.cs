@@ -45,7 +45,7 @@ public class PanelInspectorOutputTests : IDisposable
     public void Select_ARootSceneOrTexture_ShowsItsOutput(Type type)
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.ViewModel.Project.CompositionManager.AddItem(type);
+        screen.ViewModel.Project.CompositionManager.Edits.AddItem(type);
         TestServiceProviderFactory.Pump();
         var node = screen.Tree.Roots.Single(root => root.Item?.GetType() == type);
 
@@ -63,7 +63,7 @@ public class PanelInspectorOutputTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var group = GroupOf(screen);
         group.SelectedOutput.Value = 2;
-        group.LayerManager.AddItem(typeof(Gradient));
+        group.LayerManager.Edits.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
         var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
 
@@ -81,7 +81,7 @@ public class PanelInspectorOutputTests : IDisposable
         var outputs = screen.ViewModel.Project.OutputMappingManager.Items;
         var group = GroupOf(screen);
         group.SelectedOutput.Value = 2;
-        group.LayerManager.AddItem(typeof(Gradient));
+        group.LayerManager.Edits.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
         var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
         screen.Select(GroupNodeOf(screen, gradient));
@@ -107,11 +107,11 @@ public class PanelInspectorOutputTests : IDisposable
     public void Select_AGroupThatAnEntityWears_ShowsWornByWithItsResolution()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        screen.ViewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
         var entity = (Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0];
-        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(worn);
         TestServiceProviderFactory.Pump();
 
         screen.Select(RootNodeOf(screen, worn));
@@ -128,7 +128,7 @@ public class PanelInspectorOutputTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var outputs = screen.ViewModel.Project.OutputMappingManager.Items;
         var group = GroupOf(screen);
-        group.LayerManager.AddItem(typeof(Gradient));
+        group.LayerManager.Edits.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
         var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
         screen.Select(GroupNodeOf(screen, gradient));
@@ -152,7 +152,7 @@ public class PanelInspectorOutputTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         var group = GroupOf(screen);
-        group.LayerManager.AddItem(typeof(Gradient));
+        group.LayerManager.Edits.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
         var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
         screen.Select(GroupNodeOf(screen, gradient));
@@ -172,24 +172,24 @@ public class PanelInspectorOutputTests : IDisposable
     public void AddExistingItem_OfTheSelectedGroupThenRemoveItemThenAgain_ShowsWornByThenHidesItThenShowsIt()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        screen.ViewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
         var textures = ((Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager;
         screen.Select(RootNodeOf(screen, worn));
         Assert.False(screen.Tree.Inspector.IsInspectedItemWorn);
 
-        textures.AddExistingItem(worn);
+        textures.Edits.AddExistingItem(worn);
         TestServiceProviderFactory.Pump();
         Assert.True(screen.Tree.Inspector.IsInspectedItemWorn);
         Assert.True(WornByOf(screen)!.IsVisible);
 
-        textures.RemoveItem(worn);
+        textures.Edits.RemoveItem(worn);
         TestServiceProviderFactory.Pump();
         Assert.False(screen.Tree.Inspector.IsInspectedItemWorn);
         Assert.False(WornByOf(screen)?.IsVisible ?? false);
 
-        textures.AddExistingItem(worn);
+        textures.Edits.AddExistingItem(worn);
         TestServiceProviderFactory.Pump();
         Assert.True(screen.Tree.Inspector.IsInspectedItemWorn);
         Assert.True(WornByOf(screen)!.IsVisible);
@@ -199,10 +199,10 @@ public class PanelInspectorOutputTests : IDisposable
     public void IsExpanded_OfWornByClosedThenOpenedByTheTree_KeepsTheOpenStateOfTheTree()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        screen.ViewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
-        ((Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        ((Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(worn);
         screen.Select(RootNodeOf(screen, worn));
         var wornBy = WornByOf(screen)!;
 

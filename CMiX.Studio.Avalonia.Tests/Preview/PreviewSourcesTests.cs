@@ -26,7 +26,7 @@ public class PreviewSourcesTests
 
     private Composition AddRootGroup(int output)
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var group = (Composition)project.CompositionManager.SelectedItem;
         group.SelectedOutput.Value = output;
         TestServiceProviderFactory.Pump();

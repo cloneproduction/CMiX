@@ -157,7 +157,7 @@ public class TreeMoveBlockTests
     // A light takes the translate modifier and refuses the scale modifier.
     private static TreeNode ALightOfB(Scene scene)
     {
-        LayerOfB(scene, 1).LightManager.AddItem(typeof(LightEntity));
+        LayerOfB(scene, 1).LightManager.Edits.AddItem(typeof(LightEntity));
         var light = Scene.Rows<LightsGroup>(scene.LayerNodeOfB(1))[0];
         light.IsExpanded = true;
         return light;
@@ -270,7 +270,7 @@ public class TreeMoveBlockTests
     private static void AddThreeEntitiesAndOne(Scene scene)
     {
         for (var index = 0; index < 3; index++)
-            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+            scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(Entity));
     }
 }

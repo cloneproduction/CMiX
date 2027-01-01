@@ -40,7 +40,7 @@ public class RedisModulatorViewTests : IDisposable
         if (modulatorType == typeof(RedisBoolModulator))
             hostType = typeof(VideoPlayer);
         var host = (IModulatable)_provider.GetRequiredService<ControlFactory>().Create(hostType);
-        host.ModulatorManager.AddItem(modulatorType);
+        host.ModulatorManager.Edits.AddItem(modulatorType);
         return (RedisModulatorBase)host.ModulatorManager.SelectedItem;
     }
 

@@ -81,7 +81,7 @@ public class ProjectTreeGroupItemsTests
     public void GroupItemsByKey_AnEntityWithAScene_GreysTheEntryAndWritesOneLine()
     {
         var scene = ThreeGroups();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = scene.LayerNode.Children.Single(row => row.Item is Entity);
         SelectRows(scene.Tree, scene.LayerNode, entity);
 
@@ -100,8 +100,8 @@ public class ProjectTreeGroupItemsTests
     {
         var scene = TreeFixtures.CreateScene([2]);
         scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
         SelectRows(scene.Tree, scene.LayerNodeOfA(0));
 
         AssertRefused(scene, GroupItemsRules.CannotLeaveText(scene.LayerOfA(0).Name.Value));
@@ -112,8 +112,8 @@ public class ProjectTreeGroupItemsTests
     {
         var scene = TreeFixtures.CreateScene([2]);
         scene.LayerOfA(0).Name.Value = "Scene.001";
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
         var row = scene.LayerNodeOfA(0);
 
         LanguageScope.RunInChinese(() =>

@@ -32,11 +32,11 @@ public class SwapListUndoTests : IDisposable
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
 
-        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         var texture = viewModel.TextureManager.SelectedItem;
         ((IPrefab)texture).Name.Value = "Torus";
 
-        viewModel.EntityManager.AddItem(typeof(Entity));
+        viewModel.EntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)viewModel.EntityManager.SelectedItem;
         var manager = entity.Texture.DiffuseTexture.TextureManager;
 
@@ -73,7 +73,7 @@ public class SwapListUndoTests : IDisposable
         var manager = setup.Manager;
         PickWithSearch(setup, "tor");
 
-        manager.RemoveItem(manager.SelectedItem);
+        manager.Edits.RemoveItem(manager.SelectedItem);
         TestServiceProviderFactory.Pump();
         Assert.DoesNotContain(setup.Texture, manager.ManagerData.Items);
 

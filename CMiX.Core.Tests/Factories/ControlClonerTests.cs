@@ -50,7 +50,7 @@ public class ControlClonerTests
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         return (provider, compositions, (Composition)compositions.SelectedItem);
     }
 
@@ -58,10 +58,10 @@ public class ControlClonerTests
     public void CloneWithNewGuids_OfAComposition_SharesNoControlIdWithTheOriginal()
     {
         var (_, compositions, composition) = NewComposition();
-        composition.LayerManager.AddItem(typeof(Layer));
-        composition.ModifierManager.AddItem(typeof(AlphaModifier));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
+        composition.ModifierManager.Edits.AddItem(typeof(AlphaModifier));
 
-        var copy = compositions.DuplicateItem(composition);
+        var copy = compositions.Edits.DuplicateItem(composition);
 
         Assert.Empty(IdsOfControls(composition.ToModel()).Intersect(IdsOfControls(copy.ToModel())));
     }
@@ -71,7 +71,7 @@ public class ControlClonerTests
     {
         var (_, compositions, composition) = NewComposition();
 
-        var copy = (Composition)compositions.DuplicateItem(composition);
+        var copy = (Composition)compositions.Edits.DuplicateItem(composition);
 
         Assert.Equal(composition.SelectedOutput.Value, copy.SelectedOutput.Value);
         Assert.NotEqual(composition.SelectedOutput.ID, copy.SelectedOutput.ID);
@@ -81,7 +81,7 @@ public class ControlClonerTests
     public void CloneWithNewGuids_ThenAChangeOfTheOutputOfTheCopy_LeavesTheOriginal()
     {
         var (provider, compositions, composition) = NewComposition();
-        var copy = (Composition)compositions.DuplicateItem(composition);
+        var copy = (Composition)compositions.Edits.DuplicateItem(composition);
         var message = new CMiX.Foundation.Networking.Messages.MessageValueChanged { ID = copy.SelectedOutput.ID, Value = new CMiX.Foundation.BaseControls.GenericValueModel<int>(5) };
         var before = composition.SelectedOutput.Value;
 
@@ -107,17 +107,17 @@ public class ControlClonerTests
     {
         var (provider, compositions, composition) = NewComposition();
         var registry = provider.GetRequiredService<RedisAddressRegistry>();
-        registry.AddressManager.AddItem(typeof(RedisAddress));
+        registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)registry.AddressManager.SelectedItem;
         address.Value = "cmix:a";
-        composition.ModifierManager.AddItem(typeof(AlphaModifier));
+        composition.ModifierManager.Edits.AddItem(typeof(AlphaModifier));
         var modifier = (ModulatableModifier)composition.ModifierManager.SelectedItem;
-        modifier.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        modifier.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         var modulator = (RedisFloatModulator)modifier.ModulatorManager.SelectedItem;
         modulator.SelectedAddress = address;
         modulator.Range.Maximum.Value = 0.5f;
 
-        var copy = (Composition)compositions.DuplicateItem(composition);
+        var copy = (Composition)compositions.Edits.DuplicateItem(composition);
         var copyModulator = (RedisFloatModulator)((ModulatableModifier)copy.ModifierManager.ManagerData.Items.First()).ModulatorManager.ManagerData.Items.First();
 
         Assert.Same(address, copyModulator.SelectedAddress);
@@ -131,13 +131,13 @@ public class ControlClonerTests
     public void Clone_AnFFTModulator_KeepsTheRangesWithNewIDs()
     {
         var (_, compositions, composition) = NewComposition();
-        composition.ModifierManager.AddItem(typeof(AlphaModifier));
+        composition.ModifierManager.Edits.AddItem(typeof(AlphaModifier));
         var modifier = (ModulatableModifier)composition.ModifierManager.SelectedItem;
-        modifier.ModulatorManager.AddItem(typeof(FFTModulator));
+        modifier.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
         var modulator = (FFTModulator)modifier.ModulatorManager.SelectedItem;
         modulator.LowerMidRange.Maximum.Value = 0.5f;
 
-        var copy = (Composition)compositions.DuplicateItem(composition);
+        var copy = (Composition)compositions.Edits.DuplicateItem(composition);
         var copyModulator = (FFTModulator)((ModulatableModifier)copy.ModifierManager.ManagerData.Items.First()).ModulatorManager.ManagerData.Items.First();
 
         Assert.Equal(0.5f, copyModulator.LowerMidRange.Maximum.Value);
@@ -154,7 +154,7 @@ public class ControlClonerTests
         grid.Count.X.Value = 4;
         grid.Count.Y.Value = 3;
         grid.Count.Z.Value = 2;
-        grid.ModulatorManager.AddItem(typeof(RandomModulator));
+        grid.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var modulator = (RandomModulator)grid.ModulatorManager.SelectedItem;
         grid.Count.Y.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
 
@@ -170,7 +170,7 @@ public class ControlClonerTests
     private static Threshold ThresholdWithABoundLFO(ControlFactory factory)
     {
         var threshold = (Threshold)factory.Create(typeof(Threshold));
-        threshold.ModulatorManager.AddItem(typeof(LFOModulator));
+        threshold.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)threshold.ModulatorManager.ManagerData.Items[0];
         threshold.Low.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
         return threshold;

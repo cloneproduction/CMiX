@@ -197,7 +197,7 @@ public class StudioStartupTests : IAsyncLifetime
     [AvaloniaFact]
     public void Start_TheStudio_MakesTheNewSessionTheSavedState()
     {
-        provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
+        provider.GetRequiredService<Project>().CompositionManager.Edits.AddItem(typeof(Composition));
 
         Start();
 

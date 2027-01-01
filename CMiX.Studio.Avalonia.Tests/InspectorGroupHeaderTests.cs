@@ -56,8 +56,8 @@ public class InspectorGroupHeaderTests : IDisposable
     public void Show_TheFiltersOfALayerWithTwoFilters_HasTheFilterIconColourAndCountTwo()
     {
         var (layer, view) = ShowLayer();
-        layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
-        layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         Show(view);
 
         var group = Group(view, "Filters");
@@ -73,7 +73,7 @@ public class InspectorGroupHeaderTests : IDisposable
         var group = Group(view, "Modifiers");
         Assert.Empty(KindCounts(group));
 
-        layer.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ScaleModifier));
+        layer.ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ScaleModifier));
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal([new KindCount(TreeCategory.Modifier, 1)], KindCounts(group));
@@ -96,8 +96,8 @@ public class InspectorGroupHeaderTests : IDisposable
     public void Show_TheModifiersGroupOfACompositionWithItems_HasItsKindIconColourAndCount()
     {
         var composition = (CMiX.Core.Compositing.Composition)Factory().Create(typeof(CMiX.Core.Compositing.Composition));
-        composition.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
-        composition.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
+        composition.ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
+        composition.ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
         var view = Show(new CMiX.Studio.Avalonia.Views.Composition { DataContext = composition });
 
         var modifiers = Group(view, "Modifiers");
@@ -113,7 +113,7 @@ public class InspectorGroupHeaderTests : IDisposable
         var group = Group(view, "Filter");
         Assert.Empty(KindCounts(group));
 
-        source.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        source.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal([new KindCount(TreeCategory.Filter, 1)], KindCounts(group));
@@ -129,7 +129,7 @@ public class InspectorGroupHeaderTests : IDisposable
     public void Show_TheModifiersOfAnEntityWithOneModifier_HasTheModifierIconColourAndCountOne()
     {
         var (entity, view) = ShowEntity();
-        entity.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ColorModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ColorModifier));
         Show(view);
 
         var group = Group(view, "Modifiers");
@@ -141,8 +141,8 @@ public class InspectorGroupHeaderTests : IDisposable
     public void Show_TheTextureOfAnEntityWithTwoTextures_HasTheTextureIconColourAndCountTwo()
     {
         var (entity, view) = ShowEntity();
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.BubbleNoise));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.BubbleNoise));
         Show(view);
 
         var group = Group(view, "Texture");

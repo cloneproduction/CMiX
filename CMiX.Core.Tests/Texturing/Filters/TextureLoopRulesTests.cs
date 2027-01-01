@@ -12,7 +12,7 @@ public class TextureLoopRulesTests
     private static ITextureSource TextureWith<TFilter>(ControlFactory factory, out TFilter filter) where TFilter : TextureFilterBase
     {
         var texture = (ITextureSource)factory.Create(typeof(Gradient));
-        texture.TextureModifierManager.AddItem(typeof(TFilter));
+        texture.TextureModifierManager.Edits.AddItem(typeof(TFilter));
         filter = (TFilter)texture.TextureModifierManager.ManagerData.Items[0];
         return texture;
     }
@@ -33,7 +33,7 @@ public class TextureLoopRulesTests
         var a = TextureWith<Displace>(factory, out var filterA);
         var b = TextureWith<Displace>(factory, out var filterB);
 
-        filterA.MapSelector.AddExistingItem(b);
+        filterA.MapSelector.Edits.AddExistingItem(b);
 
         Assert.True(TextureLoopRules.WouldLoop(filterB, a));
     }
@@ -46,8 +46,8 @@ public class TextureLoopRulesTests
         var b = TextureWith<Displace>(factory, out var filterB);
         var c = TextureWith<Displace>(factory, out var filterC);
 
-        filterA.MapSelector.AddExistingItem(b);
-        filterB.MapSelector.AddExistingItem(c);
+        filterA.MapSelector.Edits.AddExistingItem(b);
+        filterB.MapSelector.Edits.AddExistingItem(c);
 
         Assert.True(TextureLoopRules.WouldLoop(filterC, a));
     }
@@ -68,7 +68,7 @@ public class TextureLoopRulesTests
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var texture = TextureWith<SetAlpha>(factory, out var filter);
 
-        filter.AlphaSelector.AddExistingItem(texture);
+        filter.AlphaSelector.Edits.AddExistingItem(texture);
 
         Assert.Empty(filter.AlphaSelector.ManagerData.Items);
     }
@@ -80,8 +80,8 @@ public class TextureLoopRulesTests
         var a = TextureWith<SiftHSV>(factory, out var sift);
         var b = TextureWith<Displace>(factory, out var displace);
 
-        sift.OtherSelector.AddExistingItem(b);
-        displace.MapSelector.AddExistingItem(a);
+        sift.OtherSelector.Edits.AddExistingItem(b);
+        displace.MapSelector.Edits.AddExistingItem(a);
 
         Assert.Same(b, Assert.Single(sift.OtherSelector.ManagerData.Items));
         Assert.Empty(displace.MapSelector.ManagerData.Items);

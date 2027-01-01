@@ -39,7 +39,7 @@ public sealed class TreeDrop
         var owner = source.Owner!;
         if (ReferenceEquals(place.List, owner))
         {
-            place.List.MoveItemTo(item, TreeDropRules.NewIndex(source, place.Index));
+            place.List.Edits.MoveItemTo(item, TreeDropRules.NewIndex(source, place.Index));
             return new DropOutcome(true, []);
         }
 
@@ -64,7 +64,7 @@ public sealed class TreeDrop
         if (TreeDropRules.IsStack(list) || leavesAStack)
             return DropOutcome.From(stackRules.MoveItem(item, owner, place.List, place.Index));
 
-        return DropOutcome.From(place.List.MoveItemToManager(item, owner, place.Index));
+        return DropOutcome.From(place.List.Edits.MoveItemToManager(item, owner, place.Index));
     }
 
     private DropOutcome MoveInNewScene(IControl item, PrefabManager owner, ListPlace place)
@@ -80,11 +80,11 @@ public sealed class TreeDrop
     {
         using (transactions.Begin())
         {
-            place.List.AddExistingItem(item);
+            place.List.Edits.AddExistingItem(item);
             if (!place.List.ManagerData.Items.Contains(item))
                 return DropOutcome.None;
 
-            place.List.MoveItemTo(item, place.Index);
+            place.List.Edits.MoveItemTo(item, place.Index);
             return new DropOutcome(true, []);
         }
     }
@@ -94,10 +94,10 @@ public sealed class TreeDrop
     {
         using (transactions.Begin())
         {
-            if (place.List.DuplicateItem(item) is not { } copy)
+            if (place.List.Edits.DuplicateItem(item) is not { } copy)
                 return DropOutcome.None;
 
-            place.List.MoveItemTo(copy, place.Index);
+            place.List.Edits.MoveItemTo(copy, place.Index);
             return new DropOutcome(true, []) { Copy = copy };
         }
     }

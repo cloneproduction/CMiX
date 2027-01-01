@@ -47,7 +47,7 @@ public class MaskTextureViewTests : IDisposable
     private (CoreMaskTexture Mask, CMiX.Studio.Avalonia.Views.MaskTexture View) ShowWithATexture()
     {
         var mask = CreateMask();
-        mask.TextureManager.AddItem(typeof(Gradient));
+        mask.TextureManager.Edits.AddItem(typeof(Gradient));
         var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
         windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
         Dispatcher.UIThread.RunJobs();
@@ -113,7 +113,7 @@ public class MaskTextureViewTests : IDisposable
     public void Transform_HasItsOwnExpandedState_ApartFromTheMaskExpander()
     {
         var mask = CreateMask();
-        mask.TextureManager.AddItem(typeof(Gradient));
+        mask.TextureManager.Edits.AddItem(typeof(Gradient));
         mask.IsExpanded = true;
         var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
         windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();

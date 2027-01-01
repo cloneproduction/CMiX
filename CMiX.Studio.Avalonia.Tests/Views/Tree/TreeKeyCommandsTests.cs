@@ -161,7 +161,7 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_AltH_ShowsThreeHiddenEntriesInOneUndoStep()
     {
         var screen = ShowHide();
-        ((Layer)screen.LayerNode(0).Item!).TextureModifierManager.AddItem(typeof(Echo));
+        ((Layer)screen.LayerNode(0).Item!).TextureModifierManager.Edits.AddItem(typeof(Echo));
         Settle(screen.Window);
         screen.Undo.Clear();
         var filter = screen.LayerNode(0).Children[0];
@@ -312,12 +312,12 @@ public class TreeKeyCommandsTests : IDisposable
     private (MainWindow Window, Main ViewModel, PanelProjectTree View) ShowLevels()
     {
         var (_, mainWindow, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
         for (var i = 0; i < 3; i++)
         {
-            composition.LayerManager.AddItem(typeof(Layer));
-            ((Layer)composition.LayerManager.ManagerData.Items[i]).TextureModifierManager.AddItem(typeof(Echo));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
+            ((Layer)composition.LayerManager.ManagerData.Items[i]).TextureModifierManager.Edits.AddItem(typeof(Echo));
         }
 
         TestServiceProviderFactory.Pump();
@@ -465,9 +465,9 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_ShiftAWithTheFocusOutsideTheTree_OpensTheAddPanelOfTheSelectedEntry()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
@@ -561,9 +561,9 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_WOverTheTree_OpensTheMenuOfTheSelectedEntry()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
@@ -619,7 +619,7 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_WInANameBoxOverTheTree_OpensNoMenu()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         var node = viewModel.ProjectTree.CompositionNodes()[0];
         viewModel.ProjectTree.Selection.SelectedNode = node;
@@ -640,8 +640,8 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_EOverTheTree_CollapsesAndExpandsTheSelectedEntry()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        ((Composition)viewModel.Project.CompositionManager.ManagerData.Items[0]).LayerManager.AddItem(typeof(Layer));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
+        ((Composition)viewModel.Project.CompositionManager.ManagerData.Items[0]).LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var node = viewModel.ProjectTree.CompositionNodes()[0];
@@ -662,7 +662,7 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_EWithTheFocusInAnotherPanel_ChangesNothing()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var node = viewModel.ProjectTree.CompositionNodes()[0];
@@ -681,7 +681,7 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_EOrShiftAInANameBoxOverTheTree_DoesNothingElse()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var node = viewModel.ProjectTree.CompositionNodes()[0];
@@ -704,7 +704,7 @@ public class TreeKeyCommandsTests : IDisposable
     public void Set_AnotherGestureForTreeAdd_ReplacesShiftA()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         viewModel.ProjectTree.Selection.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
         viewModel.Shortcuts.Set("List.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));

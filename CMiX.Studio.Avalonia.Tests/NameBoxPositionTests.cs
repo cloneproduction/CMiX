@@ -142,7 +142,7 @@ public class NameBoxPositionTests : IDisposable
     public void Show_ANameInTheTree_PutsTheTextAtTheSamePlaceInBothModes()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         Support.TreeTestScreen.Settle(window);
         var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
@@ -155,7 +155,7 @@ public class NameBoxPositionTests : IDisposable
     public void Show_ANameInTheList_PutsTheTextAtTheSamePlaceInBothModes()
     {
         var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
         var list = new ListPrefabSlot { DataContext = manager };
         var window = windows.Add(new Window { Content = list, Width = 400, Height = 300 });
         window.Show();

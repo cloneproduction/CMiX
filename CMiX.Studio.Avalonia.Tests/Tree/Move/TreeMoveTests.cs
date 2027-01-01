@@ -48,7 +48,7 @@ public class TreeMoveTests
     private static void ShareTheEntityOfB(Scene scene)
     {
         Fill(scene);
-        LayerOfB(scene, 0).ModelEntityManager.AddExistingItem((IPrefab)LayerOfB(scene, 1).ModelEntityManager.ManagerData.Items[0]);
+        LayerOfB(scene, 0).ModelEntityManager.Edits.AddExistingItem((IPrefab)LayerOfB(scene, 1).ModelEntityManager.ManagerData.Items[0]);
     }
 
     private static IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
@@ -172,9 +172,9 @@ public class TreeMoveTests
     private static void FillWithTextures(Scene scene)
     {
         Fill(scene);
-        scene.A.LayerManager.AddItem(typeof(CheckerBoard));
-        ((CheckerBoard)scene.A.LayerManager.ManagerData.Items[^1]).TextureModifierManager.AddItem(typeof(Blur));
-        scene.A.LayerManager.AddItem(typeof(CheckerBoard));
+        scene.A.LayerManager.Edits.AddItem(typeof(CheckerBoard));
+        ((CheckerBoard)scene.A.LayerManager.ManagerData.Items[^1]).TextureModifierManager.Edits.AddItem(typeof(Blur));
+        scene.A.LayerManager.Edits.AddItem(typeof(CheckerBoard));
     }
 
     private static TreeNode TextureSourceOf(Scene scene, string name) => name switch
@@ -510,8 +510,8 @@ public class TreeMoveTests
 
     private static void AddAFilterOnTopOfA(Scene scene)
     {
-        scene.A.LayerManager.AddItem(typeof(Blur));
-        scene.A.LayerManager.MoveItemTo(scene.A.LayerManager.ManagerData.Items[^1], 0);
+        scene.A.LayerManager.Edits.AddItem(typeof(Blur));
+        scene.A.LayerManager.Edits.MoveItemTo(scene.A.LayerManager.ManagerData.Items[^1], 0);
     }
 
     private static TreeSnapshot WithoutFilterEntries(TreeSnapshot snapshot) =>

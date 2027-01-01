@@ -37,7 +37,7 @@ public class UnsavedChangesTests : IDisposable
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
 
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         Assert.True(provider.GetRequiredService<UnsavedChanges>().HasChanges);
     }
@@ -46,7 +46,7 @@ public class UnsavedChangesTests : IDisposable
     public void HasChanges_AnEditThatIsUndone_IsFalse()
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         provider.GetRequiredService<CMiX.Foundation.Undo.UndoManager>().Undo();
 
@@ -58,7 +58,7 @@ public class UnsavedChangesTests : IDisposable
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
         var unsaved = provider.GetRequiredService<UnsavedChanges>();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         unsaved.MarkSaved();
 
@@ -154,7 +154,7 @@ public class UnsavedChangesTests : IDisposable
     public void NewProject_WithChanges_IsTheSavedState()
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         Assert.True(provider.GetRequiredService<UnsavedChanges>().HasChanges);
         provider.GetRequiredService<FakeUnsavedChangesPrompt>().Answer = UnsavedChangesChoice.DontSave;
 

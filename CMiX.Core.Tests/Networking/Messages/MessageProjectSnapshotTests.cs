@@ -21,7 +21,7 @@ public class MessageProjectSnapshotTests
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
         foreach (var name in new[] { "A", "B" })
         {
-            project.CompositionManager.AddItem(typeof(Composition));
+            project.CompositionManager.Edits.AddItem(typeof(Composition));
             ((Composition)project.CompositionManager.SelectedItem).Name.Value = name;
         }
         return (ProjectModel)project.ToModel();

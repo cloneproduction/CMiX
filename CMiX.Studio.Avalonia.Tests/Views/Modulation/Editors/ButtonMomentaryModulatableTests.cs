@@ -59,7 +59,7 @@ public class ButtonMomentaryModulatableTests : IDisposable
 
     private void Modulate()
     {
-        player.ModulatorManager.AddItem(typeof(LFOModulator));
+        player.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)player.ModulatorManager.ManagerData.Items[0];
         var gate = lfo.Outputs.Single(output => output is ModulatorOutput<bool>);
         player.DoSeek.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, gate));
@@ -317,7 +317,7 @@ public class ButtonMomentaryModulatableTests : IDisposable
 
     private static PrefabManager MaskTexturesOf(Layer layer)
     {
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         return ((Entity)layer.ModelEntityManager.SelectedItem).Texture.MaskTexture.TextureManager;
     }
 

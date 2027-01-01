@@ -38,7 +38,7 @@ public class ModulatedReadOnlyTests : IDisposable
 
     private static void Bind(TextureFilterBase filter, ModulatableValue<float> target)
     {
-        filter.ModulatorManager.AddItem(typeof(RandomModulator));
+        filter.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var modulator = (RandomModulator)filter.ModulatorManager.ManagerData.Items[0];
         target.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
         TestServiceProviderFactory.Pump();

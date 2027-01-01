@@ -79,7 +79,7 @@ public class SelectionEchoTests : IDisposable
                 List = view.GetVisualDescendants().OfType<ListBox>().First()
             };
             for (var i = 0; i < itemCount; i++)
-                manager.AddItem(typeof(Entity));
+                manager.Edits.AddItem(typeof(Entity));
             Dispatcher.UIThread.RunJobs();
 
             harness.Undo.Clear();
@@ -114,7 +114,7 @@ public class SelectionEchoTests : IDisposable
 
         for (var i = 0; i < 3; i++)
         {
-            harness.Do(() => harness.Manager.AddItem(typeof(Entity)));
+            harness.Do(() => harness.Manager.Edits.AddItem(typeof(Entity)));
 
             Assert.Equal(i + 1, harness.UndoSteps);
             Assert.Equal(i, harness.Selected);
@@ -181,7 +181,7 @@ public class SelectionEchoTests : IDisposable
     public void UndoAndRedo_AnAdd_BringBackThePreviousSelection(ListKind kind)
     {
         var harness = Create(kind, 2);
-        harness.Do(() => harness.Manager.AddItem(typeof(Entity)));
+        harness.Do(() => harness.Manager.Edits.AddItem(typeof(Entity)));
         var ids = harness.Ids;
 
         harness.Do(harness.Undo.Undo);
@@ -204,7 +204,7 @@ public class SelectionEchoTests : IDisposable
         var harness = Create(kind, 3);
         var ids = harness.Ids;
 
-        harness.Do(() => harness.Manager.RemoveItem(harness.Manager.ManagerData.Items[1]));
+        harness.Do(() => harness.Manager.Edits.RemoveItem(harness.Manager.ManagerData.Items[1]));
 
         Assert.Equal([ids[0], ids[2]], harness.Ids);
         Assert.Equal(1, harness.UndoSteps);
@@ -223,7 +223,7 @@ public class SelectionEchoTests : IDisposable
         var harness = Create(ListKind.PrefabSlot, 3);
         var ids = harness.Ids;
 
-        harness.Do(() => harness.Manager.DuplicateItem(harness.Manager.ManagerData.Items[0]));
+        harness.Do(() => harness.Manager.Edits.DuplicateItem(harness.Manager.ManagerData.Items[0]));
 
         Assert.Equal(4, harness.Ids.Count);
         Assert.Equal(ids[0], harness.Ids[0]);
@@ -244,7 +244,7 @@ public class SelectionEchoTests : IDisposable
         var harness = Create(ListKind.PrefabSlot, 3);
         var ids = harness.Ids;
 
-        harness.Do(() => harness.Manager.MoveItemTo(harness.Manager.ManagerData.Items[0], 2));
+        harness.Do(() => harness.Manager.Edits.MoveItemTo(harness.Manager.ManagerData.Items[0], 2));
 
         Assert.Equal([ids[1], ids[2], ids[0]], harness.Ids);
         Assert.Equal(1, harness.UndoSteps);
@@ -272,7 +272,7 @@ public class SelectionEchoTests : IDisposable
         var harness = Create(kind, 3);
         var selected = harness.Ids[2];
 
-        harness.Do(() => harness.Manager.MoveItemTo(harness.Manager.ManagerData.Items[2], 0));
+        harness.Do(() => harness.Manager.Edits.MoveItemTo(harness.Manager.ManagerData.Items[2], 0));
 
         AssertSelected(harness, selected, 0);
     }
@@ -284,7 +284,7 @@ public class SelectionEchoTests : IDisposable
         var harness = Create(kind, 3);
         var selected = harness.Ids[2];
 
-        harness.Do(() => harness.Manager.MoveItemTo(harness.Manager.ManagerData.Items[0], 2));
+        harness.Do(() => harness.Manager.Edits.MoveItemTo(harness.Manager.ManagerData.Items[0], 2));
 
         AssertSelected(harness, selected, 1);
     }
@@ -323,9 +323,9 @@ public class SelectionEchoTests : IDisposable
 
         sender.Do(() =>
         {
-            sender.Manager.AddItem(typeof(Entity));
-            sender.Manager.AddItem(typeof(Entity));
-            sender.Manager.AddItem(typeof(Entity));
+            sender.Manager.Edits.AddItem(typeof(Entity));
+            sender.Manager.Edits.AddItem(typeof(Entity));
+            sender.Manager.Edits.AddItem(typeof(Entity));
             sender.List.SelectedIndex = 0;
         });
 

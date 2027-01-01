@@ -52,7 +52,7 @@ public class ListCardModifierTests : IDisposable
     {
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
         for (var i = 0; i < modulators; i++)
-            blur.ModulatorManager.AddItem(typeof(FFTModulator));
+            blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
 
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator", AddContent = new Panel() };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
@@ -201,8 +201,8 @@ public class ListCardModifierTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
         var manager = blur.ModulatorManager;
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = manager, Caption = "Add Modulator" };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
@@ -360,8 +360,8 @@ public class ListCardModifierTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
         var manager = blur.ModulatorManager;
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = manager, Caption = "Add Modulator" };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
@@ -433,7 +433,7 @@ public class ListCardModifierTests : IDisposable
     public void AFilterAddedToAComposition_IsOpenWhenItIsCreated_AndFollowsTheModel()
     {
         var composition = (Composition)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Composition));
-        composition.TextureModifierManager.AddItem(typeof(Blur));
+        composition.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = composition.TextureModifierManager, Caption = "Add Filter" };
         windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
@@ -469,7 +469,7 @@ public class ListCardModifierTests : IDisposable
 
     private Card ShowOne(PrefabManager manager, Type type)
     {
-        manager.AddItem(type);
+        manager.Edits.AddItem(type);
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = manager, Caption = "Add" };
         windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
@@ -672,7 +672,7 @@ public class ListCardModifierTests : IDisposable
     public void Pick_WithShiftInTheAddPanel_AddsAtTheEndAsWithNoShift()
     {
         var (manager, window, addFilter) = ShowAddFilter();
-        manager.AddItem(typeof(Mosaic));
+        manager.Edits.AddItem(typeof(Mosaic));
         window.Click(addFilter);
         Dispatcher.UIThread.RunJobs();
         var panel = PanelAdd.Of(addFilter)!;
@@ -699,8 +699,8 @@ public class ListCardModifierTests : IDisposable
             "modulator" => (((Blur)factory.Create(typeof(Blur))).ModulatorManager, typeof(FFTModulator)),
             _ => (((Composition)factory.Create(typeof(Composition))).TextureModifierManager, typeof(Blur)),
         };
-        manager.AddItem(type);
-        manager.AddItem(type);
+        manager.Edits.AddItem(type);
+        manager.Edits.AddItem(type);
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = manager, Caption = "Add" };
         windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
@@ -777,7 +777,7 @@ public class ListCardModifierTests : IDisposable
         var provider = TestServiceProviderFactory.Create();
         var manager = ((Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer))).ModifierManager;
         for (var i = 0; i < count; i++)
-            manager.AddItem(typeof(ScaleModifier));
+            manager.Edits.AddItem(typeof(ScaleModifier));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
         CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
@@ -820,8 +820,8 @@ public class ListCardModifierTests : IDisposable
     public void Delete_OnAModifierCardInTheInspector_RemovesOnlyThatModifier()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
-        screen.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
+        screen.Layer.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
+        screen.Layer.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.LayerNode);
         screen.Tree.Selection.CursorNode = screen.LayerNode;
@@ -846,7 +846,7 @@ public class ListCardModifierTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         var modifiers = screen.Layer.ModifierManager;
-        modifiers.AddItem(typeof(ScaleModifier));
+        modifiers.Edits.AddItem(typeof(ScaleModifier));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.LayerNode);
         var view = screen.Editor.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>()
@@ -884,7 +884,7 @@ public class ListCardModifierTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var manager = screen.Layer.ModifierManager;
         for (var i = 0; i < count; i++)
-            manager.AddItem(typeof(ScaleModifier));
+            manager.Edits.AddItem(typeof(ScaleModifier));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.LayerNode);
         var view = screen.Editor.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>()

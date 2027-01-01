@@ -128,7 +128,7 @@ public class ModulatorTests
     public void SetModulatorCommand_OfAnOutputOnAFilterValue_ModulatesTheValue(Type type, string outputName)
     {
         var blur = (Blur)CreateFactory().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(type);
+        blur.ModulatorManager.Edits.AddItem(type);
         var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
 
         blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));

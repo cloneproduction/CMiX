@@ -317,7 +317,7 @@ public class SettingsShortcutTests : IDisposable
     public void KeyDown_UndoInPreferences_PicksTheKeyAndUndoesNothing()
     {
         var (main, window, _, keyboard) = ShowInPreferences();
-        main.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
+        main.Project.CompositionManager.Edits.AddItem(typeof(CMiX.Core.Compositing.Composition));
         var items = main.Project.CompositionManager.ManagerData.Items.Count;
 
         Press(window, Key.Z, RawInputModifiers.Control);

@@ -31,10 +31,10 @@ public class ItemIdsTests
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var entities = ((Layer)factory.Create(typeof(Layer))).ModelEntityManager;
-        entities.AddItem(typeof(Entity));
+        entities.Edits.AddItem(typeof(Entity));
         var source = (Entity)entities.SelectedItem;
 
-        var copy = (Entity)entities.DuplicateItem(source);
+        var copy = (Entity)entities.Edits.DuplicateItem(source);
 
         Assert.Same(copy, DiffuseListOf(copy).Collection.Owner);
         Assert.Same(source, DiffuseListOf(source).Collection.Owner);

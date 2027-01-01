@@ -26,7 +26,7 @@ public class TreeDragTests
     private static void AddEntities(Scene scene)
     {
         for (var index = 0; index < 3; index++)
-            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+            scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
     }
 
     private TreeNode EntityAt(int index) => scene.Rows<EntitiesGroup>(0)[index];
@@ -70,8 +70,8 @@ public class TreeDragTests
     {
         var entity = (Entity)EntityAt(0).Item!;
         var textures = entity.Texture.DiffuseTexture.TextureManager;
-        textures.AddItem(typeof(CheckerBoard));
-        entity.Texture.MaskTexture.TextureManager.AddExistingItem(textures.ManagerData.Items[0]);
+        textures.Edits.AddItem(typeof(CheckerBoard));
+        entity.Texture.MaskTexture.TextureManager.Edits.AddExistingItem(textures.ManagerData.Items[0]);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public class TreeDragTests
     private Scene NodesScene => nodesScene ??= CreateScene([2], s =>
     {
         AddEntities(s);
-        s.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+        s.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(Entity));
     });
 
     private TreeNode NodeEntityAt(int index) => NodesScene.Rows<EntitiesGroup>(0)[index];
@@ -142,7 +142,7 @@ public class TreeDragTests
     [Fact]
     public void DragNodesOf_OneItemThatShowsTwice_TakesOnlyThePressedEntry()
     {
-        NodesScene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)NodeEntityAt(0).Item!);
+        NodesScene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)NodeEntityAt(0).Item!);
         var shared = NodesScene.Rows<EntitiesGroup>(1).Single(node => ReferenceEquals(node.Item, NodeEntityAt(0).Item));
 
         var nodes = NodesOf(NodeEntityAt(0), NodeEntityAt(0), shared);

@@ -33,7 +33,7 @@ public class PartFactoryTests
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
 
         blur.Release();
 

@@ -135,7 +135,7 @@ public class GapRuleTests : IDisposable
     private static void AddAll<T>(PrefabManager manager)
     {
         foreach (var kind in KindsOf<T>())
-            manager.AddItem(kind);
+            manager.Edits.AddItem(kind);
     }
 
     private static void FillTheTextureSlots(ITexturable entity)
@@ -145,7 +145,7 @@ public class GapRuleTests : IDisposable
             managers.AddRange([mesh.ExplodeTriangleTextureManager, mesh.DisplacementTextureManager]);
         foreach (var manager in managers)
         {
-            manager.AddItem(typeof(CheckerBoard));
+            manager.Edits.AddItem(typeof(CheckerBoard));
             manager.SelectedItem = manager.ManagerData.Items[0];
         }
     }
@@ -234,7 +234,7 @@ public class GapRuleTests : IDisposable
     public void Select_EveryModulatorOfAFilter_HasTheGapsOfTheRule()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var blur = (Blur)screen.Layer.TextureModifierManager.ManagerData.Items[0];
         AddAll<IModulator>(blur.ModulatorManager);
 
@@ -251,7 +251,7 @@ public class GapRuleTests : IDisposable
         foreach (var entity in entities.OfType<ITexturable>())
             FillTheTextureSlots(entity);
         foreach (var modifier in KindsOf<IModifier>().Where(kind => !typeof(ITextureFilter).IsAssignableFrom(kind)))
-            entities.OfType<Entity>().First().ModifierManager.AddItem(modifier);
+            entities.OfType<Entity>().First().ModifierManager.Edits.AddItem(modifier);
 
         AssertOnly([], empty.Union(MistakesInTheInspector(screen, ItemsIn(screen).Where(item => item is not ITextureSource).ToList())).ToList());
     }

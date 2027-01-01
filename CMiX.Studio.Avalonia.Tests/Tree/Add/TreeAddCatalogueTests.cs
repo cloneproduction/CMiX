@@ -31,7 +31,7 @@ public class TreeAddCatalogueTests
 
     private static IControl Added(PrefabManager list, Type type)
     {
-        list.AddItem(type);
+        list.Edits.AddItem(type);
         return list.ManagerData.Items[^1];
     }
 

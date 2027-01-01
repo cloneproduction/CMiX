@@ -27,7 +27,7 @@ public class WindowCloseRulesTests
     private static Scene CreateWithChanges()
     {
         var scene = CreateSaved();
-        scene.Provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
+        scene.Provider.GetRequiredService<Project>().CompositionManager.Edits.AddItem(typeof(Composition));
         return scene;
     }
 

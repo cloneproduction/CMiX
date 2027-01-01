@@ -66,14 +66,14 @@ internal sealed class MeasuredOtherStudio : IDisposable
     public IControl AddLayer(Composition composition, int index)
     {
         IControl added = null!;
-        Own(composition).LayerManager.AddItemAt(typeof(Layer), index, item => added = item);
+        Own(composition).LayerManager.Edits.AddItemAt(typeof(Layer), index, item => added = item);
         return added;
     }
 
     public IControl AddFilter(IControl layer)
     {
         IControl added = null!;
-        Own(layer).TextureModifierManager.AddItem(typeof(Blur), item => added = item);
+        Own(layer).TextureModifierManager.Edits.AddItem(typeof(Blur), item => added = item);
         return added;
     }
 
@@ -82,7 +82,7 @@ internal sealed class MeasuredOtherStudio : IDisposable
         (GenericValue<float>)provider.GetRequiredService<ControlRegistry>().Find(value.ID);
 
     // An item of this Studio leaves its list, and no undo brings it back.
-    public void Remove(IControl item) => Project.CompositionManager.RemoveEverywhere(repository.GetControl(item.ID));
+    public void Remove(IControl item) => Project.CompositionManager.Edits.RemoveEverywhere(repository.GetControl(item.ID));
 
     // UndoRemoval brings the item back.
     public void RemoveForNow(IControl item)

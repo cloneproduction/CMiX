@@ -57,7 +57,7 @@ public class DuplicateItemTests
         var provider = TestServiceProviderFactory.Create();
         var manager = ListOf(provider, kind);
         for (var i = 0; i < 3; i++)
-            manager.AddItem(kind);
+            manager.Edits.AddItem(kind);
         return (provider, manager, manager.ManagerData.Items.ToList());
     }
 
@@ -65,10 +65,10 @@ public class DuplicateItemTests
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositions.SelectedItem;
         for (var i = 0; i < layerCount; i++)
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
         return (provider, composition, composition.LayerManager.ManagerData.Items.Cast<Layer>().ToList(), compositions);
     }
 
@@ -76,17 +76,17 @@ public class DuplicateItemTests
     {
         var provider = TestServiceProviderFactory.Create();
         var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)layer.ModelEntityManager.ManagerData.Items[0];
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
-        entity.ModifierManager.AddItem(typeof(AlphaModifier));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CheckerBoard));
+        entity.ModifierManager.Edits.AddItem(typeof(AlphaModifier));
         provider.GetRequiredService<UndoManager>().Clear();
         return (provider, layer, entity);
     }
 
     private static IControl AddTo(PrefabManager manager, Type type)
     {
-        manager.AddItem(type);
+        manager.Edits.AddItem(type);
         return manager.SelectedItem;
     }
 
@@ -95,7 +95,7 @@ public class DuplicateItemTests
     {
         var filter = (TextureFilterBase)AddTo(manager, kind);
         foreach (var selector in filter.TextureSelectors)
-            selector.AddItem(typeof(CheckerBoard));
+            selector.Edits.AddItem(typeof(CheckerBoard));
         return filter;
     }
 
@@ -137,7 +137,7 @@ public class DuplicateItemTests
     {
         var (_, manager, items) = ThreeOf(kind);
 
-        var copy = manager.DuplicateItem(items[0]);
+        var copy = manager.Edits.DuplicateItem(items[0]);
 
         Assert.IsType(kind, copy);
         Assert.Equal(new[] { items[0], copy, items[1], items[2] }, manager.ManagerData.Items);
@@ -152,7 +152,7 @@ public class DuplicateItemTests
         var (_, manager, items) = ThreeOf(kind);
         ((IPrefab)items[0]).Name.Value = "Hero";
 
-        var copy = (IPrefab)manager.DuplicateItem(items[0]);
+        var copy = (IPrefab)manager.Edits.DuplicateItem(items[0]);
 
         Assert.Equal("Hero.001", copy.Name.Value);
     }
@@ -163,7 +163,7 @@ public class DuplicateItemTests
     {
         var (_, manager, items) = ThreeOf(kind);
 
-        var copy = manager.DuplicateItem(items[0]);
+        var copy = manager.Edits.DuplicateItem(items[0]);
 
         Assert.NotEmpty(IdsOf(copy));
         Assert.Empty(IdsOf(items[0]).Intersect(IdsOf(copy)));
@@ -177,7 +177,7 @@ public class DuplicateItemTests
         var undo = provider.GetRequiredService<UndoManager>();
         undo.Clear();
 
-        var copy = manager.DuplicateItem(items[0]);
+        var copy = manager.Edits.DuplicateItem(items[0]);
         undo.Undo();
         Assert.Equal(items, manager.ManagerData.Items);
 
@@ -193,7 +193,7 @@ public class DuplicateItemTests
         var sender = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-        var copy = manager.DuplicateItem(items[0]);
+        var copy = manager.Edits.DuplicateItem(items[0]);
 
         var message = Assert.Single(sender.Sent.OfType<MessageAddItem>());
         Assert.Equal(manager.ManagerData.ID, message.ID);
@@ -213,7 +213,7 @@ public class DuplicateItemTests
         var sender = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-        manager.DuplicateItem(items[0]);
+        manager.Edits.DuplicateItem(items[0]);
         peer.Receive(sender.Sent.OfType<MessageAddItem>().Single());
 
         Assert.Equal(
@@ -229,7 +229,7 @@ public class DuplicateItemTests
         var repositoryManager = provider.GetRequiredService<PrefabManager>();
         var repository = provider.GetRequiredService<ControlRepository>();
 
-        var copy = repositoryManager.DuplicateItem(items[1]);
+        var copy = repositoryManager.Edits.DuplicateItem(items[1]);
 
         Assert.IsType(kind, copy);
         Assert.Same(copy, Assert.Single(repositoryManager.ManagerData.Items));
@@ -245,7 +245,7 @@ public class DuplicateItemTests
         var modifier = entity.ModifierManager.ManagerData.Items.Single();
         var controlsBefore = repository.Controls.Count;
 
-        var copy = (Entity)layer.ModelEntityManager.DuplicateItem(entity);
+        var copy = (Entity)layer.ModelEntityManager.Edits.DuplicateItem(entity);
 
         var copyModifier = copy.ModifierManager.ManagerData.Items.Single();
         Assert.Same(TextureOf(entity), TextureOf(copy));
@@ -263,7 +263,7 @@ public class DuplicateItemTests
         var undo = provider.GetRequiredService<UndoManager>();
         var controlsBefore = repository.Controls.Count;
 
-        var copy = (Entity)layer.ModelEntityManager.DuplicateItem(entity);
+        var copy = (Entity)layer.ModelEntityManager.Edits.DuplicateItem(entity);
         var texture = TextureOf(entity);
         undo.Undo();
         undo.Clear();
@@ -284,7 +284,7 @@ public class DuplicateItemTests
         var filter = AddFilterWithTextures(layers[0].TextureModifierManager, kind);
         var textures = TexturesOf(filter);
 
-        var copy = (TextureFilterBase)layers[0].TextureModifierManager.DuplicateItem(filter);
+        var copy = (TextureFilterBase)layers[0].TextureModifierManager.Edits.DuplicateItem(filter);
         ((CheckerBoard)textures[0]).TextureResolution.UseCompositionResolution.Value ^= true;
 
         Assert.NotEqual(filter.ID, copy.ID);
@@ -302,7 +302,7 @@ public class DuplicateItemTests
         var (_, layer, filter) = LayerWithADisplace();
         var modulator = AddTo(filter.ModulatorManager, typeof(LFOModulator));
 
-        var copy = (TextureFilterBase)layer.TextureModifierManager.DuplicateItem(filter);
+        var copy = (TextureFilterBase)layer.TextureModifierManager.Edits.DuplicateItem(filter);
 
         var copyModulator = Assert.Single(copy.ModulatorManager.ManagerData.Items);
         Assert.NotSame(modulator, copyModulator);
@@ -315,9 +315,9 @@ public class DuplicateItemTests
         var (provider, layer, filter) = LayerWithADisplace();
         var repository = provider.GetRequiredService<ControlRepository>();
         var texture = TexturesOf(filter).Single();
-        var copy = (TextureFilterBase)layer.TextureModifierManager.DuplicateItem(filter);
+        var copy = (TextureFilterBase)layer.TextureModifierManager.Edits.DuplicateItem(filter);
 
-        layer.TextureModifierManager.RemoveItem(filter);
+        layer.TextureModifierManager.Edits.RemoveItem(filter);
         provider.GetRequiredService<UndoManager>().Clear();
 
         Assert.Null(repository.GetControl(filter.ID));
@@ -336,7 +336,7 @@ public class DuplicateItemTests
         var sender = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-        manager.DuplicateItem(filter);
+        manager.Edits.DuplicateItem(filter);
         peer.Receive(sender.Sent.OfType<MessageAddItem>().Single());
 
         var filters = peer.ManagerData.Items.Cast<TextureFilterBase>().ToList();
@@ -352,9 +352,9 @@ public class DuplicateItemTests
         var layer = layers[0];
         var entity = (Entity)AddTo(layer.ModelEntityManager, typeof(Entity));
         var group = (Composition)AddTo(compositions, typeof(Composition));
-        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(group);
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(group);
 
-        var copy = (Entity)layer.ModelEntityManager.DuplicateItem(entity);
+        var copy = (Entity)layer.ModelEntityManager.Edits.DuplicateItem(entity);
 
         Assert.Same(group, TextureOf(copy));
         Assert.Equal(2, provider.GetRequiredService<ControlRepository>().Compositions.Count());
@@ -365,7 +365,7 @@ public class DuplicateItemTests
     {
         var (provider, _, composition, layer, _, texture) = CompositionWithATexturedEntity();
 
-        var copy = (Layer)composition.LayerManager.DuplicateItem(layer);
+        var copy = (Layer)composition.LayerManager.Edits.DuplicateItem(layer);
 
         Assert.Same(texture, TextureOf(copy.ModelEntityManager.ManagerData.Items.Single()));
         Assert.Single(provider.GetRequiredService<ControlRepository>().Textures);
@@ -378,9 +378,9 @@ public class DuplicateItemTests
         var (_, _, composition, layer, _, texture) = CompositionWithATexturedEntity();
         var filter = AddTo(layer.TextureModifierManager, typeof(Blur));
         var filtersOfTexture = ((CheckerBoard)texture).TextureModifierManager;
-        filtersOfTexture.AddExistingItem(filter);
+        filtersOfTexture.Edits.AddExistingItem(filter);
 
-        var copy = (Layer)composition.LayerManager.DuplicateItem(layer);
+        var copy = (Layer)composition.LayerManager.Edits.DuplicateItem(layer);
 
         Assert.Same(texture, TextureOf(copy.ModelEntityManager.ManagerData.Items.Single()));
         Assert.Same(filter, Assert.Single(filtersOfTexture.ManagerData.Items));
@@ -393,9 +393,9 @@ public class DuplicateItemTests
         var (provider, compositions, composition, layer, _, texture) = CompositionWithATexturedEntity();
         var processor = provider.GetRequiredService<RenderListProcessor>();
         var other = (Composition)AddTo(compositions, typeof(Composition));
-        var copy = composition.LayerManager.DuplicateItem(layer);
+        var copy = composition.LayerManager.Edits.DuplicateItem(layer);
 
-        var result = other.LayerManager.MoveItemToManager(copy, composition.LayerManager, 0);
+        var result = other.LayerManager.Edits.MoveItemToManager(copy, composition.LayerManager, 0);
 
         Assert.True(result.Moved);
         Assert.Equal([texture.ID], processor.GetTextureSourceIds(composition.ID));
@@ -407,7 +407,7 @@ public class DuplicateItemTests
     {
         var (provider, _, composition, _, entity, texture) = CompositionWithATexturedEntity();
 
-        var copy = provider.GetRequiredService<PrefabManager>().DuplicateItem(entity);
+        var copy = provider.GetRequiredService<PrefabManager>().Edits.DuplicateItem(entity);
 
         Assert.Same(texture, TextureOf(copy));
         Assert.Equal([texture.ID], provider.GetRequiredService<RenderListProcessor>().GetTextureSourceIds(composition.ID));
@@ -419,7 +419,7 @@ public class DuplicateItemTests
         var (provider, compositions, composition, _, _, texture) = CompositionWithATexturedEntity();
         var processor = provider.GetRequiredService<RenderListProcessor>();
 
-        var copy = (Composition)compositions.DuplicateItem(composition);
+        var copy = (Composition)compositions.Edits.DuplicateItem(composition);
 
         var copyLayer = (Layer)copy.LayerManager.ManagerData.Items.Single();
         var copyTexture = TextureOf(copyLayer.ModelEntityManager.ManagerData.Items.Single());
@@ -435,7 +435,7 @@ public class DuplicateItemTests
         var texture = (CheckerBoard)AddTo(manager, typeof(CheckerBoard));
         var filter = AddFilterWithTextures(texture.TextureModifierManager, typeof(Displace));
 
-        var copy = (CheckerBoard)manager.DuplicateItem(texture);
+        var copy = (CheckerBoard)manager.Edits.DuplicateItem(texture);
 
         var copyFilter = (TextureFilterBase)copy.TextureModifierManager.ManagerData.Items.Single();
         Assert.NotEqual(texture.ID, copy.ID);
@@ -451,11 +451,11 @@ public class DuplicateItemTests
         var repository = provider.GetRequiredService<ControlRepository>();
         var first = (Layer)factory.Create(typeof(Layer));
         var second = (Layer)factory.Create(typeof(Layer));
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = first.ModelEntityManager.ManagerData.Items[0];
-        second.ModelEntityManager.AddExistingItem(entity);
+        second.ModelEntityManager.Edits.AddExistingItem(entity);
 
-        var copy = first.ModelEntityManager.DuplicateItem(entity);
+        var copy = first.ModelEntityManager.Edits.DuplicateItem(entity);
 
         Assert.Equal(new[] { entity, copy }, first.ModelEntityManager.ManagerData.Items);
         Assert.Same(entity, Assert.Single(second.ModelEntityManager.ManagerData.Items));
@@ -469,7 +469,7 @@ public class DuplicateItemTests
         var (_, composition, layers, _) = CompositionWithLayers(1);
         layers[0].Compositing.Opacity.Value = 0.25f;
 
-        var copy = (Layer)composition.LayerManager.DuplicateItem(layers[0]);
+        var copy = (Layer)composition.LayerManager.Edits.DuplicateItem(layers[0]);
 
         Assert.NotEqual(layers[0].ID, copy.ID);
         Assert.NotEqual(layers[0].Compositing.ID, copy.Compositing.ID);
@@ -484,8 +484,8 @@ public class DuplicateItemTests
         var (_, composition, layers, _) = CompositionWithLayers(1);
         var manager = composition.LayerManager;
 
-        var first = manager.DuplicateItem(layers[0]);
-        var second = (Layer)manager.DuplicateItem(first);
+        var first = manager.Edits.DuplicateItem(layers[0]);
+        var second = (Layer)manager.Edits.DuplicateItem(first);
 
         Assert.EndsWith(".002", second.Name.Value);
     }
@@ -494,14 +494,14 @@ public class DuplicateItemTests
     public void DuplicateItem_ForAnItemOfAnotherList_PutsTheCopyAtTheEndOfThisListAsOneUndoStep()
     {
         var (provider, composition, layers, compositions) = CompositionWithLayers(1);
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var otherComposition = (Composition)compositions.SelectedItem;
-        otherComposition.LayerManager.AddItem(typeof(Layer));
+        otherComposition.LayerManager.Edits.AddItem(typeof(Layer));
         var foreign = otherComposition.LayerManager.ManagerData.Items[0];
         var undo = provider.GetRequiredService<UndoManager>();
         undo.Clear();
 
-        var copy = composition.LayerManager.DuplicateItem(foreign);
+        var copy = composition.LayerManager.Edits.DuplicateItem(foreign);
 
         Assert.Equal(new[] { layers[0], copy }, composition.LayerManager.ManagerData.Items);
         Assert.NotEqual(foreign.ID, copy.ID);
@@ -518,7 +518,7 @@ public class DuplicateItemTests
     {
         var (_, composition, _, _) = CompositionWithLayers(1);
 
-        Assert.Null(composition.LayerManager.DuplicateItem(null));
+        Assert.Null(composition.LayerManager.Edits.DuplicateItem(null));
         Assert.Single(composition.LayerManager.ManagerData.Items);
     }
 
@@ -527,7 +527,7 @@ public class DuplicateItemTests
     {
         var (provider, composition, layers, _) = CompositionWithLayers(1);
         var undo = provider.GetRequiredService<UndoManager>();
-        composition.LayerManager.DuplicateItem(layers[0]);
+        composition.LayerManager.Edits.DuplicateItem(layers[0]);
 
         undo.Undo();
 
@@ -540,7 +540,7 @@ public class DuplicateItemTests
     {
         var (_, composition, layers, compositions) = CompositionWithLayers(2);
 
-        var copy = (Composition)compositions.DuplicateItem(composition);
+        var copy = (Composition)compositions.Edits.DuplicateItem(composition);
 
         Assert.Equal(2, copy.LayerManager.ManagerData.Items.Count);
         Assert.Empty(copy.LayerManager.ManagerData.Items.Select(item => item.ID).Intersect(layers.Select(layer => layer.ID)));
@@ -552,7 +552,7 @@ public class DuplicateItemTests
     public void CanDuplicateItem_AnItem_IsTrue()
     {
         var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
         var source = manager.ManagerData.Items[0];
 
         Assert.True(manager.CanDuplicateItem(source));
@@ -562,7 +562,7 @@ public class DuplicateItemTests
     public void CanDuplicateItem_NoItem_IsFalse()
     {
         var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(Entity));
+        manager.Edits.AddItem(typeof(Entity));
 
         Assert.False(manager.CanDuplicateItem(null));
     }

@@ -79,7 +79,7 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_AModifierEntry_ShowsTheEditorOfThatModifier()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
+        EntityOf(screen).ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
         TestServiceProviderFactory.Pump();
         var node = screen.Rows<EntitiesGroup>()[0].Rows<ModifiersGroup>()[0];
 
@@ -96,9 +96,9 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_AModifierEntry_ShowsAndAddsTheModulatorsOfThatModifier()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
+        EntityOf(screen).ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
         var modifier = (CMiX.Core.Modulation.IModulatable)EntityOf(screen).ModifierManager.ManagerData.Items[0];
-        modifier.ModulatorManager.AddItem(typeof(CMiX.Core.Modulation.Modulators.LFOModulator));
+        modifier.ModulatorManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modulators.LFOModulator));
         TestServiceProviderFactory.Pump();
         var node = screen.Rows<EntitiesGroup>()[0].Rows<ModifiersGroup>()[0];
 
@@ -114,7 +114,7 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_AFilterEntry_ShowsTheEditorOfThatFilter()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         TestServiceProviderFactory.Pump();
         var node = screen.LayerNode.Rows<FiltersGroup>()[0];
 
@@ -129,9 +129,9 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_TheMapRowOfADisplace_ShowsTheEditorOfThatTexture()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Displace));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Displace));
         var displace = (CMiX.Core.Texturing.Filters.Displace)screen.Layer.TextureModifierManager.ManagerData.Items[0];
-        displace.MapSelector.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
+        displace.MapSelector.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
         TestServiceProviderFactory.Pump();
         var node = Assert.Single(screen.LayerNode.Rows<FiltersGroup>()[0].Rows<TextureInputsGroup>());
 
@@ -145,7 +145,7 @@ public class PanelInspectorSelectionTests : IDisposable
     private static PanelInspectorScreen ShowAKaleidoscope(TestWindows windows)
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Kaleidoscope));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Kaleidoscope));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.LayerNode.Rows<FiltersGroup>()[0]);
         return screen;
@@ -182,7 +182,7 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_ATextureEntry_ShowsTheEditorOfThatTexture()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
+        EntityOf(screen).Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
         TestServiceProviderFactory.Pump();
         var node = screen.Rows<EntitiesGroup>()[0].Rows<TexturesGroup>()[0];
 
@@ -195,7 +195,7 @@ public class PanelInspectorSelectionTests : IDisposable
 
     private static TreeNode SelectAGradientInTheStack(PanelInspectorScreen screen)
     {
-        ((Composition)screen.CompositionNode.Item!).LayerManager.AddItem(typeof(Gradient));
+        ((Composition)screen.CompositionNode.Item!).LayerManager.Edits.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
         var node = screen.CompositionNode.Rows<LayersGroup>().Single(child => child.Item is Gradient);
         screen.Select(node);
@@ -239,7 +239,7 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_ATextureUnderAnEntity_ShowsNoSettings()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+        EntityOf(screen).Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
         var node = screen.Rows<EntitiesGroup>()[0].Rows<TexturesGroup>().Single(child => child.Item is Gradient);
 
@@ -255,7 +255,7 @@ public class PanelInspectorSelectionTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         SelectAGradientInTheStack(screen);
-        EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+        EntityOf(screen).Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
         var node = screen.Rows<EntitiesGroup>()[0].Rows<TexturesGroup>().Single(child => child.Item is Gradient);
 
@@ -269,8 +269,8 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_AModifierInTheInspectorList_SelectsItInTheTree()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
-        EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ScaleModifier));
+        EntityOf(screen).ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
+        EntityOf(screen).ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ScaleModifier));
         TestServiceProviderFactory.Pump();
         var modifiers = screen.Rows<EntitiesGroup>()[0].Rows<ModifiersGroup>();
 
@@ -349,7 +349,7 @@ public class PanelInspectorSelectionTests : IDisposable
         screen.Select(camera);
         Assert.NotNull(screen.Find<CameraView>());
 
-        screen.Layer.CameraManager.RemoveItem((IControl)camera.Item!);
+        screen.Layer.CameraManager.Edits.RemoveItem((IControl)camera.Item!);
         TestServiceProviderFactory.Pump();
 
         Assert.Null(screen.Find<CameraView>());
@@ -360,7 +360,7 @@ public class PanelInspectorSelectionTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         // Selecting the first camera in its list moves the selection of the tree and not the inspector.
-        screen.Layer.CameraManager.AddItem(typeof(CameraModel));
+        screen.Layer.CameraManager.Edits.AddItem(typeof(CameraModel));
         TestServiceProviderFactory.Pump();
         var camera = screen.Rows<CamerasGroup>()[0];
 
@@ -406,7 +406,7 @@ public class PanelInspectorSelectionTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         var composition = (Composition)screen.CompositionNode.Item!;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         var entity = screen.Rows<EntitiesGroup>()[0];
         var item = entity.Item;
@@ -428,7 +428,7 @@ public class PanelInspectorSelectionTests : IDisposable
         screen.Select(screen.LayerNode);
         Assert.NotNull(screen.Find<TabLayerPostFX>());
 
-        screen.ViewModel.Project.CompositionManager.RemoveItem((IControl)screen.CompositionNode.Item!);
+        screen.ViewModel.Project.CompositionManager.Edits.RemoveItem((IControl)screen.CompositionNode.Item!);
         TestServiceProviderFactory.Pump();
 
         Assert.Null(screen.Tree.Selection.SelectedNode);
@@ -444,7 +444,7 @@ public class PanelInspectorSelectionTests : IDisposable
         var camera = screen.Rows<CamerasGroup>()[0];
         screen.Select(camera);
 
-        screen.Layer.CameraManager.RemoveItem((IControl)camera.Item!);
+        screen.Layer.CameraManager.Edits.RemoveItem((IControl)camera.Item!);
         TestServiceProviderFactory.Pump();
         Assert.Equal(screen.LayerNode.Header, screen.Title.Text);
 

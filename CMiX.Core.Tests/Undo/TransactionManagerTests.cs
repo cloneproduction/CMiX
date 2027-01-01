@@ -70,25 +70,25 @@ public class TransactionManagerTests
 
     private static Composition AddComposition(Peer peer)
     {
-        peer.Project.CompositionManager.AddItem(typeof(Composition));
+        peer.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         return (Composition)peer.Project.CompositionManager.ManagerData.Items[^1];
     }
 
     private static Layer AddLayer(Composition composition)
     {
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         return (Layer)composition.LayerManager.ManagerData.Items[^1];
     }
 
     private static ColorMatrix AddColorMatrix(Layer layer)
     {
-        layer.TextureModifierManager.AddItem(typeof(ColorMatrix));
+        layer.TextureModifierManager.Edits.AddItem(typeof(ColorMatrix));
         return (ColorMatrix)layer.TextureModifierManager.ManagerData.Items[^1];
     }
 
     private static LFOModulator AddBoundLFO(ColorMatrix filter)
     {
-        filter.ModulatorManager.AddItem(typeof(LFOModulator));
+        filter.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)filter.ModulatorManager.ManagerData.Items[^1];
         foreach (var value in filter.Modulators.Floats.Take(3))
             value.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
@@ -122,7 +122,7 @@ public class TransactionManagerTests
 
         using (peer.Transactions.Begin())
         {
-            root.MoveItemTo(second, 0);
+            root.Edits.MoveItemTo(second, 0);
             first.SelectedOutput.Value = 4;
         }
 
@@ -233,18 +233,18 @@ public class TransactionManagerTests
         var studio = new Peer();
         var from = AddComposition(studio).LayerManager;
         var to = AddComposition(studio).LayerManager;
-        from.AddItem(typeof(Layer));
-        from.AddItem(typeof(Layer));
+        from.Edits.AddItem(typeof(Layer));
+        from.Edits.AddItem(typeof(Layer));
         var layer = from.ManagerData.Items[0];
         from.SelectAt(0);
 
-        AssertAFailedActionChangesNothing(studio, isNewListBroken ? to : from, () => to.MoveItemToManager(layer, from, 0));
+        AssertAFailedActionChangesNothing(studio, isNewListBroken ? to : from, () => to.Edits.MoveItemToManager(layer, from, 0));
 
         Assert.Same(layer, from.ManagerData.Items[0]);
         Assert.Empty(to.ManagerData.Items);
         Assert.Same(from.Collection, Assert.Single(from.ControlRepository.GetCollectionManagers(layer)));
 
-        to.MoveItemToManager(layer, from, 0);
+        to.Edits.MoveItemToManager(layer, from, 0);
         studio.Transactions.Undo();
         Assert.Same(layer, from.ManagerData.Items[0]);
         Assert.Empty(to.ManagerData.Items);
@@ -257,7 +257,7 @@ public class TransactionManagerTests
         var filter = AddColorMatrix(AddLayer(AddComposition(studio)));
         var lfo = AddBoundLFO(filter);
 
-        AssertAFailedActionChangesNothing(studio, filter.ModulatorManager, () => filter.ModulatorManager.RemoveItem(lfo));
+        AssertAFailedActionChangesNothing(studio, filter.ModulatorManager, () => filter.ModulatorManager.Edits.RemoveItem(lfo));
 
         Assert.Same(lfo, Assert.Single(filter.ModulatorManager.ManagerData.Items));
         Assert.Same(lfo, filter.Modulators.Floats[0].BoundModulator);
@@ -269,7 +269,7 @@ public class TransactionManagerTests
         var studio = new Peer();
         var layers = AddComposition(studio).LayerManager;
 
-        AssertAFailedActionChangesNothing(studio, layers, () => layers.AddItem(typeof(Layer)));
+        AssertAFailedActionChangesNothing(studio, layers, () => layers.Edits.AddItem(typeof(Layer)));
 
         Assert.Empty(layers.ManagerData.Items);
         Assert.Empty(layers.ControlRepository.Layers);
@@ -283,7 +283,7 @@ public class TransactionManagerTests
         AddComposition(studio);
         var root = studio.Project.CompositionManager;
 
-        AssertAFailedActionChangesNothing(studio, root, () => root.MoveItemTo(first, 1));
+        AssertAFailedActionChangesNothing(studio, root, () => root.Edits.MoveItemTo(first, 1));
 
         Assert.Same(first, root.ManagerData.Items[0]);
     }
@@ -373,7 +373,7 @@ public class TransactionManagerTests
 
         using (var transaction = studio.Transactions.Begin())
         {
-            layer.TextureModifierManager.AddItem(typeof(Blur));
+            layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
             studio.Applier.ApplyPreset(filter, studio.Presets.For(typeof(ColorMatrixModel))[^1]);
             transaction.Revert();
         }
@@ -394,7 +394,7 @@ public class TransactionManagerTests
 
         var first = AddComposition(studio);
         var layer = AddLayer(first);
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var filter = AddColorMatrix(layer);
         var lfo = AddBoundLFO(filter);
         AssertEngineFollows(studio, engine);
@@ -403,18 +403,18 @@ public class TransactionManagerTests
         studio.Applier.ApplyPreset(filter, ColorMatrixPresets.All().Single(preset => preset.Name == "Invert Lightness RGB"));
         AssertEngineFollows(studio, engine);
 
-        var copy = (Layer)first.LayerManager.DuplicateItem(layer);
+        var copy = (Layer)first.LayerManager.Edits.DuplicateItem(layer);
         var second = AddComposition(studio);
-        second.LayerManager.MoveItemToManager(copy, first.LayerManager, 0);
+        second.LayerManager.Edits.MoveItemToManager(copy, first.LayerManager, 0);
         AssertEngineFollows(studio, engine);
 
-        filter.ModulatorManager.RemoveItem(lfo);
+        filter.ModulatorManager.Edits.RemoveItem(lfo);
         studio.Transactions.Undo();
         Assert.Same(lfo, filter.Modulators.Floats[0].BoundModulator);
         AssertEngineFollows(studio, engine);
 
-        second.LayerManager.RemoveItem(copy);
-        compositions.RemoveEverywhere(second);
+        second.LayerManager.Edits.RemoveItem(copy);
+        compositions.Edits.RemoveEverywhere(second);
         AssertEngineFollows(studio, engine);
 
         for (var i = 0; i < 6; i++)
@@ -425,7 +425,7 @@ public class TransactionManagerTests
             studio.Transactions.Redo();
         AssertEngineFollows(studio, engine);
 
-        compositions.DuplicateItem(first);
+        compositions.Edits.DuplicateItem(first);
         compositions.ClearSelection();
         AssertEngineFollows(studio, engine);
     }

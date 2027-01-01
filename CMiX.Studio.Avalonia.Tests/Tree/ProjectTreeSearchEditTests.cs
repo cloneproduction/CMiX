@@ -26,7 +26,7 @@ public class ProjectTreeSearchEditTests
     {
         for (var layer = 0; layer < filters.Length; layer++)
             foreach (var filter in filters[layer])
-                FiltersOf(scene, layer).AddItem(filter);
+                FiltersOf(scene, layer).Edits.AddItem(filter);
     });
 
     private static void RemoveAtCursor(Scene scene) => scene.Tree.ItemCommands.RemoveItemByKeyCommand.Execute(null);
@@ -88,7 +88,7 @@ public class ProjectTreeSearchEditTests
         scene.Tree.Search.SearchText = "Echo";
         scene.Tree.Selection.SelectByClick(cursor);
 
-        FiltersOf(scene, 0).RemoveItem(ItemsOf(scene, 0)[0]);
+        FiltersOf(scene, 0).Edits.RemoveItem(ItemsOf(scene, 0)[0]);
 
         Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }

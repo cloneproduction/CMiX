@@ -49,7 +49,7 @@ internal sealed class MeasuredKinds
     public static IControl Add(PrefabManager list, Type type)
     {
         IControl added = null!;
-        list.AddItem(type, item => added = item);
+        list.Edits.AddItem(type, item => added = item);
         return added;
     }
 

@@ -274,7 +274,7 @@ public class PanelAddTypesTests : IDisposable
         var panel = new PanelAddTypes { Interface = typeof(IModulator) };
         var toggle = OpenModulatorsInPopup(panel, NewHistory());
         var manager = (PrefabManager)toggle.DataContext!;
-        manager.AddItem(typeof(RandomModulator));
+        manager.Edits.AddItem(typeof(RandomModulator));
         panel.List.SearchText = "lfo";
         Dispatcher.UIThread.RunJobs();
 

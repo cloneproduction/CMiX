@@ -49,7 +49,7 @@ public class MainWindowClosingTests : IDisposable
         var (provider, window, viewModel) = windows.ShowMainWindow();
         var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();
         prompt.Answer = answer;
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         return (window, prompt, viewModel);
     }
 
@@ -187,7 +187,7 @@ public class MainWindowClosingTests : IDisposable
     public void NewProjectCommand_WithUnsavedChangesAndCancel_KeepsTheProject()
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();
 
         viewModel.ProjectFile.NewProjectCommand.Execute(null);
@@ -215,7 +215,7 @@ public class MainWindowClosingTests : IDisposable
         var dialogs = new FakeFileDialogManager("never.cmix");
         var (provider, _, viewModel) = windows.ShowMainWindow(services =>
             services.AddSingleton<IDialogService>(_ => new DialogService(dialogs)));
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         await ((IAsyncRelayCommand)viewModel.ProjectFile.OpenProjectCommand).ExecuteAsync(null);
 

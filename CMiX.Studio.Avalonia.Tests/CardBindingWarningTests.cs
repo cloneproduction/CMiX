@@ -43,7 +43,7 @@ public class CardBindingWarningTests : IDisposable
         TreeFixtures.CreateScene([1], scene =>
         {
             list = CardItems.ListOf(scene, type);
-            list.AddItem(type);
+            list.Edits.AddItem(type);
         });
         var item = list.ManagerData.Items[^1];
         Open(item);

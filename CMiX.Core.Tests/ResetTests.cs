@@ -153,7 +153,7 @@ public class ResetTests
     {
         var source = (Layer)CreateFactory().Create(typeof(Layer));
         source.Compositing.Opacity.Value = 0.5f;
-        source.ModelEntityManager.AddItem(typeof(Entity));
+        source.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var model = (LayerModel)source.ToModel();
         Assert.Single(model.ModelEntityManager.ManagerData.Items);
 

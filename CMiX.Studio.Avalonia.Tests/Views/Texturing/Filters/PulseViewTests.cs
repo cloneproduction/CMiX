@@ -89,7 +89,7 @@ public class PulseViewTests : IDisposable
         var dragValue = CenterDragValue(view, pulse);
         Assert.False(dragValue.IsReadOnly);
 
-        pulse.ModulatorManager.AddItem(typeof(RandomModulator));
+        pulse.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var modulator = (RandomModulator)pulse.ModulatorManager.ManagerData.Items[0];
         pulse.Center.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
         TestServiceProviderFactory.Pump();

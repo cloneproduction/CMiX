@@ -21,10 +21,10 @@ public class RenderStepLogTests : IDisposable
     private (Log Log, InterfaceState Settings, Composition Group) Show()
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var group = (Composition)viewModel.Project.CompositionManager.SelectedItem;
-        group.LayerManager.AddItem(typeof(Layer));
-        group.LayerManager.AddItem(typeof(Layer));
+        group.LayerManager.Edits.AddItem(typeof(Layer));
+        group.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         return (provider.GetRequiredService<Log>(), provider.GetRequiredService<InterfaceState>(), group);
     }
@@ -36,8 +36,8 @@ public class RenderStepLogTests : IDisposable
         settings.LogRenderList = true;
         var before = log.All.Count;
 
-        group.LayerManager.MoveItem(0, 1);
-        group.LayerManager.AddItem(typeof(Layer));
+        group.LayerManager.Edits.MoveItem(0, 1);
+        group.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(before + 1, log.All.Count);
@@ -46,7 +46,7 @@ public class RenderStepLogTests : IDisposable
         Assert.StartsWith("Output 1", entry.Text);
         Assert.True(entry.Text.Split(Environment.NewLine).Length > 2);
 
-        group.LayerManager.MoveItem(0, 1);
+        group.LayerManager.Edits.MoveItem(0, 1);
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(before + 2, log.All.Count);
@@ -60,9 +60,9 @@ public class RenderStepLogTests : IDisposable
         settings.LogRenderList = false;
         var before = log.All.Count;
 
-        group.LayerManager.MoveItem(0, 1);
+        group.LayerManager.Edits.MoveItem(0, 1);
         TestServiceProviderFactory.Pump();
-        group.LayerManager.AddItem(typeof(Layer));
+        group.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(before, log.All.Count);
@@ -75,11 +75,11 @@ public class RenderStepLogTests : IDisposable
         settings.LogRenderList = true;
         var before = log.All.Count;
 
-        group.LayerManager.MoveItem(0, 1);
-        group.LayerManager.MoveItem(0, 1);
+        group.LayerManager.Edits.MoveItem(0, 1);
+        group.LayerManager.Edits.MoveItem(0, 1);
         TestServiceProviderFactory.Pump();
-        group.LayerManager.MoveItem(0, 1);
-        group.LayerManager.MoveItem(0, 1);
+        group.LayerManager.Edits.MoveItem(0, 1);
+        group.LayerManager.Edits.MoveItem(0, 1);
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(before, log.All.Count);

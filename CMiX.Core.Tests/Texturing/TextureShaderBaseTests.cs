@@ -29,7 +29,7 @@ public class TextureShaderBaseTests
 
     private static T AddModulator<T>(TextureShaderBase shader) where T : IModulator
     {
-        shader.ModulatorManager.AddItem(typeof(T));
+        shader.ModulatorManager.Edits.AddItem(typeof(T));
         return (T)shader.ModulatorManager.ManagerData.Items[^1];
     }
 
@@ -91,7 +91,7 @@ public class TextureShaderBaseTests
         foreach (var value in shader.Bindables)
             Bind(value, modulator);
 
-        shader.ModulatorManager.RemoveItem(modulator);
+        shader.ModulatorManager.Edits.RemoveItem(modulator);
 
         Assert.All(shader.Bindables, value =>
         {

@@ -70,11 +70,11 @@ internal sealed class ModulatorOutputScreen : IDisposable
     public T AddToTheProject<T>(Func<Layer, PrefabManager> listOf)
     {
         var project = Provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var list = listOf((Layer)composition.LayerManager.SelectedItem);
-        list.AddItem(typeof(T));
+        list.Edits.AddItem(typeof(T));
         Provider.GetRequiredService<ControlRegistry>().ActivateAll();
         return (T)(object)list.SelectedItem;
     }
@@ -82,7 +82,7 @@ internal sealed class ModulatorOutputScreen : IDisposable
     // Adds an LFO to the list and gives its output of the kind of the value to the value.
     public static LFOModulator Bind<T>(PrefabManager modulators, ModulatableValue<T> target) where T : struct
     {
-        modulators.AddItem(typeof(LFOModulator));
+        modulators.Edits.AddItem(typeof(LFOModulator));
         var modulator = (LFOModulator)modulators.ManagerData.Items[^1];
         target.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, OutputOf<T>(modulator)));
         return modulator;

@@ -57,7 +57,7 @@ public class ProjectTreeGroupsTests
     public void Build_AnEntityNode_HasTheListsOfWhatItHolds(Type type, string[] expected)
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(type);
+        scene.Layer.ModelEntityManager.Edits.AddItem(type);
 
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
@@ -68,8 +68,8 @@ public class ProjectTreeGroupsTests
     public void Build_ACameraOrALightNode_HasItsModifiers()
     {
         var scene = CreateScene();
-        scene.Layer.CameraManager.AddItem(typeof(Camera));
-        scene.Layer.LightManager.AddItem(typeof(LightEntity));
+        scene.Layer.CameraManager.Edits.AddItem(typeof(Camera));
+        scene.Layer.LightManager.Edits.AddItem(typeof(LightEntity));
 
         Assert.Equal(new[] { "Modifiers" }, Scene.ListKinds(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]));
         Assert.Equal(new[] { "Modifiers" }, Scene.ListKinds(Scene.Rows<LightsGroup>(scene.LayerNode)[0]));
@@ -79,10 +79,10 @@ public class ProjectTreeGroupsTests
     public void Add_AModifierToAnEntity_ShowsItUnderTheEntity()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
 
-        entity.ModifierManager.AddItem(typeof(TranslateModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
 
         var node = Assert.Single(Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNode)[0]));
         Assert.Same(entity.ModifierManager.ManagerData.Items[0], node.Item);
@@ -96,7 +96,7 @@ public class ProjectTreeGroupsTests
     {
         var scene = CreateScene();
 
-        scene.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
 
         var node = Assert.Single(Scene.Rows<FiltersGroup>(scene.LayerNode));
         Assert.IsType<CMiX.Core.Texturing.Filters.Blur>(node.Item);
@@ -107,10 +107,10 @@ public class ProjectTreeGroupsTests
     public void Add_ATextureToAnEntity_ShowsItUnderTheEntityWithItsFilters()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
 
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
 
         var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
         var texture = Assert.Single(Scene.Rows<TexturesGroup>(entityNode));
@@ -123,16 +123,16 @@ public class ProjectTreeGroupsTests
     public void Change_TheLayersOfAComposition_KeepsTheModifiersAfterTheLayers()
     {
         var scene = CreateScene();
-        scene.Composition.ModifierManager.AddItem(typeof(AlphaModifier));
+        scene.Composition.ModifierManager.Edits.AddItem(typeof(AlphaModifier));
         var modifier = scene.Composition.ModifierManager.ManagerData.Items[0];
 
-        scene.Composition.LayerManager.AddItem(typeof(Layer));
+        scene.Composition.LayerManager.Edits.AddItem(typeof(Layer));
         Assert.Equal(3, Scene.LayersOf(scene.CompositionNode).Length);
 
-        scene.Composition.LayerManager.MoveItem(0, 2);
+        scene.Composition.LayerManager.Edits.MoveItem(0, 2);
         Assert.Equal(scene.Composition.LayerManager.ManagerData.Items, Scene.LayersOf(scene.CompositionNode).Select(child => child.Item));
 
-        scene.Composition.LayerManager.RemoveItem(scene.Composition.LayerManager.ManagerData.Items[0]);
+        scene.Composition.LayerManager.Edits.RemoveItem(scene.Composition.LayerManager.ManagerData.Items[0]);
         Assert.Equal(2, Scene.LayersOf(scene.CompositionNode).Length);
 
         Assert.Same(modifier, scene.CompositionNode.Children[^1].Item);
@@ -153,7 +153,7 @@ public class ProjectTreeGroupsTests
     public void Build_AnItemNode_KnowsTheOwnerOfEachOfItsLists()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
         var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
@@ -173,10 +173,10 @@ public class ProjectTreeGroupsTests
     public void Select_AModifierNode_SelectsTheChainDownToTheModifier()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
-        entity.ModifierManager.AddItem(typeof(TranslateModifier));
-        entity.ModifierManager.AddItem(typeof(ScaleModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
         var node = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNode)[0])[0];
 
         scene.Tree.Selection.SelectedNode = node;
@@ -197,7 +197,7 @@ public class ProjectTreeGroupsTests
     public void GetAddGroups_AnEntity_OffersAndAddsTheTextureSources()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
 
         var adds = OwnAddsOf(scene.Tree, Scene.Rows<EntitiesGroup>(scene.LayerNode)[0]);
@@ -211,11 +211,11 @@ public class ProjectTreeGroupsTests
     public void Build_AModifierFilterOrTexture_HasNoModulatorChild()
     {
         var scene = CreateScene();
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
-        entity.ModifierManager.AddItem(typeof(TranslateModifier));
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
+        entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
         var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
         var nodes = new[]
         {
@@ -226,7 +226,7 @@ public class ProjectTreeGroupsTests
 
         foreach (var node in nodes)
         {
-            ((CMiX.Core.Modulation.IModulatable)node.Item!).ModulatorManager.AddItem(typeof(LFOModulator));
+            ((CMiX.Core.Modulation.IModulatable)node.Item!).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
 
             Assert.DoesNotContain(node.Children, child => child.Category == TreeCategory.Modulator || child.Item is IModulator);
             Assert.DoesNotContain(scene.Tree.Adds.GetAddGroups(node), group => group.Category == TreeCategory.Modulator);
@@ -237,7 +237,7 @@ public class ProjectTreeGroupsTests
     public void Execute_TheModifierEntryOfAnEntity_AddsTheModifierToTheEntity()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
         var modifier = scene.Tree.Adds.GetAddGroups(entityNode).Single(group => group.Header == "Modifier").Items
@@ -249,13 +249,13 @@ public class ProjectTreeGroupsTests
     public void Drop_AModifierOfAnEntity_ReordersOrCopiesItToAnotherEntity()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var first = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
         var second = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[1];
-        first.ModifierManager.AddItem(typeof(TranslateModifier));
-        first.ModifierManager.AddItem(typeof(ScaleModifier));
-        second.ModifierManager.AddItem(typeof(TranslateModifier));
+        first.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+        first.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
+        second.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
         var entities = Scene.Rows<EntitiesGroup>(scene.LayerNode);
         var modifiers = Scene.Rows<ModifiersGroup>(entities[0]);
         var foreign = Scene.Rows<ModifiersGroup>(entities[1]);
@@ -280,10 +280,10 @@ public class ProjectTreeGroupsTests
     public void CanDrop_AnItem_IsTrueOnlyForAListOfItsKind()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
-        entity.ModifierManager.AddItem(typeof(TranslateModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
         var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
         var modifier = Scene.Rows<ModifiersGroup>(entityNode)[0];
         var filter = Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
@@ -301,7 +301,7 @@ public class ProjectTreeGroupsTests
     {
         var scene = CreateScene();
         var other = (Layer)scene.Composition.LayerManager.ManagerData.Items[1];
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var filter = (Blur)scene.Layer.TextureModifierManager.ManagerData.Items[0];
         var service = new TreeDropRules();
         var otherFilters = scene.LayerNodeOfA(1);
@@ -316,7 +316,7 @@ public class ProjectTreeGroupsTests
     public void CanDrag_AFilterEntry_IsTrue()
     {
         var scene = CreateScene();
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
 
         Assert.True(scene.Tree.Drag.CanDrag(Scene.Rows<FiltersGroup>(scene.LayerNode)[0]));
     }

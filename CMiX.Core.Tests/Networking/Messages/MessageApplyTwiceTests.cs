@@ -41,7 +41,7 @@ public class MessageApplyTwiceTests
         var target = provider.GetRequiredService<ISyncTarget>();
         var project = provider.GetRequiredService<Project>();
         for (var i = 0; i < 3; i++)
-            project.CompositionManager.AddItem(typeof(Composition));
+            project.CompositionManager.Edits.AddItem(typeof(Composition));
         provider.GetRequiredService<ControlRegistry>().ActivateAll();
         return new Scene { Target = target, Project = project };
     }
@@ -49,7 +49,7 @@ public class MessageApplyTwiceTests
     private static IControlModel NewCompositionModel()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         return project.CompositionManager.ManagerData.Items[0].ToModel();
     }
 
@@ -57,7 +57,7 @@ public class MessageApplyTwiceTests
     {
         var provider = TestServiceProviderFactory.Create();
         var target = provider.GetRequiredService<ISyncTarget>();
-        provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
+        provider.GetRequiredService<Project>().CompositionManager.Edits.AddItem(typeof(Composition));
         return (ProjectModel)target.Capture();
     }
 

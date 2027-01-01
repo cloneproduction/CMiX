@@ -100,7 +100,7 @@ public class SectionColorTests : IDisposable
             .Where(type => type is not null)
             .OrderBy(type => type!.Name);
         foreach (var filter in filters)
-            layer.TextureModifierManager.AddItem(filter!);
+            layer.TextureModifierManager.Edits.AddItem(filter!);
     }
 
     private SortedSet<string> RecordEverySection()
@@ -109,15 +109,15 @@ public class SectionColorTests : IDisposable
 
         var (_, window, viewModel) = windows.ShowMainWindow();
         var height = window.Height;
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.ManagerData.Items[0];
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.FullscreenQuad));
-        layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.TextEntity));
-        layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
-        layer.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.FullscreenQuad));
+        layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.TextEntity));
+        layer.CameraManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
+        layer.LightManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
         AddEveryFilter(layer);
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);

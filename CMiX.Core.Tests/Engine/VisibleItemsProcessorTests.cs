@@ -23,7 +23,7 @@ public class VisibleItemsProcessorTests
         var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
         repository.AddControl(layer, collectionManager);
         for (var i = 0; i < entityCount; i++)
-            layer.ModelEntityManager.AddItem(typeof(Entity));
+            layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
 
         return (processor, layer);
     }
@@ -59,10 +59,10 @@ public class VisibleItemsProcessorTests
         var first = Items(layer.ModelEntityManager)[0];
         Assert.Equal(2, processor.GetVisibleIds(layer.ModelEntityManager).Count);
 
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         Assert.Equal(3, processor.GetVisibleIds(layer.ModelEntityManager).Count);
 
-        layer.ModelEntityManager.RemoveItem(first);
+        layer.ModelEntityManager.Edits.RemoveItem(first);
         Assert.DoesNotContain(first.ID, processor.GetVisibleIds(layer.ModelEntityManager));
     }
 
@@ -104,8 +104,8 @@ public class VisibleItemsProcessorTests
     public void GetVisibleIds_AHiddenFilter_IsNotListed()
     {
         var (processor, layer) = Create(0);
-        layer.TextureModifierManager.AddItem(typeof(Blur));
-        layer.TextureModifierManager.AddItem(typeof(Mosaic));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Mosaic));
         var filters = Items(layer.TextureModifierManager);
 
         ((IPrefab)filters[0]).Hidden.Value = true;
@@ -117,7 +117,7 @@ public class VisibleItemsProcessorTests
     public void GetVisibleIds_AHiddenList_DoesNotHideTheOtherLists()
     {
         var (processor, layer) = Create(2);
-        layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
+        layer.CameraManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
 
         layer.ModelEntityManager.Hidden.Value = true;
 

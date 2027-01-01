@@ -29,7 +29,7 @@ public class PreviewAreaTests
 
     private Composition AddRootGroup(int output)
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var group = (Composition)project.CompositionManager.SelectedItem;
         SetOutput(group, output);
         return group;

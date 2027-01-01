@@ -30,8 +30,8 @@ public class ItemScopeTests
     private static Layer LayerWithAnEntity(IServiceProvider provider)
     {
         var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         return layer;
     }
 
@@ -87,16 +87,16 @@ public class ItemScopeTests
         var undoManager = provider.GetRequiredService<UndoManager>();
         var first = provider.GetRequiredService<PrefabManager>();
         var second = provider.GetRequiredService<PrefabManager>();
-        first.AddItem(typeof(Entity));
+        first.Edits.AddItem(typeof(Entity));
         var entity = (Entity)first.SelectedItem;
-        entity.ModifierManager.AddItem(typeof(ScaleModifier));
-        second.AddExistingItem(entity);
+        entity.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
+        second.Edits.AddExistingItem(entity);
 
-        first.RemoveItem(entity);
+        first.Edits.RemoveItem(entity);
         undoManager.Clear();
         Assert.Single(entity.ModifierManager.ManagerData.Items);
 
-        second.RemoveItem(entity);
+        second.Edits.RemoveItem(entity);
         undoManager.Clear();
         Assert.Empty(entity.ModifierManager.ManagerData.Items);
     }
@@ -105,8 +105,8 @@ public class ItemScopeTests
     private static WeakReference AddAndRemoveALayer(IServiceProvider provider, PrefabManager manager)
     {
         var layer = LayerWithAnEntity(provider);
-        manager.AddExistingItem(layer);
-        manager.RemoveItem(layer);
+        manager.Edits.AddExistingItem(layer);
+        manager.Edits.RemoveItem(layer);
         provider.GetRequiredService<UndoManager>().Clear();
         return new WeakReference(layer);
     }
@@ -137,10 +137,10 @@ public class ItemScopeTests
         var provider = TestServiceProviderFactory.Create();
         var undoManager = provider.GetRequiredService<UndoManager>();
         var manager = provider.GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(Layer));
+        manager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)manager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        manager.RemoveItem(layer);
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        manager.Edits.RemoveItem(layer);
         for (var i = 0; i < UndoManager.MaxSteps - 1; i++)
             undoManager.Push(new EmptyUndoCommand());
 

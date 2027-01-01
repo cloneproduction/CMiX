@@ -14,7 +14,7 @@ public class DisplaceTests
     private static (ITextureSource Texture, Displace Filter) TextureWithDisplace(ControlFactory factory)
     {
         var texture = (ITextureSource)factory.Create(typeof(Gradient));
-        texture.TextureModifierManager.AddItem(typeof(Displace));
+        texture.TextureModifierManager.Edits.AddItem(typeof(Displace));
         return (texture, (Displace)texture.TextureModifierManager.ManagerData.Items[0]);
     }
 
@@ -24,7 +24,7 @@ public class DisplaceTests
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var (texture, filter) = TextureWithDisplace(factory);
 
-        filter.MapSelector.AddExistingItem(texture);
+        filter.MapSelector.Edits.AddExistingItem(texture);
 
         Assert.Empty(filter.MapSelector.ManagerData.Items);
     }
@@ -48,8 +48,8 @@ public class DisplaceTests
         var (a, filterA) = TextureWithDisplace(factory);
         var (b, filterB) = TextureWithDisplace(factory);
 
-        filterA.MapSelector.AddExistingItem(b);
-        filterB.MapSelector.AddExistingItem(a);
+        filterA.MapSelector.Edits.AddExistingItem(b);
+        filterB.MapSelector.Edits.AddExistingItem(a);
 
         Assert.Same(b, Assert.Single(filterA.MapSelector.ManagerData.Items));
         Assert.Empty(filterB.MapSelector.ManagerData.Items);
@@ -63,9 +63,9 @@ public class DisplaceTests
         var (b, filterB) = TextureWithDisplace(factory);
         var (c, filterC) = TextureWithDisplace(factory);
 
-        filterA.MapSelector.AddExistingItem(b);
-        filterB.MapSelector.AddExistingItem(c);
-        filterC.MapSelector.AddExistingItem(a);
+        filterA.MapSelector.Edits.AddExistingItem(b);
+        filterB.MapSelector.Edits.AddExistingItem(c);
+        filterC.MapSelector.Edits.AddExistingItem(a);
 
         Assert.Empty(filterC.MapSelector.ManagerData.Items);
     }
@@ -77,7 +77,7 @@ public class DisplaceTests
         var (_, filter) = TextureWithDisplace(factory);
         var other = (ITextureSource)factory.Create(typeof(Gradient));
 
-        filter.MapSelector.AddExistingItem(other);
+        filter.MapSelector.Edits.AddExistingItem(other);
 
         Assert.Same(other, filter.MapSelector.SelectedItem);
     }

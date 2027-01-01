@@ -19,7 +19,7 @@ public class AssetListProcessorTests
 
     private static T Add<T>(PrefabManager textures, string path = null) where T : class, IControl
     {
-        textures.AddItem(typeof(T));
+        textures.Edits.AddItem(typeof(T));
         var source = (T)textures.SelectedItem;
         if (path is not null)
             ((IAssetTextureSource)source).AssetSelector.FilePath.Value = path;
@@ -89,7 +89,7 @@ public class AssetListProcessorTests
         var second = Add<VideoPlayer>(textures, "b.mp4");
         Assert.Equal(2, processor.GetAssets().Count);
 
-        textures.RemoveItem(first);
+        textures.Edits.RemoveItem(first);
 
         Assert.Equal([new AssetEntry(second.ID, "b.mp4")], processor.GetAssets());
     }

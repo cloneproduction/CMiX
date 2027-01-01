@@ -26,8 +26,8 @@ public class MoveBlockedTests
     private static void ShareAnEntity(Composition a)
     {
         var first = (Layer)a.LayerManager.ManagerData.Items[0];
-        first.ModelEntityManager.AddItem(typeof(Entity));
-        ((Layer)a.LayerManager.ManagerData.Items[1]).ModelEntityManager.AddExistingItem((IPrefab)first.ModelEntityManager.ManagerData.Items[0]);
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        ((Layer)a.LayerManager.ManagerData.Items[1]).ModelEntityManager.Edits.AddExistingItem((IPrefab)first.ModelEntityManager.ManagerData.Items[0]);
     }
 
     [AvaloniaFact]
@@ -63,9 +63,9 @@ public class MoveBlockedTests
         var (tree, log, a, b) = CreateScene();
         var worn = (Layer)a.LayerManager.ManagerData.Items[1];
         var holder = (Layer)b.LayerManager.ManagerData.Items[0];
-        holder.ModelEntityManager.AddItem(typeof(Entity));
+        holder.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var textures = ((Entity)holder.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager;
-        textures.AddExistingItem(worn);
+        textures.Edits.AddExistingItem(worn);
         var row = TreeTestScreen.All(tree.Roots).First(node => ReferenceEquals(node.Item, worn) && !node.IsInStack);
 
         tree.Drops.Drop(row, tree.CompositionNodes()[1], DropPosition.Inside);

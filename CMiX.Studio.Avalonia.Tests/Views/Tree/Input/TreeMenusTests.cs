@@ -386,7 +386,7 @@ public class TreeMenusTests : IDisposable
     private static void RemoveAsPeer(Scene screen, Layer layer)
     {
         using (screen.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
-            screen.Composition.LayerManager.RemoveItem(layer);
+            screen.Composition.LayerManager.Edits.RemoveItem(layer);
         Settle(screen.Window);
     }
 
@@ -702,7 +702,7 @@ public class TreeMenusTests : IDisposable
 
     private static Entity AddEntityTo(Layer scene, string name)
     {
-        scene.ModelEntityManager.AddItem(typeof(Entity));
+        scene.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.ModelEntityManager.ManagerData.SelectedItem!;
         entity.Name.Value = name;
         return entity;
@@ -810,8 +810,8 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         var filters = screen.Layer(0).TextureModifierManager;
-        filters.AddItem(typeof(Ascii));
-        filters.AddItem(typeof(Anaglyph));
+        filters.Edits.AddItem(typeof(Ascii));
+        filters.Edits.AddItem(typeof(Anaglyph));
         Settle(screen.Window);
         OpenAddAt(screen, screen.LayerNode(0).Children.Single(row => row.Item is Ascii));
 
@@ -876,9 +876,9 @@ public class TreeMenusTests : IDisposable
     public void Add_InAGroupThatAnEntityWears_SelectsTheRowUnderTheUsedOwner(RawInputModifiers modifiers)
     {
         var screen = Show();
-        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        screen.ViewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
-        AddEntityTo(screen.Layer(0), "Sphere").Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        AddEntityTo(screen.Layer(0), "Sphere").Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(worn);
         Settle(screen.Window);
         var rows = TreeWalk.AllEntries(screen.Tree.Roots).Where(row => ReferenceEquals(row.Item, worn)).ToList();
         Assert.Equal(2, rows.Count);
@@ -987,7 +987,7 @@ public class TreeMenusTests : IDisposable
         var removed = screen.Layer(0);
         OpenAddAt(screen, screen.LayerNode(0));
         using (screen.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
-            screen.Composition.LayerManager.RemoveItem(removed);
+            screen.Composition.LayerManager.Edits.RemoveItem(removed);
         Settle(screen.Window);
 
         TypeAndEnter(screen, "blur", RawInputModifiers.Control);
@@ -1027,7 +1027,7 @@ public class TreeMenusTests : IDisposable
         Settle(screen.Window);
         var entity = (Entity)removed.ModelEntityManager.ManagerData.Items[0];
         OpenAddAt(screen, screen.LayerNode(0).Children.Single(row => ReferenceEquals(row.Item, entity)));
-        screen.Composition.LayerManager.RemoveItem(removed);
+        screen.Composition.LayerManager.Edits.RemoveItem(removed);
         Settle(screen.Window);
         screen.Undo.Clear();
 
@@ -1372,7 +1372,7 @@ public class TreeMenusTests : IDisposable
     public void ControlZ_AThirdTime_ChangesNothing()
     {
         var screen = Show();
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Ascii));
+        screen.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Ascii));
         Settle(screen.Window);
         OpenAddAt(screen, screen.LayerNode(0));
         var steps = screen.Undo.StepCount;
@@ -1433,8 +1433,8 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         var filters = screen.Layer(0).TextureModifierManager;
-        filters.AddItem(typeof(Ascii));
-        filters.AddItem(typeof(Blur));
+        filters.Edits.AddItem(typeof(Ascii));
+        filters.Edits.AddItem(typeof(Blur));
         Settle(screen.Window);
         screen.Tree.Selection.SelectedNode = RowOf(screen, filters.ManagerData.Items[0]);
         var target = RowOf(screen, filters.ManagerData.Items[1]);
@@ -1500,7 +1500,7 @@ public class TreeMenusTests : IDisposable
         if (isAtTheLimit)
         {
             for (var i = 0; i < UndoManager.MaxSteps; i++)
-                screen.Layer(1).TextureModifierManager.AddItem(typeof(Ascii));
+                screen.Layer(1).TextureModifierManager.Edits.AddItem(typeof(Ascii));
             Settle(screen.Window);
         }
 
@@ -1509,7 +1509,7 @@ public class TreeMenusTests : IDisposable
         var steps = screen.Undo.StepCount;
         if (!isAtTheLimit)
             screen.Undo.Undo();
-        screen.Layer(2).TextureModifierManager.AddItem(typeof(Ascii));
+        screen.Layer(2).TextureModifierManager.Edits.AddItem(typeof(Ascii));
         Settle(screen.Window);
         Assert.Equal(steps, screen.Undo.StepCount);
 
@@ -1570,7 +1570,7 @@ public class TreeMenusTests : IDisposable
         TypeAndEnter(screen, "group", RawInputModifiers.Control);
         Assert.IsType<Composition>(screen.Composition.LayerManager.ManagerData.Items[0]);
         using (screen.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
-            screen.Composition.LayerManager.RemoveItem(removed);
+            screen.Composition.LayerManager.Edits.RemoveItem(removed);
         Settle(screen.Window);
 
         ControlZ(screen);
@@ -1635,8 +1635,8 @@ public class TreeMenusTests : IDisposable
     public void KeyInAPopupRoot_OfUndoAndRedo_DoesNotReachTheKeysOfTheWindow()
     {
         var screen = Show();
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Ascii));
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
+        screen.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Ascii));
+        screen.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Blur));
         screen.Undo.Undo();
         Settle(screen.Window);
         var (undo, redo) = (screen.Undo.StepCount, screen.Undo.RedoStepCount);
@@ -1677,9 +1677,9 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         for (var i = 0; i < 40; i++)
-            screen.Composition.LayerManager.AddItem(typeof(Layer));
+            screen.Composition.LayerManager.Edits.AddItem(typeof(Layer));
         var scene = (Layer)screen.Composition.LayerManager.ManagerData.Items[^1];
-        scene.TextureModifierManager.AddItem(typeof(Blur));
+        scene.TextureModifierManager.Edits.AddItem(typeof(Blur));
         Settle(screen.Window);
         SearchTree(screen, "blur");
         OpenAddAt(screen, RowOf(screen, scene.TextureModifierManager.ManagerData.Items[0]));
@@ -1703,8 +1703,8 @@ public class TreeMenusTests : IDisposable
     public void Add_AnItemThatMatchesTheSearch_KeepsTheSearch(RawInputModifiers modifiers)
     {
         var screen = Show();
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
-        screen.Layer(1).TextureModifierManager.AddItem(typeof(Blur));
+        screen.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Blur));
+        screen.Layer(1).TextureModifierManager.Edits.AddItem(typeof(Blur));
         Settle(screen.Window);
         SearchTree(screen, "blur");
         OpenAddAt(screen, RowOf(screen, screen.Layer(1).TextureModifierManager.ManagerData.Items[0]));
@@ -1727,7 +1727,7 @@ public class TreeMenusTests : IDisposable
     public void Add_ACameraInANewScene_FollowsTheMatchOfTheCamera(string search, string expected)
     {
         var screen = Show();
-        screen.Layer(0).CameraManager.AddItem(typeof(Camera));
+        screen.Layer(0).CameraManager.Edits.AddItem(typeof(Camera));
         Settle(screen.Window);
         SearchTree(screen, search);
         OpenAddAt(screen, screen.CompositionNode);
@@ -1766,7 +1766,7 @@ public class TreeMenusTests : IDisposable
     public void ControlZ_AfterAnAddThatClearedTheSearch_KeepsTheSearchEmpty()
     {
         var screen = Show();
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
+        screen.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Blur));
         Settle(screen.Window);
         SearchTree(screen, "blur");
         var blur = RowOf(screen, screen.Layer(0).TextureModifierManager.ManagerData.Items[0]);
@@ -1786,11 +1786,11 @@ public class TreeMenusTests : IDisposable
     public void AddItem_OutsideTheMenu_KeepsTheSearch()
     {
         var screen = Show();
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
+        screen.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Blur));
         Settle(screen.Window);
         SearchTree(screen, "blur");
 
-        screen.Layer(0).TextureModifierManager.AddItem(typeof(Mosaic));
+        screen.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Mosaic));
         Settle(screen.Window);
 
         Assert.Equal("blur", screen.Tree.Search.SearchText);

@@ -41,7 +41,7 @@ public class RedisAddressRegistry
 
     // A new address has a name, "Address.001" and so on, so that the list row has a text to edit.
     public void AddAddress() =>
-        AddressManager.AddItem(typeof(RedisAddress), item => ((RedisAddress)item).Value = NextName());
+        AddressManager.Edits.AddItem(typeof(RedisAddress), item => ((RedisAddress)item).Value = NextName());
 
     // The first free name of the form "Address.001", as for the other items.
     private string NextName()
@@ -56,7 +56,7 @@ public class RedisAddressRegistry
     public void RemoveAddress(IControl address)
     {
         using (_transactions.Begin())
-            AddressManager.RemoveItem(address);
+            AddressManager.Edits.RemoveItem(address);
     }
 
     private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)

@@ -44,7 +44,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
     private void Show()
     {
         screen = TreeMainScreen.Show(windows, panel: PanelChoice.Tree,
-            fill: composition => ((CMiX.Core.Compositing.Layer)composition.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity)));
+            fill: composition => ((CMiX.Core.Compositing.Layer)composition.LayerManager.ManagerData.Items[0]).ModelEntityManager.Edits.AddItem(typeof(Entity)));
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
         screen.Tree.Selection.SelectedNode = screen.LayerNode(1);
         screen.Tree.Inspector.Inspect(screen.LayerNode(1));
@@ -172,7 +172,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
                 break;
             case "collapse all":
                 // A second root, so the cursor has a place to go.
-                screen.ViewModel.Project.CompositionManager.AddItem(typeof(Blur));
+                screen.ViewModel.Project.CompositionManager.Edits.AddItem(typeof(Blur));
                 TestServiceProviderFactory.Pump();
                 window.Press(PhysicalKey.E, RawInputModifiers.Shift | RawInputModifiers.Alt);
                 break;
@@ -182,13 +182,13 @@ public class PanelFocusCycleLostFocusTests : IDisposable
                 window.Press(PhysicalKey.Enter);
                 break;
             case "a peer removes the row":
-                screen.Composition.LayerManager.RemoveItem(screen.Layer(1));
+                screen.Composition.LayerManager.Edits.RemoveItem(screen.Layer(1));
                 break;
             case "file drop":
                 DropAFile();
                 break;
             case "add from the inspector":
-                screen.Layer(1).TextureModifierManager.AddItem(typeof(Blur));
+                screen.Layer(1).TextureModifierManager.Edits.AddItem(typeof(Blur));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, null);
@@ -338,7 +338,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
         screen.Window.Settle();
         screen.Window.Press(PhysicalKey.Delete);
         screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
-        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Blur));
+        screen.ViewModel.Project.CompositionManager.Edits.AddItem(typeof(Blur));
         TestServiceProviderFactory.Pump();
         screen.Window.Settle();
 

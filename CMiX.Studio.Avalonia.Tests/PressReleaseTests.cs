@@ -211,8 +211,8 @@ public class PressReleaseTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RandomModulator));
-        blur.ModulatorManager.AddItem(typeof(FFTModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(FFTModulator));
         prepare(blur);
 
         var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };

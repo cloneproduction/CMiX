@@ -74,7 +74,7 @@ public class PanelMainTabsTests : IDisposable
     private static Control ShowDetail(MainWindow window, Main viewModel, string iconKey)
     {
         TestServiceProviderFactory.SelectMainTab(window, iconKey);
-        ManagerOf(viewModel, iconKey).AddItem(KindOf(iconKey));
+        ManagerOf(viewModel, iconKey).Edits.AddItem(KindOf(iconKey));
         TestServiceProviderFactory.Pump();
         window.UpdateLayout();
 

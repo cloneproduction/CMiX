@@ -299,7 +299,7 @@ public class ComboBoxEnumValueTests : IDisposable
         var layer = (Layer)factory.Create(typeof(Layer));
         var light = ((LightEntity)factory.Create(typeof(LightEntity))).Settings;
         var blur = (Blur)factory.Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)blur.ModulatorManager.SelectedItem;
         lfo.Easing.IsEnabled.Value = true;
 

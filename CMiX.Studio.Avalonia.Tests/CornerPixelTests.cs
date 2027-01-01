@@ -426,8 +426,8 @@ public class CornerPixelTests
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<Main>();
         provider.GetRequiredService<CMiX.Foundation.ControlRegistry>().ActivateAll();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        ((Composition)viewModel.Project.CompositionManager.SelectedItem).LayerManager.AddItem(typeof(Layer));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
+        ((Composition)viewModel.Project.CompositionManager.SelectedItem).LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var choice = PanelChoice.All.Single(c => c.Name == choiceName);
         var panel = new PanelSide { Width = 200, Height = 140, Choices = PanelChoice.All, Choice = choice, Context = viewModel };
@@ -455,10 +455,10 @@ public class CornerPixelTests
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<Main>();
         provider.GetRequiredService<CMiX.Foundation.ControlRegistry>().ActivateAll();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
         for (var i = 0; i < LayerCount; i++)
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
         var tree = viewModel.ProjectTree;
         TestServiceProviderFactory.ExpandAll(tree);
         tree.Interface.ShowKeyHints = false;
@@ -705,7 +705,7 @@ public class CornerPixelTests
     private static Control SelectorPrefabWithASelection()
     {
         var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         return new SelectorPrefab { Width = 2 * Wide, DataContext = compositions, ItemsSource = compositions.ManagerData.Items };
     }
 

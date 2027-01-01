@@ -42,10 +42,10 @@ public class SelectorPrefabSelectionTests : IDisposable
     {
         var (comboBox, selector) = ShowDisplaceSelectorPrefab();
 
-        selector.AddItem(typeof(BubbleNoise));
+        selector.Edits.AddItem(typeof(BubbleNoise));
         var bubbleNoise = selector.SelectedItem;
         selector.ClearSelection();
-        selector.AddItem(typeof(CheckerBoard));
+        selector.Edits.AddItem(typeof(CheckerBoard));
         TestServiceProviderFactory.Pump();
 
         Assert.IsType<BubbleNoise>(bubbleNoise);
@@ -64,9 +64,9 @@ public class SelectorPrefabSelectionTests : IDisposable
     {
         var (comboBox, selector) = ShowDisplaceSelectorPrefab();
 
-        selector.AddItem(typeof(BubbleNoise));
+        selector.Edits.AddItem(typeof(BubbleNoise));
         var bubbleNoise = selector.SelectedItem;
-        selector.AddItem(typeof(CheckerBoard));
+        selector.Edits.AddItem(typeof(CheckerBoard));
         TestServiceProviderFactory.Pump();
 
         comboBox.SelectedItem = bubbleNoise;

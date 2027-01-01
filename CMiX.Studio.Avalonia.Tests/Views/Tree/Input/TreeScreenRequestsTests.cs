@@ -28,9 +28,9 @@ public class TreeScreenRequestsTests : IDisposable
     // A with 24 layers. Each layer holds an Echo filter. Every card is open.
     public TreeScreenRequestsTests()
     {
-        scene = CreateScene([24], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
+        scene = CreateScene([24], s => s.Layer.TextureModifierManager.Edits.AddItem(typeof(Echo)));
         for (var i = 1; i < 24; i++)
-            scene.LayerOfA(i).TextureModifierManager.AddItem(typeof(Echo));
+            scene.LayerOfA(i).TextureModifierManager.Edits.AddItem(typeof(Echo));
         foreach (var node in scene.All())
             node.IsExpanded = true;
         (window, view) = TreeTestScreen.Show(scene.Tree, 400, 400);

@@ -10,15 +10,15 @@ public static class ListEdit
 
     public static bool CanMoveItemDown(TargetPlace place) => place.List.CanMoveItemDown(place.Item);
 
-    public static void MoveItemUp(TargetPlace place) => place.List.MoveItemUp(place.Item);
+    public static void MoveItemUp(TargetPlace place) => place.List.Edits.MoveItemUp(place.Item);
 
-    public static void MoveItemDown(TargetPlace place) => place.List.MoveItemDown(place.Item);
+    public static void MoveItemDown(TargetPlace place) => place.List.Edits.MoveItemDown(place.Item);
 
-    public static void MoveItemToTop(TargetPlace place) => place.List.MoveItemTo(place.Item, 0);
+    public static void MoveItemToTop(TargetPlace place) => place.List.Edits.MoveItemTo(place.Item, 0);
 
-    public static void MoveItemToBottom(TargetPlace place) => place.List.MoveItemTo(place.Item, place.List.ManagerData.Items.Count - 1);
+    public static void MoveItemToBottom(TargetPlace place) => place.List.Edits.MoveItemTo(place.Item, place.List.ManagerData.Items.Count - 1);
 
-    public static void DuplicateItem(TargetPlace place) => place.List.DuplicateItem(place.Item);
+    public static void DuplicateItem(TargetPlace place) => place.List.Edits.DuplicateItem(place.Item);
 
-    public static void RemoveItem(TargetPlace place) => place.List.RemoveItem(place.Item);
+    public static void RemoveItem(TargetPlace place) => place.List.Edits.RemoveItem(place.Item);
 }

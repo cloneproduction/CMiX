@@ -23,10 +23,10 @@ public class MoveItemTests
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)compositions.SelectedItem).LayerManager;
         for (var i = 0; i < 3; i++)
-            layers.AddItem(typeof(Layer));
+            layers.Edits.AddItem(typeof(Layer));
         return (provider, layers, layers.ManagerData.Items.Cast<Layer>().ToList());
     }
 
@@ -52,14 +52,14 @@ public class MoveItemTests
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var a = (Composition)compositions.ManagerData.Items[0];
         var b = (Composition)compositions.ManagerData.Items[1];
 
-        a.LayerManager.AddItem(typeof(Layer));
-        a.LayerManager.AddItem(typeof(Layer));
-        b.LayerManager.AddItem(typeof(Layer));
+        a.LayerManager.Edits.AddItem(typeof(Layer));
+        a.LayerManager.Edits.AddItem(typeof(Layer));
+        b.LayerManager.Edits.AddItem(typeof(Layer));
 
         var undo = provider.GetRequiredService<UndoManager>();
         undo.Clear();
@@ -72,7 +72,7 @@ public class MoveItemTests
         var (provider, layers, items) = ThreeLayers();
         var undo = provider.GetRequiredService<UndoManager>();
 
-        layers.MoveItemTo(items[0], 2);
+        layers.Edits.MoveItemTo(items[0], 2);
         Assert.Equal(new[] { items[1], items[2], items[0] }, layers.ManagerData.Items);
 
         undo.Undo();
@@ -89,7 +89,7 @@ public class MoveItemTests
         var sender = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-        layers.MoveItemTo(items[2], 0);
+        layers.Edits.MoveItemTo(items[2], 0);
 
         var message = Assert.Single(sender.Sent.OfType<MessageMoveItem>());
         Assert.Equal(2, message.OldIndex);
@@ -106,7 +106,7 @@ public class MoveItemTests
         var sender = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-        layers.MoveItemTo(items[0], newIndex);
+        layers.Edits.MoveItemTo(items[0], newIndex);
 
         Assert.Equal(items, layers.ManagerData.Items);
         Assert.Empty(sender.Sent.OfType<MessageMoveItem>());
@@ -118,7 +118,7 @@ public class MoveItemTests
         var (_, layers, items) = ThreeLayers();
         var other = ThreeLayers().items[0];
 
-        layers.MoveItemTo(other, 1);
+        layers.Edits.MoveItemTo(other, 1);
 
         Assert.Equal(items, layers.ManagerData.Items);
     }
@@ -149,7 +149,7 @@ public class MoveItemTests
         var stays = scene.LayerOfA(1);
         var other = scene.LayerOfB(0);
 
-        var result = scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 0);
+        var result = scene.B.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 0);
 
         Assert.True(result.Moved);
         Assert.Empty(result.Blocking);
@@ -164,7 +164,7 @@ public class MoveItemTests
         var moved = scene.LayerOfA(0);
         var other = scene.LayerOfB(0);
 
-        scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 99);
+        scene.B.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 99);
 
         Assert.Equal(new IControl[] { other, moved }, scene.B.LayerManager.ManagerData.Items);
     }
@@ -175,10 +175,10 @@ public class MoveItemTests
         var scene = CreateScene();
         var repository = scene.Provider.GetRequiredService<ControlRepository>();
         var moved = scene.LayerOfA(0);
-        moved.ModelEntityManager.AddItem(typeof(Entity));
+        moved.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = moved.ModelEntityManager.ManagerData.Items[0];
 
-        scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 0);
+        scene.B.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 0);
 
         Assert.Same(moved, repository.GetControl(moved.ID));
         Assert.Same(entity, repository.GetControl(entity.ID));
@@ -193,7 +193,7 @@ public class MoveItemTests
         var stays = scene.LayerOfA(1);
         var other = scene.LayerOfB(0);
 
-        scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 0);
+        scene.B.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 0);
         scene.Undo.Undo();
 
         Assert.Equal(new IControl[] { moved, stays }, scene.A.LayerManager.ManagerData.Items);
@@ -207,7 +207,7 @@ public class MoveItemTests
         var sender = new RecordingMessageSender();
         scene.Provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-        scene.B.LayerManager.MoveItemToManager(scene.LayerOfA(0), scene.A.LayerManager, 0);
+        scene.B.LayerManager.Edits.MoveItemToManager(scene.LayerOfA(0), scene.A.LayerManager, 0);
 
         Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
         Assert.Single(sender.Sent.OfType<MessageAddItem>());
@@ -220,12 +220,12 @@ public class MoveItemTests
         var scene = CreateScene();
         var moved = scene.LayerOfA(0);
         var stays = scene.LayerOfA(1);
-        moved.ModelEntityManager.AddItem(typeof(Entity));
+        moved.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)moved.ModelEntityManager.ManagerData.Items[0];
-        stays.ModelEntityManager.AddExistingItem(entity);
+        stays.ModelEntityManager.Edits.AddExistingItem(entity);
         scene.Undo.Clear();
 
-        var result = scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 0);
+        var result = scene.B.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 0);
 
         Assert.False(result.Moved);
         Assert.Same(entity, Assert.Single(result.Blocking));
@@ -239,11 +239,11 @@ public class MoveItemTests
     {
         var scene = CreateScene();
         var moved = scene.LayerOfA(0);
-        moved.ModelEntityManager.AddItem(typeof(Entity));
+        moved.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)moved.ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfB(0).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfB(0).ModelEntityManager.Edits.AddExistingItem(entity);
 
-        var result = scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 0);
+        var result = scene.B.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 0);
 
         Assert.True(result.Moved);
         Assert.Contains(moved, scene.B.LayerManager.ManagerData.Items);
@@ -255,7 +255,7 @@ public class MoveItemTests
         var scene = CreateScene();
         var moved = scene.LayerOfA(0);
 
-        var result = scene.A.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 1);
+        var result = scene.A.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 1);
 
         Assert.Same(MoveResult.None, result);
         Assert.Equal(2, scene.A.LayerManager.ManagerData.Items.Count);
@@ -268,7 +268,7 @@ public class MoveItemTests
         var scene = CreateScene();
         var notInA = scene.LayerOfB(0);
 
-        scene.B.LayerManager.MoveItemToManager(notInA, scene.A.LayerManager, 0);
+        scene.B.LayerManager.Edits.MoveItemToManager(notInA, scene.A.LayerManager, 0);
 
         Assert.Single(scene.B.LayerManager.ManagerData.Items);
         Assert.Equal(2, scene.A.LayerManager.ManagerData.Items.Count);
@@ -281,7 +281,7 @@ public class MoveItemTests
         var scene = CreateScene();
         var notInA = scene.LayerOfB(0);
 
-        var result = scene.B.LayerManager.MoveItemToManager(notInA, scene.A.LayerManager, 0);
+        var result = scene.B.LayerManager.Edits.MoveItemToManager(notInA, scene.A.LayerManager, 0);
 
         Assert.Same(MoveResult.None, result);
         Assert.False(result.Moved);
@@ -295,7 +295,7 @@ public class MoveItemTests
         var moved = scene.LayerOfA(0);
         scene.B.LayerManager.CanAddExistingItem = control => !ReferenceEquals(control, moved);
 
-        var result = scene.B.LayerManager.MoveItemToManager(moved, scene.A.LayerManager, 0);
+        var result = scene.B.LayerManager.Edits.MoveItemToManager(moved, scene.A.LayerManager, 0);
 
         Assert.Same(MoveResult.None, result);
         Assert.Equal(2, scene.A.LayerManager.ManagerData.Items.Count);
@@ -309,9 +309,9 @@ public class MoveItemTests
         var sender = TestServiceProviderFactory.Create();
         var senderA = sender.GetRequiredService<PrefabManager>();
         var senderB = sender.GetRequiredService<PrefabManager>();
-        senderA.AddItem(typeof(Layer));
+        senderA.Edits.AddItem(typeof(Layer));
         var layer = (Layer)senderA.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
 
         var receiver = TestServiceProviderFactory.Create();
         var repository = receiver.GetRequiredService<ControlRepository>();
@@ -336,8 +336,8 @@ public class MoveItemTests
     public void GetSharedItems_NothingIsShared_IsEmpty()
     {
         var (first, second, _) = ThreeLayersAsTuple();
-        first.ModelEntityManager.AddItem(typeof(Entity));
-        second.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        second.ModelEntityManager.Edits.AddItem(typeof(Entity));
 
         Assert.Empty(first.GetSharedItems([first, second]));
     }
@@ -346,9 +346,9 @@ public class MoveItemTests
     public void GetSharedItems_AnEntityHeldByAnotherLayer_IsListed()
     {
         var (first, second, _) = ThreeLayersAsTuple();
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)first.ModelEntityManager.SelectedItem;
-        second.ModelEntityManager.AddExistingItem(entity);
+        second.ModelEntityManager.Edits.AddExistingItem(entity);
 
         var shared = first.GetSharedItems([first, second]);
 
@@ -359,12 +359,12 @@ public class MoveItemTests
     public void GetSharedItems_ACameraAndALightHeldByAnotherLayer_AreListed()
     {
         var (first, second, _) = ThreeLayersAsTuple();
-        first.CameraManager.AddItem(typeof(Camera));
-        first.LightManager.AddItem(typeof(LightEntity));
+        first.CameraManager.Edits.AddItem(typeof(Camera));
+        first.LightManager.Edits.AddItem(typeof(LightEntity));
         var camera = (IPrefab)first.CameraManager.SelectedItem;
         var light = (IPrefab)first.LightManager.SelectedItem;
-        second.CameraManager.AddExistingItem(camera);
-        second.LightManager.AddExistingItem(light);
+        second.CameraManager.Edits.AddExistingItem(camera);
+        second.LightManager.Edits.AddExistingItem(light);
 
         var shared = first.GetSharedItems([second]);
 
@@ -375,9 +375,9 @@ public class MoveItemTests
     public void GetSharedItems_ALayerOutsideTheList_IsNotCounted()
     {
         var (first, second, third) = ThreeLayersAsTuple();
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)first.ModelEntityManager.SelectedItem;
-        second.ModelEntityManager.AddExistingItem(entity);
+        second.ModelEntityManager.Edits.AddExistingItem(entity);
 
         Assert.Empty(first.GetSharedItems([third]));
     }
@@ -386,7 +386,7 @@ public class MoveItemTests
     public void GetSharedItems_TheLayerItselfInTheList_IsIgnored()
     {
         var (first, _, _) = ThreeLayersAsTuple();
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
 
         Assert.Empty(first.GetSharedItems([first]));
     }
@@ -395,10 +395,10 @@ public class MoveItemTests
     public void GetLayersHolding_AnEntityHeldByTwoOtherLayers_ListsBoth()
     {
         var (first, second, third) = ThreeLayersAsTuple();
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)first.ModelEntityManager.SelectedItem;
-        second.ModelEntityManager.AddExistingItem(entity);
-        third.ModelEntityManager.AddExistingItem(entity);
+        second.ModelEntityManager.Edits.AddExistingItem(entity);
+        third.ModelEntityManager.Edits.AddExistingItem(entity);
 
         var layers = first.GetLayersHolding(entity, [first, second, third]);
 
@@ -409,7 +409,7 @@ public class MoveItemTests
     public void GetLayersHolding_TheLayerItselfInTheList_IsIgnored()
     {
         var (first, _, _) = ThreeLayersAsTuple();
-        first.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)first.ModelEntityManager.SelectedItem;
 
         Assert.Empty(first.GetLayersHolding(entity, [first]));
@@ -419,8 +419,8 @@ public class MoveItemTests
     public void GetLayersHolding_AnItemNobodyElseHolds_IsEmpty()
     {
         var (first, second, third) = ThreeLayersAsTuple();
-        first.ModelEntityManager.AddItem(typeof(Entity));
-        second.ModelEntityManager.AddItem(typeof(Entity));
+        first.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        second.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)first.ModelEntityManager.ManagerData.Items[0];
 
         Assert.Empty(first.GetLayersHolding(entity, [first, second, third]));

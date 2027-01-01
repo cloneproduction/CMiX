@@ -26,7 +26,7 @@ public class ProjectTreeLevelKeysTests
         var scene = CreateScene([3, 1], s =>
         {
             for (var i = 0; i < 3; i++)
-                s.LayerOfA(i).TextureModifierManager.AddItem(typeof(Echo));
+                s.LayerOfA(i).TextureModifierManager.Edits.AddItem(typeof(Echo));
         });
         foreach (var node in scene.All())
             node.IsExpanded = true;

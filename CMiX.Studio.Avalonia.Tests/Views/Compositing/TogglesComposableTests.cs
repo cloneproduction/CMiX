@@ -51,7 +51,7 @@ public class TogglesComposableTests : IDisposable
     private static Layer LayerWithAFilter()
     {
         var layer = (Layer)Create(typeof(Layer));
-        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         return layer;
     }
 

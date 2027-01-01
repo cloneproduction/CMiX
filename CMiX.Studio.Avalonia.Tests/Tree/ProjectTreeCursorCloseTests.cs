@@ -13,8 +13,8 @@ public class ProjectTreeCursorCloseTests
     // A with two layers. Each layer holds an Echo filter. Every entry is open.
     private static Scene Scene()
     {
-        var scene = CreateScene([2], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
-        scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Echo));
+        var scene = CreateScene([2], s => s.Layer.TextureModifierManager.Edits.AddItem(typeof(Echo)));
+        scene.LayerOfA(1).TextureModifierManager.Edits.AddItem(typeof(Echo));
         foreach (var node in scene.All())
             node.IsExpanded = true;
         return scene;

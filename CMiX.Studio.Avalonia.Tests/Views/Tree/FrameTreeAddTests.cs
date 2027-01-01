@@ -76,7 +76,7 @@ public class FrameTreeAddTests : IDisposable
 
     private static T Add<T>(PrefabManager list, string name) where T : IPrefab
     {
-        list.AddItem(typeof(T));
+        list.Edits.AddItem(typeof(T));
         var item = (T)list.ManagerData.Items[^1];
         item.Name.Value = name;
         return item;
@@ -393,7 +393,7 @@ public class FrameTreeAddTests : IDisposable
         for (var time = 1; time <= 2; time++)
         {
             using (screen.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
-                screen.Composition.LayerManager.AddItemAt(typeof(Blur), 0, _ => { });
+                screen.Composition.LayerManager.Edits.AddItemAt(typeof(Blur), 0, _ => { });
             Settle(screen.Window);
             Assert.Equal(before.Translate(new Vector(0, time * Entries.Sizes.Pitch)), Line.Bounds);
         }

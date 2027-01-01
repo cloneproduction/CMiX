@@ -78,7 +78,7 @@ public sealed class TreeFileDropRules
 
         var others = paths.Where(path => !pathDrop.AcceptsTexture(path)).ToList();
         if (others.Count > 0)
-            compositions.AddItem(typeof(Layer), item => AddPathsOnOutput1((Layer)item, others));
+            compositions.Edits.AddItem(typeof(Layer), item => AddPathsOnOutput1((Layer)item, others));
     }
 
     // A root item on output 0 shows on no output.
@@ -98,7 +98,7 @@ public sealed class TreeFileDropRules
     }
 
     private void AddLayerWithPaths(Composition composition, IReadOnlyList<string> paths) =>
-        composition.LayerManager.AddItem(typeof(Layer), item => AddPaths((Layer)item, paths));
+        composition.LayerManager.Edits.AddItem(typeof(Layer), item => AddPaths((Layer)item, paths));
 
     private void AddPaths(Layer layer, IEnumerable<string> paths)
     {

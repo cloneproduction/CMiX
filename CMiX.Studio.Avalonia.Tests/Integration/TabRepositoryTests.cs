@@ -34,7 +34,7 @@ public class TabRepositoryTests : IDisposable
         Assert.Same(viewModel.TextureManager, repositoryManager.DataContext);
         Assert.Same(viewModel.ControlRepository.Textures, repositoryManager.ItemsSource);
 
-        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         var texture = Assert.Single(viewModel.TextureManager.ManagerData.Items);
         viewModel.TextureManager.SelectedItem = texture;
         TestServiceProviderFactory.Pump();
@@ -57,7 +57,7 @@ public class TabRepositoryTests : IDisposable
         tabControl.SelectedItem = tabControl.Items.OfType<TabRepository>()
             .Single(tab => ReferenceEquals(tab.DataContext, viewModel.TextureManager));
         Dispatcher.UIThread.RunJobs();
-        viewModel.TextureManager.AddItem(typeof(BubbleNoise));
+        viewModel.TextureManager.Edits.AddItem(typeof(BubbleNoise));
         viewModel.TextureManager.SelectedItem = Assert.Single(viewModel.TextureManager.ManagerData.Items);
         TestServiceProviderFactory.Pump();
 
@@ -76,7 +76,7 @@ public class TabRepositoryTests : IDisposable
         tabControl.SelectedItem = tabControl.Items.OfType<TabRepository>()
             .Single(tab => ReferenceEquals(tab.DataContext, viewModel.TextureManager));
         Dispatcher.UIThread.RunJobs();
-        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         var texture = Assert.Single(viewModel.TextureManager.ManagerData.Items);
         viewModel.TextureManager.SelectedItem = texture;
         TestServiceProviderFactory.Pump();

@@ -100,9 +100,9 @@ public class MainWindowLayoutTests : IDisposable
         var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
         var before = tree.Entries.Controls.RealizedEntries.Count();
 
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         Support.TreeTestScreen.Settle(window);
@@ -425,7 +425,7 @@ public class MainWindowLayoutTests : IDisposable
     public void Show_NothingBehindTheCards_IsLighterThanTheSidePanel()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.EntityManager.AddItem(typeof(Entity));
+        viewModel.EntityManager.Edits.AddItem(typeof(Entity));
         TestServiceProviderFactory.SelectMainTab(window, "Geometry");
 
         var card = window.GetVisualDescendants().OfType<ExpanderIndented>().First();
@@ -497,9 +497,9 @@ public class MainWindowLayoutTests : IDisposable
     {
         var (_, shown, viewModel) = windows.ShowMainWindow();
         window = shown;
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();

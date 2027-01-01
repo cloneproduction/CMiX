@@ -267,7 +267,7 @@ public class ModifierTests
 
     private static T AddModulator<T>(ModulatableModifier modifier) where T : IModulator
     {
-        modifier.ModulatorManager.AddItem(typeof(T));
+        modifier.ModulatorManager.Edits.AddItem(typeof(T));
         return (T)modifier.ModulatorManager.ManagerData.Items[^1];
     }
 
@@ -532,7 +532,7 @@ public class ModifierTests
         foreach (var value in modifier.Bindables)
             Bind(value, modulator);
 
-        modifier.ModulatorManager.RemoveItem(modulator);
+        modifier.ModulatorManager.Edits.RemoveItem(modulator);
 
         Assert.All(modifier.Bindables, value =>
         {
@@ -681,7 +681,7 @@ public class ModifierTests
         Bind(grid.Count.X, modulator);
         Bind(grid.Count.Z, modulator);
 
-        grid.ModulatorManager.RemoveItem(modulator);
+        grid.ModulatorManager.Edits.RemoveItem(modulator);
 
         Assert.Null(grid.Count.X.ModulatorID);
         Assert.Null(grid.Count.X.BoundModulator);
@@ -697,7 +697,7 @@ public class ModifierTests
         var modulator = AddModulator<RandomModulator>(linear);
         Bind(linear.Count, modulator);
 
-        linear.ModulatorManager.RemoveItem(modulator);
+        linear.ModulatorManager.Edits.RemoveItem(modulator);
 
         Assert.Null(linear.Count.ModulatorID);
         Assert.Null(linear.Count.BoundModulator);
@@ -739,7 +739,7 @@ public class ModifierTests
         Assert.IsAssignableFrom<IDisposable>(scale);
 
         scale.Dispose();
-        scale.ModulatorManager.AddItem(typeof(RandomModulator));
+        scale.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
 
         Assert.Single(scale.ModulatorManager.ManagerData.Items);
     }
@@ -791,7 +791,7 @@ public class ModifierTests
         var lfo = AddModulator<LFOModulator>(modifier);
         VisibleOf(modifier).SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs.Single(o => o is ModulatorOutput<bool>)));
 
-        modifier.ModulatorManager.RemoveItem(lfo);
+        modifier.ModulatorManager.Edits.RemoveItem(lfo);
 
         Assert.Null(VisibleOf(modifier).ModulatorID);
     }
@@ -835,12 +835,12 @@ public class ModifierTests
     public void AddItemCommand_OfAComposableModifier_PutsItInTheList(Type owner, Type modifierType)
     {
         var compositionManager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var modifiers = owner == typeof(Layer) ? ((Layer)composition.LayerManager.SelectedItem).ModifierManager : composition.ModifierManager;
 
-        modifiers.AddItem(modifierType);
+        modifiers.Edits.AddItem(modifierType);
 
         Assert.Single(modifiers.ManagerData.Items, item => item.GetType() == modifierType);
     }

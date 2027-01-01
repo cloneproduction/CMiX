@@ -194,7 +194,7 @@ public class OutputPictureTests
         var sources = provider.GetRequiredService<PreviewSources>();
         foreach (var output in usedOutputs)
         {
-            project.CompositionManager.AddItem(typeof(Composition));
+            project.CompositionManager.Edits.AddItem(typeof(Composition));
             ((Composition)project.CompositionManager.SelectedItem).SelectedOutput.Value = output;
         }
 

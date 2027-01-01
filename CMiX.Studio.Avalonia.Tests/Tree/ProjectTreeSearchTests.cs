@@ -25,7 +25,7 @@ public class ProjectTreeSearchTests
         Echo? echo = null;
         var scene = CreateScene([2], s =>
         {
-            s.Layer.TextureModifierManager.AddItem(typeof(Echo));
+            s.Layer.TextureModifierManager.Edits.AddItem(typeof(Echo));
             echo = (Echo)s.Layer.TextureModifierManager.ManagerData.Items[0];
             Rename(echo, "Trail");
         });
@@ -37,8 +37,8 @@ public class ProjectTreeSearchTests
     {
         var scene = CreateScene([2], s =>
         {
-            s.Layer.TextureModifierManager.AddItem(typeof(Echo));
-            s.Layer.TextureModifierManager.AddItem(typeof(Blur));
+            s.Layer.TextureModifierManager.Edits.AddItem(typeof(Echo));
+            s.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
             Rename(s.Layer.TextureModifierManager.ManagerData.Items[0], "Echo.001");
             Rename(s.Layer.TextureModifierManager.ManagerData.Items[1], "Trail");
         });
@@ -154,7 +154,7 @@ public class ProjectTreeSearchTests
     public void Search_TheNameOfAnEntityOfASceneWithAFilter_FindsTheEntityDirectlyUnderTheScene()
     {
         var (scene, _) = WithARenamedEcho();
-        scene.Layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.Entity));
         var entity = scene.Layer.ModelEntityManager.ManagerData.Items[0];
         Rename(entity, "Ghost");
 
@@ -343,8 +343,8 @@ public class ProjectTreeSearchTests
     {
         var scene = CreateScene([2], s =>
         {
-            s.LayerOfA(1).TextureModifierManager.AddItem(typeof(Echo));
-            s.LayerOfA(0).TextureModifierManager.AddItem(typeof(Echo));
+            s.LayerOfA(1).TextureModifierManager.Edits.AddItem(typeof(Echo));
+            s.LayerOfA(0).TextureModifierManager.Edits.AddItem(typeof(Echo));
         });
         var first = NodeOf(scene, scene.LayerOfA(0).TextureModifierManager.ManagerData.Items[0]);
         var second = NodeOf(scene, scene.LayerOfA(1).TextureModifierManager.ManagerData.Items[0]);
@@ -378,7 +378,7 @@ public class ProjectTreeSearchTests
         scene.Tree.Search.SearchText = "Echo";
         Assert.Equal(0, scene.Tree.Search.SearchMatchCount);
 
-        scene.Layer.TextureModifierManager.AddItem(typeof(Echo));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Echo));
 
         var added = NodeOf(scene, scene.Layer.TextureModifierManager.ManagerData.Items[0]);
         Assert.Equal(1, scene.Tree.Search.SearchMatchCount);
@@ -392,7 +392,7 @@ public class ProjectTreeSearchTests
         scene.Tree.Search.SearchText = "Echo";
         Assert.Equal(1, scene.Tree.Search.SearchMatchCount);
 
-        scene.Layer.TextureModifierManager.RemoveItem(echo);
+        scene.Layer.TextureModifierManager.Edits.RemoveItem(echo);
 
         Assert.Equal(0, scene.Tree.Search.SearchMatchCount);
         Assert.Empty(scene.Tree.Search.SearchMatches);
@@ -454,8 +454,8 @@ public class ProjectTreeSearchTests
     {
         var scene = CreateScene([2], s =>
         {
-            s.LayerOfA(1).TextureModifierManager.AddItem(typeof(Echo));
-            s.LayerOfA(0).TextureModifierManager.AddItem(typeof(Echo));
+            s.LayerOfA(1).TextureModifierManager.Edits.AddItem(typeof(Echo));
+            s.LayerOfA(0).TextureModifierManager.Edits.AddItem(typeof(Echo));
         });
         var first = NodeOf(scene, scene.LayerOfA(0).TextureModifierManager.ManagerData.Items[0]);
         var second = NodeOf(scene, scene.LayerOfA(1).TextureModifierManager.ManagerData.Items[0]);

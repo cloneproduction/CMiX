@@ -60,7 +60,7 @@ public class ItemNameViewTests : IDisposable
     private static PrefabManager ListWith(Type type)
     {
         var list = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-        list.AddItem(type);
+        list.Edits.AddItem(type);
         return list;
     }
 

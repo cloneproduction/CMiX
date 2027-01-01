@@ -293,7 +293,7 @@ public class TreeTooltipsTests : IDisposable
     public void Show_AChangeOfLanguage_ChangesTheRoleOfATexture()
     {
         var mesh = ((Entity)Layer.Rows<EntitiesGroup>()[0].Item!).Mesh;
-        mesh.DisplacementTextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
+        mesh.DisplacementTextureManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
         window.Settle();
         var texture = Layer.Rows<EntitiesGroup>()[0].Rows<TextureInputsGroup>()[0];
         var entry = EntryOf(texture).Band;
@@ -326,7 +326,7 @@ public class TreeTooltipsTests : IDisposable
     public void BeginDrag_AnEntryThatBlocksTheDrop_ShowsTheReasonInItsTooltip()
     {
         var entity = Layer.Rows<EntitiesGroup>()[0];
-        ((Entity)entity.Item!).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
+        ((Entity)entity.Item!).ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
         window.Settle();
         var modifier = entity.Rows<ModifiersGroup>()[0];
         var entry = EntryOf(Layer).Band;

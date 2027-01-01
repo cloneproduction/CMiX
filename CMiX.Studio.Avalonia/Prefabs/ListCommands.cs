@@ -37,31 +37,31 @@ public sealed partial class ListCommands
     };
 
     [RelayCommand]
-    private void AddItem(Type type) => list.AddItem(type);
+    private void AddItem(Type type) => list.Edits.AddItem(type);
 
     [RelayCommand]
-    private void AddExistingItem(IControl control) => list.AddExistingItem(control);
+    private void AddExistingItem(IControl control) => list.Edits.AddExistingItem(control);
 
     [RelayCommand(CanExecute = nameof(CanRemoveItem))]
-    private void RemoveItem(IControl? item) => list.RemoveItem(item);
+    private void RemoveItem(IControl? item) => list.Edits.RemoveItem(item);
 
     private bool CanRemoveItem(IControl? item) => list.CanRemoveItem(item);
 
     [RelayCommand]
-    private void RemoveEverywhere(IControl? item) => list.RemoveEverywhere(item);
+    private void RemoveEverywhere(IControl? item) => list.Edits.RemoveEverywhere(item);
 
     [RelayCommand(CanExecute = nameof(CanMoveItemUp))]
-    private void MoveItemUp(IControl? item) => list.MoveItemUp(item);
+    private void MoveItemUp(IControl? item) => list.Edits.MoveItemUp(item);
 
     private bool CanMoveItemUp(IControl? item) => list.CanMoveItemUp(item);
 
     [RelayCommand(CanExecute = nameof(CanMoveItemDown))]
-    private void MoveItemDown(IControl? item) => list.MoveItemDown(item);
+    private void MoveItemDown(IControl? item) => list.Edits.MoveItemDown(item);
 
     private bool CanMoveItemDown(IControl? item) => list.CanMoveItemDown(item);
 
     [RelayCommand(CanExecute = nameof(CanDuplicateItem))]
-    private void DuplicateItem(IControl? item) => list.DuplicateItem(item);
+    private void DuplicateItem(IControl? item) => list.Edits.DuplicateItem(item);
 
     private bool CanDuplicateItem(IControl? item) => list.CanDuplicateItem(item);
 

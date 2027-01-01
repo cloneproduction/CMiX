@@ -20,24 +20,24 @@ internal static class TreeScenes
     public static void Fill(Scene scene)
     {
         var layer1 = scene.LayerOfA(0);
-        layer1.ModelEntityManager.AddItem(typeof(Entity));
-        layer1.ModelEntityManager.AddItem(typeof(Entity));
-        layer1.CameraManager.AddItem(typeof(Camera));
-        layer1.TextureModifierManager.AddItem(typeof(Blur));
+        layer1.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer1.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer1.CameraManager.Edits.AddItem(typeof(Camera));
+        layer1.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var first = (Entity)layer1.ModelEntityManager.ManagerData.Items[0];
-        first.ModifierManager.AddItem(typeof(TranslateModifier));
-        first.ModifierManager.AddItem(typeof(ScaleModifier));
+        first.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+        first.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
         var second = (Entity)layer1.ModelEntityManager.ManagerData.Items[1];
-        second.ModifierManager.AddItem(typeof(TranslateModifier));
-        scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Blur));
-        LayerOfB(scene, 1).ModelEntityManager.AddItem(typeof(Entity));
+        second.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+        scene.LayerOfA(1).TextureModifierManager.Edits.AddItem(typeof(Blur));
+        LayerOfB(scene, 1).ModelEntityManager.Edits.AddItem(typeof(Entity));
     }
 
     // The scene of Fill, and the second entity of layer 1 of A shows under layer 2 of A too.
     public static void ShareAnEntity(Scene scene)
     {
         Fill(scene);
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1]);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1]);
     }
 
     // Opens every entry.

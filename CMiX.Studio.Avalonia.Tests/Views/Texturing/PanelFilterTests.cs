@@ -36,7 +36,7 @@ public class PanelFilterTests : IDisposable
     private PanelSectionBody ShowFilterCardBody()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(KaleidoscopeFilter));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.LayerNode);
         var card = screen.Editor.GetVisualDescendants().OfType<Card>().Single(candidate => candidate.DataContext is KaleidoscopeFilter);
@@ -78,7 +78,7 @@ public class PanelFilterTests : IDisposable
     public void Inspect_AFilterAlone_GivesItsSectionsSquareCorners(string header)
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(KaleidoscopeFilter));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>().Single(node => node.Item is KaleidoscopeFilter));
 
@@ -97,7 +97,7 @@ public class PanelFilterTests : IDisposable
     public void Inspect_Sharpen_TheCombineAndTheBlendModeComboBoxesKeepATrailingCell()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(SharpenFilter));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(SharpenFilter));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>().Single(node => node.Item is SharpenFilter));
         SectionOf(screen.Editor, "Blend").IsExpanded = true;
@@ -115,7 +115,7 @@ public class PanelFilterTests : IDisposable
     public void Inspect_Sharpen_ShowsTheAssignButtonsOfASection(string header)
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(SharpenFilter));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(SharpenFilter));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>().Single(node => node.Item is SharpenFilter));
         var section = SectionOf(screen.Editor, header);

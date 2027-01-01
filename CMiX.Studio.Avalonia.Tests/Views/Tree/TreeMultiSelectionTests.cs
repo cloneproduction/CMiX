@@ -42,8 +42,8 @@ public class TreeMultiSelectionTests : IDisposable
     private static void AddEntities(Scene scene)
     {
         for (var index = 0; index < 4; index++)
-            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+            scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(Entity));
     }
 
     private TreeNode Layer => scene.LayerNodeOfA(0);

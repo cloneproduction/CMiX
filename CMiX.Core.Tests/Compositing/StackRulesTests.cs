@@ -34,7 +34,7 @@ public class StackRulesTests
 
     private Composition AddGroup(PrefabManager stack, int output)
     {
-        stack.AddItem(typeof(Composition));
+        stack.Edits.AddItem(typeof(Composition));
         var group = (Composition)stack.ManagerData.Items[^1];
         group.SelectedOutput.Value = output;
         return group;
@@ -90,7 +90,7 @@ public class StackRulesTests
 
     private static Layer AddScene(PrefabManager stack)
     {
-        stack.AddItem(typeof(Layer));
+        stack.Edits.AddItem(typeof(Layer));
         return (Layer)stack.ManagerData.Items[^1];
     }
 
@@ -101,7 +101,7 @@ public class StackRulesTests
         var other = AddGroup(Root, 2);
         var from = AddScene(group.LayerManager);
         AddScene(other.LayerManager);
-        from.ModelEntityManager.AddItem(typeof(Entity));
+        from.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)from.ModelEntityManager.ManagerData.Items[0];
         undo.Clear();
 
@@ -129,7 +129,7 @@ public class StackRulesTests
     {
         var group = AddGroup(Root, 1);
         var from = AddScene(group.LayerManager);
-        from.CameraManager.AddItem(typeof(Camera));
+        from.CameraManager.Edits.AddItem(typeof(Camera));
         var camera = from.CameraManager.ManagerData.Items[0];
 
         var scene = (Layer)rules.MoveItemInNewScene(camera, from.CameraManager, group.LayerManager, 1);
@@ -144,7 +144,7 @@ public class StackRulesTests
     {
         var group = AddGroup(Root, 3);
         var from = AddScene(group.LayerManager);
-        from.ModelEntityManager.AddItem(typeof(Entity));
+        from.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = from.ModelEntityManager.ManagerData.Items[0];
 
         var scene = (Layer)rules.MoveItemInNewScene(entity, from.ModelEntityManager, Root, 1);
@@ -158,7 +158,7 @@ public class StackRulesTests
     {
         var group = AddGroup(Root, 0);
         var from = AddScene(group.LayerManager);
-        from.ModelEntityManager.AddItem(typeof(Entity));
+        from.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = from.ModelEntityManager.ManagerData.Items[0];
 
         var scene = (Layer)rules.MoveItemInNewScene(entity, from.ModelEntityManager, Root, 1);
@@ -172,7 +172,7 @@ public class StackRulesTests
         var group = AddGroup(Root, 1);
         var from = AddScene(group.LayerManager);
         var other = AddScene(group.LayerManager);
-        from.ModelEntityManager.AddItem(typeof(Entity));
+        from.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = from.ModelEntityManager.ManagerData.Items[0];
         undo.Clear();
 
@@ -190,9 +190,9 @@ public class StackRulesTests
         var other = AddGroup(Root, 2);
         AddScene(group.LayerManager);
         var from = AddScene(other.LayerManager);
-        from.ModelEntityManager.AddItem(typeof(Entity));
+        from.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)from.ModelEntityManager.ManagerData.Items[0];
-        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(group);
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(group);
         undo.Clear();
 
         Assert.Null(rules.MoveItemInNewScene(entity, from.ModelEntityManager, group.LayerManager, 0));
@@ -346,7 +346,7 @@ public class StackRulesTests
     [Fact]
     public void GroupItems_AFilterInFront_GivesTheGroupTheOutputOfTheFirstComposable()
     {
-        Root.AddItem(typeof(Blur));
+        Root.Edits.AddItem(typeof(Blur));
         var filter = Root.ManagerData.Items[^1];
         var b = AddGroup(Root, 2);
         var c = AddGroup(Root, 3);

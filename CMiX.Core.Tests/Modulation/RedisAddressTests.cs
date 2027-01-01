@@ -25,7 +25,7 @@ public class RedisAddressTests
 
     private RedisAddress AddAddress(string text)
     {
-        Registry.AddressManager.AddItem(typeof(RedisAddress));
+        Registry.AddressManager.Edits.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)Registry.AddressManager.SelectedItem;
         address.Value = text;
         return address;
@@ -33,19 +33,19 @@ public class RedisAddressTests
 
     private static RedisFloatModulator AddModulator(PrefabManager manager)
     {
-        manager.AddItem(typeof(RedisFloatModulator));
+        manager.Edits.AddItem(typeof(RedisFloatModulator));
         return manager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
     }
 
     private static RedisBoolModulator AddBoolModulator(PrefabManager manager)
     {
-        manager.AddItem(typeof(RedisBoolModulator));
+        manager.Edits.AddItem(typeof(RedisBoolModulator));
         return manager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
     }
 
     private static RedisIntModulator AddIntModulator(PrefabManager manager)
     {
-        manager.AddItem(typeof(RedisIntModulator));
+        manager.Edits.AddItem(typeof(RedisIntModulator));
         return manager.ManagerData.Items.OfType<RedisIntModulator>().Single();
     }
 
@@ -164,7 +164,7 @@ public class RedisAddressTests
         Bind(blur.Radius, modulator, first);
 
         first.Value = "cmix:changed";
-        Registry.AddressManager.MoveItemTo(first, 1);
+        Registry.AddressManager.Edits.MoveItemTo(first, 1);
 
         Assert.Equal("Value", blur.Radius.BoundOutputName);
         Assert.True(blur.Radius.IsModulated);
@@ -194,7 +194,7 @@ public class RedisAddressTests
         var modulator = AddModulator(blur.ModulatorManager);
         var address = AddAddress("cmix:a");
         Bind(blur.Radius, modulator, address);
-        blur.ModulatorManager.RemoveItem(modulator);
+        blur.ModulatorManager.Edits.RemoveItem(modulator);
 
         Registry.RemoveAddress(address);
 

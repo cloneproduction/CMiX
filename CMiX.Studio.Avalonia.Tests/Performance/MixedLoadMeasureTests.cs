@@ -134,16 +134,16 @@ public class MixedLoadMeasureTests
                 switch (step)
                 {
                     case 1:
-                        load.Frame(wheel, new FrameAction("add a layer", () => composition.LayerManager.AddItemAt(typeof(Layer), 1, item => own = (Layer)item)));
+                        load.Frame(wheel, new FrameAction("add a layer", () => composition.LayerManager.Edits.AddItemAt(typeof(Layer), 1, item => own = (Layer)item)));
                         break;
                     case 3:
-                        load.Frame(wheel, new FrameAction("add a filter", () => own.TextureModifierManager.AddItem(typeof(Blur))));
+                        load.Frame(wheel, new FrameAction("add a filter", () => own.TextureModifierManager.Edits.AddItem(typeof(Blur))));
                         break;
                     case 6:
-                        load.Frame(wheel, new FrameAction("remove a filter", () => own.TextureModifierManager.RemoveItem(own.TextureModifierManager.ManagerData.Items[0])));
+                        load.Frame(wheel, new FrameAction("remove a filter", () => own.TextureModifierManager.Edits.RemoveItem(own.TextureModifierManager.ManagerData.Items[0])));
                         break;
                     case 8:
-                        load.Frame(wheel, new FrameAction("remove a layer", () => composition.LayerManager.RemoveItem(own)));
+                        load.Frame(wheel, new FrameAction("remove a layer", () => composition.LayerManager.Edits.RemoveItem(own)));
                         break;
                     default:
                         load.Frame(wheel);

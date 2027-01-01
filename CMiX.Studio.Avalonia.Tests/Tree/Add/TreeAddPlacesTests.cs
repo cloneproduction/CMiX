@@ -58,7 +58,7 @@ public class TreeAddPlacesTests
         Add<LightEntity>(planet.LightManager, "Last light");
 
         Add<BubbleNoise>(sphere.Texture.DiffuseTexture.TextureManager, "Lava");
-        sphere.Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        sphere.Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(worn);
         Add<BubbleNoise>(sphere.Texture.DiffuseTexture.TextureManager, "Last texture");
         Add<BubbleNoise>(sphere.Texture.MaskTexture.TextureManager, "Lava, the mask");
         Add<TranslateModifier>(sphere.ModifierManager, "Translate");
@@ -67,7 +67,7 @@ public class TreeAddPlacesTests
 
     private static T Add<T>(PrefabManager list, string name) where T : IPrefab
     {
-        list.AddItem(typeof(T));
+        list.Edits.AddItem(typeof(T));
         var item = (T)list.ManagerData.Items[^1];
         item.Name.Value = name;
         return item;

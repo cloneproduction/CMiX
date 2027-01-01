@@ -77,7 +77,7 @@ public class RepositoryEntryMenuTests : IDisposable
         tabs.SelectedItem = tabs.Items.OfType<TabRepository>().Single(tab => ReferenceEquals(tab.DataContext, manager));
         Dispatcher.UIThread.RunJobs();
         for (var i = 0; i < count; i++)
-            manager.AddItem(kind);
+            manager.Edits.AddItem(kind);
         TestServiceProviderFactory.Pump();
 
         var undo = provider.GetRequiredService<UndoManager>();
@@ -99,7 +99,7 @@ public class RepositoryEntryMenuTests : IDisposable
     {
         var layer = (Layer)screen.Provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
         var list = LayerListOf(layer, screen.Kind);
-        list.AddItem(screen.Kind);
+        list.Edits.AddItem(screen.Kind);
         TestServiceProviderFactory.Pump();
         screen.Undo.Clear();
         return list.ManagerData.Items.Single();
@@ -258,7 +258,7 @@ public class RepositoryEntryMenuTests : IDisposable
     {
         var screen = Show(kind);
         var inALayer = AddToALayer(screen);
-        screen.Manager.AddExistingItem(inALayer);
+        screen.Manager.Edits.AddExistingItem(inALayer);
         TestServiceProviderFactory.Pump();
         screen.Undo.Clear();
         var layerList = screen.ViewModel.ControlRepository.GetCollectionManagers(inALayer);
@@ -342,7 +342,7 @@ public class RepositoryEntryMenuTests : IDisposable
             ScrollTo(screen, items[0]);
             screen.Manager.SelectedItem = items[20];
             TestServiceProviderFactory.Pump();
-            screen.Manager.RemoveEverywhere(items[20]);
+            screen.Manager.Edits.RemoveEverywhere(items[20]);
             TestServiceProviderFactory.Pump();
 
             Assert.Equal(29, screen.List.ItemCount);
@@ -386,7 +386,7 @@ public class RepositoryEntryMenuTests : IDisposable
             else if (cause == "scroll")
                 ScrollTo(screen, items[25]);
             else if (cause == "remove")
-                screen.Manager.RemoveEverywhere(items[index]);
+                screen.Manager.Edits.RemoveEverywhere(items[index]);
             else
                 screen.Manager.ManagerData.Items.Move(index, 29);
             TestServiceProviderFactory.Pump();

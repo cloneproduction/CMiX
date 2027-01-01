@@ -106,8 +106,8 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateScene();
         var layer = scene.LayerOfA(0);
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var first = layer.ModelEntityManager.ManagerData.Items[0];
         var second = layer.ModelEntityManager.ManagerData.Items[1];
         var entities = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0));
@@ -158,9 +158,9 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateScene();
         var moved = scene.LayerOfA(0);
-        moved.ModelEntityManager.AddItem(typeof(Entity));
+        moved.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)moved.ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
 
         var outcome = scene.Drop(scene.LayerNodeOfA(0), scene.NodeB, DropPosition.Inside);
 
@@ -175,8 +175,8 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateScene();
         var moved = scene.LayerOfA(0);
-        moved.ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)moved.ModelEntityManager.ManagerData.Items[0]);
+        moved.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)moved.ModelEntityManager.ManagerData.Items[0]);
 
         Assert.True(scene.DropRules.CanDrop(scene.LayerNodeOfA(0), scene.NodeB, DropPosition.Inside));
     }
@@ -186,9 +186,9 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateScene();
         var moved = scene.LayerOfA(0);
-        moved.ModelEntityManager.AddItem(typeof(Entity));
+        moved.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)moved.ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
 
         var text = scene.DropRules.DescribeBlock(scene.LayerNodeOfA(0), scene.NodeB, DropPosition.Inside, [entity]);
 
@@ -229,8 +229,8 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityBeforeAnEntityOfAnotherLayer_MovesItThere()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var moved = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         var staying = scene.LayerOfA(1).ModelEntityManager.ManagerData.Items[0];
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
@@ -248,8 +248,8 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityInsideAnotherLayer_MovesItToTheEndOfItsEntities()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var moved = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         var staying = scene.LayerOfA(1).ModelEntityManager.ManagerData.Items[0];
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
@@ -265,7 +265,7 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityInsideALayerWithNoEntity_MovesIt()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var moved = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
 
         scene.Drop(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0], scene.LayerNodeOfA(1), DropPosition.Inside);
@@ -277,8 +277,8 @@ public partial class TreeDropRulesTests
     public void CanDrop_AnEntityIntoACameraOrItsOwnLayer_IsFalse()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).CameraManager.AddItem(typeof(Camera));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).CameraManager.Edits.AddItem(typeof(Camera));
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
         Assert.False(scene.DropRules.CanDrop(source, Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(1))[0], DropPosition.Inside));
@@ -289,7 +289,7 @@ public partial class TreeDropRulesTests
     public void CanDrop_ACameraIntoAnotherLayer_IsTrue()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).CameraManager.AddItem(typeof(Camera));
+        scene.LayerOfA(0).CameraManager.Edits.AddItem(typeof(Camera));
         var source = Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(0))[0];
 
         Assert.True(scene.DropRules.CanDrop(source, scene.LayerNodeOfA(1), DropPosition.Inside));
@@ -299,9 +299,9 @@ public partial class TreeDropRulesTests
     public void CanDrop_AnEntityThatTheOtherLayerHasAlready_IsFalse()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
         Assert.False(scene.DropRules.CanDrop(source, scene.LayerNodeOfA(1), DropPosition.Inside));
@@ -311,7 +311,7 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityToAnotherComposition_MovesIt()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
@@ -326,9 +326,9 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityThatAnotherLayerUsesToAnotherComposition_StaysAndReturnsTheSharingLayers()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
         var target = scene.LayerNodeOfB(0);
 
@@ -348,11 +348,11 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityThatTwoOtherLayersUseToAnotherComposition_ReturnsBothLayers()
     {
         var scene = CreateScene();
-        scene.A.LayerManager.AddItem(typeof(Layer));
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.A.LayerManager.Edits.AddItem(typeof(Layer));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
-        scene.LayerOfA(2).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
+        scene.LayerOfA(2).ModelEntityManager.Edits.AddExistingItem(entity);
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
         var target = scene.LayerNodeOfB(0);
 
@@ -368,10 +368,10 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityThatAnotherLayerUsesToAnotherLayerOfTheSameComposition_Moves()
     {
         var scene = CreateScene();
-        scene.A.LayerManager.AddItem(typeof(Layer));
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.A.LayerManager.Edits.AddItem(typeof(Layer));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
         var outcome = scene.Drop(source, scene.LayerNodeOfA(2), DropPosition.Inside);
@@ -387,8 +387,8 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateScene();
         var layer = scene.LayerOfA(0);
-        layer.CameraManager.AddItem(typeof(Camera));
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.CameraManager.Edits.AddItem(typeof(Camera));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var camera = Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(0))[0];
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
@@ -398,10 +398,10 @@ public partial class TreeDropRulesTests
     // The first layer of A has two filters and two entities.
     private static Scene WithFiltersAndEntities() => CreateScene(fill: s =>
     {
-        s.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
-        s.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
-        s.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        s.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        s.Layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        s.Layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        s.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        s.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
     });
 
     [Theory]
@@ -471,9 +471,9 @@ public partial class TreeDropRulesTests
     {
         var scene = CreateScene();
         var moved = scene.LayerOfA(0);
-        moved.ModelEntityManager.AddItem(typeof(Entity));
+        moved.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)moved.ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
 
         var outcome = scene.Drop(scene.LayerNodeOfA(0), scene.LayerNodeOfB(0), DropPosition.After);
 
@@ -485,10 +485,10 @@ public partial class TreeDropRulesTests
     public void Accepts_AnOwnerThatCannotHoldTheType_IsFalse()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        entity.ModifierManager.AddItem(typeof(TranslateModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
         var modifier = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0])[0];
         var otherEntity = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(1))[0];
 
@@ -501,9 +501,9 @@ public partial class TreeDropRulesTests
     public void BlockReason_AnEntityThatAnotherLayerShares_NamesTheLayer()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem(entity);
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
         var expected = $"Scene \"{scene.LayerOfA(1).Name.Value}\" also holds it";
 
@@ -514,9 +514,9 @@ public partial class TreeDropRulesTests
     public void BlockReason_AModifierForAnOwnerThatCannotHoldIt_GivesTheReason()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        entity.ModifierManager.AddItem(typeof(TranslateModifier));
+        entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
         var modifier = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0])[0];
 
         Assert.Equal("Cannot put Translate modifier in Scene", scene.DropRules.BlockReason(modifier, scene.LayerNodeOfB(0)));
@@ -535,9 +535,9 @@ public partial class TreeDropRulesTests
     // B holds an entity that wears A.
     private static Scene CreateSceneWithAnEntityThatWearsA() => CreateScene(fill: scene =>
     {
-        SceneOfB.LayerOfB(scene).ModelEntityManager.AddItem(typeof(Entity));
+        SceneOfB.LayerOfB(scene).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items[0];
-        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(scene.A);
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(scene.A);
     });
 
     [Fact]
@@ -578,8 +578,8 @@ public partial class TreeDropRulesTests
     public void BlockReason_AnAllowedDrop_IsNull()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
         Assert.Null(scene.DropRules.BlockReason(source, scene.LayerNodeOfB(0)));
@@ -591,7 +591,7 @@ public partial class TreeDropRulesTests
     public void Drop_AnEntityOnALayerEntry_GoesToItsEntities()
     {
         var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
         var layerEntry = scene.LayerNodeOfB(0);

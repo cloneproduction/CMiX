@@ -23,7 +23,7 @@ public class AddItemTests
         _list = provider.GetRequiredService<PrefabManager>();
         _undo = provider.GetRequiredService<UndoManager>();
         for (var i = 0; i < 3; i++)
-            _list.AddItem(typeof(Composition));
+            _list.Edits.AddItem(typeof(Composition));
         _before = _list.ManagerData.Items.ToList();
         _undo.Clear();
     }
@@ -31,7 +31,7 @@ public class AddItemTests
     private IControl AddAt(int index)
     {
         IControl added = null!;
-        _list.AddItemAt(typeof(Composition), index, item => added = item);
+        _list.Edits.AddItemAt(typeof(Composition), index, item => added = item);
         return added;
     }
 

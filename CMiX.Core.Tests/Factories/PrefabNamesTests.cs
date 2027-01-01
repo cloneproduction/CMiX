@@ -21,9 +21,9 @@ public class PrefabNamesTests
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)compositions.SelectedItem).LayerManager;
-        layers.AddItem(typeof(Layer));
+        layers.Edits.AddItem(typeof(Layer));
         return (provider.GetRequiredService<PrefabNames>(), layers, provider.GetRequiredService<ControlFactory>());
     }
 
@@ -39,7 +39,7 @@ public class PrefabNamesTests
     public void UniqueName_OfANumberedName_DropsTheOldNumber()
     {
         var (names, layers, _) = Create();
-        layers.AddItem(typeof(Layer));
+        layers.Edits.AddItem(typeof(Layer));
 
         Assert.Equal("Scene", ((Layer)layers.ManagerData.Items[0]).Name.Value);
         Assert.Equal("Scene.002", names.UniqueName("Scene.001"));
@@ -87,7 +87,7 @@ public class PrefabNamesTests
         Assert.Equal(2, loadedItems.Count);
         Assert.All(loadedItems, item => Assert.Equal("Entity", ((IPrefab)item).Name.Value));
 
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var newEntity = (IPrefab)layer.ModelEntityManager.SelectedItem;
 
         Assert.Equal("Entity.001", newEntity.Name.Value);
@@ -122,11 +122,11 @@ public class PrefabNamesTests
     {
         var (_, layers, _) = Create();
         var first = (Layer)layers.SelectedItem;
-        layers.AddItem(typeof(Layer));
+        layers.Edits.AddItem(typeof(Layer));
         Assert.Equal("Scene", first.Name.Value);
 
-        layers.RemoveItem(first);
-        layers.AddItem(typeof(Layer));
+        layers.Edits.RemoveItem(first);
+        layers.Edits.AddItem(typeof(Layer));
 
         Assert.Equal("Scene", ((Layer)layers.SelectedItem).Name.Value);
     }
@@ -136,11 +136,11 @@ public class PrefabNamesTests
     {
         var provider = TestServiceProviderFactory.Create();
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var modifiers = ((Composition)compositions.SelectedItem).ModifierManager;
 
-        modifiers.AddItem(typeof(AlphaModifier));
-        modifiers.AddItem(typeof(AlphaModifier));
+        modifiers.Edits.AddItem(typeof(AlphaModifier));
+        modifiers.Edits.AddItem(typeof(AlphaModifier));
 
         var names = modifiers.ManagerData.Items.Select(item => ((IPrefab)item).Name.Value);
         var expected = TypeDisplayName.DefaultNameOf(typeof(AlphaModifier));
@@ -179,9 +179,9 @@ public class PrefabNamesTests
         var source = TestServiceProviderFactory.Create();
         var sourceProject = source.GetRequiredService<Project>();
 
-        sourceProject.CompositionManager.AddItem(typeof(Composition));
+        sourceProject.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)sourceProject.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
 
         var path = Path.Combine(temp.Path, "unique.cmix");
         ProjectSerializer.Save((ProjectModel)sourceProject.ToModel(), path);
@@ -195,7 +195,7 @@ public class PrefabNamesTests
         var loadedComposition = (Composition)targetProject.CompositionManager.SelectedItem;
         Assert.Equal("Scene", ((Layer)loadedComposition.LayerManager.ManagerData.Items[0]).Name.Value);
 
-        loadedComposition.LayerManager.AddItem(typeof(Layer));
+        loadedComposition.LayerManager.Edits.AddItem(typeof(Layer));
         var addedLayer = (Layer)loadedComposition.LayerManager.SelectedItem;
 
         Assert.Equal("Scene.001", addedLayer.Name.Value);

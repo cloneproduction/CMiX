@@ -27,7 +27,7 @@ public class ProjectSnapshotTests
         var project = NewProject();
         foreach (var name in new[] { "A", "B", "C" })
         {
-            project.CompositionManager.AddItem(typeof(Composition));
+            project.CompositionManager.Edits.AddItem(typeof(Composition));
             ((Composition)project.CompositionManager.SelectedItem).Name.Value = name;
         }
         return project;
@@ -81,7 +81,7 @@ public class ProjectSnapshotTests
     private static void AddAddress(Project project, string text)
     {
         var manager = project.RedisAddressRegistry.AddressManager;
-        manager.AddItem(typeof(RedisAddress));
+        manager.Edits.AddItem(typeof(RedisAddress));
         ((RedisAddress)manager.SelectedItem).Value = text;
     }
 
@@ -197,7 +197,7 @@ public class ProjectSnapshotTests
     {
         var fixture = new Scene();
         fixture.Messenger.IsPeerGateClosed = false;
-        fixture.CompositionManager.AddItem(typeof(Composition));
+        fixture.CompositionManager.Edits.AddItem(typeof(Composition));
         fixture.Sender.Sent.Clear();
 
         var model = ModelWithOneComposition();
@@ -228,7 +228,7 @@ public class ProjectSnapshotTests
     {
         var fixture = new Scene();
         fixture.Messenger.IsPeerGateClosed = false;
-        fixture.CompositionManager.AddItem(typeof(Composition));
+        fixture.CompositionManager.Edits.AddItem(typeof(Composition));
         fixture.Sender.Sent.Clear();
 
         var model = ModelWithOneComposition();
@@ -305,7 +305,7 @@ public class ProjectSnapshotTests
     public void ApplySnapshot_WithAddressesAndCompositions_RestoresTheAddressesFirst()
     {
         var source = NewProjectWith("cmix:a");
-        source.CompositionManager.AddItem(typeof(Composition));
+        source.CompositionManager.Edits.AddItem(typeof(Composition));
         var snapshot = (ProjectModel)source.ToModel();
         var target = NewProject();
         var addressesWhenACompositionIsAdded = -1;

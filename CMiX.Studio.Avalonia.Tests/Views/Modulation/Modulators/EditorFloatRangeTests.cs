@@ -26,7 +26,7 @@ public class EditorFloatRangeTests : IDisposable
     private RedisFloatModulator NewModulator()
     {
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(RedisFloatModulator));
         return (RedisFloatModulator)blur.ModulatorManager.SelectedItem;
     }
 

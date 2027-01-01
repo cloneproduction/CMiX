@@ -48,12 +48,12 @@ public class ProjectTreeAddGroupsTests
     private static Scene SceneWithContent()
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        scene.Layer.ModelEntityManager.AddItem(typeof(FullscreenQuad));
-        scene.Layer.ModelEntityManager.AddItem(typeof(TextEntity));
-        scene.Layer.CameraManager.AddItem(typeof(Camera));
-        scene.Layer.LightManager.AddItem(typeof(LightEntity));
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(FullscreenQuad));
+        scene.Layer.ModelEntityManager.Edits.AddItem(typeof(TextEntity));
+        scene.Layer.CameraManager.Edits.AddItem(typeof(Camera));
+        scene.Layer.LightManager.Edits.AddItem(typeof(LightEntity));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         return scene;
     }
 
@@ -170,7 +170,7 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_ANodeThatTakesNoFilter_OffersTheFiltersToItsScene()
     {
         var scene = CreateScene();
-        scene.Layer.CameraManager.AddItem(typeof(Camera));
+        scene.Layer.CameraManager.Edits.AddItem(typeof(Camera));
 
         var filter = GroupOf(scene.Tree.Adds.GetAddGroups(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]), "Filter");
 
@@ -229,7 +229,7 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_AnEntityNode_EnablesWhatTheEntityOrAParentTakes(Type type, bool textures, bool modifiers)
     {
         var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(type);
+        scene.Layer.ModelEntityManager.Edits.AddItem(type);
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
         var groups = scene.Tree.Adds.GetAddGroups(entity);
@@ -244,8 +244,8 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_ACameraOrALightNode_EnablesItsModifiersAndWhatAParentTakes()
     {
         var scene = CreateScene();
-        scene.Layer.CameraManager.AddItem(typeof(Camera));
-        scene.Layer.LightManager.AddItem(typeof(LightEntity));
+        scene.Layer.CameraManager.Edits.AddItem(typeof(Camera));
+        scene.Layer.LightManager.Edits.AddItem(typeof(LightEntity));
 
         foreach (var node in new[] { Scene.Rows<CamerasGroup>(scene.LayerNode)[0], Scene.Rows<LightsGroup>(scene.LayerNode)[0] })
         {
@@ -389,7 +389,7 @@ public class ProjectTreeAddGroupsTests
             var planet = shown.LayerOfA(0);
             shown.LayerOfA(1).Name.Value = "Moon";
             planet.Name.Value = "Planet";
-            planet.CameraManager.AddItem(typeof(Camera));
+            planet.CameraManager.Edits.AddItem(typeof(Camera));
             ((Camera)planet.CameraManager.ManagerData.Items[0]).Name.Value = "Camera A";
         });
         return (scene, scene.LayerOfA(0), scene.LayerOfA(1), (Camera)scene.LayerOfA(0).CameraManager.ManagerData.Items[0]);
@@ -435,7 +435,7 @@ public class ProjectTreeAddGroupsTests
     public void Execute_ExistingCameraOnMoonWithASelectedCamera_PutsCameraAAfterItInOneUndoStep()
     {
         var (scene, _, moon, cameraA) = CameraOnPlanet();
-        moon.CameraManager.AddItem(typeof(Camera));
+        moon.CameraManager.Edits.AddItem(typeof(Camera));
         var cameraB = moon.CameraManager.ManagerData.Items[0];
         moon.CameraManager.SelectAt(0);
         scene.ClearUndo();
@@ -491,7 +491,7 @@ public class ProjectTreeAddGroupsTests
     public void Execute_ExistingCameraOnAFilterOfMoon_PutsCameraAIntoMoon()
     {
         var (scene, _, moon, cameraA) = CameraOnPlanet();
-        moon.TextureModifierManager.AddItem(typeof(Blur));
+        moon.TextureModifierManager.Edits.AddItem(typeof(Blur));
 
         ExistingCameraEntry(scene.Tree, scene.Rows<FiltersGroup>(1)[0], cameraA).Execute!();
 
@@ -616,8 +616,8 @@ public class ProjectTreeAddGroupsTests
     public void CanExecute_AnEntitySelected_EnablesEveryKey()
     {
         var scene = CreateFocusedScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entities = scene.Rows<EntitiesGroup>(0);
 
         scene.Tree.Selection.SelectedNode = entities[0];
@@ -689,7 +689,7 @@ public class ProjectTreeAddGroupsTests
         scene.Tree.ItemCommands.DuplicateItemCommand.CanExecuteChanged += (_, _) => raised++;
 
         // The second layer leaves: the selected layer is now the last one.
-        scene.A.LayerManager.RemoveItem(scene.LayerOfA(1));
+        scene.A.LayerManager.Edits.RemoveItem(scene.LayerOfA(1));
 
         Assert.False(scene.Tree.ItemCommands.MoveItemDownByKeyCommand.CanExecute(null));
         Assert.True(raised > 0);
@@ -715,7 +715,7 @@ public class ProjectTreeAddGroupsTests
     {
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var tree = TreeFixtures.CreateTree(provider);
 
         tree.Selection.SelectedNode = tree.CompositionNodes()[0];

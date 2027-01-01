@@ -52,8 +52,8 @@ public class TreeBlockDragTests : IDisposable
     private static void AddEntities(Scene scene)
     {
         for (var index = 0; index < 4; index++)
-            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+            scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(Entity));
     }
 
     private ProjectTree Tree => scene.Tree;
@@ -179,7 +179,7 @@ public class TreeBlockDragTests : IDisposable
         Press(EntityAt(1));
         MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
 
-        scene.Layer.ModelEntityManager.RemoveItem(block[2]);
+        scene.Layer.ModelEntityManager.Edits.RemoveItem(block[2]);
         window.Settle();
         Assert.False(view.EntryDrag.IsDragging);
         Assert.False(Tree.Drag.IsDragging);

@@ -43,8 +43,8 @@ public class PanelInspectorCardsTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         var stack = ((Composition)screen.CompositionNode.Item!).LayerManager;
-        stack.AddItem(typeof(Layer));
-        stack.AddItem(typeof(Layer));
+        stack.Edits.AddItem(typeof(Layer));
+        stack.Edits.AddItem(typeof(Layer));
         AddFilters(LayerAt(screen, 0));
         AddFilters(LayerAt(screen, 1));
         TestServiceProviderFactory.Pump();
@@ -55,12 +55,12 @@ public class PanelInspectorCardsTests : IDisposable
 
     private static void AddFilters(Layer layer)
     {
-        layer.TextureModifierManager.AddItem(typeof(Blur));
-        layer.TextureModifierManager.AddItem(typeof(Wave));
-        layer.TextureModifierManager.AddItem(typeof(Mosaic));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Mosaic));
         var modulators = ((IModulatable)FiltersOf(layer)[1]).ModulatorManager;
-        modulators.AddItem(typeof(LFOModulator));
-        modulators.AddItem(typeof(LFOModulator));
+        modulators.Edits.AddItem(typeof(LFOModulator));
+        modulators.Edits.AddItem(typeof(LFOModulator));
     }
 
     private static Layer LayerAt(PanelInspectorScreen screen, int index) => (Layer)NodeAt(screen, index).Item!;
@@ -156,7 +156,7 @@ public class PanelInspectorCardsTests : IDisposable
         var screen = ShowLayers();
         var layer = LayerAt(screen, 1);
         for (var i = 0; i < 7; i++)
-            layer.TextureModifierManager.AddItem(typeof(Blur));
+            layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
 
         InspectForOneFrame(screen, NodeAt(screen, 1));
         Assert.Equal(10, CardItems(screen).Count);
@@ -198,9 +198,9 @@ public class PanelInspectorCardsTests : IDisposable
     {
         const int modulators = 4;
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(Wave));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
         for (var i = 0; i < modulators; i++)
-            ((IModulatable)FiltersOf(screen.Layer)[0]).ModulatorManager.AddItem(typeof(LFOModulator));
+            ((IModulatable)FiltersOf(screen.Layer)[0]).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         TestServiceProviderFactory.Pump();
         var largest = 0d;
         void OnLayoutUpdated(object? sender, EventArgs e) => largest = Math.Max(largest, screen.Scroller.Extent.Height);
@@ -305,7 +305,7 @@ public class PanelInspectorCardsTests : IDisposable
         var screen = ShowLayers();
         InspectForOneFrame(screen, NodeAt(screen, 1));
 
-        ((Composition)screen.CompositionNode.Item!).LayerManager.RemoveItem(LayerAt(screen, 1));
+        ((Composition)screen.CompositionNode.Item!).LayerManager.Edits.RemoveItem(LayerAt(screen, 1));
         TestServiceProviderFactory.Pump();
 
         Assert.DoesNotContain(Cards(screen), card => card.IsEffectivelyVisible && BodyOf(card) is { } body && ViewIn(body) is null);
@@ -347,7 +347,7 @@ public class PanelInspectorCardsTests : IDisposable
         var screen = ShowLayers();
         var layer = LayerAt(screen, 0);
 
-        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         RunFirstFrame();
         var card = Cards(screen)[^1];
         var height = card.Bounds.Height;
@@ -371,7 +371,7 @@ public class PanelInspectorCardsTests : IDisposable
 
         for (var call = 0; call < 2; call++)
         {
-            layer.TextureModifierManager.MoveItem(1, 2 * call);
+            layer.TextureModifierManager.Edits.MoveItem(1, 2 * call);
             RunFirstFrame();
 
             Assert.Equal(items, BodyItems(screen).Cast<IControl>().ToHashSet());
@@ -434,9 +434,9 @@ public class PanelInspectorCardsTests : IDisposable
         var textures = viewModel.TextureManager;
         for (var i = 0; i < 2; i++)
         {
-            textures.AddItem(typeof(CheckerBoard));
+            textures.Edits.AddItem(typeof(CheckerBoard));
             for (var j = 0; j < 4; j++)
-                ((CheckerBoard)textures.ManagerData.Items[i]).TextureModifierManager.AddItem(typeof(Blur));
+                ((CheckerBoard)textures.ManagerData.Items[i]).TextureModifierManager.Edits.AddItem(typeof(Blur));
         }
         var tabs = TestServiceProviderFactory.MainTabControl(window);
         tabs.SelectedIndex = 1;
@@ -464,9 +464,9 @@ public class PanelInspectorCardsTests : IDisposable
     private PanelInspectorScreen ShowModulators(IEnumerable<Type> types)
     {
         var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(Wave));
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
         foreach (var type in types)
-            ((IModulatable)FiltersOf(screen.Layer)[0]).ModulatorManager.AddItem(type);
+            ((IModulatable)FiltersOf(screen.Layer)[0]).ModulatorManager.Edits.AddItem(type);
         TestServiceProviderFactory.Pump();
         screen.Window.Height = 500;
         screen.Select(screen.LayerNode.Rows<FiltersGroup>()[0]);
@@ -516,14 +516,14 @@ public class PanelInspectorCardsTests : IDisposable
     {
         Type[] types = kind == "many types" ? [typeof(Blur), typeof(Wave), typeof(Mosaic), typeof(ColorCurves), typeof(Kaleidoscope)] : [typeof(Wave)];
         for (var i = 0; i < 15; i++)
-            layer.TextureModifierManager.AddItem(types[i % types.Length]);
+            layer.TextureModifierManager.Edits.AddItem(types[i % types.Length]);
 
         if (kind == "many types")
             return;
 
         for (var i = 1; i < 15; i += 3)
             for (var j = 0; j < 2; j++)
-                ((IModulatable)FiltersOf(layer)[i]).ModulatorManager.AddItem(typeof(LFOModulator));
+                ((IModulatable)FiltersOf(layer)[i]).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
     }
 
     // A check runs after each layout, before the next body. The text is the highest one in view, before the first body when a header is in view.
@@ -581,7 +581,7 @@ public class PanelInspectorCardsTests : IDisposable
         var screen = ShowLayers();
         var layer = LayerAt(screen, 2);
         for (var i = 0; i < 3; i++)
-            layer.TextureModifierManager.AddItem(typeof(Wave));
+            layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
         // Higher than the last card and the sections below the filters.
         screen.Window.Height = 1200;
         screen.Select(screen.CompositionNode);

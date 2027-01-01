@@ -67,7 +67,7 @@ public class TextureSlotTests : IDisposable
         var provider = TestServiceProviderFactory.Create();
         var texture = (ITexture)provider.GetRequiredService<ControlFactory>().Create(owner);
         for (var i = 0; i < count; i++)
-            texture.TextureManager.AddItem(typeof(Gradient));
+            texture.TextureManager.Edits.AddItem(typeof(Gradient));
 
         Control view = new TextureSlot { DataContext = texture };
         if (owner == typeof(MaskTexture))
@@ -181,7 +181,7 @@ public class TextureSlotTests : IDisposable
         var screen = ShowList(owner, 3);
         var items = screen.Manager.ManagerData.Items.ToList();
         var otherSlot = (ITexture)screen.Provider.GetRequiredService<ControlFactory>().Create(typeof(DiffuseTexture));
-        otherSlot.TextureManager.AddExistingItem(items[1]);
+        otherSlot.TextureManager.Edits.AddExistingItem(items[1]);
 
         Click(screen.Entries[1], "Remove");
 

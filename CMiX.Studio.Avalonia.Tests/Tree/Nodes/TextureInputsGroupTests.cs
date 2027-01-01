@@ -27,7 +27,7 @@ public class TextureInputsGroupTests
 {
     // Group A with one scene and group B with one scene. The scene of A holds one entity.
     private static Scene CreateScene() =>
-        TreeFixtures.CreateScene([1, 1], scene => scene.Layer.ModelEntityManager.AddItem(typeof(Entity)));
+        TreeFixtures.CreateScene([1, 1], scene => scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity)));
 
     private static Entity EntityOf(Scene scene) => (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
 
@@ -36,7 +36,7 @@ public class TextureInputsGroupTests
     // Adds the filter to the scene of A.
     private static T AddFilter<T>(Scene scene) where T : TextureFilterBase
     {
-        scene.Layer.TextureModifierManager.AddItem(typeof(T));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(T));
         return scene.Layer.TextureModifierManager.ManagerData.Items.OfType<T>().Single();
     }
 
@@ -49,7 +49,7 @@ public class TextureInputsGroupTests
 
     private static IControl Added(PrefabManager list, Type type)
     {
-        list.AddItem(type);
+        list.Edits.AddItem(type);
         return list.ManagerData.Items[^1];
     }
 
@@ -142,7 +142,7 @@ public class TextureInputsGroupTests
 
         var first = Added(displace.MapSelector, typeof(CheckerBoard));
         filter.IsExpanded = false;
-        displace.MapSelector.RemoveItem(first);
+        displace.MapSelector.Edits.RemoveItem(first);
 
         Assert.Empty(filter.Children);
         Assert.False(filter.IsExpanded);
@@ -150,7 +150,7 @@ public class TextureInputsGroupTests
         var second = Added(displace.MapSelector, typeof(CheckerBoard));
         Assert.Same(second, Assert.Single(filter.Children).Item);
         Assert.True(filter.IsExpanded);
-        displace.MapSelector.RemoveItem(second);
+        displace.MapSelector.Edits.RemoveItem(second);
 
         Assert.Empty(filter.Children);
         Assert.True(filter.IsExpanded);

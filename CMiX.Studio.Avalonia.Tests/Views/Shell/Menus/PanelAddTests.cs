@@ -191,9 +191,9 @@ public class PanelAddTests : IDisposable
     {
         var setup = Show();
         var scene = setup.Scene.LayerOfA(0);
-        scene.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
-        scene.CameraManager.AddItem(typeof(Camera));
-        scene.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+        scene.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.Entity));
+        scene.CameraManager.Edits.AddItem(typeof(Camera));
+        scene.LightManager.Edits.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
         Dispatcher.UIThread.RunJobs();
 
         void Check()
@@ -275,7 +275,7 @@ public class PanelAddTests : IDisposable
 
     private static TreeNode AnImageOf(Shown setup)
     {
-        setup.Scene.Project.CompositionManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
+        setup.Scene.Project.CompositionManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
         return setup.Scene.All().Single(node => node.Item is CMiX.Core.Texturing.Sources.Image);
     }
 
@@ -360,7 +360,7 @@ public class PanelAddTests : IDisposable
 
     private static CMiX.Core.Entities.Entity AddEntityTo(Layer scene, string name)
     {
-        scene.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
+        scene.ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.Entity));
         var entity = (CMiX.Core.Entities.Entity)scene.ModelEntityManager.ManagerData.SelectedItem!;
         entity.Name.Value = name;
         return entity;
@@ -368,7 +368,7 @@ public class PanelAddTests : IDisposable
 
     private static Camera AddCameraTo(Layer scene, string name)
     {
-        scene.CameraManager.AddItem(typeof(Camera));
+        scene.CameraManager.Edits.AddItem(typeof(Camera));
         var camera = (Camera)scene.CameraManager.ManagerData.SelectedItem!;
         camera.Name.Value = name;
         return camera;
@@ -590,7 +590,7 @@ public class PanelAddTests : IDisposable
     public void SubList_TwoItemsWithTheSameNameInTwoScenes_HaveDifferentLabels()
     {
         var setup = ShowWithEntitiesOnMoon();
-        setup.Scene.A.LayerManager.AddItem(typeof(Layer));
+        setup.Scene.A.LayerManager.Edits.AddItem(typeof(Layer));
         var third = setup.Scene.A.LayerManager.ManagerData.Items.OfType<Layer>().Single(layer => layer.Name.Value is not ("Moon" or "Planet"));
         third.Name.Value = "Comet";
         AddEntityTo(third, "Rock");
@@ -718,7 +718,7 @@ public class PanelAddTests : IDisposable
     public void Open_TheAddPanel_ShowsTheIconOfTheTreeRowOnEveryEntry()
     {
         var setup = Show();
-        setup.Scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.TextEntity));
+        setup.Scene.LayerOfA(1).ModelEntityManager.Edits.AddItem(typeof(CMiX.Core.Entities.TextEntity));
 
         OpenUnderCursor(setup);
 
@@ -1032,8 +1032,8 @@ public class PanelAddTests : IDisposable
     {
         var setup = Show();
         var cameras = setup.Scene.LayerOfA(1).CameraManager;
-        cameras.AddItem(typeof(Camera));
-        cameras.AddItem(typeof(Camera));
+        cameras.Edits.AddItem(typeof(Camera));
+        cameras.Edits.AddItem(typeof(Camera));
         ((Camera)cameras.ManagerData.Items[0]).Name.Value = "Camera.001";
         ((Camera)cameras.ManagerData.Items[1]).Name.Value = "Sky";
 

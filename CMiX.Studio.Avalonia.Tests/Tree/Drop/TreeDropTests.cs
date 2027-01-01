@@ -32,7 +32,7 @@ public class TreeDropTests
     {
         foreach (var name in new[] { "E1", "E2" })
         {
-            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+            scene.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
             ((IPrefab)scene.Layer.ModelEntityManager.ManagerData.Items[^1]).Name.Value = name;
         }
     }
@@ -50,14 +50,14 @@ public class TreeDropTests
     {
         var node = scene.LayerNodeOfA(2);
         node.Header = "S3";
-        scene.A.LayerManager.RemoveItem(node.Item!);
+        scene.A.LayerManager.Edits.RemoveItem(node.Item!);
         return node;
     }
 
     private TreeNode RemovedEntityNode()
     {
         var node = EntityAt(0);
-        scene.Layer.ModelEntityManager.RemoveItem(node.Item!);
+        scene.Layer.ModelEntityManager.Edits.RemoveItem(node.Item!);
         return node;
     }
 
@@ -114,7 +114,7 @@ public class TreeDropTests
     {
         var first = EntityAt(0);
         var second = EntityAt(1);
-        scene.Layer.ModelEntityManager.RemoveItem(second.Item!);
+        scene.Layer.ModelEntityManager.Edits.RemoveItem(second.Item!);
 
         var move = DropOfScene().MoveBlock(Root, [first, second], scene.LayerNodeOfA(1), DropPosition.Inside);
 

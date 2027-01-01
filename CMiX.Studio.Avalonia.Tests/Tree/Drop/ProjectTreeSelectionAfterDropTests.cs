@@ -16,8 +16,8 @@ public class ProjectTreeSelectionAfterDropTests
     // A holds two layers, the first with two entities. B holds one layer.
     private static Scene CreateScene() => TreeFixtures.CreateScene(fill: scene =>
     {
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
     });
 
     [Fact]
@@ -114,9 +114,9 @@ public class ProjectTreeSelectionAfterDropTests
     public void Drop_AnEntityThatTwoLayersShare_SelectsTheNodeInTheTargetLayer()
     {
         var scene = CreateScene();
-        scene.A.LayerManager.AddItem(typeof(Layer));
+        scene.A.LayerManager.Edits.AddItem(typeof(Layer));
         var entity = (Core.Prefabs.IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        scene.LayerOfA(2).ModelEntityManager.AddExistingItem(entity);
+        scene.LayerOfA(2).ModelEntityManager.Edits.AddExistingItem(entity);
         var node = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(2))[0];
 
         scene.Tree.Drops.Drop(node, scene.LayerNodeOfA(1), DropPosition.Inside);
@@ -132,7 +132,7 @@ public class ProjectTreeSelectionAfterDropTests
         var scene = CreateScene();
         var node = scene.LayerNodeOfA(0);
         var layer = scene.LayerOfA(0);
-        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((Core.Prefabs.IPrefab)layer.ModelEntityManager.ManagerData.Items[0]);
+        scene.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((Core.Prefabs.IPrefab)layer.ModelEntityManager.ManagerData.Items[0]);
         scene.Tree.Selection.SelectedNode = scene.LayerNodeOfA(1);
 
         scene.Tree.Drops.Drop(node, scene.Tree.CompositionNodes()[1], DropPosition.Inside);

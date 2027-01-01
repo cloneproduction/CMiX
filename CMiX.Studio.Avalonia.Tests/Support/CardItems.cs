@@ -52,7 +52,7 @@ internal static class CardItems
 
     private static PrefabManager ModifiersOfNew(PrefabManager owners, Type ownerType)
     {
-        owners.AddItem(ownerType);
+        owners.Edits.AddItem(ownerType);
         return ((IModifiable)owners.ManagerData.Items[^1]).ModifierManager;
     }
 }

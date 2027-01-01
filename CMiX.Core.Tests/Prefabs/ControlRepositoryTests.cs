@@ -123,12 +123,12 @@ public class ControlRepositoryTests
         var repository = provider.GetRequiredService<ControlRepository>();
         var manager = provider.GetRequiredService<PrefabManager>();
 
-        manager.AddItem(typeof(CheckerBoard));
+        manager.Edits.AddItem(typeof(CheckerBoard));
         var texture = manager.ManagerData.Items[0];
 
         Assert.Same(manager.Collection, Assert.Single(repository.GetCollectionManagers(texture)));
 
-        manager.RemoveItem(texture);
+        manager.Edits.RemoveItem(texture);
 
         Assert.Empty(repository.GetCollectionManagers(texture));
     }
@@ -162,8 +162,8 @@ public class ControlRepositoryTests
         var provider = TestServiceProviderFactory.Create();
         var repository = provider.GetRequiredService<ControlRepository>();
         var manager = provider.GetRequiredService<PrefabManager>();
-        manager.AddItem(typeof(CheckerBoard));
-        manager.AddItem(typeof(CheckerBoard));
+        manager.Edits.AddItem(typeof(CheckerBoard));
+        manager.Edits.AddItem(typeof(CheckerBoard));
         var items = manager.ManagerData.Items.ToList();
 
         manager.Dispose();
@@ -180,7 +180,7 @@ public class ControlRepositoryTests
         var undoManager = provider.GetRequiredService<UndoManager>();
         var compositionManager = provider.GetRequiredService<PrefabManager>();
 
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositionManager.SelectedItem;
 
         AddAndDropALayer(composition, undoManager);
@@ -200,17 +200,17 @@ public class ControlRepositoryTests
         var undoManager = provider.GetRequiredService<UndoManager>();
         var compositionManager = provider.GetRequiredService<PrefabManager>();
 
-        compositionManager.AddItem(typeof(Composition));
+        compositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositionManager.SelectedItem;
 
         var beforeTheLayer = HeldCollectionManagers.Count(repository);
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
 
         Assert.True(HeldCollectionManagers.Count(repository) > beforeTheLayer);
 
-        composition.LayerManager.RemoveItem(layer);
+        composition.LayerManager.Edits.RemoveItem(layer);
 
         Assert.True(HeldCollectionManagers.Count(repository) > beforeTheLayer);
 
@@ -229,15 +229,15 @@ public class ControlRepositoryTests
 
         var beforeTheTexture = HeldCollectionManagers.Count(repository);
 
-        textureManager.AddItem(typeof(CheckerBoard));
+        textureManager.Edits.AddItem(typeof(CheckerBoard));
         var texture = (CheckerBoard)textureManager.SelectedItem;
-        texture.TextureModifierManager.AddItem(typeof(Blur));
+        texture.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var filter = (Blur)texture.TextureModifierManager.SelectedItem;
 
         Assert.Same(filter, repository.GetControl(filter.ID));
         Assert.True(HeldCollectionManagers.Count(repository) > beforeTheTexture);
 
-        textureManager.RemoveItem(texture);
+        textureManager.Edits.RemoveItem(texture);
 
         Assert.Same(filter, repository.GetControl(filter.ID));
 
@@ -250,10 +250,10 @@ public class ControlRepositoryTests
 
     private static void AddAndDropALayer(Composition composition, UndoManager undoManager)
     {
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        composition.LayerManager.RemoveItem(layer);
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        composition.LayerManager.Edits.RemoveItem(layer);
         undoManager.Clear();
     }
 

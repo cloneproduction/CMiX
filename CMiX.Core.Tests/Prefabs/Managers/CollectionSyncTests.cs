@@ -201,7 +201,7 @@ public class CollectionSyncTests
     private static CompositionModel CompositionModel()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         return (CompositionModel)project.CompositionManager.ManagerData.Items[0].ToModel();
     }
 

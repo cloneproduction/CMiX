@@ -18,7 +18,7 @@ public class TestWindowsTests
         var window = windows.Add(new Window { Width = 200, Height = 100 });
         window.Show();
         var (_, mainWindow, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var closed = 0;
         window.Closed += (_, _) => closed++;
         mainWindow.Closed += (_, _) => closed++;

@@ -62,7 +62,7 @@ public class LiquishViewTests : IDisposable
         var time = TimeRow(view, source);
         Assert.False(time.IsReadOnly);
 
-        source.ModulatorManager.AddItem(typeof(RandomModulator));
+        source.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var modulator = (RandomModulator)source.ModulatorManager.ManagerData.Items[0];
         source.Time.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
         TestServiceProviderFactory.Pump();

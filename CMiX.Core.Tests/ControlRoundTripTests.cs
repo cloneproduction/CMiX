@@ -83,7 +83,7 @@ public class ControlRoundTripTests
         var texture = Add<CheckerBoard>(displace.MapSelector);
         Add<Blur>(texture.TextureModifierManager);
         Add<Blur>(composition.LayerManager);
-        Add<Displace>(layer.TextureModifierManager).MapSelector.AddExistingItem(texture);
+        Add<Displace>(layer.TextureModifierManager).MapSelector.Edits.AddExistingItem(texture);
         var saved = JsonOf(project);
 
         var loaded = NewProject();
@@ -102,7 +102,7 @@ public class ControlRoundTripTests
 
     private static T Add<T>(PrefabManager manager)
     {
-        manager.AddItem(typeof(T));
+        manager.Edits.AddItem(typeof(T));
         return (T)manager.SelectedItem;
     }
 

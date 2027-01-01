@@ -30,7 +30,7 @@ public class MainWindowShortcutTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         var items = viewModel.Project.CompositionManager.ManagerData.Items;
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         TestServiceProviderFactory.Pump();
         window.Focus();
         Assert.Single(items);

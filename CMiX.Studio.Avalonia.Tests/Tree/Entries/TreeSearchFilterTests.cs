@@ -26,7 +26,7 @@ public class TreeSearchFilterTests
     private static Scene WithARenamedEcho() =>
         CreateScene([2, 1], s =>
         {
-            s.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Echo));
+            s.Layer.TextureModifierManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Echo));
             ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).Name.Value = "Trail";
         });
 
@@ -131,7 +131,7 @@ public class TreeSearchFilterTests
     private static Scene WithEveryKind() =>
         CreateScene([2, 1], s =>
         {
-            s.A.LayerManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+            s.A.LayerManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
             AddKinds(s.Layer);
         });
 

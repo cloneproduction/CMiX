@@ -203,13 +203,13 @@ public class ModulatableValueUpgradeJsonConverterTests
     private static ProjectModel BuildProjectWithAGradient()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+        entity.Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(Gradient));
         return (ProjectModel)project.ToModel();
     }
 

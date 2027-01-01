@@ -83,11 +83,11 @@ public class PrefabManagerToListCommandConverterTests
     private WeakReference ConvertTheListOfARemovedComposition(IServiceProvider provider)
     {
         var compositions = provider.GetRequiredService<PrefabManager>();
-        compositions.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
         var composition = (Composition)compositions.SelectedItem;
         Assert.NotNull(Convert(composition.LayerManager, ListAction.RemoveItem));
 
-        compositions.RemoveItem(composition);
+        compositions.Edits.RemoveItem(composition);
         provider.GetRequiredService<UndoManager>().Clear();
         return new WeakReference(composition.LayerManager);
     }

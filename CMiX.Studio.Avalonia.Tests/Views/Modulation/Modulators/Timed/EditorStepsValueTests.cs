@@ -43,7 +43,7 @@ public class EditorStepsValueTests : IDisposable
     {
         _provider.GetRequiredService<BeatAnimations>().Attach();
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(StepModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(StepModulator));
         return (StepModulator)blur.ModulatorManager.SelectedItem;
     }
 

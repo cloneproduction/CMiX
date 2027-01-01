@@ -70,7 +70,7 @@ public class ModulatorHostTests
     {
         var provider = TestServiceProviderFactory.Create();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var lfo = (LFOModulator)blur.ModulatorManager.SelectedItem;
         var values = blur.Modulators.Floats.Take(3).ToList();
         foreach (var value in values)
@@ -89,7 +89,7 @@ public class ModulatorHostTests
     {
         var scene = ThreeBoundValues();
 
-        scene.Blur.ModulatorManager.RemoveItem(scene.LFO);
+        scene.Blur.ModulatorManager.Edits.RemoveItem(scene.LFO);
 
         Assert.Equal(1, scene.Undo.StepCount);
         Assert.IsType<MessageTransaction>(Assert.Single(scene.Sender.Outgoing));
@@ -101,7 +101,7 @@ public class ModulatorHostTests
     public void Undo_OfARemovedModulator_BindsTheValuesAgain()
     {
         var scene = ThreeBoundValues();
-        scene.Blur.ModulatorManager.RemoveItem(scene.LFO);
+        scene.Blur.ModulatorManager.Edits.RemoveItem(scene.LFO);
         scene.Sender.Outgoing.Clear();
 
         scene.Transactions.Undo();

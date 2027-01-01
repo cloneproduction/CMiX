@@ -74,7 +74,7 @@ public sealed class PathDropRules
         if (textureType is null)
             return;
 
-        textures.AddItem(textureType, item => SetPath(item, path));
+        textures.Edits.AddItem(textureType, item => SetPath(item, path));
     }
 
     // A folder lists its files. A text file reads its size.
@@ -112,16 +112,16 @@ public sealed class PathDropRules
     // The item and its texture are one undo step.
     private static void AddTextured(PrefabManager entities, Type itemType, Type textureType, string path)
     {
-        entities.AddItem(itemType, item =>
+        entities.Edits.AddItem(itemType, item =>
         {
             var textured = (ITexturable)item;
-            textured.Texture.DiffuseTexture.TextureManager.AddItem(textureType, texture => SetPath(texture, path));
+            textured.Texture.DiffuseTexture.TextureManager.Edits.AddItem(textureType, texture => SetPath(texture, path));
         });
     }
 
     private static void AddGeometry(PrefabManager entities, string path)
     {
-        entities.AddItem(typeof(Entity), item =>
+        entities.Edits.AddItem(typeof(Entity), item =>
         {
             var entity = (Entity)item;
             entity.Mesh.MeshTypeSelector.Value = MeshType.FromFile;
@@ -133,6 +133,6 @@ public sealed class PathDropRules
     private static void AddText(PrefabManager entities, string path)
     {
         var text = File.ReadAllText(path);
-        entities.AddItem(typeof(TextEntity), item => ((TextEntity)item).Text.Value = text);
+        entities.Edits.AddItem(typeof(TextEntity), item => ((TextEntity)item).Text.Value = text);
     }
 }

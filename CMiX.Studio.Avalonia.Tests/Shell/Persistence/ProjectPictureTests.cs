@@ -92,7 +92,7 @@ public class ProjectPictureTests : IDisposable
     public async Task SaveProject_WithNoEngineAfterAnOpen_KeepsThePictureOfTheFile()
     {
         await projectFile.OpenProjectFromPath(WriteShowWithPicture());
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         await Save();
 
@@ -158,7 +158,7 @@ public class ProjectPictureTests : IDisposable
 
     private async Task AssertNewDuringTheSaveLeavesTheNewProjectAlone(Func<Task> save, string path)
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         output.HeldPicture = new TaskCompletionSource<byte[]?>();
         var saved = save();
         await New();
@@ -180,11 +180,11 @@ public class ProjectPictureTests : IDisposable
     private async Task StartASaveDuringASave(Func<Task> first, Func<Task> second, Func<Task> beforeTheEnd)
     {
         var held = new TaskCompletionSource<byte[]?>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         output.HeldPicture = held;
         var firstSave = first();
         output.HeldPicture = null;
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var secondSave = second();
 
         // A second save that does not wait ends here.
@@ -345,7 +345,7 @@ public class ProjectPictureTests : IDisposable
     public async Task SaveProject_WithAPicture_LeavesNoUnsavedChange()
     {
         projectFile.ProjectPath = ShowPath;
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         output.Picture = NewPicture;
         Assert.True(projectFile.HasUnsavedChanges);
 

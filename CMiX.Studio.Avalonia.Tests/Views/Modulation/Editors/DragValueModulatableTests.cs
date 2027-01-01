@@ -222,7 +222,7 @@ public sealed class DragValueModulatableTests : IDisposable
 
     private static PrefabManager MaskTexturesOf(Layer layer)
     {
-        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         return ((Entity)layer.ModelEntityManager.SelectedItem).Texture.MaskTexture.TextureManager;
     }
 

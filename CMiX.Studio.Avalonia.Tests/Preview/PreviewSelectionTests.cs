@@ -53,7 +53,7 @@ public class PreviewSelectionTests : IDisposable
         selection.IsPinned = true;
         Assert.Same(screen.Layer(0), selection.Item);
 
-        screen.Composition.LayerManager.RemoveItem(screen.Layer(0));
+        screen.Composition.LayerManager.Edits.RemoveItem(screen.Layer(0));
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(Guid.Empty, preview.Value);
@@ -67,7 +67,7 @@ public class PreviewSelectionTests : IDisposable
         Assert.Equal(screen.Layer(0).ID, preview.Value);
         Assert.Same(screen.Layer(0), selection.Item);
 
-        screen.Composition.LayerManager.RemoveItem(screen.Layer(0));
+        screen.Composition.LayerManager.Edits.RemoveItem(screen.Layer(0));
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(Guid.Empty, preview.Value);

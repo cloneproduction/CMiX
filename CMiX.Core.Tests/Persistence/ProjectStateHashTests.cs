@@ -16,7 +16,7 @@ public class ProjectStateHashTests
     public void Compute_OfTheModelOfAProject_GivesTheHashOfTheProject()
     {
         var project = NewProject();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
 
         Assert.Equal(ProjectStateHash.Compute(project), ProjectStateHash.Compute((ProjectModel)project.ToModel()));
     }
@@ -31,7 +31,7 @@ public class ProjectStateHashTests
     public void ComputeWithoutSelection_AfterAChangeOfThePreviewItem_GivesTheSameHash()
     {
         var project = NewProject();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var before = ProjectStateHash.ComputeWithoutSelection(project);
 
         project.PreviewItem.Value = project.CompositionManager.ManagerData.Items[0].ID;
@@ -46,7 +46,7 @@ public class ProjectStateHashTests
     public void Compute_AfterAChangeOfThePreviewItem_GivesAnotherHash()
     {
         var project = NewProject();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var before = ProjectStateHash.Compute(project);
 
         project.PreviewItem.Value = project.CompositionManager.ManagerData.Items[0].ID;
@@ -94,8 +94,8 @@ public class ProjectStateHashTests
     private static Project ProjectWithTwoCompositions()
     {
         var project = NewProject();
-        project.CompositionManager.AddItem(typeof(Composition));
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         return project;
     }
 
@@ -120,16 +120,16 @@ public class ProjectStateHashTests
     public void Compute_AProjectWithAnItemOfEachKind_HashesTheSameTwice(Type kind)
     {
         var project = NewProject();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var layer = (Layer)composition.LayerManager.SelectedItem;
         if (kind == typeof(CMiX.Core.Rendering.Cameras.Camera))
-            layer.CameraManager.AddItem(kind);
+            layer.CameraManager.Edits.AddItem(kind);
         else if (kind == typeof(CMiX.Core.Rendering.Lights.LightEntity))
-            layer.LightManager.AddItem(kind);
+            layer.LightManager.Edits.AddItem(kind);
         else
-            layer.ModelEntityManager.AddItem(kind);
+            layer.ModelEntityManager.Edits.AddItem(kind);
 
         Assert.Equal(ProjectStateHash.Compute(project), ProjectStateHash.Compute(project));
     }
@@ -141,7 +141,7 @@ public class ProjectStateHashTests
         var before = ProjectStateHash.Compute(project);
 
         var manager = project.RedisAddressRegistry.AddressManager;
-        manager.AddItem(typeof(RedisAddress));
+        manager.Edits.AddItem(typeof(RedisAddress));
         ((RedisAddress)manager.SelectedItem).Value = "cmix:a";
 
         Assert.NotEqual(before, ProjectStateHash.Compute(project));

@@ -69,9 +69,9 @@ public class TreeDragStateTests
     {
         var scene = TreeFixtures.CreateScene([2, 0], filled =>
         {
-            filled.B.LayerManager.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
-            filled.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-            filled.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)filled.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
+            filled.B.LayerManager.Edits.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
+            filled.LayerOfA(0).ModelEntityManager.Edits.AddItem(typeof(Entity));
+            filled.LayerOfA(1).ModelEntityManager.Edits.AddExistingItem((IPrefab)filled.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
         });
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 

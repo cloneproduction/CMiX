@@ -102,19 +102,7 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
 
     public void ClearItems() => _list.ClearItems();
 
-    public void AddItem(Type type) => Edits.AddItem(type);
-
     public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
-
-    public IControl DuplicateItem(IControl source) => Edits.DuplicateItem(source);
-
-    public void AddItem(Type type, Action<IControl> afterAdd) => Edits.AddItem(type, afterAdd);
-
-    public void AddItemAt(Type type, int index, Action<IControl> afterAdd) => Edits.AddItemAt(type, index, afterAdd);
-
-    public void AddExistingItem(IControl control) => Edits.AddExistingItem(control);
-
-    public void RemoveItem(IControl control) => Edits.RemoveItem(control);
 
     public bool CanRemoveItem(IControl control) => Collection.ManagerData.Items.Contains(control);
 
@@ -127,14 +115,6 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
             ClearItems();
     }
 
-    public void RemoveEverywhere(IControl control) => Edits.RemoveEverywhere(control);
-
-    public void MoveItemTo(IControl item, int newIndex) => Edits.MoveItemTo(item, newIndex);
-
-    public void MoveItemUp(IControl item) => Edits.MoveItemUp(item);
-
-    public void MoveItemDown(IControl item) => Edits.MoveItemDown(item);
-
     public bool CanMoveItemUp(IControl item) => ManagerData.Items.IndexOf(item) > 0;
 
     public bool CanMoveItemDown(IControl item)
@@ -142,10 +122,6 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         var index = ManagerData.Items.IndexOf(item);
         return index >= 0 && index < ManagerData.Items.Count - 1;
     }
-
-    public void MoveItem(int oldIndex, int newIndex) => Edits.MoveItem(oldIndex, newIndex);
-
-    public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index) => Edits.MoveItemToManager(item, source, index);
 
     public void ClearSelection()
     {

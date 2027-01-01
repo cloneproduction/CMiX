@@ -138,10 +138,10 @@ public class VisibilityProcessorTests
 
     private static Composition AddComposition(Project project, int layerCount)
     {
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.ManagerData.SelectedItem;
         for (var i = 0; i < layerCount; i++)
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
 
         return composition;
     }
@@ -239,7 +239,7 @@ public class VisibilityProcessorTests
         var composition = AddComposition(project, 2);
         Layers(composition)[0].Solo.Value = true;
 
-        composition.LayerManager.AddItem(typeof(Layer));
+        composition.LayerManager.Edits.AddItem(typeof(Layer));
         var added = Layers(composition)[2];
 
         Assert.True(processor.IsHidden(added.ID));
@@ -255,7 +255,7 @@ public class VisibilityProcessorTests
         var other = Layers(second)[0];
         soloed.Solo.Value = true;
 
-        second.LayerManager.AddExistingItem(soloed);
+        second.LayerManager.Edits.AddExistingItem(soloed);
 
         Assert.True(processor.IsHidden(other.ID));
     }
@@ -265,8 +265,8 @@ public class VisibilityProcessorTests
     {
         var (processor, project) = CreateProject();
         var composition = AddComposition(project, 2);
-        composition.TextureModifierManager.AddItem(typeof(Blur));
-        composition.TextureModifierManager.AddItem(typeof(Blur));
+        composition.TextureModifierManager.Edits.AddItem(typeof(Blur));
+        composition.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var filters = composition.TextureModifierManager.ManagerData.Items.Cast<IPrefab>().ToList();
 
         filters[0].Solo.Value = true;

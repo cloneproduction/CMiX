@@ -30,15 +30,15 @@ public class TreeBrightEntriesTests
     private static void Fill(Scene scene)
     {
         var layer1 = scene.LayerOfA(0);
-        layer1.ModelEntityManager.AddItem(typeof(Entity));
-        layer1.ModelEntityManager.AddItem(typeof(Entity));
-        layer1.CameraManager.AddItem(typeof(Camera));
-        layer1.TextureModifierManager.AddItem(typeof(Blur));
+        layer1.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer1.ModelEntityManager.Edits.AddItem(typeof(Entity));
+        layer1.CameraManager.Edits.AddItem(typeof(Camera));
+        layer1.TextureModifierManager.Edits.AddItem(typeof(Blur));
         var first = (Entity)layer1.ModelEntityManager.ManagerData.Items[0];
-        first.ModifierManager.AddItem(typeof(TranslateModifier));
-        first.ModifierManager.AddItem(typeof(ScaleModifier));
-        scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Blur));
-        ((Layer)scene.B.LayerManager.ManagerData.Items[1]).ModelEntityManager.AddItem(typeof(Entity));
+        first.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+        first.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
+        scene.LayerOfA(1).TextureModifierManager.Edits.AddItem(typeof(Blur));
+        ((Layer)scene.B.LayerManager.ManagerData.Items[1]).ModelEntityManager.Edits.AddItem(typeof(Entity));
     }
 
     private static TreeEntryKey Key(TreeNode node) => TreeKeys.Of(node);

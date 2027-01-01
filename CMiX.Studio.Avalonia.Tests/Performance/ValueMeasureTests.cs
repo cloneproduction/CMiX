@@ -92,10 +92,10 @@ public class ValueMeasureTests
 
         private static Layer AddLayerWithFilters(Composition composition)
         {
-            composition.LayerManager.AddItem(typeof(Layer));
+            composition.LayerManager.Edits.AddItem(typeof(Layer));
             var added = MeasuredScreen.LayersOf(composition)[^1];
             for (var i = 0; i < Filters; i++)
-                added.TextureModifierManager.AddItem(typeof(Blur));
+                added.TextureModifierManager.Edits.AddItem(typeof(Blur));
             return added;
         }
 
@@ -234,7 +234,7 @@ public class ValueMeasureTests
             foreach (var count in new[] { 0, 20, 100 })
             {
                 while (modulated.ModulatorManager.ManagerData.Items.Count < count)
-                    modulated.ModulatorManager.AddItem(typeof(LFOModulator));
+                    modulated.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
                 Inspect(modulated);
                 Settle();
 

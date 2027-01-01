@@ -141,7 +141,7 @@ public class SyncPeerRecoveryTests
         messenger.Register(b);
 
         // The peer blocks sending until it joins, so this composition stays local.
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         b.Start(Options("B"));
         await WaitUntilAsync(() => b.IsJoined);
 

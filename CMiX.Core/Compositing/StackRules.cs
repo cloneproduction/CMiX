@@ -32,10 +32,10 @@ public class StackRules
             return null;
 
         IControl content = null;
-        stack.AddItemAt(typeof(Layer), index, added =>
+        stack.Edits.AddItemAt(typeof(Layer), index, added =>
         {
             var scene = (Layer)added;
-            ListOfContent(contentType)(scene).AddItem(contentType, item => content = item);
+            ListOfContent(contentType)(scene).Edits.AddItem(contentType, item => content = item);
 
             if (content is IPrefab prefab)
                 scene.Name.Value = prefab.Name.Value;
@@ -65,12 +65,12 @@ public class StackRules
         var output = outputRules.OutputAfterMoveToTheRoot(source);
 
         IControl newScene = null;
-        stack.AddItem(typeof(Layer), added =>
+        stack.Edits.AddItem(typeof(Layer), added =>
         {
             var scene = (Layer)added;
             newScene = scene;
-            stack.MoveItemTo(scene, index);
-            listOf(scene).MoveItemToManager(content, source, 0);
+            stack.Edits.MoveItemTo(scene, index);
+            listOf(scene).Edits.MoveItemToManager(content, source, 0);
 
             if (content is IPrefab prefab)
                 scene.Name.Value = prefab.Name.Value;
@@ -89,7 +89,7 @@ public class StackRules
             return null;
 
         IControl item = null;
-        stack.AddItemAt(type, index, added =>
+        stack.Edits.AddItemAt(type, index, added =>
         {
             item = added;
             WriteOutput(added, IsRoot(stack) ? 1 : 0);
@@ -120,16 +120,16 @@ public class StackRules
         var groupOutput = ordered.Select(item => outputRules.OutputOf(item, stack)).FirstOrDefault(output => output != 0);
 
         IControl group = null;
-        stack.AddItem(typeof(Composition), added =>
+        stack.Edits.AddItem(typeof(Composition), added =>
         {
             group = added;
-            stack.MoveItemTo(group, index);
+            stack.Edits.MoveItemTo(group, index);
 
             var groupStack = ((IStack)group).Stack;
             var outputs = ordered.Select(item => outputRules.OutputAfterMove(item, stack, groupStack)).ToList();
             for (var i = 0; i < ordered.Count; i++)
             {
-                groupStack.MoveItemToManager(ordered[i], stack, i);
+                groupStack.Edits.MoveItemToManager(ordered[i], stack, i);
                 WriteOutput(ordered[i], outputs[i]);
             }
 
@@ -149,7 +149,7 @@ public class StackRules
         var output = outputRules.OutputAfterMove(item, source, target);
         using (transactions.Begin())
         {
-            var result = target.MoveItemToManager(item, source, index);
+            var result = target.Edits.MoveItemToManager(item, source, index);
             if (!result.Moved)
                 return result;
 

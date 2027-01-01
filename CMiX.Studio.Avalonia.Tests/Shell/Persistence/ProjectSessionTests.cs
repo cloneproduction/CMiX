@@ -41,7 +41,7 @@ public class ProjectSessionTests : IDisposable
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
 
-        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         TestServiceProviderFactory.Pump();
 
         Assert.Single(viewModel.TextureManager.ManagerData.Items);
@@ -72,7 +72,7 @@ public class ProjectSessionTests : IDisposable
     {
         var (provider, _, viewModel) = windows.ShowMainWindow();
         AddFourCompositions(viewModel);
-        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         TestServiceProviderFactory.Pump();
         var recorder = Record(provider);
 
@@ -113,7 +113,7 @@ public class ProjectSessionTests : IDisposable
         for (var call = 0; call < 2; call++)
         {
             AddFourCompositions(viewModel);
-            viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+            viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
             raised = 0;
 
             session.ClearAll();
@@ -184,7 +184,7 @@ public class ProjectSessionTests : IDisposable
         using var peer = provider.GetRequiredService<SyncPeer>();
         peer.StartAsStudio(provider.GetRequiredService<ControlMessenger>(), action => Dispatcher.UIThread.Post(action), SyncOptions.Defaults);
         await WaitUntil(() => peer.IsJoined);
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
         var model = provider.GetRequiredService<ProjectSession>().CaptureProject();
         var visibility = provider.GetRequiredService<VisibilityProcessor>();
         var raised = 0;
@@ -196,7 +196,7 @@ public class ProjectSessionTests : IDisposable
         for (var call = 1; call <= 2; call++)
         {
             for (var i = 0; i < 3; i++)
-                viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+                viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
             raised = 0;
 
             await store.AppendAsync(SnapshotOfAnotherPeer(model));
@@ -230,7 +230,7 @@ public class ProjectSessionTests : IDisposable
     private static void AddFourCompositions(Main viewModel)
     {
         for (var i = 0; i < 4; i++)
-            viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+            viewModel.Project.CompositionManager.Edits.AddItem(typeof(Composition));
     }
 
     private static RecordingMessageSender Record(IServiceProvider provider)

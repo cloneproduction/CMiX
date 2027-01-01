@@ -32,7 +32,7 @@ public class PanelTimingTests : IDisposable
     {
         _provider.GetRequiredService<BeatAnimations>().Attach();
         var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(CurveModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(CurveModulator));
         return (CurveModulator)blur.ModulatorManager.SelectedItem;
     }
 

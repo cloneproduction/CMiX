@@ -48,7 +48,7 @@ public class LFOModulatorViewTests : IDisposable
     private static LFOModulator NewModulatorOf(IServiceProvider provider)
     {
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         return (LFOModulator)blur.ModulatorManager.SelectedItem;
     }
 

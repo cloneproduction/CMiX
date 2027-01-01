@@ -80,7 +80,7 @@ public class ProjectSyncTargetTests
         var id = new Guid("7d1f6c2e-3b4a-4c5d-9e8f-0a1b2c3d4e5f");
         manager.ManagerData.ID = id;
         var source = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        source.CompositionManager.AddItem(typeof(Composition));
+        source.CompositionManager.Edits.AddItem(typeof(Composition));
         var model = (CompositionModel)source.CompositionManager.ManagerData.Items[0].ToModel();
 
         target.Apply(new MessageAddItem(id, model, 0));
@@ -136,8 +136,8 @@ public class ProjectSyncTargetTests
     {
         var (provider, target) = NewGraph();
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var stored = target.Capture();
         Assert.True(target.AreSame(target.Capture(), stored));
 
@@ -164,7 +164,7 @@ public class ProjectSyncTargetTests
         var studio = TestServiceProviderFactory.Create();
         var studioScale = (ScaleModifier)studio.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
         studio.GetRequiredService<ControlRegistry>().ActivateAll();
-        studioScale.ModulatorManager.AddItem(typeof(RandomModulator));
+        studioScale.ModulatorManager.Edits.AddItem(typeof(RandomModulator));
         var modulator = (IModulator)studioScale.ModulatorManager.SelectedItem;
 
         var (engine, target) = NewGraph();
@@ -190,7 +190,7 @@ public class ProjectSyncTargetTests
         var (provider, target) = NewGraph();
         var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
         provider.GetRequiredService<ControlRegistry>().ActivateAll();
-        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        blur.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
         var value = blur.Modulators.Floats[0];
         value.ModulatorID = modulator.ID;
@@ -225,10 +225,10 @@ public class ProjectSyncTargetTests
     private static ProjectModel ModelWithASoloedAndAHiddenLayer()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var layers = ((Composition)project.CompositionManager.SelectedItem).LayerManager;
         for (var i = 0; i < 3; i++)
-            layers.AddItem(typeof(Layer));
+            layers.Edits.AddItem(typeof(Layer));
         ((Layer)layers.ManagerData.Items[0]).Solo.Value = true;
         ((Layer)layers.ManagerData.Items[1]).Hidden.Value = true;
         return (ProjectModel)project.ToModel();

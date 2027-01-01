@@ -51,8 +51,8 @@ public class TreeEntryDragDropTests : IDisposable
         {
             AddKinds(s.Layer);
             var entity = (Entity)s.Layer.ModelEntityManager.ManagerData.Items[0];
-            entity.ModifierManager.AddItem(typeof(TranslateModifier));
-            entity.ModifierManager.AddItem(typeof(ScaleModifier));
+            entity.ModifierManager.Edits.AddItem(typeof(TranslateModifier));
+            entity.ModifierManager.Edits.AddItem(typeof(ScaleModifier));
         });
         TestServiceProviderFactory.ExpandAll(scene.Tree);
         var screen = TreeTestScreen.Show(scene.Tree, 400, height);
@@ -97,8 +97,8 @@ public class TreeEntryDragDropTests : IDisposable
     {
         Show(900);
         var entity = Entity(0).Item!;
-        ((Entity)entity).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Image));
-        ((Image)((Entity)entity).Texture.DiffuseTexture.TextureManager.ManagerData.Items[0]).TextureModifierManager.AddItem(typeof(Blur));
+        ((Entity)entity).Texture.DiffuseTexture.TextureManager.Edits.AddItem(typeof(Image));
+        ((Image)((Entity)entity).Texture.DiffuseTexture.TextureManager.ManagerData.Items[0]).TextureModifierManager.Edits.AddItem(typeof(Blur));
         TextureOf(Entity(0)).IsExpanded = false;
         TreeTestScreen.Settle(window);
 
@@ -142,7 +142,7 @@ public class TreeEntryDragDropTests : IDisposable
         Show(200);
 
         // The layer has two filters. The first filter is in view at the start, and the place of the drop is out of view.
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.Layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         TreeTestScreen.Settle(window);
         DropInside(scene.Rows<FiltersGroup>(0)[0], scene.LayerNodeOfB(0));
 

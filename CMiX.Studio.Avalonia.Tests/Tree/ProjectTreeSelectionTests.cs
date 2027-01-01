@@ -17,13 +17,13 @@ public class ProjectTreeSelectionTests
     {
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         var a = (Composition)project.CompositionManager.ManagerData.Items[0];
         var b = (Composition)project.CompositionManager.ManagerData.Items[1];
-        a.LayerManager.AddItem(typeof(Layer));
-        a.LayerManager.AddItem(typeof(Layer));
-        b.LayerManager.AddItem(typeof(Layer));
+        a.LayerManager.Edits.AddItem(typeof(Layer));
+        a.LayerManager.Edits.AddItem(typeof(Layer));
+        b.LayerManager.Edits.AddItem(typeof(Layer));
         return TreeFixtures.CreateTree(provider);
     }
 

@@ -176,7 +176,7 @@ public class TreeCandidatesTests
         var scene = TreeFixtures.CreateScene([2], s =>
         {
             for (var index = 0; index < 3; index++)
-                s.Layer.ModelEntityManager.AddItem(typeof(Entity));
+                s.Layer.ModelEntityManager.Edits.AddItem(typeof(Entity));
         });
         TestServiceProviderFactory.ExpandAll(scene.Tree);
         scene.LayerNodeOfA(1).IsExpanded = false;

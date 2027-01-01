@@ -404,11 +404,11 @@ public class TreeEntryDragTests : IDisposable
         Start(Entity(0));
         MoveTo(InsideOf(scene.LayerNodeOfA(1)));
 
-        scene.A.LayerManager.RemoveItem(scene.LayerOfA(1));
+        scene.A.LayerManager.Edits.RemoveItem(scene.LayerOfA(1));
         TreeTestScreen.Settle(window);
         AssertShowsAndOffersOnlyWhatIsInTheTree();
 
-        scene.Project.CompositionManager.RemoveItem(scene.B);
+        scene.Project.CompositionManager.Edits.RemoveItem(scene.B);
         TreeTestScreen.Settle(window);
         AssertShowsAndOffersOnlyWhatIsInTheTree();
     }
@@ -418,7 +418,7 @@ public class TreeEntryDragTests : IDisposable
     {
         Start(Entity(0));
 
-        scene.A.LayerManager.AddItem(typeof(Layer));
+        scene.A.LayerManager.Edits.AddItem(typeof(Layer));
         TreeTestScreen.Settle(window);
 
         MoveTo(InsideOf(scene.LayerNodeOfA(2)));
@@ -448,7 +448,7 @@ public class TreeEntryDragTests : IDisposable
         Start(Entity(0));
         MoveTo(InsideOf(scene.LayerNodeOfA(1)));
 
-        scene.A.LayerManager.RemoveItem(scene.LayerOfA(1));
+        scene.A.LayerManager.Edits.RemoveItem(scene.LayerOfA(1));
         TreeTestScreen.Settle(window);
         var target = Picked.Slot.ListPlace.List;
         Release();
@@ -469,7 +469,7 @@ public class TreeEntryDragTests : IDisposable
         MoveTo(Drag.Candidates.Single(candidate => candidate.Slot.ListPlace == new ListPlace(entities, 2)));
         Assert.False(Drag.IsAtItsOwnPlace());
 
-        entities.RemoveItem(entities.ManagerData.Items[1]);
+        entities.Edits.RemoveItem(entities.ManagerData.Items[1]);
         scene.ClearUndo();
         view.Context.Part<TreeDragSession>().DropOrCancel();
 
@@ -490,7 +490,7 @@ public class TreeEntryDragTests : IDisposable
         Start(Entity(0));
         MoveTo(InsideOf(scene.LayerNodeOfA(1)));
 
-        scene.Layer.ModelEntityManager.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
+        scene.Layer.ModelEntityManager.Edits.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
         TreeTestScreen.Settle(window);
 
         Assert.Equal(1, ended);
@@ -522,9 +522,9 @@ public class TreeEntryDragTests : IDisposable
     public void Drop_AfterTheUndoKeyDuringTheDrag_KeepsTheEntity(bool movesAfterTheUndo)
     {
         using var windows = new TestWindows();
-        var screen = TreeMainScreen.Show(windows, 3, composition => ((Layer)composition.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity)));
+        var screen = TreeMainScreen.Show(windows, 3, composition => ((Layer)composition.LayerManager.ManagerData.Items[0]).ModelEntityManager.Edits.AddItem(typeof(Entity)));
         screen.Undo.Clear();
-        screen.Composition.LayerManager.AddItem(typeof(Layer));
+        screen.Composition.LayerManager.Edits.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         var entity = screen.Layer(0).ModelEntityManager.ManagerData.Items[0];
         var layer = screen.LayerNode(3);

@@ -47,7 +47,7 @@ public static class SyncWaits
     public static ProjectModel ModelWithOneComposition()
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.Edits.AddItem(typeof(Composition));
         return (ProjectModel)project.ToModel();
     }
 

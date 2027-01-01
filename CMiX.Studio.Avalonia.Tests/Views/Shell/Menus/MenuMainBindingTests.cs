@@ -144,7 +144,7 @@ public class MenuMainBindingTests : IDisposable
         Assert.False(MenuMainEntries.OpenEntry(window, "Edit", "Undo").IsEffectivelyEnabled);
         Assert.False(MenuMainEntries.OpenEntry(window, "Edit", "Redo").IsEffectivelyEnabled);
 
-        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         TestServiceProviderFactory.Pump();
 
         Assert.True(MenuMainEntries.OpenEntry(window, "Edit", "Undo").IsEffectivelyEnabled);
@@ -248,7 +248,7 @@ public class MenuMainBindingTests : IDisposable
         var path = temp.PathOf("project.cmix");
         ProjectFixtures.WriteProjectWithTextures(path);
         var (_, _, viewModel) = windows.ShowMainWindow();
-        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        viewModel.TextureManager.Edits.AddItem(typeof(CheckerBoard));
         var texture = Assert.Single(viewModel.TextureManager.ManagerData.Items);
         TestServiceProviderFactory.Pump();
         Assert.Contains(viewModel.ControlRepository.Textures, item => ReferenceEquals(item, texture));
