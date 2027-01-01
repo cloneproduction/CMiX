@@ -87,6 +87,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | A temporary mode that a press outside ends | `IModeTemporary`, `PressEndsMode` |
 | The presets of the user | `PresetFiles` |
 | A file of settings, saved one second after a change | `SettingsFile`, in the list of `SettingsSave`. Change a setting only through `Change`. A change on `Current` is saved only at the close |
+| Work that can hang on a drive that does not answer | `OwnThread` |
 | A message to the user | `Log` |
 | A question before a change reaches a running show | `RunningShowQuestion` |
 

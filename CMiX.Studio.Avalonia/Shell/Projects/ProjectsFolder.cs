@@ -5,8 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 
@@ -68,9 +68,7 @@ public sealed class ProjectsFolder
         var thisRead = currentRead = new object();
         isReadAgainNeeded = false;
 
-        // A dead drive can hold a thread for a long time, so the read has its own thread, not one of the pool.
-        var found = await Task.Factory.StartNew(() => read(folder), CancellationToken.None,
-                                                TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        var found = await OwnThread.Run(() => read(folder));
         if (currentRead != thisRead)
             return;
 

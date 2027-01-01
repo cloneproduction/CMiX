@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Core.Persistence;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Shell.Projects;
@@ -29,8 +30,7 @@ public sealed class ProjectCardReader
         await drive.WaitAsync();
         try
         {
-            // A dead drive can hold a thread for a long time, so the read has its own thread, not one of the pool.
-            return await Task.Factory.StartNew(() => read(path), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            return await OwnThread.Run(() => read(path));
         }
         finally
         {

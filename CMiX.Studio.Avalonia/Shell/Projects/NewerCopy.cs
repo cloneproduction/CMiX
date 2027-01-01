@@ -5,8 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -19,7 +19,8 @@ public sealed class NewerCopy : ObservableObject
     private readonly Func<IReadOnlyList<string>, FoundProject?> find;
     private bool isProjectReplaced;
 
-    public NewerCopy(ProjectFile projectFile, RecentProjects recent, ProjectCopies copies) : this(projectFile, recent, projects => Find(copies, projects)) { }
+    public NewerCopy(ProjectFile projectFile, RecentProjects recent, ProjectCopies copies)
+        : this(projectFile, recent, projects => Find(copies, projects)) { }
 
     internal NewerCopy(ProjectFile projectFile, RecentProjects recent, Func<IReadOnlyList<string>, FoundProject?> find)
     {
@@ -32,7 +33,18 @@ public sealed class NewerCopy : ObservableObject
 
     public bool IsShown => Copy is not null;
 
-    public string? Name => Copy is null || (AutoSaveFolder.IsCopyOfProcess(Copy.Path) && ProjectOf(Copy, recent.Paths) is null) ? null : AutoSaveFolder.ProjectNameOf(Copy.Path);
+    public string? Name
+    {
+        get
+        {
+            if (Copy is null)
+                return null;
+            if (AutoSaveFolder.IsCopyOfProcess(Copy.Path) && ProjectOf(Copy, recent.Paths) is null)
+                return null;
+
+            return AutoSaveFolder.ProjectNameOf(Copy.Path);
+        }
+    }
 
     public DateTime? SavedAt => Copy?.SavedAt;
 
@@ -42,8 +54,7 @@ public sealed class NewerCopy : ObservableObject
     public async Task ReadAsync()
     {
         var projects = recent.Paths;
-        // A dead drive can hold a thread for a long time, so the read has its own thread, not one of the pool.
-        var found = await Task.Factory.StartNew(() => find(projects), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        var found = await OwnThread.Run(() => find(projects));
         if (!isProjectReplaced)
             Show(found);
     }
