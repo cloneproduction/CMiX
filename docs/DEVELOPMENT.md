@@ -529,6 +529,18 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 - A recovered project has no path and counts as unsaved (`ProjectFile.RecoverProjectFromPath`, `UnsavedChanges.MarkUnsaved`), so Save asks for a path. The sync does what it does after Open.
 - The Studio removes no copy.
 
+## The start page
+
+The start page shows in the place of the areas. The title bar and the footer stay. It shows a large picture of one project, and a card for each recent project with its name, its picture and the time of its last save. The home button of the title bar opens and closes it. `StudioStartup.Start` opens it when `Interface.ShowStartPage` is on. The code is in `Shell/Projects` (`StartPage` holds the state) and the views are in `Views/Shell/Projects` (`PanelStartPage`).
+
+- `%AppData%\CMiX\start-page.json` holds the recent projects of this PC, the newest first, 20 at most. `RecentProjects` adds a project when it opens or gets a new path. `SettingsSave` saves the file with the other settings. A project with no path, as a recovered one, is not in the list.
+- `ProjectFile.Replaced` closes the page. It comes when the session holds another project, also after a load that fails, and before the push to the engines. A file that cannot be read keeps the page and the project.
+- Only `ProjectCardReader` reads a file for the cards, never on the UI thread, 4 files at a time for each drive. So a drive that does not answer holds only its own cards. A card of a file that is gone is grey and says File not found.
+- A click on the card of the open project closes the page and loads nothing. Another card opens through `ProjectOpener`, one at a time.
+- The page asks about unsaved changes, then `RunningShowQuestion` asks before the change reaches the engines: for a card, New, Open File and Recover Last Session. It asks when the peer can reach the engines and the number of running engines is not 0. An unknown number asks too. The File menu and its keys do not ask this question.
+- The condition of this question never uses `IsInSync`: it is false for a moment at each edit, so a click in that moment would change the wall with no question.
+- While the page shows, the keys that act on the areas stop: Undo, Redo, `Window.MaximizeArea`, the keys of a panel and the keys of the Preview. The `File` keys and `Tree.ClearSearch` work.
+
 ## Views and folders
 
 The rules for a folder and its name are in [.claude/rules/code.md](../.claude/rules/code.md), section Folders and names of the Studio.
@@ -570,6 +582,7 @@ The folders of `Views` are:
   - `Views/Shell/Keyboard`: the keys and the focus between the panels.
   - `Views/Shell/Dialogs`: the dialog window, its owner and its view locator.
   - `Views/Shell/Windows`: the main window, the toolbar window and the window dock.
+  - `Views/Shell/Projects`: the start page (`PanelStartPage`), its large picture and its cards.
   - `Views/Shell/Settings`: the settings of the shortcuts (`SettingsShortcut`) and of Auto Save (`SettingsAutoSave`).
   - `Views/Shell/Logs`: the log of the session.
 
@@ -585,9 +598,10 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
 
 - `Shell`: the parts that run the application. It holds:
   - `Shell/Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
-  - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
-  - `Shell/Settings`: the files of the user: `studio-settings.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
+  - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`, and the question before a change of a running show (`IRunningShowPrompt`).
+  - `Shell/Settings`: the files of the user: `studio-settings.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
   - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
+  - `Shell/Projects`: the start page and the recent projects (see The start page).
   - `Shell/Networking`: the connection settings of the sync (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
   - `Shell/FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
   - `Shell/Areas`: what each area of the main window can show (`PanelChoice`).
@@ -778,7 +792,7 @@ The page draws a keyboard above the lists (`PanelShortcutKeyboard`, with its sta
 - `KeyboardLayout` draws the keyboard of the language that Windows has now (`IKeyboardLanguage`). The American keyboard has a sign key beside Enter that gives `\`. Each other keyboard gets the European shape, with an Enter of two rows. A gesture with no key on that keyboard shows in the lists only.
 - A new command needs a short name in `ShortcutCommands.KeyLabelOf` when its label has no room on a key. `PanelShortcutKeyboardTests` fails on a cut name.
 
-The title bar of the main window is one line of `TitleBarHeight` (32): the main menu, the name of the project, the sync status and the window buttons (`TitleBarButtonWidth`, 46). `PanelTitleBar` puts the name in the middle and moves or cuts it when the sides need the room. The sync status is `ButtonSyncStatus`, as in the bar of the Network panel: when the projects are not in sync, it is a button that opens Resolve Sync. Below a width of 640 it shows its dot only. A drag of the bar moves the window. A double click maximizes it, or restores it.
+The title bar of the main window is one line of `TitleBarHeight` (32): the home button of the start page, the main menu, the name of the project, the sync status and the window buttons (`TitleBarButtonWidth`, 46). `PanelTitleBar` puts the name in the middle and moves or cuts it when the sides need the room. The sync status is `ButtonSyncStatus`, as in the bar of the Network panel: when the projects are not in sync, it is a button that opens Resolve Sync. Below a width of 640 it shows its dot only. A drag of the bar moves the window. A double click maximizes it, or restores it.
 
 The footer of the main window shows the key hints of the control under the pointer, at the left. The latest entry (`PanelLog`) is centered after the hints. `PanelFooter` gives it `LogEntryMinWidth` (240) and its width is at most `LogEntryMaxWidth` (800). The entry keeps its zone while the hints are empty. An Info and a Warning end after 5 s, an Error after 10 s (`Log.LatestDuration`, `LatestErrorDuration`). The level gives the color: the icon box, and the text band at `OpacityLow` (`LogLevelStyles`). `Log.All` keeps the entries of the session, 100 at most. A click on the entry opens the Log window (`WindowLog` on `WindowOwned`, one window), a list of the log with a Copy button on each row (`ListLog`). An error of an action that the user started (Open Project, Save Project, Add Assets) uses `Log.ErrorOfAction`: it adds the Error and opens `DialogError` at `CenterOfWindow`. Any other error uses `Log.Error` and shows in the footer only. The popup moves by its title. A press outside or Escape closes it. A running temporary mode keeps the hints of its owner. `KeyHintSource.Hints` holds the hints of a control. `KeyHintPointer` finds the nearest control with hints and sets its content on the window. The `KeyHintStrip` of the footer shows it. Over the tree, the footer shows the keys of the current mode of the tree (`TreeHints`): the entries (Arrows move, Enter select, E open, W menu, Shift+A add, Ctrl+Z undo) and the search field (Enter next, Shift+Enter previous, Down to tree, Escape clear). Over the image of the Preview, the footer shows the keys of the zoom and the sources (`PreviewKeyHints`). While a popup or a menu is open, the footer shows only the hints of the control under the pointer inside it, else nothing. It shows the gestures of the shortcut file, so a changed key shows correctly. The strip takes no click and no focus. The entry takes a click. The toggle "Show key hints" in the card Footer of the Preferences hides it. The Studio saves the toggle in `studio-settings.json` one second after the change, as `Interface.ShowKeyHints`.
 
@@ -814,7 +828,7 @@ The image fits the panel, and a checkerboard shows behind its transparent parts.
 2. `SpoutSenderInfo` reads the 280 bytes of the sender info from Spout shared memory: handle, width, height and format.
 3. `SpoutTextureCopy` opens the texture of the sender and copies it into its own texture with a keyed mutex. Avalonia refuses a texture with no keyed mutex.
 4. `PreviewReceiver` reads one sender at each tick and sets the problem. Its `PreviewCopy` owns the copy and checks the GPU. Its `PreviewLog` writes the problem to the Log. Its `PreviewImage` imports the copy into Avalonia and updates one surface. `PreviewReceivers` gives one receiver per sender and channel, made on the first ask. `PreviewSources` holds the source list. Both are singletons.
-5. Each `PanelPreview` shows the surface of the receiver of its source with its own visual. Its `PreviewFrameLoop` ticks the receiver on each animation frame and shows the surface. Two panels on one source and one channel share one receiver.
+5. Each `PanelPreview` shows the surface of the receiver of its source with its own visual. Its `PreviewFrameLoop` ticks the receiver on each animation frame while the panel is visible, and shows the surface. Two panels on one source and one channel share one receiver.
 
 The code is in `CMiX.Studio.Avalonia/Preview`, with the subfolders `Guides` and `Spout`, and in `CMiX.Studio.Avalonia/Views/Preview`.
 
@@ -822,7 +836,7 @@ The code is in `CMiX.Studio.Avalonia/Preview`, with the subfolders `Guides` and 
 
 - The Studio and the engine run on the same machine and on the same GPU.
 - The format is R8G8B8A8 only (DXGI formats 28 and 29).
-- The Studio copies once per frame of the Studio, so the preview follows the refresh rate of the monitor.
+- The Studio copies once per frame of the Studio, so the preview follows the refresh rate of the monitor. A hidden panel, as behind the start page, makes no copy.
 - The Studio takes no Spout lock. It never blocks the engine. A torn frame is possible.
 - In headless and in software mode, Avalonia gives no GPU interop. The panel shows a message.
 
@@ -844,7 +858,7 @@ In `CMiX_ENGINE.Definitions.vl`, `StackProcessor` gives the texture of `PreviewT
 
 ### The messages
 
-`PreviewReceiver.Problem` is a `PreviewProblem`. Each change writes one line to the Log. The panel shows the message while the problem is not `None`.
+`PreviewReceiver.Problem` is a `PreviewProblem`. Each change writes one line to the Log. The panel shows the message while the problem is not `None`. A hidden panel does not read its sender, so a sender that is lost in that time gives its message only after the panel shows again.
 
 | Problem | Message | When |
 | --- | --- | --- |
@@ -1080,10 +1094,10 @@ reads wrong. Example:
 The same file holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
 
 ```json
-{ "Interface": { "ShowKeyHints": true, "Language": "en", "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
+{ "Interface": { "ShowKeyHints": true, "ShowStartPage": true, "Language": "en", "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
 ```
 
-`LogRenderList` writes the render list to the Log after each change. `RecentAdds` holds the ids of the last types that the
+`ShowStartPage` opens the start page at the start, also when the key is missing. `LogRenderList` writes the render list to the Log after each change. `RecentAdds` holds the ids of the last types that the
 user added, newest first (`RecentAddsState`, see The Add panel in [popups.md](popups.md)).
 `Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
 file, also the `Redis` object.

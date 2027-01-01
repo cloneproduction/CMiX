@@ -12,6 +12,7 @@ using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Projects;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -73,6 +74,28 @@ public class StudioStartupTests : IAsyncLifetime
 
         Assert.Same(provider.GetRequiredService<MainWindow>(), window);
         Assert.Same(provider.GetRequiredService<Main>(), window.DataContext);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Start_TheSettingOfTheStartPage_OpensThePageOnlyWhenItIsOn(bool isOn)
+    {
+        provider.GetRequiredService<InterfaceState>().ShowStartPage = isOn;
+
+        Start();
+
+        Assert.Equal(isOn, provider.GetRequiredService<StartPage>().IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void CreateMainWindow_TheSettingOfTheStartPageIsOn_KeepsThePageClosed()
+    {
+        Assert.True(provider.GetRequiredService<InterfaceState>().ShowStartPage);
+
+        provider.GetRequiredService<StudioStartup>().CreateMainWindow();
+
+        Assert.False(provider.GetRequiredService<StartPage>().IsOpen);
     }
 
     [AvaloniaFact]

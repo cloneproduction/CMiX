@@ -14,6 +14,9 @@ public class InterfaceSettings
     // The key hints in the footer of the main window (KeyHintStrip).
     public bool ShowKeyHints { get; set; } = true;
 
+    // The start page at the start of the Studio (StartPage).
+    public bool ShowStartPage { get; set; } = true;
+
     // The render list in the Log after each change (RenderStepLog).
     public bool LogRenderList { get; set; }
 

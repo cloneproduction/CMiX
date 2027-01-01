@@ -33,7 +33,7 @@ public sealed class StudioStartup
         _provider = provider;
     }
 
-    // Starts the sync and the messages of the engine, applies the theme roles to the resources, starts the beat animations and the autosave timer, creates the main window, and starts the save of the settings and the network status.
+    // Starts the sync and the messages of the engine, applies the theme roles to the resources, starts the beat animations and the autosave timer, creates the main window, starts the save of the settings and the network status, and opens the start page when the setting is on.
     public MainWindow Start(IResourceDictionary resources)
     {
         var settingsFile = Get<SettingsFile<StudioSettings>>();
@@ -52,6 +52,10 @@ public sealed class StudioStartup
         // The texts of both need the words of the language, which CreateMainWindow sets. No reading of the peers comes before: each one is a post.
         Get<SettingsSave>().Attach();
         Get<NetworkStatus>().Attach();
+
+        if (Get<InterfaceState>().ShowStartPage)
+            Get<StartPage>().Open();
+
         return mainWindow;
     }
 

@@ -3048,6 +3048,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Start Page" xml:space="preserve">
     <value>Başlangıç Sayfası</value>
   </data>
+  <data name="Start Page at the start" xml:space="preserve">
+    <value>Açılışta Başlangıç Sayfası</value>
+  </data>
   <data name="Status" xml:space="preserve">
     <value>Durum</value>
   </data>

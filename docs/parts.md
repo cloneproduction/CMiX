@@ -39,6 +39,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | A name that can be too long | `TextBlockTrimmed` |
 | A text that shows the letters of a search | `TextBlockHighlighted` |
 | A text with an outline, over a picture | `TextOutlined` |
+| A picture from the bytes of a PNG | `ImagePng` in the Studio |
 
 ## The layout
 
@@ -58,6 +59,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | A graph of the last values, read only | `GraphHistory` |
 | A card of text in a popup | `PopupCard` |
 | A dialog in the middle of the window: an icon, lines of text, a row of buttons | `DialogFrame` |
+| Columns of equal width that fill the line, as cards with pictures | `PanelProjectCards` in the Studio |
 | Areas that the user splits | `PanelAreas` |
 | The title bar, the footer, the key hints of a window | `PanelTitleBar`, `PanelFooter`, `KeyHintStrip` |
 
@@ -86,6 +88,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | The presets of the user | `PresetFiles` |
 | A file of settings, saved one second after a change | `SettingsFile`, in the list of `SettingsSave`. Change a setting only through `Change`. A change on `Current` is saved only at the close |
 | A message to the user | `Log` |
+| A question before a change reaches a running show | `RunningShowQuestion` |
 
 ## Candidates
 

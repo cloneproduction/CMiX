@@ -35,6 +35,7 @@ public class ExpanderStateTests
         ("Shell/Areas/TabSettings.axaml", "{ui:Text 'Redis Addresses'}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Language}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Footer}", OtherArea),
+        ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text 'Start Page'}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Log}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text 'Auto Save'}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Status}", OtherArea),

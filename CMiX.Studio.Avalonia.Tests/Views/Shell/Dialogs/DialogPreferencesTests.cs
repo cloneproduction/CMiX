@@ -168,6 +168,22 @@ public class DialogPreferencesTests : IDisposable
         Assert.True(window.IsVisible);
     }
 
+    [AvaloniaFact]
+    public void Click_TheStartPageToggle_ChangesTheInterfaceState()
+    {
+        var (_, dialog) = ShowInWindow();
+        var preferences = (Preferences)dialog.DataContext!;
+        var toggle = Named<ToggleButtonCaptioned>(dialog, "showStartPageToggle");
+        Assert.Equal("startPageCard", toggle.FindAncestorOfType<ExpanderIndented>()!.Name);
+        Assert.True(toggle.IsChecked);
+
+        PopupMouse.ClickEntry(toggle);
+        Assert.False(preferences.Interface.ShowStartPage);
+
+        PopupMouse.ClickEntry(toggle);
+        Assert.True(preferences.Interface.ShowStartPage);
+    }
+
     private static ToggleButtonCaptioned RenderListToggle(DialogPreferences dialog) =>
         dialog.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Name == "logRenderListToggle");
 

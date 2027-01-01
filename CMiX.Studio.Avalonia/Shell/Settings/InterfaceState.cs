@@ -37,6 +37,10 @@ public sealed partial class InterfaceState : ObservableObject
     [ObservableProperty]
     private bool showKeyHints = Defaults.ShowKeyHints;
 
+    // The start page at the start of the Studio. On by default.
+    [ObservableProperty]
+    private bool showStartPage = Defaults.ShowStartPage;
+
     // The render list in the Log after each change. Off by default.
     [ObservableProperty]
     private bool logRenderList = Defaults.LogRenderList;
@@ -73,6 +77,7 @@ public sealed partial class InterfaceState : ObservableObject
 
         var settings = file.Current.Interface ?? new InterfaceSettings();
         ShowKeyHints = settings.ShowKeyHints;
+        ShowStartPage = settings.ShowStartPage;
         LogRenderList = settings.LogRenderList;
         EngineListCount = EngineListCountOf(settings);
         SetProperty(ref language, LanguageOf(settings.Language), nameof(Language));
@@ -116,6 +121,8 @@ public sealed partial class InterfaceState : ObservableObject
     private void OnAreasTreeChanged(object? sender, EventArgs e) => Change(settings => settings.Areas = AreaSettings.From(Areas.Root));
 
     partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
+
+    partial void OnShowStartPageChanged(bool value) => Change(settings => settings.ShowStartPage = value);
 
     partial void OnLogRenderListChanged(bool value) => Change(settings => settings.LogRenderList = value);
 

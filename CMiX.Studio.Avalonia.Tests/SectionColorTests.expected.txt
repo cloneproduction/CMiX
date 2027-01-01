@@ -185,6 +185,7 @@ Flow = SurfaceCardBrush
 Fog = SurfaceCardBrush
 Folds = SurfaceCardBrush
 Footer = SurfaceCardBrush
+Start Page = SurfaceCardBrush
 Geometries = SurfacePanelBrush
 Geometry / Displacement = Transparent
 Geometry / Geometry FX = Transparent

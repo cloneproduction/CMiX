@@ -115,6 +115,8 @@ public class InterfaceStateTests : IDisposable
         Assert.Equal(4, raised);
         ((AreaSplit)state.Areas.Root).Ratio = 0.7;
         Assert.Equal(5, raised);
+        state.ShowStartPage = false;
+        Assert.Equal(6, raised);
     }
 
     [Fact]
@@ -141,6 +143,7 @@ public class InterfaceStateTests : IDisposable
         var settings = new InterfaceSettings();
 
         Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
+        Assert.Equal(settings.ShowStartPage, state.ShowStartPage);
         Assert.Equal(settings.LogRenderList, state.LogRenderList);
         Assert.Equal(settings.EngineListCount, state.EngineListCount);
     }
@@ -176,6 +179,29 @@ public class InterfaceStateTests : IDisposable
         var state = LoadFrom("{ \"Interface\": { \"EngineListCount\": " + count + " } }");
 
         Assert.Equal(10, state.EngineListCount);
+    }
+
+    [Fact]
+    public void Load_AFileWithNoShowStartPage_GivesTrue()
+    {
+        var state = LoadFrom("{ \"Interface\": { \"ShowKeyHints\": false } }");
+
+        Assert.True(state.ShowStartPage);
+    }
+
+    [Fact]
+    public void ShowStartPage_Change_IsSaved()
+    {
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+
+        state.ShowStartPage = false;
+        file.SaveCurrent();
+
+        var loaded = new InterfaceState(new SettingsFile<StudioSettings>(file.FilePath));
+        loaded.Load();
+        Assert.False(loaded.ShowStartPage);
     }
 
     [Fact]

@@ -3048,6 +3048,9 @@
   <data name="Start Page" xml:space="preserve">
     <value>起始页</value>
   </data>
+  <data name="Start Page at the start" xml:space="preserve">
+    <value>启动时显示起始页</value>
+  </data>
   <data name="Status" xml:space="preserve">
     <value>状态</value>
   </data>
