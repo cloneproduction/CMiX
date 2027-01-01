@@ -7,6 +7,7 @@ using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking.Credentials;
 using CMiX.Foundation.Networking.Store;
+using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Prompts;
@@ -44,6 +45,9 @@ public static class TestServiceProviderFactory
         // A test never listens on the Redis channels of the user.
         serviceCollection.AddSingleton<FakeLatestMessages>();
         serviceCollection.AddSingleton<ILatestMessages>(provider => provider.GetRequiredService<FakeLatestMessages>());
+        // A test never reads the image of the engine of the user.
+        serviceCollection.AddSingleton<FakeOutputPicture>();
+        serviceCollection.AddSingleton<IOutputPicture>(provider => provider.GetRequiredService<FakeOutputPicture>());
         // The shortcuts are not loaded, so no file is written.
         serviceCollection.AddSingleton(_ => new ShortcutMap(shortcutsPath));
         // A test does not depend on the keyboard of the computer.

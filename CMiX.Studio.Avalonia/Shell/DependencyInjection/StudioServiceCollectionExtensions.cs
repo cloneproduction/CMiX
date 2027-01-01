@@ -72,6 +72,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<PreviewReceivers>();
         services.AddSingleton<PreviewSources>();
         services.AddSingleton<PreviewSelection>();
+        services.AddSingleton<IOutputPicture, OutputPicture>();
         services.AddSingleton<LanguageWatcher>();
         services.AddSingleton<LutErrorWatcher>();
         services.AddSingleton<OtherStudioWatcher>();
