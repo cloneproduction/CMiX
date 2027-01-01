@@ -15,13 +15,15 @@ public sealed partial class ProjectList
 {
     private readonly ProjectCardReader reader;
     private readonly PinnedProjects pinned;
+    private readonly RecentProjects recent;
     private readonly HashSet<ProjectCard> cardsInRead = [];
 
-    public ProjectList(ProjectChoice choice, ProjectCardReader reader, PinnedProjects pinned)
+    public ProjectList(ProjectChoice choice, ProjectCardReader reader, PinnedProjects pinned, RecentProjects recent)
     {
         Choice = choice;
         this.reader = reader;
         this.pinned = pinned;
+        this.recent = recent;
         choice.Changed += OnChoiceChanged;
     }
 
@@ -42,6 +44,16 @@ public sealed partial class ProjectList
 
     [RelayCommand]
     private void TogglePin(ProjectCard card) => pinned.Toggle(card.Path);
+
+    // The pin goes last: until then the card keeps its place, so the list changes only once.
+    [RelayCommand(CanExecute = nameof(CanRemoveFromList))]
+    private void RemoveFromList(ProjectCard card)
+    {
+        recent.Remove(card.Path);
+        pinned.Remove(card.Path);
+    }
+
+    private bool CanRemoveFromList() => Choice.Source == ProjectSource.Recent;
 
     private void OnChoiceChanged()
     {

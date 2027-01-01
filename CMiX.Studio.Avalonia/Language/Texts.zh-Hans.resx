@@ -2595,6 +2595,9 @@
   <data name="Remove" xml:space="preserve">
     <value>移除</value>
   </data>
+  <data name="Remove from List" xml:space="preserve">
+    <value>从列表中移除</value>
+  </data>
   <data name="Remove from the list" xml:space="preserve">
     <value>从列表中移除</value>
   </data>
@@ -2916,6 +2919,9 @@
   <data name="Show Helper" xml:space="preserve">
     <value>显示辅助对象</value>
   </data>
+  <data name="Show in Folder" xml:space="preserve">
+    <value>在文件夹中显示</value>
+  </data>
   <data name="Show key hints" xml:space="preserve">
     <value>显示按键提示</value>
   </data>
@@ -3215,6 +3221,9 @@
   </data>
   <data name="The expression is not valid." xml:space="preserve">
     <value>表达式无效。</value>
+  </data>
+  <data name="The folder {0} cannot be opened." xml:space="preserve">
+    <value>无法打开文件夹 {0}。</value>
   </data>
   <data name="The item is no longer in the project" xml:space="preserve">
     <value>该条目已不在项目中</value>

@@ -42,6 +42,13 @@ public sealed class RecentProjects
 
     public void Attach() => projectFile.PropertyChanged += OnProjectFileChanged;
 
+    // The file of the project stays.
+    public void Remove(string path)
+    {
+        file.Change(settings => settings.RecentProjects?.RemoveAll(other => StringComparer.OrdinalIgnoreCase.Equals(other?.Path, path)));
+        Changed?.Invoke();
+    }
+
     private void OnProjectFileChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ProjectFile.ProjectPath) && !string.IsNullOrWhiteSpace(projectFile.ProjectPath))

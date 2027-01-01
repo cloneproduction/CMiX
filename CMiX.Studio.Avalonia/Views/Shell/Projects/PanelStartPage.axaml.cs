@@ -19,6 +19,7 @@ public partial class PanelStartPage : UserControl
     public PanelStartPage()
     {
         InitializeComponent();
+        cardList.ContainerPrepared += (_, e) => ContextMenuProject.AttachTo(e.Container, this);
         cardList.AddHandler(LostFocusEvent, OnCardLostFocus);
         cardList.AddHandler(Button.ClickEvent, OnPinClick);
         AddHandler(KeyUpEvent, OnKeyUpTunnel, RoutingStrategies.Tunnel);
@@ -52,20 +53,17 @@ public partial class PanelStartPage : UserControl
             Dispatcher.UIThread.Post(() => FocusPin(card), DispatcherPriority.Loaded);
     }
 
-    // A card that left the list gives the focus to the page, so the next Enter opens no other project.
-    private void FocusPin(ProjectCard card)
+    // The pin shows only after the card has the focus.
+    private void FocusPin(ProjectCard card) => FocusCard(card)?.pinToggle.Focus();
+
+    // A card that left the list or is disabled gives the focus to the page, so the next Enter opens no other project.
+    internal CardProject? FocusCard(ProjectCard card)
     {
         UpdateLayout();
         var view = cardList.GetVisualDescendants().OfType<CardProject>().FirstOrDefault(view => view.DataContext == card);
-        if (view is null)
-        {
+        if (view?.Focus() != true)
             Focus();
-            return;
-        }
-
-        // The pin shows only after the card has the focus.
-        view.Focus();
-        view.pinToggle.Focus();
+        return view;
     }
 
     private void PostFocusFirst() => Dispatcher.UIThread.Post(FocusFirst, DispatcherPriority.Loaded);

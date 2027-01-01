@@ -29,9 +29,21 @@ public sealed class PinnedProjects
     public void Toggle(string path)
     {
         if (Contains(path))
-            file.Change(settings => settings.PinnedProjects.RemoveAll(other => StringComparer.OrdinalIgnoreCase.Equals(other, path)));
-        else
-            file.Change(settings => (settings.PinnedProjects ??= []).Insert(0, path));
+        {
+            Remove(path);
+            return;
+        }
+
+        file.Change(settings => (settings.PinnedProjects ??= []).Insert(0, path));
+        Changed?.Invoke();
+    }
+
+    public void Remove(string path)
+    {
+        if (!Contains(path))
+            return;
+
+        file.Change(settings => settings.PinnedProjects.RemoveAll(other => StringComparer.OrdinalIgnoreCase.Equals(other, path)));
         Changed?.Invoke();
     }
 }

@@ -173,6 +173,55 @@ public class ProjectListTests : IDisposable
         Assert.Equal(3, reads.Count);
     }
 
+    [AvaloniaFact]
+    public void RemoveFromList_APinnedProject_RemovesItOnceAndKeepsItsFile()
+    {
+        var second = temp.File("second.cmix", "");
+        var provider = CreateAttached(new ProjectCardReader(), @"Y:\first.cmix", second, @"Y:\third.cmix");
+        var pinned = provider.GetRequiredService<PinnedProjects>();
+        pinned.Toggle(second.ToUpperInvariant());
+        var list = ListOf(provider);
+        list.Refresh();
+        var orders = new List<string> { NamesOf(list) };
+        list.Changed += () => orders.Add(NamesOf(list));
+
+        list.RemoveFromListCommand.Execute(list.Cards[0]);
+
+        Assert.Equal(["SECOND first third", "first third"], orders.Distinct());
+        Assert.Equal([@"Y:\first.cmix", @"Y:\third.cmix"], provider.GetRequiredService<RecentProjects>().Paths);
+        Assert.Empty(pinned.Paths);
+        Assert.True(File.Exists(second));
+    }
+
+    [AvaloniaFact]
+    public void RemoveFromList_ANullListInTheFile_RemovesThePin()
+    {
+        var provider = CreateAttached(new ProjectCardReader());
+        provider.GetRequiredService<SettingsFile<StartPageSettings>>().Change(settings => settings.RecentProjects = null!);
+        provider.GetRequiredService<PinnedProjects>().Toggle(@"Y:\first.cmix");
+        var list = ListOf(provider);
+        list.Refresh();
+
+        list.RemoveFromListCommand.Execute(list.Cards[0]);
+
+        Assert.Empty(list.Cards);
+    }
+
+    [AvaloniaFact]
+    public void RemoveFromListCommand_TheTwoSources_RunsInRecentOnly()
+    {
+        var list = ListOf(CreateAttached(new ProjectCardReader(), @"Y:\first.cmix"));
+        list.Refresh();
+        var card = list.Cards[0];
+        Assert.True(list.RemoveFromListCommand.CanExecute(card));
+
+        list.Choice.Source = ProjectSource.Folder;
+
+        Assert.False(list.RemoveFromListCommand.CanExecute(card));
+    }
+
+    private static string NamesOf(ProjectList list) => string.Join(' ', list.Cards.Select(card => card.Name.Replace(".CMIX", "")));
+
     // The files of Y: are there. Each other drive waits for deadDrive.
     private ProjectCardFile? ReadOrWait(string path)
     {

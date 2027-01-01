@@ -66,6 +66,12 @@
                                         <ViewsProjects:PanelProjectCards MinColumnWidth="{DynamicResource CardProjectMinWidth}" Spacing="{DynamicResource SpacingMD}" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
+                                <ItemsControl.Styles>
+                                    <!-- The container gets the right click of a disabled card. Without a fill, no click hits it. -->
+                                    <Style Selector="ItemsControl#cardList > ContentPresenter">
+                                        <Setter Property="Background" Value="Transparent" />
+                                    </Style>
+                                </ItemsControl.Styles>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="Projects:ProjectCard">
                                         <ViewsProjects:CardProject
