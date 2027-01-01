@@ -213,7 +213,7 @@ The `Log` gets one line for the freeze and one line for the return.
 
 **Lost.** `EngineList` remembers each engine. An engine that is not in the last reading is lost, 4 to 9 s after it stops.
 A crash and a normal close look the same. An engine that starts again on the same machine with the same name takes its
-line. After an outage of Redis, the engines have some seconds to come back before they are lost (`EngineList.Grace`).
+line (`EngineRestarts`). After an outage of Redis, the engines have some seconds to come back before they are lost (`EngineGrace`).
 Until then their state is Unknown. The `Log` gets one line for a loss and one line for the return.
 
 **Other version.** The protocol of the engine differs from the protocol of the Studio, so the engine does not follow the

@@ -616,7 +616,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
   - `Shell/Settings`: the files of the user: `connection.json`, `preferences.json`, `state.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
   - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
   - `Shell/Projects`: the start page and the recent projects (see The start page).
-  - `Shell/Networking`: the connection settings of the sync (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
+  - `Shell/Networking`: the connection settings of the sync (`SyncSetup`), the facts of the network (`NetworkStatus`), its traffic and its problems, the engines (`EngineList`) and their lines on the screen (`EngineSlots`).
   - `Shell/FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
   - `Shell/Areas`: what each area of the main window can show (`PanelChoice`).
   - `Shell/Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
