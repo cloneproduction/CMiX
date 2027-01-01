@@ -11,9 +11,11 @@
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Areas"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Logs"
+    xmlns:ViewsProjects="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Projects"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Windows"
     xmlns:ShellWindows="clr-namespace:CMiX.Studio.Avalonia.Shell.Windows"
+    xmlns:Projects="clr-namespace:CMiX.Studio.Avalonia.Shell.Projects"
     x:DataType="ShellWindows:Main"
     x:Name="mainWindow"
 
@@ -79,7 +81,7 @@
 
     <DockPanel Background="{DynamicResource SurfaceWindowBrush}" LastChildFill="True">
 
-        <!-- The title bar: the main menu, the name of the project, then the sync status and the window buttons. -->
+        <!-- The title bar: the home button, the main menu, the name of the project, then the sync status and the window buttons. -->
         <Border
             x:Name="titleBar"
             Background="{DynamicResource SurfaceWindowBrush}"
@@ -90,7 +92,30 @@
 
             <ui:PanelTitleBar Spacing="{DynamicResource SpacingLG}">
 
-                <Menus:MenuMain DataContext="{Binding MainMenu}" />
+                <StackPanel Orientation="Horizontal">
+                    <Border Padding="{DynamicResource PaddingTight}">
+                        <!-- The wheel does not step it: only a click opens or closes the page. -->
+                        <ToggleButton
+                            x:Name="homeButton"
+                            Width="{DynamicResource ControlHeightMD}"
+                            ui:ToggleButtonWheel.IsSteppable="False"
+                            Command="{Binding StartPage.ToggleCommand}"
+                            Focusable="False"
+                            IsChecked="{Binding StartPage.IsOpen, Mode=OneWay}"
+                            Theme="{DynamicResource ToggleButtonIconBoxed}">
+                            <ToggleButton.Styles>
+                                <Style Selector="ToggleButton#homeButton">
+                                    <Setter Property="ToolTip.Tip" Value="{ui:Text 'Start Page'}" />
+                                </Style>
+                                <Style Selector="ToggleButton#homeButton:checked">
+                                    <Setter Property="ToolTip.Tip" Value="{ui:Text 'Back to the Project'}" />
+                                </Style>
+                            </ToggleButton.Styles>
+                            <ui:AppIcon IconKey="Home" />
+                        </ToggleButton>
+                    </Border>
+                    <Menus:MenuMain DataContext="{Binding MainMenu}" />
+                </StackPanel>
 
                 <ui:TextBlockTrimmed
                     x:Name="projectName"
@@ -119,24 +144,38 @@
             </ui:PanelFooter>
         </Border>
 
-        <!-- The tree of areas (InterfaceState.Areas). Each area shows the PanelChoice that the user picks with the icon button at its top.
-             The leaf is the data context of the area. The Main is the data context of the window. -->
-        <Border Padding="{DynamicResource PaddingPanels}">
-            <ui:PanelAreas
-                x:Name="panelAreas"
-                Tree="{Binding Areas}"
-                MaximizeGesture="{Binding Shortcuts[Window.MaximizeArea]}">
-                <ui:PanelAreas.LeafTemplate>
-                    <DataTemplate DataType="ui:AreaLeaf">
-                        <Areas:PanelSide
-                            Choice="{Binding Key, Converter={StaticResource KeyToPanelChoice}, Mode=TwoWay}"
-                            Source="{Binding Source, Mode=TwoWay}"
-                            PanelSettings="{Binding PanelSettings, Mode=TwoWay}"
-                            Context="{Binding $parent[Window].DataContext}" />
-                    </DataTemplate>
-                </ui:PanelAreas.LeafTemplate>
-            </ui:PanelAreas>
-        </Border>
+        <!-- One of the two shows: the areas, or the start page. -->
+        <Panel>
+            <!-- The tree of areas (InterfaceState.Areas). Each area shows the PanelChoice that the user picks with the icon button at its top.
+                 The leaf is the data context of the area. The Main is the data context of the window. -->
+            <Border IsVisible="{Binding !StartPage.IsOpen}" Padding="{DynamicResource PaddingPanels}">
+                <ui:PanelAreas
+                    x:Name="panelAreas"
+                    Tree="{Binding Areas}"
+                    MaximizeGesture="{Binding Shortcuts[Window.MaximizeArea]}">
+                    <ui:PanelAreas.LeafTemplate>
+                        <DataTemplate DataType="ui:AreaLeaf">
+                            <Areas:PanelSide
+                                Choice="{Binding Key, Converter={StaticResource KeyToPanelChoice}, Mode=TwoWay}"
+                                Source="{Binding Source, Mode=TwoWay}"
+                                PanelSettings="{Binding PanelSettings, Mode=TwoWay}"
+                                Context="{Binding $parent[Window].DataContext}" />
+                        </DataTemplate>
+                    </ui:PanelAreas.LeafTemplate>
+                </ui:PanelAreas>
+            </Border>
+            <!-- A hidden control does not build its template, so the page is built at its first show. -->
+            <TemplatedControl
+                x:DataType="Projects:StartPage"
+                DataContext="{Binding StartPage, DataType=ShellWindows:Main}"
+                IsVisible="{Binding IsOpen}">
+                <TemplatedControl.Template>
+                    <ControlTemplate>
+                        <ViewsProjects:PanelStartPage x:DataType="Projects:StartPage" IsVisible="{Binding IsOpen}" />
+                    </ControlTemplate>
+                </TemplatedControl.Template>
+            </TemplatedControl>
+        </Panel>
     </DockPanel>
 
 </Window>

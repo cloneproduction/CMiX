@@ -60,6 +60,7 @@ public static class StudioIcons
         Icons.Register("Modulator", MaterialIconKind.SineWave);
         Icons.Register("Error", MaterialIconKind.AlertCircle);
         Icons.Register("Info", MaterialIconKind.Information);
+        Icons.Register("Home", MaterialIconKind.Home);
         Icons.Register("Preview", MaterialIconKind.Monitor);
         Icons.Register("Fit", MaterialIconKind.FitToScreenOutline);
         Icons.Register("View", MaterialIconKind.SetCenter);

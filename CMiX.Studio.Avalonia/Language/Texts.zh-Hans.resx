@@ -229,6 +229,9 @@
   <data name="Average Luminance" xml:space="preserve">
     <value>平均亮度</value>
   </data>
+  <data name="Back to the Project" xml:space="preserve">
+    <value>返回项目</value>
+  </data>
   <data name="Back to {0}" xml:space="preserve">
     <value>返回 {0}</value>
   </data>
@@ -3041,6 +3044,9 @@
   </data>
   <data name="Start" xml:space="preserve">
     <value>起点</value>
+  </data>
+  <data name="Start Page" xml:space="preserve">
+    <value>起始页</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>状态</value>

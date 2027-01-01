@@ -229,6 +229,9 @@
   <data name="Average Luminance" xml:space="preserve">
     <value>Ortalama Işıklılık</value>
   </data>
+  <data name="Back to the Project" xml:space="preserve">
+    <value>Projeye Dön</value>
+  </data>
   <data name="Back to {0}" xml:space="preserve">
     <value>{0} projesine dön</value>
   </data>
@@ -3041,6 +3044,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Start" xml:space="preserve">
     <value>Başlangıç</value>
+  </data>
+  <data name="Start Page" xml:space="preserve">
+    <value>Başlangıç Sayfası</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>Durum</value>
