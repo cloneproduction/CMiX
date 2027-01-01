@@ -49,6 +49,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ProjectCardReader>();
         services.AddSingleton<ProjectList>();
         services.AddSingleton<ProjectsFolder>();
+        services.AddSingleton<ProjectChoice>();
         services.AddSingleton<RunningShowQuestion>();
         services.AddSingleton<ProjectOpener>();
         services.AddSingleton<StartPage>();

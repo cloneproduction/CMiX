@@ -9,19 +9,20 @@ using System.Threading.Tasks;
 
 namespace CMiX.Studio.Avalonia.Shell.Projects;
 
-// The cards of the recent projects, the newest first. All its work is on the UI thread, only the files are read on other threads.
+// The cards of the projects that ProjectChoice gives, in its order. All its work is on the UI thread, only the files are read on other threads.
 public sealed class ProjectList
 {
-    private readonly RecentProjects recent;
     private readonly ProjectCardReader reader;
     private readonly HashSet<ProjectCard> cardsInRead = [];
 
-    public ProjectList(RecentProjects recent, ProjectCardReader reader)
+    public ProjectList(ProjectChoice choice, ProjectCardReader reader)
     {
-        this.recent = recent;
+        Choice = choice;
         this.reader = reader;
-        recent.Changed += OnRecentChanged;
+        choice.Changed += OnChoiceChanged;
     }
+
+    public ProjectChoice Choice { get; }
 
     public ObservableCollection<ProjectCard> Cards { get; } = [];
 
@@ -31,12 +32,12 @@ public sealed class ProjectList
     // Reads each file again: a save changes the picture, and a file can go away or come back.
     public void Refresh()
     {
-        UpdateCards();
+        Choice.Refresh();
         foreach (var card in Cards)
             _ = ReadAsync(card);
     }
 
-    private void OnRecentChanged()
+    private void OnChoiceChanged()
     {
         foreach (var card in UpdateCards())
             _ = ReadAsync(card);
@@ -45,7 +46,7 @@ public sealed class ProjectList
     // Gives the new cards. A card whose path stays is the same object.
     private List<ProjectCard> UpdateCards()
     {
-        var paths = RecentPaths();
+        var paths = Choice.Paths;
         var newCards = new List<ProjectCard>();
         for (var index = 0; index < paths.Count; index++)
         {
@@ -67,14 +68,6 @@ public sealed class ProjectList
         Changed?.Invoke();
         return newCards;
     }
-
-    // The user can edit the file, so an entry can be null, have no path or be there two times.
-    private List<string> RecentPaths() =>
-        recent.Items.Select(project => project?.Path)
-            .OfType<string>()
-            .Where(path => !string.IsNullOrWhiteSpace(path))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
 
     private async Task ReadAsync(ProjectCard card)
     {
