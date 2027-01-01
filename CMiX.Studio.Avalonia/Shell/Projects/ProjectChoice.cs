@@ -18,26 +18,29 @@ public sealed partial class ProjectChoice : ObservableObject
 
     private readonly RecentProjects recent;
     private readonly ProjectsFolder folder;
+    private readonly PinnedProjects pinned;
     private bool isStarted;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedSource))]
     private ProjectSource source = ProjectSource.Recent;
 
-    public ProjectChoice(RecentProjects recent, ProjectsFolder folder)
+    public ProjectChoice(RecentProjects recent, ProjectsFolder folder, PinnedProjects pinned)
     {
         this.recent = recent;
         this.folder = folder;
+        this.pinned = pinned;
         recent.Changed += OnRecentChanged;
         folder.Changed += OnFolderChanged;
+        pinned.Changed += UpdatePaths;
     }
 
     public IReadOnlyList<string> Paths { get; private set; } = [];
 
-    // How many projects the source has, also the ones after the first 100.
+    // How many projects the list has with the pinned ones, also the ones after the first 100.
     public int Total { get; private set; }
     public bool HasMore => Total > Shown;
-    public bool HasSource => folder.IsChosen || recent.Paths.Count > 0;
+    public bool HasSource => folder.IsChosen || recent.Paths.Count > 0 || pinned.Paths.Count > 0;
 
     // The source for a list box. It writes null while it changes. Null is no pick.
     public ProjectSource? SelectedSource
@@ -67,7 +70,8 @@ public sealed partial class ProjectChoice : ObservableObject
 
     public event Action? Changed;
 
-    public bool Contains(string path) => recent.Paths.Concat(folder.Paths).Contains(path, StringComparer.OrdinalIgnoreCase);
+    public bool Contains(string path) =>
+        pinned.Paths.Concat(recent.Paths).Concat(folder.Paths).Contains(path, StringComparer.OrdinalIgnoreCase);
 
     // Reads the folder for the two sources, so its list is ready when the user changes the source.
     public void Refresh()
@@ -93,7 +97,8 @@ public sealed partial class ProjectChoice : ObservableObject
 
     private void UpdatePaths()
     {
-        var paths = Source == ProjectSource.Folder ? folder.Paths : recent.Paths;
+        var sourcePaths = Source == ProjectSource.Folder ? folder.Paths : recent.Paths;
+        var paths = pinned.Paths.Concat(sourcePaths).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         Total = paths.Count;
         Paths = [.. paths.Take(Shown)];
         Changed?.Invoke();

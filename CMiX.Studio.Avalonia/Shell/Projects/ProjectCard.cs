@@ -18,6 +18,9 @@ public sealed partial class ProjectCard : ObservableObject
     [ObservableProperty]
     private bool isMissing;
 
+    [ObservableProperty]
+    private bool isPinned;
+
     public ProjectCard(string path)
     {
         Path = path;

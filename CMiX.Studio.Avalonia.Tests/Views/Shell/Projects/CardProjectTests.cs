@@ -37,7 +37,7 @@ public class CardProjectTests : IDisposable
     }
 
     private static string? DetailOf(CardProject card) => StartPageScreen.PartIn<TextBlockShadowed>(card, "detailText").Text;
-    private static AppIcon IconOf(CardProject card) => StartPageScreen.PartIn<AppIcon>(card, "icon");
+    private static AppIcon IconOf(CardProject card) => StartPageScreen.PartIn<AppIcon>(card, "pictureIcon");
     private static BorderPositioned BorderOf(CardProject card) => StartPageScreen.PartIn<BorderPositioned>(card, "border");
     private static Color ColorOf(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
     private static Color Token(string key) => ColorOf((IBrush)Application.Current!.FindResource(key)!);

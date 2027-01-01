@@ -4,6 +4,7 @@
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -19,6 +20,7 @@ public partial class PanelStartPage : UserControl
     {
         InitializeComponent();
         cardList.AddHandler(LostFocusEvent, OnCardLostFocus);
+        cardList.AddHandler(Button.ClickEvent, OnPinClick);
         AddHandler(KeyUpEvent, OnKeyUpTunnel, RoutingStrategies.Tunnel);
     }
 
@@ -35,11 +37,35 @@ public partial class PanelStartPage : UserControl
             PostFocusFirst();
     }
 
-    // The read of a file can end after the page opened. A card of a file that is gone is disabled, and loses the focus.
+    // The read of a file can end after the page opened. A card of a file that is gone is disabled with its pin, and loses the focus.
+    // A pin is also disabled while its card moves. Then FocusPin gives the focus back.
     private void OnCardLostFocus(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is CardProject { IsEffectivelyEnabled: false })
+        if (e.Source is CardProject { IsEffectivelyEnabled: false } or ToggleButton { IsEffectivelyEnabled: false, DataContext: ProjectCard { IsMissing: true } })
             PostFocusFirst();
+    }
+
+    // The command of the pin runs after this event. It moves the card, and the list makes a new view for it.
+    private void OnPinClick(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is ToggleButton { DataContext: ProjectCard card })
+            Dispatcher.UIThread.Post(() => FocusPin(card), DispatcherPriority.Loaded);
+    }
+
+    // A card that left the list gives the focus to the page, so the next Enter opens no other project.
+    private void FocusPin(ProjectCard card)
+    {
+        UpdateLayout();
+        var view = cardList.GetVisualDescendants().OfType<CardProject>().FirstOrDefault(view => view.DataContext == card);
+        if (view is null)
+        {
+            Focus();
+            return;
+        }
+
+        // The pin shows only after the card has the focus.
+        view.Focus();
+        view.pinToggle.Focus();
     }
 
     private void PostFocusFirst() => Dispatcher.UIThread.Post(FocusFirst, DispatcherPriority.Loaded);

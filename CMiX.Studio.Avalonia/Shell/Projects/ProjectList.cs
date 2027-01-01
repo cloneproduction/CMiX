@@ -6,19 +6,22 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Shell.Projects;
 
 // The cards of the projects that ProjectChoice gives, in its order. All its work is on the UI thread, only the files are read on other threads.
-public sealed class ProjectList
+public sealed partial class ProjectList
 {
     private readonly ProjectCardReader reader;
+    private readonly PinnedProjects pinned;
     private readonly HashSet<ProjectCard> cardsInRead = [];
 
-    public ProjectList(ProjectChoice choice, ProjectCardReader reader)
+    public ProjectList(ProjectChoice choice, ProjectCardReader reader, PinnedProjects pinned)
     {
         Choice = choice;
         this.reader = reader;
+        this.pinned = pinned;
         choice.Changed += OnChoiceChanged;
     }
 
@@ -36,6 +39,9 @@ public sealed class ProjectList
         foreach (var card in Cards)
             _ = ReadAsync(card);
     }
+
+    [RelayCommand]
+    private void TogglePin(ProjectCard card) => pinned.Toggle(card.Path);
 
     private void OnChoiceChanged()
     {
@@ -61,6 +67,7 @@ public sealed class ProjectList
             {
                 Cards.Move(Cards.IndexOf(card), index);
             }
+            card.IsPinned = pinned.Contains(card.Path);
         }
 
         while (Cards.Count > paths.Count)

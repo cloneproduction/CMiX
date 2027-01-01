@@ -223,7 +223,7 @@ public class MainWindowStartPageKeyTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_Tab_GoesFromTheFirstCardToTheSecond()
+    public void Press_Tab_GoesFromTheFirstCardToItsPinAndToTheSecond()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         viewModel.ProjectFile.ProjectPath = temp.File("second.cmix", "");
@@ -233,7 +233,9 @@ public class MainWindowStartPageKeyTests : IDisposable
         Assert.Equal("first", Focused());
 
         window.Press(PhysicalKey.Tab);
+        Assert.Equal("pinToggle", (window.FocusManager!.GetFocusedElement() as ToggleButton)?.Name);
 
+        window.Press(PhysicalKey.Tab);
         Assert.Equal("second", Focused());
     }
 

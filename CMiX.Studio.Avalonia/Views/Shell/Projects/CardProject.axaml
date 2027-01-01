@@ -7,6 +7,7 @@
     xmlns:ViewsProjects="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Projects"
     x:DataType="Projects:ProjectCard"
     Classes.missing="{Binding IsMissing}"
+    Classes.pinned="{Binding IsPinned}"
     ToolTip.ShowOnDisabled="True"
     ToolTip.Tip="{Binding Path}">
 
@@ -19,12 +20,22 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineActiveBrush}" />
         </Style>
-        <Style Selector="ui|AppIcon#icon">
+        <Style Selector="ui|AppIcon#pictureIcon">
             <Setter Property="IconKey" Value="Composition" />
             <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
         </Style>
-        <Style Selector="ViewsProjects|CardProject.missing ui|AppIcon#icon">
+        <Style Selector="ViewsProjects|CardProject.missing ui|AppIcon#pictureIcon">
             <Setter Property="IconKey" Value="Warning" />
+        </Style>
+        <!-- The focus on the card shows the pin, so the next Tab reaches it. -->
+        <Style Selector="ViewsProjects|CardProject:not(.pinned):not(:pointerover):not(:focus-within) Panel#pin">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Panel#pin:focus-within > ui|BorderPositioned">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineActiveBrush}" />
+        </Style>
+        <Style Selector="ToggleButton#pinToggle:checked">
+            <Setter Property="ToolTip.Tip" Value="{ui:Text Unpin}" />
         </Style>
         <!-- The content is all dim, so a disabled text in it does not dim again. -->
         <Style Selector="ViewsProjects|CardProject.missing DockPanel#content">
@@ -54,7 +65,7 @@
                 Fill="{DynamicResource SurfaceInputBrush}"
                 Stretch="Uniform" />
             <ui:AppIcon
-                x:Name="icon"
+                x:Name="pictureIcon"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNull}}" />
@@ -63,6 +74,23 @@
                 Height="{Binding #pictureFrame.Bounds.Height}"
                 Bytes="{Binding Picture}"
                 DecodeWidth="{x:Static ViewsProjects:CardProject.PictureWidth}" />
+            <Border
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Padding="{DynamicResource PaddingSection}">
+                <Panel x:Name="pin">
+                    <!-- The dark box keeps the icon readable on a white picture. -->
+                    <ui:BorderPositioned Background="{DynamicResource SurfaceWindowBrush}" />
+                    <ToggleButton
+                        x:Name="pinToggle"
+                        Width="{DynamicResource ControlHeightMD}"
+                        Height="{DynamicResource ControlHeightMD}"
+                        Command="{Binding $parent[ViewsProjects:PanelStartPage].((Projects:StartPage)DataContext).Projects.TogglePinCommand}"
+                        CommandParameter="{Binding}"
+                        IsChecked="{Binding IsPinned, Mode=OneWay}"
+                        Theme="{DynamicResource ToggleButtonPin}" />
+                </Panel>
+            </Border>
         </Panel>
         <Border Padding="{DynamicResource PaddingSection}">
             <ui:StackPanelSections>

@@ -3471,6 +3471,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Unknown" xml:space="preserve">
     <value>Bilinmiyor</value>
   </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Sabitlemeyi Kaldır</value>
+  </data>
   <data name="Unpremultiply" xml:space="preserve">
     <value>Alfa Ön Çarpımını Geri Al</value>
   </data>

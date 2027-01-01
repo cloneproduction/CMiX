@@ -46,6 +46,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ProjectFile>();
         services.AddSingleton<ProjectRecovery>();
         services.AddSingleton<RecentProjects>();
+        services.AddSingleton<PinnedProjects>();
         services.AddSingleton<ProjectCardReader>();
         services.AddSingleton<ProjectList>();
         services.AddSingleton<ProjectsFolder>();
