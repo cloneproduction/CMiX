@@ -2,53 +2,34 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
-using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Rendering;
-using CMiX.Core.Texturing;
-using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Texturing.Sources;
-using CMiX.Foundation;
 
 namespace CMiX.Core.Engine;
 
 // Gives the render list: for each output, one flat list of steps in render order, and the pictures on the venue mesh.
-// A hidden item, an item muted by solo and a hidden list give no step. An empty group gives no step and no picture.
-// A root group, a root scene and a root texture give a picture. A root filter gives hidden groups.
-// A composable that a visible entity of a scene wears renders one more time, in a context of its own, before the scene.
-// On an engine that draws the preview, the item that the Preview shows renders one more time too, in a context of its own.
-// On that engine, each output that a root item uses also renders whole, in a final context of its own.
 // The targets are numbered over all the contexts, so each step of the list writes its own target.
 // It keeps the list and makes it again on the first read after a change. Call it on the thread that changes the controls.
 public class RenderStepProcessor
 {
-    private readonly Project project;
-    private readonly VisibleItemsProcessor items;
-    private readonly ControlRepository repository;
-    private readonly OutputRules outputRules;
+    private readonly StackStepWriter stacks;
+    private readonly PreviewStepWriter preview;
     private readonly TextureListProcessor textures;
-    private readonly ControlFactory factory;
+    private readonly ControlRepository repository;
     private RenderList current;
     private bool stale = true;
     private bool drawsPreview;
-    private Composition hiddenGroup;
 
     public RenderStepProcessor(
-        Project project,
-        VisibleItemsProcessor items,
+        StackStepWriter stacks,
+        PreviewStepWriter preview,
         RenderStepWatcher watcher,
-        ControlRepository repository,
-        OutputRules outputRules,
         TextureListProcessor textures,
-        ControlFactory factory)
+        ControlRepository repository)
     {
-        this.project = project;
-        this.items = items;
-        this.repository = repository;
-        this.outputRules = outputRules;
+        this.stacks = stacks;
+        this.preview = preview;
         this.textures = textures;
-        this.factory = factory;
+        this.repository = repository;
         watcher.Changed += MarkStale;
     }
 
@@ -112,7 +93,7 @@ public class RenderStepProcessor
     public string StepsText => RenderStepText.Of(this, repository);
 
     // The composable of a hidden group: visible, Normal, full opacity, no mask. It is in no list of the project.
-    public Composition HiddenGroup => hiddenGroup ??= (Composition)factory.Create(typeof(Composition));
+    public Composition HiddenGroup => preview.HiddenGroup;
 
     // The visible texture sources that the steps of one output read, at any depth of the groups.
     public IReadOnlyList<Guid> GetTextureSourceIds(int output)
@@ -159,316 +140,14 @@ public class RenderStepProcessor
     private RenderList Build()
     {
         var list = new RenderList();
-        var stack = ((IStack)project).Stack;
-        AddRootStack(BackFirst(stack), stack, list);
+        stacks.AddRootStack(list);
 
         if (DrawsPreview)
         {
-            AddPreview(list);
-            AddFinalOutputs(stack, list);
+            preview.AddPreview(list);
+            preview.AddFinalOutputs(list);
         }
 
         return list;
-    }
-
-    // Walks the items of the root stack from the back. Each item renders on its output and gives a picture.
-    private void AddRootStack(IEnumerable<IControl> backFirst, PrefabManager stack, RenderList list)
-    {
-        var filterIds = new List<Guid>();
-
-        foreach (var item in backFirst)
-        {
-            if (item is ITextureFilter)
-            {
-                filterIds.Add(item.ID);
-                continue;
-            }
-
-            if (filterIds.Count > 0)
-                AddRootFilters(filterIds, list);
-
-            AddRootItem(item, outputRules.OutputOf(item, stack), list);
-        }
-
-        if (filterIds.Count > 0)
-            AddRootFilters(filterIds, list);
-    }
-
-    // Renders each output that a root item uses whole, in a final context of its own, not tiled: the steps of the wall of that
-    // output, then the blend of its pictures. So a root filter runs one time per run of items of the output, as on the wall.
-    private void AddFinalOutputs(PrefabManager stack, RenderList list)
-    {
-        foreach (var output in outputRules.UsedOutputs(stack))
-        {
-            var context = list.Contexts.Start("final");
-            var target = list.WriteWholeOutput(list, output, context, HiddenGroup.ID);
-            list.Contexts.EndFinalOutput(HiddenGroup, output, context, target);
-        }
-    }
-
-    // Renders the preview item whole, in a context of its own, as a worn composable. A texture renders in the context of the
-    // hidden group.
-    private void AddPreview(RenderList list)
-    {
-        var shown = ShownByPreview(repository.GetControl(project.PreviewItem.Value));
-        if (shown is null)
-            return;
-
-        if (shown is ITextureFilter)
-        {
-            AddFilterPreview(shown, list);
-            return;
-        }
-
-        var context = list.Contexts.Start("preview");
-        list.Contexts.EndPreview(shown as ComposableBase ?? HiddenGroup, context, AddStackItem(shown, context, list));
-    }
-
-    // A filter of the stack of a group shows the steps of that group up to the place of the filter. A hidden filter gives no step,
-    // so it shows the items below its place.
-    private void AddFilterPreview(IControl filter, RenderList list)
-    {
-        var group = GroupOf(filter);
-        if (group is null)
-        {
-            AddRootFilterPreview(filter, list);
-            return;
-        }
-
-        var context = list.Contexts.Start("preview");
-        var target = AddStack(group, BackFirstUpTo(((IStack)group).Stack, filter), context, list);
-        list.Contexts.EndPreview(group, context, target);
-    }
-
-    // A root filter shows its result on the output of the nearest item below it: the wall of that output, made from the root
-    // items up to the filter only, whole, as a final context. With no item on an output below it, it gives no context.
-    private void AddRootFilterPreview(IControl filter, RenderList list)
-    {
-        var stack = ((IStack)project).Stack;
-        var below = BackFirstUpTo(stack, filter).ToArray();
-        var output = below
-            .Where(item => item is not ITextureFilter)
-            .Select(item => outputRules.OutputOf(item, stack))
-            .LastOrDefault(shownOutput => shownOutput != 0);
-        if (output == 0)
-            return;
-
-        // The worn contexts of these items are in the list already: the wall holds every item of the cut wall.
-        var cutWall = new RenderList();
-        AddRootStack(below, stack, cutWall);
-
-        var context = list.Contexts.Start("preview");
-        list.Contexts.EndPreview(HiddenGroup, context, list.WriteWholeOutput(cutWall, output, context, HiddenGroup.ID));
-    }
-
-    // The item that the Preview renders: a group, a scene, a texture, a filter of the stack of a group, or a root filter. Any
-    // other item, as an entity or an own filter of a texture, gives its nearest owner that renders. The project gives none.
-    private IControl ShownByPreview(IControl item)
-    {
-        for (var current = item; current is not null and not Project; current = OwnerOf(current))
-        {
-            if (current is Composition or Layer or ITextureSource)
-                return current;
-
-            if (current is ITextureFilter && IsInAStack(current))
-                return current;
-        }
-
-        return null;
-    }
-
-    // True for a filter row of the stack of a group or of the root stack. False for an own filter.
-    private bool IsInAStack(IControl filter)
-    {
-        foreach (var list in repository.ListsOf(filter))
-        {
-            if (list.Owner is IStack owner && ReferenceEquals(owner.Stack.Collection, list))
-                return true;
-        }
-
-        return false;
-    }
-
-    private IControl OwnerOf(IControl control) => repository.ListsOf(control).FirstOrDefault()?.Owner;
-
-    // The group whose stack holds the filter, or null for an own filter and for a root filter.
-    private Composition GroupOf(IControl filter)
-    {
-        foreach (var list in repository.ListsOf(filter))
-        {
-            if (list.Owner is Composition group && ReferenceEquals(((IStack)group).Stack.Collection, list))
-                return group;
-        }
-
-        return null;
-    }
-
-    // The visible items of a stack from the back up to the place of the item. The item is one of them when it is visible.
-    private IEnumerable<IControl> BackFirstUpTo(PrefabManager stack, IControl item)
-    {
-        var all = stack.ManagerData.Items;
-        var fromThePlace = all.Skip(all.IndexOf(item)).Select(below => below.ID).ToHashSet();
-        return BackFirst(stack).Where(visible => fromThePlace.Contains(visible.ID));
-    }
-
-    // A root item on output 0 shows on no output: it gives no step and no picture.
-    private void AddRootItem(IControl item, int output, RenderList list)
-    {
-        if (output == 0)
-            return;
-
-        var target = AddStackItem(item, output, list);
-        if (target >= 0)
-            list.Pictures.Add(new RenderOutputPicture(item.ID, target, output));
-    }
-
-    // A root filter acts on each output separately. It replaces the pictures below it with one hidden group per run of
-    // consecutive pictures of one output. Root filters that touch act as one. With nothing below, they give no step.
-    private static void AddRootFilters(List<Guid> filterIds, RenderList list)
-    {
-        var below = list.Pictures.ToArray();
-        list.Pictures.Clear();
-
-        var start = 0;
-        while (start < below.Length)
-        {
-            var end = start + 1;
-            while (end < below.Length && below[end].Output == below[start].Output)
-                end++;
-
-            AddHiddenGroup(below[start..end], filterIds, list);
-            start = end;
-        }
-
-        filterIds.Clear();
-    }
-
-    // A hidden group is a Blend step and a Filter step with no item id. Its picture has no item id, normal blend and
-    // full opacity. Each hidden group lists the filters again: the engine keys its filter copy by the step key and the filter id.
-    // The key names the back item of the run, so it follows that item when the root items move.
-    private static void AddHiddenGroup(RenderOutputPicture[] run, List<Guid> filterIds, RenderList list)
-    {
-        var output = run[0].Output;
-        var backItemId = list.BackItemOf(run[0]);
-        var itemIds = run.Select(picture => picture.ItemId).ToArray();
-        var targets = run.Select(picture => picture.Target).ToArray();
-
-        var blend = list.WriteHiddenGroup(output, RenderStepKind.Blend, -1, itemIds, targets, string.Empty);
-        var target = list.WriteHiddenGroup(output, RenderStepKind.Filter, blend, filterIds.ToArray(), [], $"{list.Contexts.NameOf(output)}/root/{backItemId}");
-        list.AddHiddenPicture(new RenderOutputPicture(Guid.Empty, target, output), backItemId);
-    }
-
-    // Walks the stack of the group from the back. A filter row splits the stack: the items below it blend to one target,
-    // the filters that touch run on that target as one step, and the result is the source of the blend above them.
-    // In a stack the bottom filter runs first. The blend and the filter of a split have no item id.
-    // Gives the target of the stack, or -1 when the stack gives no step.
-    private int AddStack(Composition group, int output, RenderList list) =>
-        AddStack(group, BackFirst(((IStack)group).Stack), output, list);
-
-    // The same for the items of the stack of the group, from the back.
-    private int AddStack(Composition group, IEnumerable<IControl> backFirst, int output, RenderList list)
-    {
-        var run = new StackRun();
-        foreach (var item in backFirst)
-        {
-            if (item is ITextureFilter)
-            {
-                run.FilterIds.Add(item.ID);
-                continue;
-            }
-
-            if (run.FilterIds.Count > 0)
-                AddFilters(run, output, list);
-
-            var target = AddStackItem(item, output, list);
-            if (target >= 0)
-            {
-                run.ItemIds.Add(item.ID);
-                run.Targets.Add(target);
-            }
-        }
-
-        if (run.FilterIds.Count > 0)
-            AddFilters(run, output, list);
-
-        if (run.ItemIds.Count == 0)
-            return run.Source;
-
-        return list.Write(output, RenderStepKind.Blend, group.ID, run.Source, run.ItemIds, run.Targets, string.Empty);
-    }
-
-    // Blends the items of the run to one target and runs the filters on it. With nothing below, the filters give no step.
-    // The key starts with the name of the context, so it stays when the number of the context changes.
-    private static void AddFilters(StackRun run, int output, RenderList list)
-    {
-        var below = run.Source;
-        if (run.ItemIds.Count > 0)
-            below = list.Write(output, RenderStepKind.Blend, Guid.Empty, run.Source, run.ItemIds.ToArray(), run.Targets.ToArray(), string.Empty);
-
-        if (below >= 0)
-            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), [], $"{list.Contexts.NameOf(output)}/{run.FilterIds[0]}");
-
-        run.ItemIds.Clear();
-        run.Targets.Clear();
-        run.FilterIds.Clear();
-    }
-
-    // Gives the target of one item of a stack, or -1 when the item gives no step.
-    // The engine runs the own filters of a scene or a texture inside its Scene or Texture step.
-    private int AddStackItem(IControl item, int output, RenderList list)
-    {
-        if (item is Composition group)
-            return AddStack(group, output, list);
-
-        if (item is Layer scene)
-        {
-            AddWornBy(scene, list);
-            return list.Write(output, RenderStepKind.Scene, scene.ID, -1, [], [], string.Empty);
-        }
-
-        if (item is ITextureSource)
-            return list.Write(output, RenderStepKind.Texture, item.ID, -1, [], [], string.Empty);
-
-        return -1;
-    }
-
-    // Renders each group and each scene that a visible entity of the scene wears, in a context of its own.
-    // A texture source that an entity wears renders as an entity texture, with no context.
-    private void AddWornBy(Layer scene, RenderList list)
-    {
-        foreach (var entity in items.GetVisibleIds(scene.ModelEntityManager).Select(repository.GetControl).OfType<ITexturable>())
-        {
-            var textures = entity.Texture.DiffuseTexture.TextureManager;
-            foreach (var worn in items.GetVisibleIds(textures).Select(repository.GetControl).OfType<ComposableBase>())
-                AddWorn(worn, list);
-        }
-    }
-
-    // A composable renders one time per list, however many entities wear it. A composable with no step gives no context.
-    private void AddWorn(ComposableBase worn, RenderList list)
-    {
-        if (!list.Contexts.StartWorn(worn.ID))
-            return;
-
-        var context = list.Contexts.Start($"worn/{worn.ID}");
-        var target = AddStackItem(worn, context, list);
-        list.Contexts.EndWorn(worn, context, target);
-    }
-
-    // The visible items of a stack, from the bottom of the list to the top. The top of a stack is in front.
-    private IEnumerable<IControl> BackFirst(PrefabManager stack) =>
-        items.GetVisibleIds(stack).Reverse().Select(repository.GetControl);
-
-    // The items of a stack above the last split, and the filter rows that touch above them.
-    private sealed class StackRun
-    {
-        // The target under the items: the result of the last split, or -1.
-        public int Source { get; set; } = -1;
-
-        public List<Guid> ItemIds { get; } = [];
-
-        public List<int> Targets { get; } = [];
-
-        public List<Guid> FilterIds { get; } = [];
     }
 }

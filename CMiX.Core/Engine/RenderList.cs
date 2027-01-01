@@ -4,7 +4,7 @@
 namespace CMiX.Core.Engine;
 
 // One render list: the steps of each context and of each output of the wall, the targets that they write, and the pictures on
-// the venue mesh. RenderStepProcessor fills it. It does not change after that.
+// the venue mesh. The step writers fill it. It does not change after that.
 internal sealed class RenderList
 {
     private readonly SortedDictionary<int, List<RenderStep>> steps = [];
@@ -54,38 +54,21 @@ internal sealed class RenderList
     public int WriteHiddenGroup(int output, RenderStepKind kind, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets, string key) =>
         Add(output, new RenderStep(kind, Guid.Empty, TargetCount, source, itemIds, targets, key, true));
 
-    // Copies the steps of one output of the wall to the context, each with a new target, then blends the pictures of that
-    // output. One picture of a hidden group is the result with no blend. The key of a copy starts with the name of the context.
-    // Gives the target of the result, or -1 when the output has no picture.
-    public int WriteWholeOutput(RenderList wall, int output, int context, Guid groupId)
+    // Adds a copy of a step of the wall to the context, with a new target. The copies give the new target of each step that is
+    // copied already. The key of a copy starts with the name of the context.
+    public int WriteCopy(int context, RenderStep step, IReadOnlyDictionary<int, int> copies)
     {
-        var copies = new Dictionary<int, int> { [-1] = -1 };
-        foreach (var step in wall.StepsOf(output).ToArray())
+        var key = step.Key;
+        if (key.Length > 0)
+            key = $"{Contexts.NameOf(context)}/{key}";
+
+        return Add(context, step with
         {
-            var key = step.Key;
-            if (key.Length > 0)
-                key = $"{Contexts.NameOf(context)}/{key}";
-
-            var copy = step with
-            {
-                Target = TargetCount,
-                Source = copies[step.Source],
-                Targets = step.Targets.Select(target => copies[target]).ToArray(),
-                Key = key,
-            };
-            copies.Add(step.Target, Add(context, copy));
-        }
-
-        var pictures = wall.Pictures.Where(picture => picture.Output == output).ToArray();
-        if (pictures.Length == 0)
-            return -1;
-
-        if (pictures.Length == 1 && pictures[0].ItemId == Guid.Empty)
-            return copies[pictures[0].Target];
-
-        var itemIds = pictures.Select(picture => picture.ItemId).ToArray();
-        var targets = pictures.Select(picture => copies[picture.Target]).ToArray();
-        return Write(context, RenderStepKind.Blend, groupId, -1, itemIds, targets, string.Empty);
+            Target = TargetCount,
+            Source = copies[step.Source],
+            Targets = step.Targets.Select(target => copies[target]).ToArray(),
+            Key = key,
+        });
     }
 
     // True when the two lists hold the same contexts, the same steps and the same pictures.
