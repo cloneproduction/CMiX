@@ -21,11 +21,10 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
 
-// A list of items with an add button under it. The application sets the ItemTemplate, usually with
-// a Card. The add button opens a popup that shows AddContent, else raises
-// AddRequested so that the owner opens what it adds. The list is reordered by the user
-// only when ReorderTarget is set. A click on the header of a card selects its item, and the card of
-// SelectedItem is selected. The focus follows it while it is on the header of a card. This works only when the Card is the root of the ItemTemplate.
+// A list of items with an add button. The application sets the ItemTemplate: its root is a Card or the place of a Card (ContentControlInTurn).
+// The add button opens a popup that shows AddContent, else raises AddRequested so that the owner opens what it adds.
+// The list is reordered by the user only when ReorderTarget is set. A click on the header of a card selects its item, and the card of
+// SelectedItem is selected. The focus follows it while it is on the header of a card.
 public partial class ListCard : UserControl, IFocusTarget
 {
     static ListCard()
@@ -170,35 +169,44 @@ public partial class ListCard : UserControl, IFocusTarget
     // Only a card of this list selects its item. A card in the body of a card is not one.
     private void OnHeaderClicked(RoutedEventArgs e)
     {
-        if (e.Source is not Card card || card.GetVisualParent() is not ContentPresenter container)
-            return;
-
-        var index = items.IndexFromContainer(container);
-        if (index < 0)
+        if (e.Source is not Card card || ContainerOf(card) is not { } container)
             return;
 
         e.Handled = true;
         SetCurrentValue(SelectedItemProperty, items.ItemFromContainer(container));
     }
 
-    // The container makes its card only on the first measure. ApplyTemplate makes it now.
+    // The container makes its content only on the first measure. ApplyTemplate makes it now. A place can make its card later.
     private void OnContainerPrepared(object? sender, ContainerPreparedEventArgs e)
     {
         e.Container.ApplyTemplate();
-        UpdateSelectedCard(e.Container);
-        if (e.Container is ContentPresenter { Child: Card card })
-            CardPrepared?.Invoke(this, card);
+        if (PlaceIn(e.Container) is { } place && places.TryAdd(e.Container, place))
+            place.CardShown += OnCardShown;
+        if (CardIn(e.Container) is { } card)
+            OnCardShown(this, card);
     }
 
-    // With no selected card, the first card gets the keys. With no card, the add control gets them.
+    private void OnContainerClearing(object? sender, ContainerClearingEventArgs e)
+    {
+        if (places.Remove(e.Container, out var place))
+            place.CardShown -= OnCardShown;
+    }
+
+    private void OnCardShown(object? sender, Card card)
+    {
+        if (ContainerOf(card) is { } container)
+            UpdateSelectedCard(container);
+        CardPrepared?.Invoke(this, card);
+    }
+
+    // The selected card gets the keys, also when it is not made yet. Else the first card in the window gets them, else the add control.
     public Control? FocusTarget(Control? last)
     {
-        if (last is not null)
-            return last;
+        if ((last ?? HeaderOfSelectedItem()) is { } target)
+            return target;
 
-        var current = Cards().FirstOrDefault(card => card.IsSelected) ?? Cards().FirstOrDefault();
-        if (current is not null)
-            return current.HeaderToggle;
+        if (Cards().FirstOrDefault(card => card.IsAttachedToVisualTree()) is { } first)
+            return first.HeaderToggle;
 
         if (addToggle.IsVisible)
             return addToggle;
@@ -206,24 +214,25 @@ public partial class ListCard : UserControl, IFocusTarget
         return addRequestButton;
     }
 
-    // False while every card is new, as in the first layout after a change of ItemsSource.
-    private bool ShowsACard => Cards().Any(card => card.IsLoaded);
+    // False while every item is new, as in the first layout after a change of ItemsSource.
+    private bool ShowsAnItem => items.GetRealizedContainers().Any(container => container.IsLoaded);
 
-    // True when the list of the card shows a card already: the card itself, that the user opens, or the cards beside a new one.
-    // A list in the body of a new card comes with that card.
-    internal static bool IsInAShownList(Card card)
+    // True when the list of the part shows an item already, so the part is of an item that the user adds, moves or opens.
+    // A list in the body of a new card comes with that card, but not when the card itself comes in turn: then its place is loaded already.
+    internal static bool IsInAShownList(Control part)
     {
-        if (card.FindAncestorOfType<ListCard>() is not { } list)
+        if (part.FindAncestorOfType<ListCard>() is not { } list)
             return false;
 
-        if (list.ShowsACard)
+        if (list.ShowsAnItem)
             return true;
 
-        return list.FindAncestorOfType<Card>() is { IsLoaded: false } outer && IsInAShownList(outer);
+        return list.FindAncestorOfType<Card>() is { IsLoaded: false } outer
+            && outer.GetVisualParent() is not ContentControlInTurn { IsLoaded: true } && IsInAShownList(outer);
     }
 
-    // The bodies of the new cards come in turn (ContentControlInTurn). The list keeps its height until they are in, so the panel around it keeps its scroll place.
-    // ApplicationIdle is below the priority of the bodies.
+    // The new cards come in turn (ContentControlInTurn). The list keeps its height until they are in, so the panel around it keeps its scroll place.
+    // ApplicationIdle is below the priority of the cards.
     private void HoldHeight()
     {
         items.MinHeight = items.Bounds.Height;
@@ -238,8 +247,16 @@ public partial class ListCard : UserControl, IFocusTarget
 
     private void ReleaseHeight() => items.ClearValue(MinHeightProperty);
 
-    private IEnumerable<Card> Cards() =>
-        items.GetRealizedContainers().OfType<ContentPresenter>().Select(container => container.Child).OfType<Card>();
+    // A cleared container has no content any more, so the list keeps the places that it listens to.
+    private readonly Dictionary<Control, ContentControlInTurn> places = [];
+
+    private static ContentControlInTurn? PlaceIn(Control container) => (container as ContentPresenter)?.Child as ContentControlInTurn;
+
+    private static Card? CardIn(Control container) => PlaceIn(container)?.Card ?? (container as ContentPresenter)?.Child as Card;
+
+    private Control? ContainerOf(Card card) => items.GetRealizedContainers().FirstOrDefault(container => CardIn(container) == card);
+
+    private IEnumerable<Card> Cards() => items.GetRealizedContainers().Select(CardIn).OfType<Card>();
 
     // The card of a new item is made after the change, so the focus moves later.
     private void OnSelectedItemChanged()
@@ -254,9 +271,20 @@ public partial class ListCard : UserControl, IFocusTarget
         if (focused is null || !Cards().Any(card => ReferenceEquals(card.HeaderToggle, focused)))
             return;
 
-        if (Cards().FirstOrDefault(card => card.IsSelected)?.HeaderToggle is { IsFocused: false } header)
+        if (HeaderOfSelectedItem() is { IsFocused: false } header)
             header.Focus(NavigationMethod.Tab);
     }
+
+    // A place makes its card first. Null when no item of the list is selected.
+    private Control? HeaderOfSelectedItem()
+    {
+        if (items.GetRealizedContainers().FirstOrDefault(IsOfSelectedItem) is not { } container)
+            return null;
+
+        return PlaceIn(container) is { } place ? place.ShowNow() : CardIn(container)?.HeaderToggle;
+    }
+
+    private bool IsOfSelectedItem(Control container) => SelectedItem is not null && ReferenceEquals(items.ItemFromContainer(container), SelectedItem);
 
     private void UpdateSelectedCards()
     {
@@ -266,7 +294,7 @@ public partial class ListCard : UserControl, IFocusTarget
 
     private void UpdateSelectedCard(Control container)
     {
-        if (container is ContentPresenter { Child: Card card })
-            card.IsSelected = SelectedItem is not null && ReferenceEquals(items.ItemFromContainer(container), SelectedItem);
+        if (CardIn(container) is { } card)
+            card.IsSelected = IsOfSelectedItem(container);
     }
 }

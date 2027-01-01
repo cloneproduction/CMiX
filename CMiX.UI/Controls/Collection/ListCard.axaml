@@ -52,6 +52,7 @@
 
         <ItemsControl
             x:Name="items"
+            ContainerClearing="OnContainerClearing"
             ContainerPrepared="OnContainerPrepared"
             ui:ListBoxReorder.Target="{Binding ReorderTarget, ElementName=listCard}"
             ItemTemplate="{Binding ItemTemplate, ElementName=listCard}"

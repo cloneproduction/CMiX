@@ -107,7 +107,7 @@ internal sealed class MeasuredInspector(MeasuredScreen screen)
         if (kind.Modulator is null)
             return;
 
-        var card = Editor.GetVisualDescendants().OfType<Card>().Single(part => ReferenceEquals(part.DataContext, kind.Modulator));
+        var card = CardBodies.CardsIn(Editor).Single(part => ReferenceEquals(part.DataContext, kind.Modulator));
         Assert.True(IsShown(card));
         AssertHoldsTheViewOf(kind.Modulator, card);
     }

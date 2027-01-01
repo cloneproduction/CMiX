@@ -12,12 +12,9 @@ using Avalonia.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
 
-// Shows its content in a job of its own, so a list of cards shows its headers first: near the view after the first layout, else in an idle moment.
-// Until then it has the height that BodyHeights gives. BodyHeights keeps the height of a body only when every body inside it is in.
-// What the user sees keeps its place while a body comes in its turn (BodyScrollPlace).
-// In a card that the user opens, adds or moves, the content shows at once: only the bodies of a new list wait.
-// The control has no template: it makes the body of its content itself and keeps it. Content with no view has no body.
-// A body that is not near the view and not in use leaves the window and stays a logical child, so its bindings go on. Its place keeps its height.
+// The place of a card. The body is the card that the ContentTemplate makes: at once for an item that the user adds or moves, else in a job of its own.
+// Until then the place has the height that BodyHeights gives, and what the user sees does not move when the card comes (BodyScrollPlace).
+// A card that is not near the view and not in use leaves the window and stays a logical child, so its bindings go on.
 public class ContentControlInTurn : ContentControl
 {
     static ContentControlInTurn() => TemplateProperty.OverrideDefaultValue<ContentControlInTurn>(null);
@@ -35,6 +32,11 @@ public class ContentControlInTurn : ContentControl
         get => GetValue(IsOpenProperty);
         set => SetValue(IsOpenProperty, value);
     }
+
+    // Raised one time for each card that is made.
+    public event EventHandler<Card>? CardShown;
+
+    public Card? Card => body as Card;
 
     private readonly BodyStay stay;
 
@@ -61,13 +63,10 @@ public class ContentControlInTurn : ContentControl
         if (IsBodyKept)
             return;
 
-        if (wasShown || this.FindAncestorOfType<Card>() is { } card && ListCard.IsInAShownList(card))
-        {
+        if (wasShown || ListCard.IsInAShownList(this))
             ShowBody();
-            return;
-        }
-
-        WaitForTurn();
+        else
+            WaitForTurn();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -99,10 +98,7 @@ public class ContentControlInTurn : ContentControl
 
         DropBody();
         InvalidateMeasure();
-        if (!this.IsAttachedToVisualTree())
-            return;
-
-        if (Content is null)
+        if (Content is null || !this.IsAttachedToVisualTree())
             EndTurn();
         else if (wasShown)
             ShowBody();
@@ -113,11 +109,11 @@ public class ContentControlInTurn : ContentControl
     protected override Size MeasureOverride(Size availableSize)
     {
         if (turn is not null || IsBodyKept)
-            return new Size(0, keptHeight ?? heights.HeightFor(BodyHeights.KindOf(this)));
+            return new Size(0, keptHeight ?? heights.HeightFor(this));
 
         var size = LayoutHelper.MeasureChild(body, availableSize, Padding);
         if (body is not null && waitingInside == 0)
-            heights.Keep(BodyHeights.KindOf(this), BodyHeights.OfPlaceOf(this, size.Height));
+            heights.Keep(this, BodyHeights.OfPlaceOf(this, size.Height));
         return size;
     }
 
@@ -168,15 +164,12 @@ public class ContentControlInTurn : ContentControl
 
     private void EnterOuter()
     {
-        if (outer is not null)
+        if (outer is not null || this.FindAncestorOfType<ContentControlInTurn>() is not { } around)
             return;
 
-        outer = this.FindAncestorOfType<ContentControlInTurn>();
-        if (outer is null)
-            return;
-
-        outer.waitingInside++;
-        outer.EnterOuter();
+        outer = around;
+        around.waitingInside++;
+        around.EnterOuter();
     }
 
     private void LeaveOuter()
@@ -186,8 +179,7 @@ public class ContentControlInTurn : ContentControl
 
         var left = outer;
         outer = null;
-        left.waitingInside--;
-        if (left.waitingInside > 0)
+        if (--left.waitingInside > 0)
             return;
 
         left.PostLeave();
@@ -233,7 +225,19 @@ public class ContentControlInTurn : ContentControl
         if (!LogicalChildren.Contains(body))
             LogicalChildren.Add(body);
         VisualChildren.Add(body);
+        if (Card is not null)
+            CardShown?.Invoke(this, Card);
         PostLeave();
+    }
+
+    // Brings the card into the window and lays it out, so its header can take the focus. Null when the content has no card.
+    public Control? ShowNow()
+    {
+        ShowBody();
+        if (IsBodyKept)
+            ReturnBody();
+        UpdateLayout();
+        return Card?.HeaderToggle;
     }
 
     private void ReturnBody()
@@ -268,17 +272,13 @@ public class ContentControlInTurn : ContentControl
 
         keptHeight = BodyHeights.OfPlaceOf(this, DesiredSize.Height);
         VisualChildren.Remove(body!);
-        // The body of the card reads the last section again.
         BodyHeights.MeasureAgain(this, (Layoutable)this.GetVisualParent()!);
     }
 
     private Control? MakeBody()
     {
-        if (Content is null)
-            return null;
-
-        if (Content is Control control && ContentTemplate is null)
-            return control;
+        if (Content is null || Content is Control && ContentTemplate is null)
+            return Content as Control;
 
         var made = this.FindDataTemplate(Content, ContentTemplate)?.Build(Content);
         // The priority of a style: a DataContext that the view sets itself wins.

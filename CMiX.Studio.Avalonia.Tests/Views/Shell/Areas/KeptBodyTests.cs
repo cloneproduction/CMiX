@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
@@ -27,7 +28,10 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Popups.Input;
 using Xunit;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
 using Entity = CMiX.Core.Entities.Entity;
@@ -38,15 +42,14 @@ using Wave = CMiX.Core.Texturing.Filters.Wave;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
-// The body of a card leaves the window when it is not in view, and comes back as the same control with the values of now.
+// A card leaves the window when it is not in view, and comes back as the same control with the values of now.
 public class KeptBodyTests : IDisposable
 {
     private readonly TestWindows windows = new();
 
     public void Dispose() => windows.Dispose();
 
-    private static List<ContentControlInTurn> BodiesOf(PanelInspectorScreen screen) =>
-        CardBodies.CardsIn(screen.Editor).Select(CardBodies.PlaceOf).OfType<ContentControlInTurn>().ToList();
+    private static List<ContentControlInTurn> PlacesOf(PanelInspectorScreen screen) => CardBodies.PlacesIn(screen.Editor);
 
     private static Control? InTheWindow(ContentControlInTurn control) => CardBodies.BodyInTheWindow(control);
 
@@ -60,9 +63,9 @@ public class KeptBodyTests : IDisposable
     private static double PlaceOf(PanelInspectorScreen screen, Visual part) =>
         part.TranslatePoint(default, (Visual)screen.Scroller.Content!)!.Value.Y;
 
-    // The values and the texts that the controls of a view show, from the top.
-    private static List<string> ShownBy(Control view) =>
-        view.GetSelfAndVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible).Select(ShownValueOf).OfType<string>().ToList();
+    // The values and the texts that the body of a card shows, from the top.
+    private static List<string> ShownBy(Control card) =>
+        ((Control)((Card)card).Content!).GetSelfAndVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible).Select(ShownValueOf).OfType<string>().ToList();
 
     private static string? ShownValueOf(Control control) => control switch
     {
@@ -135,8 +138,8 @@ public class KeptBodyTests : IDisposable
         TestServiceProviderFactory.Pump();
     }
 
-    // A new view of the item at the same place.
-    private static List<string> ShownByANewView(ContentControlInTurn control)
+    // A new card of the item at the same place.
+    private static List<string> ShownByANewCard(ContentControlInTurn control)
     {
         var item = control.Content;
         control.SetCurrentValue(ContentControl.ContentProperty, null);
@@ -145,33 +148,33 @@ public class KeptBodyTests : IDisposable
         return ShownBy(InTheWindow(control)!);
     }
 
-    // Changes the values while the body is out, and gives true when the body shows a new value after its return.
+    // Changes the values while the card is out, and gives true when the card shows a new value after its return.
     private static bool ShowsANewValueAfterTheReturn(PanelInspectorScreen screen, ContentControlInTurn control, ValueKind kind)
     {
         ScrollTo(screen, PlaceOf(screen, control));
-        var body = InTheWindow(control);
-        Assert.NotNull(body);
-        var before = ShownBy(body);
+        var card = InTheWindow(control);
+        Assert.NotNull(card);
+        var before = ShownBy(card);
 
         var isLow = PlaceOf(screen, control) > screen.Scroller.Extent.Height / 2;
         ScrollTo(screen, isLow ? 0 : double.MaxValue);
-        Assert.True(InTheWindow(control) is null, $"The body of {control.Content} does not leave the window.");
+        Assert.True(InTheWindow(control) is null, $"The card of {control.Content} does not leave the window.");
         ChangeValuesOf(control.Content!, kind);
 
         ScrollTo(screen, PlaceOf(screen, control));
-        Assert.Same(body, InTheWindow(control));
-        var after = ShownBy(body);
-        Assert.Equal(ShownByANewView(control), after);
-        Assert.NotSame(body, InTheWindow(control));
+        Assert.Same(card, InTheWindow(control));
+        var after = ShownBy(card);
+        Assert.Equal(ShownByANewCard(control), after);
+        Assert.NotSame(card, InTheWindow(control));
         return !before.SequenceEqual(after);
     }
 
-    // Gives the names of the types whose body shows a new value after its return. A body that shows no number and no switch shows a choice or a text.
+    // Gives the names of the types whose card shows a new value after its return. A card that shows no number and no switch shows a choice or a text.
     private static List<string> CheckEveryCard(PanelInspectorScreen screen, TreeNode node, IReadOnlyCollection<Type> types)
     {
         screen.Window.Height = 500;
         screen.Select(node);
-        return BodiesOf(screen).DistinctBy(control => control.Content!.GetType())
+        return PlacesOf(screen).DistinctBy(control => control.Content!.GetType())
             .Where(control => types.Contains(control.Content!.GetType())).ToList()
             .Where(control => Enum.GetValues<ValueKind>().Any(kind => ShowsANewValueAfterTheReturn(screen, control, kind)))
             .Select(control => control.Content!.GetType().Name).ToList();
@@ -180,12 +183,12 @@ public class KeptBodyTests : IDisposable
     private static void AssertChecked(int count, IReadOnlyCollection<Type> types, List<string> found)
     {
         var missing = types.Select(type => type.Name).Except(found).ToList();
-        Assert.True(missing.Count == 0, "These bodies do not show a new value: " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "These cards do not show a new value: " + string.Join(", ", missing));
         Assert.Equal(count, found.Count);
     }
 
     [AvaloniaFact]
-    public void Return_OfTheBodyOfEveryModulator_ShowsTheSameControlWithTheNewValues()
+    public void Return_OfTheCardOfEveryModulator_ShowsTheSameControlWithTheNewValues()
     {
         var types = AddableTypes.ForInterface(typeof(IModulator));
         var screen = PanelInspectorScreen.Show(windows);
@@ -201,7 +204,7 @@ public class KeptBodyTests : IDisposable
     [AvaloniaTheory]
     [InlineData(0, 34)]
     [InlineData(1, 33)]
-    public void Return_OfTheBodyOfEveryFilter_ShowsTheSameControlWithTheNewValues(int half, int count)
+    public void Return_OfTheCardOfEveryFilter_ShowsTheSameControlWithTheNewValues(int half, int count)
     {
         var types = AddableTypes.ForInterface(typeof(ITextureFilter)).Where((_, index) => index % 2 == half).ToList();
         var screen = PanelInspectorScreen.Show(windows);
@@ -212,7 +215,7 @@ public class KeptBodyTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Return_OfTheBodyOfEveryModifier_ShowsTheSameControlWithTheNewValues()
+    public void Return_OfTheCardOfEveryModifier_ShowsTheSameControlWithTheNewValues()
     {
         var types = AddableTypes.AllModifiers().Where(type => !CardItems.IsFilter(type)).ToList();
         var screen = PanelInspectorScreen.Show(windows);
@@ -234,7 +237,7 @@ public class KeptBodyTests : IDisposable
             if (held.Count == 0)
                 continue;
 
-            // Enough cards, so each body has a place far from the view.
+            // Enough cards, so each card has a place far from the view.
             for (var added = 0; added < 8; added += held.Count)
                 foreach (var type in held)
                     owner.ModifierManager.Edits.AddItem(type);
@@ -252,6 +255,108 @@ public class KeptBodyTests : IDisposable
         return WithChildren(screen.LayerNode).First(node => node.Item?.GetType() == type);
     }
 
+    // A filter with modulators. No modulator has a color, so the color popup is in a list of filters with a color.
+    private (PanelInspectorScreen Screen, Card Card) ShowAListFor(string use, int count)
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var filters = screen.Layer.TextureModifierManager;
+        var isColor = use == "color popup";
+        var cards = filters;
+        if (!isColor)
+        {
+            filters.Edits.AddItem(typeof(Wave));
+            cards = ((IModulatable)filters.ManagerData.Items[0]).ModulatorManager;
+        }
+
+        for (var i = 0; i < count; i++)
+            cards.Edits.AddItem(isColor ? typeof(CMiX.Core.Texturing.Filters.Ascii) : typeof(LFOModulator));
+        screen.Window.Height = 500;
+        screen.Select(isColor ? screen.LayerNode : screen.Rows<FiltersGroup>()[0]);
+        var place = PlacesOf(screen)[0];
+        Assert.Equal(count, PlacesOf(screen).Count);
+        ScrollTo(screen, PlaceOf(screen, place));
+        screen.Window.Settle();
+        return (screen, (Card)InTheWindow(place)!);
+    }
+
+    // Starts the use, and gives the action that ends it.
+    private static Action Start(string use, PanelInspectorScreen screen, Card card)
+    {
+        var window = screen.Window;
+        var header = (Control)card.HeaderToggle!;
+        switch (use)
+        {
+            case "focus":
+                header.Focus(NavigationMethod.Tab);
+                return () => { };
+            case "drag":
+                var at = window.CenterOf(header);
+                var list = card.FindAncestorOfType<ListCard>()!;
+                window.MouseMove(at);
+                window.MouseDown(at, MouseButton.Left);
+                window.MouseMove(at + new Vector(0, 20), RawInputModifiers.LeftMouseButton);
+                Assert.True(list.IsDragging);
+                return () =>
+                {
+                    Assert.True(list.IsDragging);
+                    window.Press(PhysicalKey.Escape);
+                    Assert.False(list.IsDragging);
+                    window.MouseUp(at, MouseButton.Left);
+                };
+            case "card menu":
+                window.RightClick(header);
+                break;
+            case "open list":
+                card.GetVisualDescendants().OfType<ComboBox>().First(part => part.IsEffectivelyVisible).IsDropDownOpen = true;
+                break;
+            default:
+                card.GetVisualDescendants().OfType<SelectorColor>().First().GetVisualDescendants().OfType<ToggleButtonPopup>().First().IsChecked = true;
+                break;
+        }
+
+        window.Settle();
+        return EndOfTheOpenPopup(window);
+    }
+
+    private static Action EndOfTheOpenPopup(Window window)
+    {
+        var popup = PopupSessions.In(window)!.Open.Single();
+        return () =>
+        {
+            Assert.True(popup.IsOpen);
+            popup.Close();
+        };
+    }
+
+    [AvaloniaTheory]
+    [InlineData("drag", 20)]
+    [InlineData("drag", 100)]
+    [InlineData("focus", 20)]
+    [InlineData("focus", 100)]
+    [InlineData("open list", 20)]
+    [InlineData("open list", 100)]
+    [InlineData("color popup", 20)]
+    [InlineData("color popup", 100)]
+    [InlineData("card menu", 20)]
+    [InlineData("card menu", 100)]
+    public void Scroll_ACardInUseOutOfTheView_StaysInTheWindowUntilTheUseEnds(string use, int count)
+    {
+        var (screen, card) = ShowAListFor(use, count);
+        var place = CardBodies.PlaceOf(card)!;
+        var end = Start(use, screen, card);
+
+        ScrollTo(screen, double.MaxValue);
+        screen.Window.Settle();
+        Assert.Same(card, InTheWindow(place));
+
+        end();
+        screen.Window.FocusManager!.ClearFocus();
+        PlacesOf(screen)[^1].ShowNow()!.Focus();
+        TestServiceProviderFactory.Pump();
+        Assert.Null(InTheWindow(place));
+        Assert.Same(card, CardBodies.BodyMadeIn(place));
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static List<WeakReference> InspectAFilter(PanelInspectorScreen screen)
     {
@@ -262,11 +367,11 @@ public class KeptBodyTests : IDisposable
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>()[^1]);
 
-        var bodies = BodiesOf(screen);
-        Assert.Equal(12, bodies.Count);
-        Assert.True(bodies.Count(body => InTheWindow(body) is null) > 6);
+        var places = PlacesOf(screen);
+        Assert.Equal(12, places.Count);
+        Assert.True(places.Count(place => InTheWindow(place) is null) > 6);
         ScrollTo(screen, 1500);
-        var references = bodies.Select(body => new WeakReference(CardBodies.BodyMadeIn(body)!)).Append(new WeakReference(filter)).ToList();
+        var references = places.Select(place => new WeakReference(CardBodies.BodyMadeIn(place)!)).Append(new WeakReference(filter)).ToList();
 
         screen.Select(screen.Rows<CamerasGroup>()[0]);
         screen.Layer.TextureModifierManager.Edits.RemoveItem(filter);
@@ -276,7 +381,7 @@ public class KeptBodyTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Inspect_AnotherItem_LetsTheFilterAndTheBodiesThatNeverCameIntoViewLeaveTheMemory()
+    public void Inspect_AnotherItem_LetsTheFilterAndTheCardsThatNeverCameIntoViewLeaveTheMemory()
     {
         var screen = PanelInspectorScreen.Show(windows);
         screen.Window.Height = 500;

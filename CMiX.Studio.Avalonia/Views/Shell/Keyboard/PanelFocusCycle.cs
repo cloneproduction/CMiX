@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Tree;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.KeyHints;
 using CommunityToolkit.Mvvm.Input;
 
@@ -267,6 +268,8 @@ public sealed class PanelFocusCycle
         }
 
         e.Handled = true;
+        if (next is ContentControlInTurn place)
+            next = place.ShowNow();
         if (next is null)
             return;
 

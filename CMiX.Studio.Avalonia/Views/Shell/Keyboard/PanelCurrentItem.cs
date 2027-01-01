@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
+using CMiX.UI.Controls.Collection;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 
@@ -35,9 +36,10 @@ public static class PanelCurrentItem
         return control.GetVisualAncestors().OfType<Expander>().Select(TitleOf).FirstOrDefault(title => title is not null && CanFocus(title));
     }
 
-    public static Control? After(PanelSide panel, Control item) => ItemsOf(panel).SkipWhile(found => !ReferenceEquals(found, item)).Skip(1).FirstOrDefault();
+    // The next item or the place of a card that is not in the window. The caller shows the card of the place first.
+    public static Control? After(PanelSide panel, Control item) => StopsOf(panel).SkipWhile(found => !ReferenceEquals(found, item)).Skip(1).FirstOrDefault();
 
-    public static Control? Before(PanelSide panel, Control item) => ItemsOf(panel).TakeWhile(found => !ReferenceEquals(found, item)).LastOrDefault();
+    public static Control? Before(PanelSide panel, Control item) => StopsOf(panel).TakeWhile(found => !ReferenceEquals(found, item)).LastOrDefault();
 
     public static bool IsItem(Control control) => IsTitle(control) || IsAsset(control) || IsShownTab(control);
 
@@ -50,8 +52,13 @@ public static class PanelCurrentItem
 
     private static bool IsShownTab(Control control) => control is TabItem { IsSelected: true } && control.FindAncestorOfType<PanelMainTabs>() is not null;
 
-    private static List<Control> ItemsOf(PanelSide panel) =>
-        panel.GetVisualDescendants().OfType<Control>().Where(control => IsItem(control) && CanFocus(control)).ToList();
+    private static List<Control> ItemsOf(PanelSide panel) => StopsOf(panel).Where(IsItem).ToList();
+
+    private static IEnumerable<Control> StopsOf(PanelSide panel) =>
+        panel.GetVisualDescendants().OfType<Control>().Where(control => IsItem(control) && CanFocus(control) || IsPlaceWithNoCard(control));
+
+    private static bool IsPlaceWithNoCard(Control control) =>
+        control is ContentControlInTurn { IsEffectivelyVisible: true } place && place.Card?.IsAttachedToVisualTree() != true;
 
     private static Control? TitleOf(Expander section) =>
         section.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault(toggle => ReferenceEquals(toggle.TemplatedParent, section));

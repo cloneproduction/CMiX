@@ -88,6 +88,75 @@ public class ListCardTests
         Assert.Same(list.GetVisualDescendants().OfType<Card>().Single(p => p.Title == "two"), card);
     }
 
+    // A list whose template is the place of a card, in a scroll area. It writes the title of each prepared card.
+    private static (ScrollViewer Scroller, ListCard List, List<string> Prepared) ShowPlaces(ObservableCollection<string> source)
+    {
+        var list = NewList(source);
+        list.ItemTemplate = new FuncDataTemplate<string>((text, _) => new ContentControlInTurn
+        {
+            Content = text,
+            ContentTemplate = new FuncDataTemplate<string>((title, _) => new Card { Title = title, IsExpanded = true, Content = new Border { Height = 300 } })
+        });
+        var prepared = new List<string>();
+        list.CardPrepared += (_, card) => prepared.Add(card.Title);
+        var scroller = new ScrollViewer { Content = list };
+        TestWindow.Show(scroller, 400, 300);
+        return (scroller, list, prepared);
+    }
+
+    private static List<ContentControlInTurn> PlacesOf(ListCard list) => list.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+
+    [AvaloniaFact]
+    public void CardPrepared_ACardThatLeavesTheWindowAndComesBack_IsRaisedOneTime()
+    {
+        var source = new ObservableCollection<string> { "one", "two", "three", "four" };
+        var (scroller, list, prepared) = ShowPlaces(source);
+        Assert.Equal(source, prepared);
+        var first = PlacesOf(list)[0];
+
+        for (var call = 0; call < 2; call++)
+        {
+            scroller.ScrollToEnd();
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(first.Card!.IsAttachedToVisualTree());
+            scroller.ScrollToHome();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(first.Card!.IsAttachedToVisualTree());
+        }
+        Assert.Equal(source, prepared);
+
+        source.Add("five");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(source, prepared);
+    }
+
+    [AvaloniaFact]
+    public void CardPrepared_ThePlaceOfARemovedItem_IsNotRaisedAnyMore()
+    {
+        var source = new ObservableCollection<string> { "one", "two" };
+        var (_, list, prepared) = ShowPlaces(source);
+        var place = PlacesOf(list)[1];
+        source.RemoveAt(1);
+        Dispatcher.UIThread.RunJobs();
+
+        place.Content = "again";
+        place.ShowNow();
+
+        Assert.Equal("again", place.Card!.Title);
+        Assert.Equal(["one", "two"], prepared);
+    }
+
+    [AvaloniaFact]
+    public void Click_TheHeaderOfACardInAPlace_SelectsItsItem()
+    {
+        var (scroller, list, _) = ShowPlaces(["one", "two"]);
+
+        ClickName((Window)scroller.Parent!, CardOf(list, "one"));
+
+        Assert.Equal("one", list.SelectedItem);
+        Assert.Equal(["one"], SelectedTitles(list));
+    }
+
     [AvaloniaFact]
     public void AddButton_Show_SitsAboveTheItems()
     {

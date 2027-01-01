@@ -20,7 +20,7 @@ internal sealed class BodyHeights
     private const double ClosedHeightWhenNoneIsKnown = 24;
 
     // IsInside: the place is inside another place.
-    public readonly record struct Kind(Type Type, bool IsOpen, bool IsInside);
+    private readonly record struct Kind(Type Type, bool IsOpen, bool IsInside);
 
     private static readonly AttachedProperty<BodyHeights?> InstanceProperty =
         AvaloniaProperty.RegisterAttached<BodyHeights, ScrollViewer, BodyHeights?>("Instance");
@@ -54,7 +54,7 @@ internal sealed class BodyHeights
     }
 
     // The place has content.
-    public static Kind KindOf(ContentControlInTurn place) =>
+    private static Kind KindOf(ContentControlInTurn place) =>
         new(place.Content!.GetType(), place.IsOpen, place.FindAncestorOfType<ContentControlInTurn>() is not null);
 
     // The parts between are measured again too, so the outer part never keeps a height with an old place in it.
@@ -65,8 +65,9 @@ internal sealed class BodyHeights
         upTo.InvalidateMeasure();
     }
 
-    public void Keep(Kind kind, double height)
+    public void Keep(ContentControlInTurn place, double height)
     {
+        var kind = KindOf(place);
         if (heights.TryGetValue(kind, out var known) && known == height)
             return;
 
@@ -75,8 +76,9 @@ internal sealed class BodyHeights
     }
 
     // The last height of the kind, else of its type at the other depth, else the middle of the heights with the same state at the same depth.
-    public double HeightFor(Kind kind)
+    public double HeightFor(ContentControlInTurn place)
     {
+        var kind = KindOf(place);
         if (heights.TryGetValue(kind, out var known) || heights.TryGetValue(kind with { IsInside = !kind.IsInside }, out known))
             return known;
 

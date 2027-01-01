@@ -3,10 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Collection;
 using Microsoft.Extensions.DependencyInjection;
@@ -54,6 +57,80 @@ public class ModulatorHoverBehaviorTests : IDisposable
         window.MouseMove(new Point(390, 190));
         Dispatcher.UIThread.RunJobs();
         Assert.False(modulator.IsHovered);
+    }
+
+    // The inspector of a filter with modulators. The pointer is over the first card.
+    private (PanelInspectorScreen Screen, List<LFOModulator> Modulators, ContentControlInTurn Place) HoverTheFirstCard()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
+        var list = ((IModulatable)screen.Layer.TextureModifierManager.ManagerData.Items[0]).ModulatorManager;
+        for (var i = 0; i < 20; i++)
+            list.Edits.AddItem(typeof(LFOModulator));
+        screen.Window.Height = 500;
+        screen.Select(screen.Rows<FiltersGroup>()[0]);
+        var place = CardBodies.PlacesIn(screen.Editor)[0];
+        var modulators = list.ManagerData.Items.Cast<LFOModulator>().ToList();
+        HoverTheCardOf(screen, place);
+        Assert.Equal([modulators[0]], modulators.Where(modulator => modulator.IsHovered));
+        return (screen, modulators, place);
+    }
+
+    private static void HoverTheCardOf(PanelInspectorScreen screen, ContentControlInTurn place)
+    {
+        screen.Scroller.Offset = new Vector(0, place.TranslatePoint(default, (Visual)screen.Scroller.Content!)!.Value.Y);
+        screen.Window.Settle();
+        screen.Window.Hover(place.TranslatePoint(new Point(place.Bounds.Width / 2, 60), screen.Window)!.Value);
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ToTheEndInOneJump_EndsTheHoverOfTheModulatorWhoseCardLeaves()
+    {
+        var (screen, modulators, place) = HoverTheFirstCard();
+        var card = place.Card;
+
+        for (var call = 0; call < 2; call++)
+        {
+            screen.Scroller.ScrollToEnd();
+            screen.Window.Settle();
+            Assert.False(card!.IsAttachedToVisualTree());
+            Assert.False(modulators[0].IsHovered);
+            screen.Window.Hover(new Point(2, 2));
+            Assert.DoesNotContain(modulators, modulator => modulator.IsHovered);
+
+            // The card comes back, and the pointer hovers it again.
+            HoverTheCardOf(screen, place);
+            Assert.Same(card, place.Card);
+            Assert.Equal([modulators[0]], modulators.Where(modulator => modulator.IsHovered));
+        }
+    }
+
+    [AvaloniaFact]
+    public void RemoveItem_TheModulatorUnderThePointer_EndsItsHover()
+    {
+        var (screen, modulators, _) = HoverTheFirstCard();
+
+        ((IModulatable)screen.Layer.TextureModifierManager.ManagerData.Items[0]).ModulatorManager.Edits.RemoveItem(modulators[0]);
+        screen.Window.Settle();
+
+        Assert.False(modulators[0].IsHovered);
+    }
+
+    [AvaloniaFact]
+    public void DataContext_AnotherModulatorWhileThePointerIsOver_EndsTheHoverOfTheFirstOne()
+    {
+        var (first, second) = (NewModulator(), NewModulator());
+        var (window, item) = Show(first);
+        window.MouseMove(Inside(window, item));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(first.IsHovered);
+
+        item.DataContext = second;
+        window.Content = null;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(first.IsHovered);
+        Assert.False(second.IsHovered);
     }
 
     [AvaloniaFact]

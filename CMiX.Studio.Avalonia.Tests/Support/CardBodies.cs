@@ -14,15 +14,15 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
-// The bodies of the open cards of the filters, the modulators and the modifiers. A body that is not near the view is not in the window.
+// The cards of the filters, the modulators and the modifiers, and their places. A card that is not near the view is not in the window.
 internal static class CardBodies
 {
-    // A rule that reads the bodies calls this, else it passes with fewer bodies. The count comes from the model, not from the view.
+    // A rule that reads the open cards calls this, else it passes with fewer cards. The count comes from the model, not from the view.
     public static void AssertEveryOneIsInTheWindow(Visual root, int count)
     {
         var open = OpenIn(root);
         Assert.Equal(count, open.Count);
-        Assert.Equal(count, open.Count(place => BodyInTheWindow(place) is not null));
+        Assert.Equal(count, open.Count(place => BodyInTheWindow(place) is Card { IsExpanded: true }));
     }
 
     // The cards that the inspector shows for an item, with the cards inside them. The items in its texture slots do not count.
@@ -38,15 +38,18 @@ internal static class CardBodies
             yield return modulated.ModulatorManager;
     }
 
-    public static ContentControlInTurn? PlaceOf(Card card) => card.Content as ContentControlInTurn;
+    public static ContentControlInTurn? PlaceOf(Card card) => card.Parent as ContentControlInTurn;
 
-    // Also a body that is out of the window.
+    // The card of the place, also when it is out of the window.
     public static Control? BodyMadeIn(ContentControlInTurn place) => place.GetLogicalChildren().OfType<Control>().SingleOrDefault();
 
     public static Control? BodyInTheWindow(ContentControlInTurn place) => place.GetVisualChildren().OfType<Control>().SingleOrDefault();
 
-    // Also the cards in a body that is out of the window: it is a logical child.
+    // Also the cards that are out of the window: a card is a logical child of its place.
     public static List<Card> CardsIn(Visual root) => PartsIn(root).OfType<Card>().ToList();
+
+    // Also the places that wait for their card.
+    public static List<ContentControlInTurn> PlacesIn(Visual root) => PartsIn(root).OfType<ContentControlInTurn>().ToList();
 
     private static IEnumerable<Visual> PartsIn(Visual root) => ChildrenOf(root).SelectMany(PartsIn).Prepend(root);
 
@@ -54,7 +57,5 @@ internal static class CardBodies
         part is ContentControlInTurn control ? control.GetLogicalChildren().OfType<Visual>() : part.GetVisualChildren();
 
     private static List<ContentControlInTurn> OpenIn(Visual root) =>
-        root.GetVisualDescendants().OfType<Card>()
-            .Where(card => card is { IsExpanded: true, IsEffectivelyVisible: true })
-            .Select(PlaceOf).OfType<ContentControlInTurn>().ToList();
+        root.GetVisualDescendants().OfType<ContentControlInTurn>().Where(place => place is { IsOpen: true, IsEffectivelyVisible: true }).ToList();
 }

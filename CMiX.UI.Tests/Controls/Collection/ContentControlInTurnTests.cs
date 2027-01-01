@@ -751,7 +751,7 @@ public class ContentControlInTurnTests
         var card = new Card { Title = "Card", IsExpanded = false };
         var window = TestWindow.Show(new StackPanel { Children = { card } });
 
-        Assert.Equal(card.Bounds.Height, new BodyHeights().HeightFor(new BodyHeights.Kind(typeof(Item), IsOpen: false, IsInside: false)));
+        Assert.Equal(card.Bounds.Height, new BodyHeights().HeightFor(ClosedPlaceOf(new Item(1))));
         window.Close();
     }
 
@@ -772,21 +772,33 @@ public class ContentControlInTurnTests
         window.Close();
     }
 
-    [AvaloniaFact]
-    public void HeightFor_AKindWithNoHeight_TakesItsTypeAtTheOtherDepthElseTheMiddleOfItsStateAndDepth()
-    {
-        static BodyHeights.Kind KindWith<T>(bool isOpen, bool isInside) => new(typeof(T), isOpen, isInside);
-        var heights = new BodyHeights();
-        heights.Keep(KindWith<Item>(true, false), 900);
-        heights.Keep(KindWith<OtherItem>(true, true), 100);
-        heights.Keep(KindWith<OtherItem>(false, true), 30);
+    private static ContentControlInTurn OpenPlaceOf(object item) => new() { Content = item };
 
-        Assert.Equal(900, heights.HeightFor(KindWith<Item>(true, true)));
-        Assert.Equal(30, heights.HeightFor(KindWith<OtherItem>(false, false)));
-        Assert.Equal(900, heights.HeightFor(KindWith<ThirdItem>(true, false)));
-        Assert.Equal(100, heights.HeightFor(KindWith<ThirdItem>(true, true)));
-        Assert.Equal(30, heights.HeightFor(KindWith<Item>(false, true)));
-        Assert.Equal(PlaceOfAnUnknownClosedCard, heights.HeightFor(KindWith<Item>(false, false)));
+    private static ContentControlInTurn ClosedPlaceOf(object item) => new() { Content = item, IsOpen = false };
+
+    // Puts the place into the body of another place.
+    private static ContentControlInTurn Inside(ContentControlInTurn place)
+    {
+        var outer = new ContentControlInTurn { Content = place };
+        outer.ShowNow();
+        Assert.Same(outer, place.GetVisualParent());
+        return place;
+    }
+
+    [AvaloniaFact]
+    public void HeightFor_APlaceWithNoHeight_TakesItsTypeAtTheOtherDepthElseTheMiddleOfItsStateAndDepth()
+    {
+        var heights = new BodyHeights();
+        heights.Keep(OpenPlaceOf(new Item(1)), 900);
+        heights.Keep(Inside(OpenPlaceOf(new OtherItem(1))), 100);
+        heights.Keep(Inside(ClosedPlaceOf(new OtherItem(1))), 30);
+
+        Assert.Equal(900, heights.HeightFor(Inside(OpenPlaceOf(new Item(1)))));
+        Assert.Equal(30, heights.HeightFor(ClosedPlaceOf(new OtherItem(1))));
+        Assert.Equal(900, heights.HeightFor(OpenPlaceOf(new ThirdItem(1))));
+        Assert.Equal(100, heights.HeightFor(Inside(OpenPlaceOf(new ThirdItem(1)))));
+        Assert.Equal(30, heights.HeightFor(Inside(ClosedPlaceOf(new Item(1)))));
+        Assert.Equal(PlaceOfAnUnknownClosedCard, heights.HeightFor(ClosedPlaceOf(new Item(1))));
     }
 
     [AvaloniaFact]
@@ -990,7 +1002,7 @@ public class ContentControlInTurnTests
 
     private static List<ContentControlInTurn> ControlsIn(ContentControlInTurn outer) => outer.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
 
-    private static double KeptHeightOf(ContentControlInTurn control) => BodyHeights.Around(control).HeightFor(BodyHeights.KindOf(control));
+    private static double KeptHeightOf(ContentControlInTurn control) => BodyHeights.Around(control).HeightFor(control);
 
     [AvaloniaFact]
     public void Height_OfABodyWithAListOfAnUnknownType_StaysBoundedWhileTheBodiesOfTheListCome()

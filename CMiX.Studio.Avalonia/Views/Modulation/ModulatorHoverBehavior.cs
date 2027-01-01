@@ -12,6 +12,9 @@ namespace CMiX.Studio.Avalonia.Views.Modulation;
 // A Card with another model, such as a modifier, is left alone.
 public class ModulatorHoverBehavior : Behavior<Card>
 {
+    // The card can have another item, or none, when the hover ends.
+    private IModulator? hovered;
+
     protected override void OnAttached()
     {
         base.OnAttached();
@@ -21,12 +24,25 @@ public class ModulatorHoverBehavior : Behavior<Card>
     protected override void OnDetaching()
     {
         AssociatedObject!.PropertyChanged -= OnPropertyChanged;
+        EndHover();
         base.OnDetaching();
     }
 
     private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == Card.IsHoveredProperty && AssociatedObject!.DataContext is IModulator modulator)
-            modulator.IsHovered = (bool)e.NewValue!;
+        if (e.Property != Card.IsHoveredProperty)
+            return;
+
+        EndHover();
+        hovered = AssociatedObject!.IsHovered ? AssociatedObject.DataContext as IModulator : null;
+        if (hovered is not null)
+            hovered.IsHovered = true;
+    }
+
+    private void EndHover()
+    {
+        if (hovered is not null)
+            hovered.IsHovered = false;
+        hovered = null;
     }
 }
