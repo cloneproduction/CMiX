@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 
@@ -44,4 +47,32 @@ public sealed class ProjectCopies
             // A failed write must never stop the close of the window.
         }
     }
+
+    // The newest copy of Auto Save or of a crash, when it is newer than the last session. Null: none. It opens no file.
+    public FoundProject? FindNewestCopy()
+    {
+        try
+        {
+            return NewestCopyIn(Folder);
+        }
+        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        {
+            return null;
+        }
+    }
+
+    private static FoundProject? NewestCopyIn(string folder)
+    {
+        var copies = CopiesIn(folder);
+        var lastSession = copies.Find(copy => AutoSaveFolder.IsQuitFile(copy.Path));
+        return copies
+            .Where(copy => lastSession is null || copy.SavedAt > lastSession.SavedAt)
+            .MaxBy(copy => copy.SavedAt);
+    }
+
+    private static List<FoundProject> CopiesIn(string folder) =>
+        new DirectoryInfo(folder).EnumerateFiles()
+            .Where(file => AutoSaveFolder.IsCopy(file.Name))
+            .Select(file => new FoundProject(file.FullName, file.LastWriteTime))
+            .ToList();
 }

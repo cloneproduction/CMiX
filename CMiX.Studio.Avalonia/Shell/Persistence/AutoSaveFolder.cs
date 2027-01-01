@@ -58,6 +58,8 @@ public static class AutoSaveFolder
         var name = Path.GetFileName(path);
         return name.EndsWith(CopySuffix + ProjectExtension, StringComparison.OrdinalIgnoreCase)
             || name.EndsWith(CrashSuffix + ProjectExtension, StringComparison.OrdinalIgnoreCase)
-            || name.Equals(QuitFileName, StringComparison.OrdinalIgnoreCase);
+            || IsQuitFile(name);
     }
+
+    public static bool IsQuitFile(string path) => Path.GetFileName(path).Equals(QuitFileName, StringComparison.OrdinalIgnoreCase);
 }

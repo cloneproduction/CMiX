@@ -110,4 +110,14 @@ public class AutoSaveFolderTests : IDisposable
     {
         Assert.False(AutoSaveFolder.IsCopy(path));
     }
+
+    [Theory]
+    [InlineData(@"C:\shows\Quit.cmix", true)]
+    [InlineData("quit.cmix", true)]
+    [InlineData(@"C:\shows\quit_autosave.cmix", false)]
+    [InlineData(@"C:\quit.cmix\Show.cmix", false)]
+    public void IsQuitFile_ANameOfAFile_IsTrueOnlyForTheLastSession(string path, bool isQuitFile)
+    {
+        Assert.Equal(isQuitFile, AutoSaveFolder.IsQuitFile(path));
+    }
 }

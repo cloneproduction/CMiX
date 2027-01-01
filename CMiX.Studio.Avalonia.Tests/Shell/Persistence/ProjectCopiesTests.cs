@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
@@ -100,5 +102,87 @@ public class ProjectCopiesTests : IDisposable
 
         foreach (var name in new[] { "Show_autosave.cmix", "Show_crash.cmix", "quit.cmix" })
             Assert.Null(ProjectArchive.ReadPicture(Path.Combine(DefaultFolder, name)));
+    }
+
+    private static readonly DateTime QuitAt = new(2026, 11, 2, 21, 30, 0, DateTimeKind.Local);
+
+    private FoundProject Copy(string name, int minutesAfterQuit)
+    {
+        var path = temp.File(Path.Combine(AutoSaveFolder.TempFolderName, name));
+        var savedAt = QuitAt.AddMinutes(minutesAfterQuit);
+        File.SetLastWriteTime(path, savedAt);
+        return new FoundProject(path, savedAt);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Show_autosave.cmix")]
+    [InlineData("Show_crash.cmix")]
+    [InlineData("1234_autosave.cmix")]
+    public void FindNewestCopy_ACopyNewerThanTheLastSession_GivesItWithItsTime(string name)
+    {
+        Copy("quit.cmix", 0);
+        Copy("Older_autosave.cmix", 1);
+        var newest = Copy(name, 2);
+
+        Assert.Equal(newest, copies.FindNewestCopy());
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void FindNewestCopy_NoCopyNewerThanTheLastSession_GivesNull(int minutes)
+    {
+        Copy("quit.cmix", 0);
+        Copy("Show_autosave.cmix", minutes);
+        Copy("Show_crash.cmix", minutes);
+
+        Assert.Null(copies.FindNewestCopy());
+    }
+
+    [AvaloniaFact]
+    public void FindNewestCopy_NoLastSession_GivesTheNewestCopy()
+    {
+        Copy("Show_autosave.cmix", -20);
+        var newest = Copy("Show_crash.cmix", -10);
+
+        Assert.Equal(newest, copies.FindNewestCopy());
+    }
+
+    [AvaloniaFact]
+    public void FindNewestCopy_AProjectAndAHalfWrittenCopy_GivesNull()
+    {
+        Copy("Show.cmix", 1);
+        Copy("Show_autosave.cmix.tmp", 2);
+
+        Assert.Null(copies.FindNewestCopy());
+    }
+
+    [AvaloniaFact]
+    public void FindNewestCopy_AFolderThatDoesNotExist_GivesNullAndMakesNoFolder()
+    {
+        Assert.Null(copies.FindNewestCopy());
+        Assert.False(Directory.Exists(DefaultFolder));
+    }
+
+    [AvaloniaFact]
+    public void FindNewestCopy_AFolderThatCannotBeRead_GivesNull()
+    {
+        Copy("Show_autosave.cmix", 1);
+        var closed = new DirectoryInfo(DefaultFolder);
+        var rule = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory, AccessControlType.Deny);
+        var security = closed.GetAccessControl();
+        security.AddAccessRule(rule);
+        closed.SetAccessControl(security);
+        try
+        {
+            Assert.Throws<UnauthorizedAccessException>(() => closed.GetFiles());
+
+            Assert.Null(copies.FindNewestCopy());
+        }
+        finally
+        {
+            security.RemoveAccessRule(rule);
+            closed.SetAccessControl(security);
+        }
     }
 }
