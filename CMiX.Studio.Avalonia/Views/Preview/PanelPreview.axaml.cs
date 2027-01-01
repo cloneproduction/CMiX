@@ -9,9 +9,7 @@ using Avalonia.Input;
 using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
-using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
-using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
@@ -41,7 +39,7 @@ public partial class PanelPreview : UserControl
 
     private PreviewZoom? listenedZoom;
     private PreviewPan? pan;
-    private ShortcutMap? listenedShortcuts;
+    private PreviewKeyHints? keyHints;
     private PreviewReceiver? receiver;
     private TopLevel? top;
     private CompositionSurfaceVisual? visual;
@@ -57,7 +55,7 @@ public partial class PanelPreview : UserControl
     {
         base.OnAttachedToVisualTree(e);
         ListenToZoom();
-        ListenToShortcuts();
+        ShowKeyHints();
         Start();
     }
 
@@ -65,7 +63,8 @@ public partial class PanelPreview : UserControl
     {
         Stop();
         StopListeningToZoom();
-        StopListeningToShortcuts();
+        keyHints?.Dispose();
+        keyHints = null;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -128,28 +127,11 @@ public partial class PanelPreview : UserControl
             PlaceImage();
     }
 
-    private void ListenToShortcuts()
+    // A window with no context gives no hints.
+    private void ShowKeyHints()
     {
-        listenedShortcuts = WindowContext.Of(this)?.Shortcuts;
-        if (listenedShortcuts == null)
-            return;
-
-        listenedShortcuts.PropertyChanged += OnShortcutsChanged;
-        KeyHintSource.SetHints(this, PreviewKeyHints.For(listenedShortcuts));
-    }
-
-    private void StopListeningToShortcuts()
-    {
-        if (listenedShortcuts != null)
-            listenedShortcuts.PropertyChanged -= OnShortcutsChanged;
-
-        listenedShortcuts = null;
-    }
-
-    private void OnShortcutsChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ShortcutMap.Gestures) && listenedShortcuts != null)
-            KeyHintSource.SetHints(this, PreviewKeyHints.For(listenedShortcuts));
+        if (WindowContext.Of(this)?.Shortcuts is { } shortcuts)
+            keyHints = new PreviewKeyHints(this, shortcuts);
     }
 
     // Attaches to the receiver and starts the frame loop. Does nothing when the panel is not in a window.

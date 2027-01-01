@@ -8,17 +8,22 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Entries;
+using CMiX.UI.KeyHints;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Preview;
@@ -88,6 +93,47 @@ public class PanelPreviewTests : IDisposable
         RunFrames();
 
         Assert.Equal(0, receiver.AttachedCount);
+    }
+
+    private static string KeyOfFit(PanelPreview panel) =>
+        KeyHintSource.GetHints(panel)!.Single(hint => hint.Words == "fit").Keys.Single();
+
+    [AvaloniaFact]
+    public void Remove_ThenAddThePanelTwoTimes_FollowsTheShortcutsOnlyInTheWindow()
+    {
+        var context = TestServiceProviderFactory.Create().GetRequiredService<WindowContext>();
+        var panel = new PanelPreview();
+        var window = windows.Add(new Window { Width = 400, Height = 300 });
+        WindowContext.SetContext(window, context);
+        window.Show();
+
+        foreach (var (inWindow, outside) in new[] { (Key.J, Key.K), (Key.L, Key.M) })
+        {
+            window.Content = panel;
+            RunFrames();
+            context.Shortcuts.Set(ShortcutCommands.PreviewFit, new KeyGesture(inWindow));
+            Assert.Equal(inWindow.ToString(), KeyOfFit(panel));
+
+            window.Content = null;
+            RunFrames();
+            var last = KeyHintSource.GetHints(panel);
+            context.Shortcuts.Set(ShortcutCommands.PreviewFit, new KeyGesture(outside));
+            Assert.Same(last, KeyHintSource.GetHints(panel));
+        }
+
+        window.Content = panel;
+        RunFrames();
+        Assert.Equal(nameof(Key.M), KeyOfFit(panel));
+    }
+
+    [AvaloniaFact]
+    public void Show_InAWindowWithoutContext_HasNoHints()
+    {
+        var panel = new PanelPreview();
+        windows.Add(new Window { Content = panel, Width = 400, Height = 300 }).Show();
+        RunFrames();
+
+        Assert.Null(KeyHintSource.GetHints(panel));
     }
 
     // Shows the preview on the right side of the main window, next to the tree. Gives the area of the preview.
