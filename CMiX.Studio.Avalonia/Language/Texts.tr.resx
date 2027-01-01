@@ -2058,6 +2058,15 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="No primary" xml:space="preserve">
     <value>Birincil yok</value>
   </data>
+  <data name="No project in this folder" xml:space="preserve">
+    <value>Bu klasörde proje yok</value>
+  </data>
+  <data name="No project was opened on this PC yet" xml:space="preserve">
+    <value>Bu bilgisayarda henüz proje açılmadı</value>
+  </data>
+  <data name="No projects folder. Choose one in Preferences." xml:space="preserve">
+    <value>Projeler klasörü yok. Tercihler içinde bir klasör seçin.</value>
+  </data>
   <data name="Noise" xml:space="preserve">
     <value>Gürültü</value>
   </data>
@@ -3716,6 +3725,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} modifier" xml:space="preserve">
     <value>{0} değiştiricisi</value>
+  </data>
+  <data name="{0} of {1}" xml:space="preserve">
+    <value>{1} içinden {0}</value>
   </data>
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0} veya {1}</value>

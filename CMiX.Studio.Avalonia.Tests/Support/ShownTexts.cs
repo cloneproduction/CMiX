@@ -25,6 +25,7 @@ using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Networking;
+using CMiX.Studio.Avalonia.Shell.Projects;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tempo;
@@ -293,6 +294,9 @@ internal static class ShownTexts
         yield return new ShownText(new AutoSaveState().FolderChoices[0].Name, ViewModel, nameof(AutoSaveState));
         var startPage = new StartPageState(new SettingsFile<StartPageSettings>(StartPageSettings.FileName));
         yield return new ShownText(startPage.FolderChoices[0].Name, ViewModel, nameof(StartPageState));
+        foreach (var text in new[] { ProjectChoice.NothingRecentText, ProjectChoice.NoFolderText, ProjectChoice.EmptyFolderText })
+            yield return new ShownText(text, ViewModel, nameof(ProjectChoice));
+
         yield return new ShownText(SyncSetup.PortErrorText, ViewModel, nameof(SyncSetup));
         yield return new ShownText(SyncSetup.DatabaseErrorText, ViewModel, nameof(SyncSetup));
         yield return new ShownText(SyncPhaseText.OlderStoreOfWriter, ViewModel, nameof(SyncPhaseText));
@@ -361,6 +365,9 @@ internal static class ShownTexts
 
         foreach (var guide in Enum.GetValues<PreviewGuide>())
             yield return new ShownText(TextOf(guide), Table, nameof(PreviewGuide));
+
+        foreach (var source in Enum.GetValues<ProjectSource>())
+            yield return new ShownText(TextOf(source), Table, nameof(ProjectSource));
 
         foreach (var gap in Enum.GetValues<PreviewGridGap>())
             yield return new ShownText(TextOf(gap), Table, nameof(PreviewGridGap));

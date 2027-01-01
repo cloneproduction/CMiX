@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 
@@ -28,6 +29,14 @@ public sealed class RecentProjects
 
     // A null in the file gives a null list.
     public IReadOnlyList<RecentProjectSettings> Items => file.Current.RecentProjects ?? [];
+
+    // The user can edit the file, so an entry can be null, have no path or be there two times.
+    public IReadOnlyList<string> Paths =>
+        Items.Select(project => project?.Path)
+            .OfType<string>()
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
     public event Action? Changed;
 

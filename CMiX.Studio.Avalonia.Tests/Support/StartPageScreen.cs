@@ -23,15 +23,19 @@ internal sealed class StartPageScreen : IDisposable
     private readonly TestWindows windows = new();
     private readonly TempFolder temp = TempFolder.Create("startpagescreen");
 
-    public StartPageScreen(byte[]? picture, params string[] paths)
+    public StartPageScreen(byte[]? picture, params string[] paths) : this(picture, "", _ => [], paths) { }
+
+    public StartPageScreen(byte[]? picture, string folder, Func<string, IReadOnlyList<FoundProject>> readFolder, params string[] paths)
     {
-        var json = JsonSerializer.Serialize(new { RecentProjects = paths.Select(path => new { Path = path }) });
+        var json = JsonSerializer.Serialize(new { RecentProjects = paths.Select(path => new { Path = path }), ProjectsFolder = folder });
         var settingsPath = temp.File(StartPageSettings.FileName, json);
         Provider = TestServiceProviderFactory.Create(services =>
         {
             services.AddSingleton(_ => new SettingsFile<StartPageSettings>(settingsPath));
             services.AddSingleton(new ProjectCardReader(path => path.StartsWith('X') ? null : new ProjectCardFile(SavedAt, picture)));
+            services.AddSingleton(graph => new ProjectsFolder(graph.GetRequiredService<StartPageState>(), readFolder));
         });
+        Provider.GetRequiredService<StartPageState>().Load();
         Page = Provider.GetRequiredService<StartPage>();
         View = new PanelStartPage { DataContext = Page };
         Window = windows.Add(new Window { Content = View, Width = 1000, Height = 800 });

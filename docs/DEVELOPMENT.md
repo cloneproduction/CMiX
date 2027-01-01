@@ -534,11 +534,14 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 
 ## The start page
 
-The start page shows in the place of the areas. The title bar and the footer stay. It shows a large picture of one project, and a card for each recent project with its name, its picture and the time of its last save. The home button of the title bar opens and closes it. `StudioStartup.Start` opens it when `Interface.ShowStartPage` in `preferences.json` is on. The code is in `Shell/Projects` (`StartPage` holds the state) and the views are in `Views/Shell/Projects` (`PanelStartPage`).
+The start page shows in the place of the areas. The title bar and the footer stay. It shows a large picture of one project, and a card for each project of the list with its name, its picture and the time of its last save. The home button of the title bar opens and closes it. `StudioStartup.Start` opens it when `Interface.ShowStartPage` in `preferences.json` is on. The code is in `Shell/Projects` (`StartPage` holds the state) and the views are in `Views/Shell/Projects` (`PanelStartPage`).
 
 - `%AppData%\CMiX\start-page.json` holds the recent projects of this PC, the newest first, 20 at most. `RecentProjects` adds a project when it opens or gets a new path. `SettingsSave` saves the file with the other settings. A project with no path, as a recovered one, is not in the list.
 - The key `ProjectsFolder` of `start-page.json` is the projects folder that the user chooses in the Preferences, on the page Interface. It is empty when the user chose none. `StartPageState` reads and writes it.
 - `ProjectsFolder` finds the `.cmix` files of this folder and its subfolders, the newest first, without the copies of Auto Save. The search has its own thread and opens no file, so a drive that does not answer never holds the page.
+- `ProjectChoice` decides which projects the list shows: Recent or Projects Folder, 100 at most. The list starts on Projects Folder when a folder is set and nothing is recent. After that, only the user changes the source, and it stays until the Studio closes. With no recent project and no folder, the page says Welcome and has no list.
+- An empty list says why. It says nothing while the folder is read.
+- `StartPage.Card` is the card of the large picture. When the list is empty, the picture keeps the card that it showed before, as long as its file is there and its project is recent or in the folder.
 - `ProjectFile.Replaced` closes the page. It comes when the session holds another project, also after a load that fails, and before the push to the engines. A file that cannot be read keeps the page and the project.
 - Only `ProjectCardReader` reads a file for the cards, never on the UI thread, 4 files at a time for each drive. So a drive that does not answer holds only its own cards. A card of a file that is gone is grey and says File not found.
 - A click on the card of the open project closes the page and loads nothing. Another card opens through `ProjectOpener`, one at a time.

@@ -12,11 +12,16 @@ namespace CMiX.Studio.Avalonia.Shell.Projects;
 public sealed partial class ProjectChoice : ObservableObject
 {
     public const int Shown = 100;
+    public const string NothingRecentText = "No project was opened on this PC yet";
+    public const string NoFolderText = "No projects folder. Choose one in Preferences.";
+    public const string EmptyFolderText = "No project in this folder";
 
     private readonly RecentProjects recent;
     private readonly ProjectsFolder folder;
+    private bool isStarted;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedSource))]
     private ProjectSource source = ProjectSource.Recent;
 
     public ProjectChoice(RecentProjects recent, ProjectsFolder folder)
@@ -27,52 +32,74 @@ public sealed partial class ProjectChoice : ObservableObject
         folder.Changed += OnFolderChanged;
     }
 
-    // Empty before the first Refresh or the first change.
     public IReadOnlyList<string> Paths { get; private set; } = [];
 
     // How many projects the source has, also the ones after the first 100.
     public int Total { get; private set; }
+    public bool HasMore => Total > Shown;
+    public bool HasSource => folder.IsChosen || recent.Paths.Count > 0;
+
+    // The source for a list box. It writes null while it changes. Null is no pick.
+    public ProjectSource? SelectedSource
+    {
+        get => Source;
+        set
+        {
+            if (value is { } picked && Enum.IsDefined(picked))
+                Source = picked;
+        }
+    }
+
+    // In English. Null: the list has a project, or the folder is not read yet.
+    public string? EmptyText
+    {
+        get
+        {
+            if (Total > 0)
+                return null;
+            if (Source == ProjectSource.Recent)
+                return NothingRecentText;
+            if (!folder.IsChosen)
+                return NoFolderText;
+            return folder.IsReading ? null : EmptyFolderText;
+        }
+    }
 
     public event Action? Changed;
+
+    public bool Contains(string path) => recent.Paths.Concat(folder.Paths).Contains(path, StringComparer.OrdinalIgnoreCase);
 
     // Reads the folder for the two sources, so its list is ready when the user changes the source.
     public void Refresh()
     {
         folder.Refresh();
+        if (!isStarted && folder.IsChosen && recent.Paths.Count == 0)
+            Source = ProjectSource.Folder;
+        isStarted = true;
         UpdatePaths();
     }
 
     partial void OnSourceChanged(ProjectSource value) => UpdatePaths();
+    private void OnRecentChanged() => UpdateWhenShown(ProjectSource.Recent);
+    private void OnFolderChanged() => UpdateWhenShown(ProjectSource.Folder);
 
-    private void OnRecentChanged()
+    private void UpdateWhenShown(ProjectSource changed)
     {
-        if (Source == ProjectSource.Recent)
+        if (Source == changed)
             UpdatePaths();
-    }
-
-    private void OnFolderChanged()
-    {
-        if (Source == ProjectSource.Folder)
-            UpdatePaths();
+        else
+            OnPropertyChanged(nameof(HasSource));
     }
 
     private void UpdatePaths()
     {
-        var paths = Source switch
-        {
-            ProjectSource.Folder => folder.Items.Select(project => project.Path).ToList(),
-            _ => RecentPaths()
-        };
+        var paths = Source == ProjectSource.Folder ? folder.Paths : recent.Paths;
         Total = paths.Count;
         Paths = [.. paths.Take(Shown)];
         Changed?.Invoke();
+        OnPropertyChanged(nameof(Total));
+        OnPropertyChanged(nameof(HasMore));
+        OnPropertyChanged(nameof(HasSource));
+        OnPropertyChanged(nameof(EmptyText));
     }
-
-    // The user can edit the file, so an entry can be null, have no path or be there two times.
-    private List<string> RecentPaths() =>
-        recent.Items.Select(project => project?.Path)
-            .OfType<string>()
-            .Where(path => !string.IsNullOrWhiteSpace(path))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
 }

@@ -295,6 +295,102 @@ public class StartPageTests : IDisposable
         AssertRaisedCard(raised);
     }
 
+    [AvaloniaFact]
+    public async Task Card_ThePointedCardOfTheFolder_ComesBeforeTheOpenProject()
+    {
+        var (page, projectFile) = await OpenOnTheFolder([Second, Third], First);
+        projectFile.ProjectPath = Second;
+
+        page.PointedCard = CardOf(page, Third);
+
+        Assert.Equal(Third, page.Card?.Path);
+    }
+
+    [AvaloniaFact]
+    public async Task Card_TheOpenProjectInTheFolder_ComesBeforeTheFirstCard()
+    {
+        var (page, projectFile) = await OpenOnTheFolder([Second, Third], First);
+
+        projectFile.ProjectPath = Third;
+
+        Assert.Same(CardOf(page, Third), page.Card);
+    }
+
+    [AvaloniaFact]
+    public async Task Card_TheOpenProjectOutsideTheFolder_StaysBeforeTheFirstCard()
+    {
+        var (page, projectFile) = await OpenOnTheFolder([Second, Third], First);
+        page.Projects.Choice.Source = ProjectSource.Recent;
+        projectFile.ProjectPath = First;
+
+        page.Projects.Choice.Source = ProjectSource.Folder;
+
+        Assert.Equal(First, page.Card?.Path);
+        Assert.True(page.IsCardOpenProject);
+    }
+
+    [AvaloniaFact]
+    public async Task Card_NoOpenProject_IsTheFirstCardOfTheFolderThatIsNotGone()
+    {
+        var (page, _) = await OpenOnTheFolder([Gone, Third], First);
+
+        await WaitUntil(() => CardOf(page, Gone).IsMissing);
+
+        Assert.Same(CardOf(page, Third), page.Card);
+    }
+
+    [AvaloniaFact]
+    public async Task Card_AnEmptyFolder_KeepsTheCardOfBeforeWhileItsProjectIsRecent()
+    {
+        var provider = CreateWithFolder([], First);
+        var page = PageOf(provider);
+        page.Open();
+        var before = page.Card;
+        Assert.Equal(First, before?.Path);
+
+        page.Projects.Choice.Source = ProjectSource.Folder;
+        await WaitUntil(() => page.Projects.Choice.EmptyText is not null);
+        Assert.Empty(page.Projects.Cards);
+        Assert.Same(before, page.Card);
+
+        provider.GetRequiredService<SettingsFile<StartPageSettings>>().Change(settings => settings.RecentProjects.Clear());
+        page.Projects.Refresh();
+        Assert.Null(page.Card);
+    }
+
+    [AvaloniaFact]
+    public async Task Card_OfBeforeWhoseFileIsGone_DoesNotStay()
+    {
+        var page = PageOf(CreateWithFolder([], First));
+        page.Open();
+        page.Card!.Update(null);
+
+        page.Projects.Choice.Source = ProjectSource.Folder;
+        await WaitUntil(() => page.Projects.Choice.EmptyText is not null);
+
+        Assert.Null(page.Card);
+    }
+
+    private static ProjectCard CardOf(StartPage page, string path) => page.Projects.Cards.Single(card => card.Path == path);
+
+    private async Task<(StartPage Page, ProjectFile File)> OpenOnTheFolder(string[] found, params string[] recentPaths)
+    {
+        var provider = CreateWithFolder(found, recentPaths);
+        var page = PageOf(provider);
+        page.Open();
+        page.Projects.Choice.Source = ProjectSource.Folder;
+        await WaitUntil(() => page.Projects.Cards.Count == found.Length);
+        return (page, FileOf(provider));
+    }
+
+    private IServiceProvider CreateWithFolder(string[] found, params string[] recentPaths)
+    {
+        var provider = Create(services => services.AddSingleton(graph => new ProjectsFolder(graph.GetRequiredService<StartPageState>(),
+            _ => [.. found.Select(path => new FoundProject(path, DateTime.Now))])), recentPaths);
+        provider.GetRequiredService<StartPageState>().ChooseFolder(@"Y:\");
+        return provider;
+    }
+
     private static void AssertRaisedCard(List<string?> raised)
     {
         Assert.Contains(nameof(StartPage.Card), raised);

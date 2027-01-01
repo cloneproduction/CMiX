@@ -2058,6 +2058,15 @@
   <data name="No primary" xml:space="preserve">
     <value>无主引擎</value>
   </data>
+  <data name="No project in this folder" xml:space="preserve">
+    <value>此文件夹中没有项目</value>
+  </data>
+  <data name="No project was opened on this PC yet" xml:space="preserve">
+    <value>此电脑上尚未打开过项目</value>
+  </data>
+  <data name="No projects folder. Choose one in Preferences." xml:space="preserve">
+    <value>没有项目文件夹。请在偏好设置中选择一个。</value>
+  </data>
   <data name="Noise" xml:space="preserve">
     <value>噪波</value>
   </data>
@@ -3716,6 +3725,9 @@
   </data>
   <data name="{0} modifier" xml:space="preserve">
     <value>{0}修改器</value>
+  </data>
+  <data name="{0} of {1}" xml:space="preserve">
+    <value>{1} 中的 {0}</value>
   </data>
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0}或{1}</value>

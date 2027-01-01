@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Shell.Persistence;
@@ -31,6 +32,12 @@ public sealed class ProjectsFolder
 
     public IReadOnlyList<FoundProject> Items { get; private set; } = [];
 
+    public IReadOnlyList<string> Paths => Items.Select(project => project.Path).ToList();
+
+    public bool IsChosen => !string.IsNullOrWhiteSpace(state.ProjectsFolder);
+
+    public bool IsReading => currentRead is not null || isReadAgainNeeded;
+
     public event Action? Changed;
 
     public void Refresh()
@@ -49,8 +56,8 @@ public sealed class ProjectsFolder
             return;
 
         Items = [];
-        Changed?.Invoke();
         _ = ReadAsync(state.ProjectsFolder);
+        Changed?.Invoke();
     }
 
     private async Task ReadAsync(string folder)

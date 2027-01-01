@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Projects="clr-namespace:CMiX.Studio.Avalonia.Shell.Projects"
     xmlns:ViewsProjects="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Projects"
     x:Name="panelStartPage"
@@ -29,25 +30,57 @@
                 <Border
                     x:Name="recent"
                     Padding="{DynamicResource PaddingPanel}"
-                    IsVisible="{Binding !!Projects.Cards.Count}">
+                    IsVisible="{Binding Projects.Choice.HasSource}">
                     <ui:StackPanelSections>
-                        <ui:TextBlockShadowed Text="{ui:Text Recent}" />
-                        <ItemsControl x:Name="cardList" ui:StackPanelSections.IsGroup="True" ItemsSource="{Binding Projects.Cards}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <ViewsProjects:PanelProjectCards MinColumnWidth="{DynamicResource CardProjectMinWidth}" Spacing="{DynamicResource SpacingMD}" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="Projects:ProjectCard">
-                                    <ViewsProjects:CardProject
-                                        Command="{Binding #panelStartPage.((Projects:StartPage)DataContext).OpenCardCommand}"
-                                        CommandParameter="{Binding}"
-                                        GotFocus="OnCardPointed"
-                                        PointerEntered="OnCardPointed" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
+                            <ListBox
+                                x:Name="sourceList"
+                                DockPanel.Dock="Left"
+                                Theme="{StaticResource ListBoxInline}"
+                                ItemTemplate="{StaticResource DataTemplateEnumNameInline}"
+                                ItemsSource="{Views:EnumValues {x:Type Projects:ProjectSource}}"
+                                SelectedItem="{Binding Projects.Choice.SelectedSource, Mode=TwoWay}"
+                                SelectionMode="AlwaysSelected">
+                                <!-- Left and Right move only in a panel that Avalonia can navigate. The grid of the theme is not one. -->
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <ui:StackPanelPositioned Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem ui|TextBlockShadowed">
+                                        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
+                                    </Style>
+                                </ListBox.Styles>
+                            </ListBox>
+                            <ui:TextBlockShadowed
+                                x:Name="countText"
+                                Foreground="{DynamicResource TextMutedBrush}"
+                                IsVisible="{Binding Projects.Choice.HasMore}" />
+                        </DockPanel>
+                        <Panel ui:StackPanelSections.IsGroup="True">
+                            <ItemsControl x:Name="cardList" ItemsSource="{Binding Projects.Cards}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <ViewsProjects:PanelProjectCards MinColumnWidth="{DynamicResource CardProjectMinWidth}" Spacing="{DynamicResource SpacingMD}" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="Projects:ProjectCard">
+                                        <ViewsProjects:CardProject
+                                            Command="{Binding #panelStartPage.((Projects:StartPage)DataContext).OpenCardCommand}"
+                                            CommandParameter="{Binding}"
+                                            GotFocus="OnCardPointed"
+                                            PointerEntered="OnCardPointed" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ui:TextBlockShadowed
+                                x:Name="emptyText"
+                                Foreground="{DynamicResource TextMutedBrush}"
+                                IsVisible="{Binding Projects.Choice.EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                Text="{ui:Text {Binding Projects.Choice.EmptyText}}" />
+                        </Panel>
                     </ui:StackPanelSections>
                 </Border>
             </DockPanel>

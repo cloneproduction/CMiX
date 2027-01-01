@@ -171,6 +171,122 @@ public class ProjectChoiceTests : IDisposable
         Assert.Equal([First, Second], list.Cards.Select(card => card.Path));
     }
 
+    [AvaloniaTheory]
+    [InlineData(@"Y:\Shows", false, ProjectSource.Folder)]
+    [InlineData(@"Y:\Shows", true, ProjectSource.Recent)]
+    [InlineData("", false, ProjectSource.Recent)]
+    public void Refresh_TheFirstOne_StartsOnTheFolderOnlyWhenNothingIsRecent(string path, bool hasRecent, ProjectSource expected)
+    {
+        Folder.ChooseFolder(path);
+        if (!hasRecent)
+            ClearRecent();
+
+        choice.Refresh();
+
+        Assert.Equal(expected, choice.Source);
+    }
+
+    [AvaloniaFact]
+    public void Refresh_TheSecondOne_KeepsTheSource()
+    {
+        choice.Refresh();
+        Folder.ChooseFolder(@"Y:\Shows");
+        ClearRecent();
+        choice.Refresh();
+        Assert.Equal(ProjectSource.Recent, choice.Source);
+
+        choice.SelectedSource = ProjectSource.Folder;
+        choice.Refresh();
+        Assert.Equal(ProjectSource.Folder, choice.Source);
+    }
+
+    [AvaloniaFact]
+    public void SelectedSource_NullOrAValueOfNoItem_KeepsTheSource()
+    {
+        choice.SelectedSource = ProjectSource.Folder;
+
+        choice.SelectedSource = null;
+        choice.SelectedSource = (ProjectSource)7;
+
+        Assert.Equal(ProjectSource.Folder, choice.Source);
+        Assert.Equal(ProjectSource.Folder, choice.SelectedSource);
+    }
+
+    [AvaloniaFact]
+    public void HasSource_RecentOrAFolder_IsTrueWithOneOfThem()
+    {
+        choice.Refresh();
+        Assert.True(choice.HasSource);
+
+        ClearRecent();
+        Assert.False(choice.HasSource);
+
+        var raised = RaisedNames();
+        Folder.ChooseFolder(@"Y:\Shows");
+        Assert.True(choice.HasSource);
+        Assert.Contains(nameof(ProjectChoice.HasSource), raised);
+    }
+
+    [AvaloniaFact]
+    public async Task EmptyText_EachEmptyList_SaysWhyAndNothingDuringTheRead()
+    {
+        choice.Refresh();
+        Assert.Null(choice.EmptyText);
+
+        choice.Source = ProjectSource.Folder;
+        Assert.Equal(ProjectChoice.NoFolderText, choice.EmptyText);
+
+        drive.Reset();
+        var raised = RaisedNames();
+        Folder.ChooseFolder(@"Y:\Shows");
+        Assert.Null(choice.EmptyText);
+        Assert.Contains(nameof(ProjectChoice.EmptyText), raised);
+
+        await EndReadOfFolder();
+        Assert.Equal(ProjectChoice.EmptyFolderText, choice.EmptyText);
+
+        ClearRecent();
+        choice.Source = ProjectSource.Recent;
+        Assert.Equal(ProjectChoice.NothingRecentText, choice.EmptyText);
+    }
+
+    [AvaloniaFact]
+    public async Task Source_Changed_RaisesEachPropertyOfTheView()
+    {
+        found = ManyProjects();
+        await RefreshFolder();
+        var raised = RaisedNames();
+
+        choice.Source = ProjectSource.Folder;
+
+        Assert.True(choice.HasMore);
+        string[] bound = [nameof(ProjectChoice.SelectedSource), nameof(ProjectChoice.Total), nameof(ProjectChoice.HasMore), nameof(ProjectChoice.EmptyText)];
+        Assert.Subset(raised.ToHashSet(), bound.ToHashSet<string?>());
+    }
+
+    [AvaloniaFact]
+    public async Task Contains_AProjectOfOneOfTheTwoSources_IsTrue()
+    {
+        found = Projects("show");
+        await RefreshFolder();
+
+        Assert.True(choice.Contains(First.ToUpperInvariant()));
+        Assert.True(choice.Contains(found[0].Path));
+        Assert.False(choice.Contains(@"Y:\other.cmix"));
+    }
+
+    private StartPageState Folder => provider.GetRequiredService<StartPageState>();
+
+    private void ClearRecent() =>
+        provider.GetRequiredService<SettingsFile<StartPageSettings>>().Change(settings => settings.RecentProjects.Clear());
+
+    private List<string?> RaisedNames()
+    {
+        var raised = new List<string?>();
+        choice.PropertyChanged += (_, change) => raised.Add(change.PropertyName);
+        return raised;
+    }
+
     private IReadOnlyList<FoundProject> ReadWhenTheDriveAnswers(string path)
     {
         drive.Wait();

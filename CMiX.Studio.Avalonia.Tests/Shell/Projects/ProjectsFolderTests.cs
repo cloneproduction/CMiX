@@ -232,6 +232,39 @@ public class ProjectsFolderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task IsReading_ANewFolder_IsTrueAtTheFirstChangeAndFalseAtTheLast()
+    {
+        var folder = FolderOf(Live);
+        var atChanges = new List<bool>();
+        folder.Changed += () => atChanges.Add(folder.IsReading);
+        Assert.False(folder.IsReading);
+
+        folder.Refresh();
+        Assert.True(folder.IsReading);
+        await WaitUntil(() => changes == 1);
+        state.ChooseFolder(Dead);
+        deadDrive.Set();
+        await WaitUntil(() => changes == 3);
+
+        Assert.Equal([false, true, false], atChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task IsReading_ARefreshDuringARead_StaysTrueBetweenTheTwoReads()
+    {
+        var folder = FolderOf(Dead);
+        var atChanges = new List<bool>();
+        folder.Changed += () => atChanges.Add(folder.IsReading);
+
+        folder.Refresh();
+        folder.Refresh();
+        deadDrive.Set();
+        await WaitUntil(() => changes == 2);
+
+        Assert.Equal([true, false], atChanges);
+    }
+
+    [AvaloniaFact]
     public async Task ChooseFolder_BeforeTheFirstRefresh_ReadsNothing()
     {
         FolderOf(Live);

@@ -19,7 +19,6 @@ public sealed partial class StartPage : ObservableObject
 
     // The card that the pointer or the focus is on. The view sets it.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Card), nameof(IsCardOpenProject))]
     private ProjectCard? pointedCard;
 
     public StartPage(ProjectFile projectFile, ProjectList projects, ProjectOpener opener)
@@ -43,14 +42,7 @@ public sealed partial class StartPage : ObservableObject
     }
 
     // Null: the page says Welcome.
-    public ProjectCard? Card
-    {
-        get
-        {
-            var cards = Projects.Cards.Where(card => !card.IsMissing).ToList();
-            return cards.Find(card => card == PointedCard) ?? cards.Find(IsOpenProject) ?? cards.FirstOrDefault();
-        }
-    }
+    public ProjectCard? Card { get; private set; }
 
     public bool IsCardOpenProject => Card is { } card && IsOpenProject(card);
 
@@ -88,10 +80,25 @@ public sealed partial class StartPage : ObservableObject
 
     private bool IsOpenProject(ProjectCard card) => StringComparer.OrdinalIgnoreCase.Equals(card.Path, projectFile.ProjectPath);
 
+    partial void OnPointedCardChanged(ProjectCard? value) => UpdateCard();
+
     private void OnProjectFileChanged(object? sender, PropertyChangedEventArgs e) => UpdateCard();
+
+    // An empty list keeps the card that the page showed before, when its project is still there.
+    private ProjectCard? ChooseCard()
+    {
+        var cards = Projects.Cards.Where(card => !card.IsMissing).ToList();
+        var before = new[] { Card }.OfType<ProjectCard>().Where(card => !card.IsMissing && Projects.Choice.Contains(card.Path)).ToList();
+        return cards.Find(card => card == PointedCard)
+            ?? cards.Find(IsOpenProject)
+            ?? before.Find(IsOpenProject)
+            ?? cards.FirstOrDefault()
+            ?? before.FirstOrDefault();
+    }
 
     private void UpdateCard()
     {
+        Card = ChooseCard();
         OnPropertyChanged(nameof(Card));
         OnPropertyChanged(nameof(IsCardOpenProject));
         OnPropertyChanged(nameof(OpenProjectName));
