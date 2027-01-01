@@ -43,6 +43,39 @@ public class AutoSaveStateTests : IDisposable
         Assert.Equal(9, state.Minutes);
     }
 
+    [Fact]
+    public void Load_AFileWithOtherValuesThanTheDefaults_KeepsTheFileAsItIs()
+    {
+        var file = FileWith("{ \"IsEnabled\": false, \"Minutes\": 7, \"Folder\": \"D:/Copies\" }");
+        var text = File.ReadAllText(file.FilePath);
+        var state = new AutoSaveState(file);
+
+        state.Load();
+        file.SaveCurrent();
+        state.Load();
+        file.SaveCurrent();
+
+        Assert.Equal(7, state.Minutes);
+        Assert.Equal(text, File.ReadAllText(file.FilePath));
+    }
+
+    [Fact]
+    public void Properties_Changed_RaiseChangedOfTheFile()
+    {
+        var file = FileWith("{ }");
+        var state = new AutoSaveState(file);
+        state.Load();
+        var raised = 0;
+        file.Changed += (_, _) => raised++;
+
+        state.IsEnabled = false;
+        Assert.Equal(1, raised);
+        state.Minutes = 5;
+        Assert.Equal(2, raised);
+        state.Folder = "D:/Copies";
+        Assert.Equal(3, raised);
+    }
+
     [Theory]
     [InlineData("null")]
     [InlineData("{ \"Folder\": null }")]

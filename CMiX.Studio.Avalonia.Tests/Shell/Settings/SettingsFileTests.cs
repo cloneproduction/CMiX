@@ -366,6 +366,38 @@ public class SettingsFileTests
         Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
     }
 
+    [Fact]
+    public void Save_ADamagedFileThatNothingRead_KeepsOneCopyOfIt()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{ not json"));
+        var copy = file.FilePath + SettingsFile<StudioSettings>.UnreadSuffix;
+        var bytes = File.ReadAllBytes(file.FilePath);
+
+        file.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.6" } });
+        Assert.Equal(bytes, File.ReadAllBytes(copy));
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+
+        file.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.7" } });
+        Assert.Equal(bytes, File.ReadAllBytes(copy));
+        Assert.Equal("10.0.0.7", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
+    [Fact]
+    public void Change_Called_ChangesCurrentAndThenRaisesChanged()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var seen = new List<string>();
+        file.Changed += (_, _) => seen.Add(file.Current.Redis.Ip);
+
+        file.Change(settings => settings.Redis.Ip = "10.0.0.6");
+        file.Change(settings => settings.Redis.Ip = "10.0.0.7");
+
+        Assert.Equal(["10.0.0.6", "10.0.0.7"], seen);
+        Assert.False(File.Exists(file.FilePath));
+    }
+
     // The settings are the defaults, so only the failed write tells SaveCurrent to write again.
     [Fact]
     public void Save_TheCopyFails_WritesNothingAndTheNextSaveCurrentTriesAgain()

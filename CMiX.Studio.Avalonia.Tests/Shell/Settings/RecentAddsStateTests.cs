@@ -96,6 +96,21 @@ public class RecentAddsStateTests : IDisposable
         Assert.Equal(["a", "b"], ids.EnumerateArray().Select(id => id.GetString()));
     }
 
+    [Fact]
+    public void Remember_AnId_RaisesChangedOfTheFile()
+    {
+        var file = FileOf("{ \"Interface\": null }");
+        var state = new RecentAddsState(file);
+        var raised = 0;
+        file.Changed += (_, _) => raised++;
+
+        state.Remember("a");
+        Assert.Equal(1, raised);
+        state.Remember("b");
+        Assert.Equal(2, raised);
+        Assert.Equal(["b", "a"], file.Current.Interface.RecentAdds);
+    }
+
     private RecentAddsState StateOf(string json) => new(FileOf(json));
 
     private SettingsFile<StudioSettings> FileOf(string json) => new(temp.File(StudioSettings.FileName, json));

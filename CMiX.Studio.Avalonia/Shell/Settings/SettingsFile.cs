@@ -7,7 +7,7 @@ using System.IO;
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
 // One settings file at one path. A test gives a temp path.
-public sealed class SettingsFile<T> where T : class, new()
+public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
 {
     public const string UnreadSuffix = ".unread";
 
@@ -22,6 +22,8 @@ public sealed class SettingsFile<T> where T : class, new()
 
     // True when the file exists, the last load could not read it, and no copy of it exists yet.
     public bool IsUnread { get; private set; }
+
+    public event EventHandler? Changed;
 
     private T? current;
 
@@ -58,9 +60,19 @@ public sealed class SettingsFile<T> where T : class, new()
         }
     }
 
+    public void Change(Action<T> change)
+    {
+        change(Current);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     // After a write that fails, the next SaveCurrent tries again.
     public void Save(T settings)
     {
+        // Only a load finds a file that cannot be read.
+        if (current is null)
+            Load();
+
         current = settings;
         Write(settings);
     }

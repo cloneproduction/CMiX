@@ -97,6 +97,44 @@ public class InterfaceStateTests : IDisposable
     }
 
     [Fact]
+    public void Properties_Changed_RaiseChangedOfTheFile()
+    {
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+        var raised = 0;
+        file.Changed += (_, _) => raised++;
+
+        state.ShowKeyHints = false;
+        Assert.Equal(1, raised);
+        state.LogRenderList = true;
+        Assert.Equal(2, raised);
+        state.EngineListCount = 12;
+        Assert.Equal(3, raised);
+        state.Language = LanguageChoice.Chinese;
+        Assert.Equal(4, raised);
+        ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+        Assert.Equal(5, raised);
+    }
+
+    [Fact]
+    public void Load_AFileWithOtherValuesThanTheDefaults_KeepsTheFileAsItIs()
+    {
+        const string text = "{ \"Interface\": { \"ShowKeyHints\": false, \"LogRenderList\": true, \"EngineListCount\": 12, " +
+            "\"Language\": \"tr\", \"Areas\": { \"Choice\": \"Assets\" } } }";
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, text));
+        var state = new InterfaceState(file);
+
+        state.Load();
+        file.SaveCurrent();
+        state.Load();
+        file.SaveCurrent();
+
+        Assert.False(state.ShowKeyHints);
+        Assert.Equal(text, File.ReadAllText(file.FilePath));
+    }
+
+    [Fact]
     public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
     {
         var state = new InterfaceState();

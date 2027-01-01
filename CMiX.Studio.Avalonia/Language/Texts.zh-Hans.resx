@@ -3213,6 +3213,9 @@
   <data name="The scene already holds all of them" xml:space="preserve">
     <value>场景已包含所有这些项</value>
   </data>
+  <data name="The settings are not saved: {0}" xml:space="preserve">
+    <value>设置未保存：{0}</value>
+  </data>
   <data name="The shortcuts are not saved: {0}" xml:space="preserve">
     <value>快捷键未保存：{0}</value>
   </data>
@@ -3620,6 +3623,9 @@
   </data>
   <data name="{0} and {1}" xml:space="preserve">
     <value>{0}和{1}</value>
+  </data>
+  <data name="{0} cannot be read. CMiX uses the default settings. The next save keeps a copy of the file." xml:space="preserve">
+    <value>{0} 无法读取。CMiX 使用默认设置。下次保存时会保留该文件的副本。</value>
   </data>
   <data name="{0} devices linked" xml:space="preserve">
     <value>已连接 {0} 台设备</value>

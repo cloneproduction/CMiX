@@ -7,7 +7,7 @@ using System.Linq;
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
 // The ids of the last types that the user added (InterfaceSettings.RecentAdds), for the Recent group of the Add popups.
-// A change is kept in SettingsFile<StudioSettings>.Current and saved when the window closes.
+// A change goes through SettingsFile.Change.
 public sealed class RecentAddsState
 {
     public const int Kept = 20;
@@ -20,10 +20,11 @@ public sealed class RecentAddsState
     public RecentAddsState(SettingsFile<StudioSettings> file) => this.file = file;
 
     // Puts the id first. An id that is in the list moves to the top. The list keeps Kept ids.
-    public void Remember(string id)
+    public void Remember(string id) =>
+        file.Change(settings => PutFirst((settings.Interface ??= new InterfaceSettings()).RecentAdds ??= [], id));
+
+    private static void PutFirst(List<string> ids, string id)
     {
-        file.Current.Interface ??= new InterfaceSettings();
-        var ids = file.Current.Interface.RecentAdds ??= [];
         ids.Remove(id);
         ids.Insert(0, id);
         if (ids.Count > Kept)

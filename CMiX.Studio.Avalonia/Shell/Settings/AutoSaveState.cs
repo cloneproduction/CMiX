@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
 // The autosave settings of the Studio (StudioSettings.AutoSave), live, for the timer and the Preferences.
-// A change is kept in SettingsFile<StudioSettings>.Current and saved when the window closes.
+// A change goes through SettingsFile.Change.
 public sealed partial class AutoSaveState : ObservableObject
 {
     public const int MinMinutes = 1;
@@ -115,7 +115,6 @@ public sealed partial class AutoSaveState : ObservableObject
         if (file is null)
             return;
 
-        file.Current.AutoSave ??= new AutoSaveSettings();
-        change(file.Current.AutoSave);
+        file.Change(settings => change(settings.AutoSave ??= new AutoSaveSettings()));
     }
 }
