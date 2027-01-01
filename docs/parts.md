@@ -83,6 +83,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | The running value of one drag | `DragRun` |
 | A temporary mode that a press outside ends | `IModeTemporary`, `PressEndsMode` |
 | The presets of the user | `PresetFiles` |
+| A file of settings, saved one second after a change | `SettingsFile`, in the list of `SettingsSave`. Change a setting only through `Change`. A change on `Current` is saved only at the close |
 | A message to the user | `Log` |
 
 ## Candidates

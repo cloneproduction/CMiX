@@ -330,6 +330,43 @@ public class MainWindowLayoutTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_WithTheDefaultSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new StudioSettings());
+
+    [AvaloniaFact]
+    public void Show_WithSavedSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new StudioSettings
+    {
+        Interface = new InterfaceSettings
+        {
+            ShowKeyHints = false,
+            EngineListCount = 3,
+            Areas = AreaSettings.From(new AreaSplit(SplitDirection.Horizontal, 0.3, new AreaLeaf("Tree"), new AreaLeaf("Tabs")))
+        }
+    });
+
+    private void AssertShowChangesNoSetting(StudioSettings settings)
+    {
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        file.Save(settings);
+        var before = JsonSettingsFile.Serialize(file.Current);
+        // The load raises Changed for each value that is not the default, so the count starts after it.
+        var state = new InterfaceState(file);
+        state.Load();
+        var changes = 0;
+        file.Changed += (_, _) => changes++;
+
+        var (_, shown, _) = windows.ShowMainWindow(services =>
+        {
+            services.AddSingleton(_ => file);
+            services.AddSingleton(_ => state);
+        });
+        shown.UpdateLayout();
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(0, changes);
+        Assert.Equal(before, JsonSettingsFile.Serialize(file.Current));
+    }
+
+    [AvaloniaFact]
     public void Close_TheWindow_WritesTheInterfaceSettings()
     {
         var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));

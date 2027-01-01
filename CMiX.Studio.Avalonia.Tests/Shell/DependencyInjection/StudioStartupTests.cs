@@ -51,6 +51,19 @@ public class StudioStartupTests : IAsyncLifetime
         TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<SettingsFile<StudioSettings>>());
     }
 
+    private SettingsFile<StudioSettings> SettingsFile => provider.GetRequiredService<SettingsFile<StudioSettings>>();
+
+    private string SavedIp() => new SettingsFile<StudioSettings>(SettingsFile.FilePath).Load().Redis.Ip;
+
+    private void ChangeIp(string ip) => SettingsFile.Change(settings => settings.Redis.Ip = ip);
+
+    private void PassTheDelayOfTheSave()
+    {
+        time.Now += (long)(SettingsSave.Delay.TotalSeconds * time.TimestampFrequency);
+        time.FireDueTimers();
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private MainWindow Start() => provider.GetRequiredService<StudioStartup>().Start(new ResourceDictionary());
 
     [AvaloniaFact]
@@ -123,6 +136,62 @@ public class StudioStartupTests : IAsyncLifetime
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(timersAfterStart - 2, time.TimerCount);
+    }
+
+    [AvaloniaFact]
+    public void Start_TheStudio_StartsNoTimerForTheSettings()
+    {
+        Start();
+        var timersAfterStart = time.TimerCount;
+
+        provider.GetRequiredService<SettingsSave>().Detach();
+
+        Assert.Equal(timersAfterStart, time.TimerCount);
+    }
+
+    [AvaloniaFact]
+    public void Start_ThenAChangeOfTheSettings_SavesItAfterTheDelay()
+    {
+        Start();
+
+        ChangeIp("10.0.0.6");
+        Assert.False(File.Exists(SettingsFile.FilePath));
+        PassTheDelayOfTheSave();
+
+        Assert.Equal("10.0.0.6", SavedIp());
+    }
+
+    [AvaloniaFact]
+    public void Close_AChangeThatWaits_SavesItAndNoLaterTimerWrites()
+    {
+        var window = Start();
+        window.Show();
+        ChangeIp("10.0.0.6");
+
+        window.Close();
+        Assert.Equal("10.0.0.6", SavedIp());
+
+        ChangeIp("10.0.0.7");
+        PassTheDelayOfTheSave();
+        Assert.Equal("10.0.0.6", SavedIp());
+    }
+
+    [AvaloniaFact]
+    public void Close_TheDiskRefusesTheWrite_ClosesTheWindow()
+    {
+        var window = Start();
+        window.Show();
+        var isClosed = false;
+        window.Closed += (_, _) => isClosed = true;
+        ChangeIp("10.0.0.6");
+        Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile.FilePath)!);
+
+        // A lock on the temporary file stands for a disk that refuses the write.
+        using (File.Open(SettingsFile.FilePath + ".tmp", FileMode.OpenOrCreate, FileAccess.Read, FileShare.None))
+            window.Close();
+
+        Assert.True(isClosed);
+        Assert.False(File.Exists(SettingsFile.FilePath));
     }
 
     [AvaloniaFact]

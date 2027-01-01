@@ -33,6 +33,8 @@ public sealed class SettingsSave
         this.time = time;
     }
 
+    internal IReadOnlyList<ISettingsFile> Files => files;
+
     public void Attach()
     {
         if (isAttached)

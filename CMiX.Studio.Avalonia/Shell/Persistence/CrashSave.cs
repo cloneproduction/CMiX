@@ -24,7 +24,7 @@ public sealed class CrashSave : IDisposable
     public static readonly TimeSpan SaveInterval = TimeSpan.FromSeconds(10);
 
     private readonly Project _project;
-    private readonly SettingsFile<StudioSettings> _settingsFile;
+    private readonly SettingsSave _settingsSave;
     private readonly ProjectFile _projectFile;
     private readonly ProjectCopies _copies;
     private readonly Log _log;
@@ -34,11 +34,11 @@ public sealed class CrashSave : IDisposable
     private readonly ConditionalWeakTable<Exception, object> _uiThreadExceptions = new();
     private long? _lastSave;
 
-    public CrashSave(Project project, SettingsFile<StudioSettings> settingsFile, ProjectFile projectFile, ProjectCopies copies,
+    public CrashSave(Project project, SettingsSave settingsSave, ProjectFile projectFile, ProjectCopies copies,
                      Log log, TimeProvider time, int processId)
     {
         _project = project;
-        _settingsFile = settingsFile;
+        _settingsSave = settingsSave;
         _projectFile = projectFile;
         _copies = copies;
         _log = log;
@@ -144,7 +144,7 @@ public sealed class CrashSave : IDisposable
         {
             var projectModel = (ProjectModel)_project.ToModel();
             ProjectSerializer.Save(projectModel, AutoSaveFolder.CrashCopyOf(_copies.CreateFolder(), _projectFile.ProjectPath, _processId));
-            _settingsFile.SaveCurrent();
+            _settingsSave.SaveAll();
         }
         catch
         {

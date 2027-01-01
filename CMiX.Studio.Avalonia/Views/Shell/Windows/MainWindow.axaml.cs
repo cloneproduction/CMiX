@@ -57,7 +57,7 @@ public partial class MainWindow : Window
 
     private readonly PreviewKeyInput? previewKeys;
 
-    public MainWindow(PanelFocusCycle panelFocus, SettingsFile<StudioSettings> settingsFile, WindowContext context, WindowCloseRules closeRules,
+    public MainWindow(PanelFocusCycle panelFocus, SettingsSave settingsSave, WindowContext context, WindowCloseRules closeRules,
                       ProjectCopies copies, AutoSave autoSave, NetworkStatus networkStatus, ClipboardErrorWatcher clipboardErrors)
     {
         PanelFocus = panelFocus;
@@ -71,14 +71,8 @@ public partial class MainWindow : Window
             copies.WriteLastSession();
             autoSave.Detach();
             networkStatus.Detach();
-            try
-            {
-                settingsFile.SaveCurrent();
-            }
-            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
-            {
-                // A disk that refuses the write must not stop the close.
-            }
+            settingsSave.Detach();
+            settingsSave.SaveAll();
         };
     }
 

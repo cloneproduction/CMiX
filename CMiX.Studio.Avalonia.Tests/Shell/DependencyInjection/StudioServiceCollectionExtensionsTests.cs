@@ -28,6 +28,24 @@ public class StudioServiceCollectionExtensionsTests
     }
 
     [AvaloniaFact]
+    public void GetRequiredService_SettingsSave_HoldsEachRegisteredSettingsFile()
+    {
+        using var temp = TempFolder.PathOnly("studioservices");
+        var services = new ServiceCollection().AddCMiXCore()
+            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), temp.PathOf(ShortcutMap.FileName), temp.Path);
+        var fileTypes = services.Select(descriptor => descriptor.ServiceType)
+            .Where(type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(SettingsFile<>))
+            .ToList();
+        using var provider = services.BuildServiceProvider();
+
+        var files = provider.GetRequiredService<SettingsSave>().Files;
+
+        Assert.NotEmpty(fileTypes);
+        foreach (var type in fileTypes)
+            Assert.Contains(files, file => ReferenceEquals(file, provider.GetRequiredService(type)));
+    }
+
+    [AvaloniaFact]
     public void GetRequiredService_AutoSaveTwice_GivesOneObject()
     {
         var provider = TestServiceProviderFactory.Create();

@@ -35,6 +35,7 @@ public class CrashSaveTests : IDisposable
     private readonly ProjectSession session;
     private readonly ProjectFile projectFile;
     private readonly SettingsFile<StudioSettings> settingsFile;
+    private readonly SettingsSave settingsSave;
 
     public CrashSaveTests()
     {
@@ -49,6 +50,7 @@ public class CrashSaveTests : IDisposable
         session = provider.GetRequiredService<ProjectSession>();
         projectFile = provider.GetRequiredService<ProjectFile>();
         settingsFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        settingsSave = provider.GetRequiredService<SettingsSave>();
     }
 
     public void Dispose()
@@ -64,7 +66,7 @@ public class CrashSaveTests : IDisposable
     private CrashSave Create() => Create(temp.Path);
 
     private CrashSave Create(string tempFolder) =>
-        new(project, settingsFile, projectFile, new ProjectCopies(session, state,tempFolder), log, time, ProcessId);
+        new(project, settingsSave, projectFile, new ProjectCopies(session, state,tempFolder), log, time, ProcessId);
 
     private CrashSave Install() => Install(temp.Path);
 
@@ -181,6 +183,36 @@ public class CrashSaveTests : IDisposable
         Create().Handle(new InvalidOperationException());
 
         Assert.True(File.Exists(ProcessCopy));
+    }
+
+    [AvaloniaFact]
+    public void Handle_AChangeOfTheSettings_SavesIt()
+    {
+        settingsFile.Change(settings => settings.Redis.Ip = "10.0.0.6");
+
+        Create().Handle(new InvalidOperationException());
+
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(settingsFile.FilePath).Load().Redis.Ip);
+        Assert.Empty(log.All);
+    }
+
+    [AvaloniaFact]
+    public void Handle_ASecondCrashAfterAFailedWrite_SavesTheSettings()
+    {
+        var crashSave = Create();
+        settingsFile.Change(settings => settings.Redis.Ip = "10.0.0.6");
+        Directory.CreateDirectory(Path.GetDirectoryName(settingsFile.FilePath)!);
+
+        // A lock on the temporary file stands for a disk that refuses the write.
+        using (File.Open(settingsFile.FilePath + ".tmp", FileMode.OpenOrCreate, FileAccess.Read, FileShare.None))
+            crashSave.Handle(new InvalidOperationException());
+
+        Assert.False(File.Exists(settingsFile.FilePath));
+        Assert.StartsWith("The settings are not saved: ", Assert.Single(log.All).Text);
+
+        crashSave.Handle(new InvalidOperationException());
+
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(settingsFile.FilePath).Load().Redis.Ip);
     }
 
     [AvaloniaFact]

@@ -54,7 +54,7 @@ public static class StudioServiceCollectionExtensions
                                                             provider.GetRequiredService<AutoSaveState>(),
                                                             tempFolder));
         services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
-                                                        provider.GetRequiredService<SettingsFile<StudioSettings>>(),
+                                                        provider.GetRequiredService<SettingsSave>(),
                                                         provider.GetRequiredService<ProjectFile>(),
                                                         provider.GetRequiredService<ProjectCopies>(),
                                                         provider.GetRequiredService<Log>(),
@@ -85,6 +85,9 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();
         services.AddSingleton(_ => new SettingsFile<StudioSettings>(settingsPath, shippedSettingsPath));
+        services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<StudioSettings>>()],
+                                                           provider.GetRequiredService<Log>(),
+                                                           provider.GetRequiredService<TimeProvider>()));
         // The theme file is in the folder of the shipped settings file.
         var themePath = Path.Combine(Path.GetDirectoryName(shippedSettingsPath) ??string.Empty, ThemeSettings.FileName);
         services.AddSingleton(_ => new ThemeSettingsFile(themePath));
