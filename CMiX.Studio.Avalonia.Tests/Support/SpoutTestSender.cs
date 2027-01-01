@@ -151,7 +151,9 @@ internal sealed unsafe class SpoutTestSender : IDisposable
         fixed (uint* data = pixels)
         {
             var initial = new SubresourceData { PSysMem = data, SysMemPitch = width * 4 };
-            SilkMarshal.ThrowHResult(device.CreateTexture2D(in description, &initial, ref texture));
+            ComPtr<ID3D11Texture2D> madeTexture = default;
+            SilkMarshal.ThrowHResult(device.CreateTexture2D(in description, &initial, ref madeTexture));
+            texture = madeTexture;
         }
 
         context.Flush();

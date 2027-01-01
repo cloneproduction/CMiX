@@ -194,8 +194,10 @@ public sealed class SpoutTextureCopy : IDisposable
             Usage = Usage.Default, BindFlags = (uint)(BindFlag.ShaderResource | BindFlag.RenderTarget),
             MiscFlags = (uint)ResourceMiscFlag.SharedKeyedmutex,
         };
-        if (device.CreateTexture2D(in description, null, ref preview) < 0)
+        ComPtr<ID3D11Texture2D> madePreview = default;
+        if (device.CreateTexture2D(in description, null, ref madePreview) < 0)
             return SpoutCopyResult.CopyFailed;
+        preview = madePreview;
 
         if (channelPass != null && !channelPass.Open(preview, sourceDescription.Width, sourceDescription.Height))
             return SpoutCopyResult.CopyFailed;

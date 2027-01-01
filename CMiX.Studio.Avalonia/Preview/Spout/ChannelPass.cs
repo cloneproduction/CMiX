@@ -72,9 +72,22 @@ internal sealed unsafe class ChannelPass : IDisposable
             Usage = Usage.Default, BindFlags = (uint)BindFlag.ShaderResource,
         };
         viewport = new Viewport(0, 0, width, height, 0, 1);
-        return device.CreateTexture2D(in description, null, ref image) >= 0
-            && device.CreateShaderResourceView(image, null, ref imageView) >= 0
-            && device.CreateRenderTargetView(target, null, ref targetView) >= 0;
+
+        ComPtr<ID3D11Texture2D> madeImage = default;
+        if (device.CreateTexture2D(in description, null, ref madeImage) < 0)
+            return false;
+        image = madeImage;
+
+        ComPtr<ID3D11ShaderResourceView> madeImageView = default;
+        if (device.CreateShaderResourceView(image, null, ref madeImageView) < 0)
+            return false;
+        imageView = madeImageView;
+
+        ComPtr<ID3D11RenderTargetView> madeTargetView = default;
+        if (device.CreateRenderTargetView(target, null, ref madeTargetView) < 0)
+            return false;
+        targetView = madeTargetView;
+        return true;
     }
 
     // Draws into the target of Open.
@@ -122,12 +135,16 @@ internal sealed unsafe class ChannelPass : IDisposable
     private void CreateShaders(string shader)
     {
         using var vertexCode = Compile(shader, "Vertex", "vs_5_0");
+        ComPtr<ID3D11VertexShader> madeVertexShader = default;
         SilkMarshal.ThrowHResult(device.CreateVertexShader(vertexCode.GetBufferPointer(), vertexCode.GetBufferSize(),
-            default(ComPtr<ID3D11ClassLinkage>), ref vertexShader));
+            default(ComPtr<ID3D11ClassLinkage>), ref madeVertexShader));
+        vertexShader = madeVertexShader;
 
         using var pixelCode = Compile(shader, "Pixel", "ps_5_0");
+        ComPtr<ID3D11PixelShader> madePixelShader = default;
         SilkMarshal.ThrowHResult(device.CreatePixelShader(pixelCode.GetBufferPointer(), pixelCode.GetBufferSize(),
-            default(ComPtr<ID3D11ClassLinkage>), ref pixelShader));
+            default(ComPtr<ID3D11ClassLinkage>), ref madePixelShader));
+        pixelShader = madePixelShader;
     }
 
     private void CreateMask(PreviewChannel channel)
@@ -136,7 +153,9 @@ internal sealed unsafe class ChannelPass : IDisposable
         values[IndexOf(channel)] = 1;
         var description = new BufferDesc(4 * sizeof(float), Usage.Immutable, (uint)BindFlag.ConstantBuffer);
         var data = new SubresourceData(values);
-        SilkMarshal.ThrowHResult(device.CreateBuffer(in description, in data, ref mask));
+        ComPtr<ID3D11Buffer> madeMask = default;
+        SilkMarshal.ThrowHResult(device.CreateBuffer(in description, in data, ref madeMask));
+        mask = madeMask;
     }
 
     private static int IndexOf(PreviewChannel channel) => channel switch
