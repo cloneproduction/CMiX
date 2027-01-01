@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using System.Linq;
 using System.Threading;
 using Avalonia.Threading;
 using CMiX.Foundation.Networking;
@@ -28,13 +26,8 @@ public sealed partial class NetworkStatus : ObservableObject
     private readonly TimeProvider time;
     private readonly LanguageWatcher languageWatcher;
     private readonly Preferences preferences;
-    private readonly Log log;
-    private readonly NetworkProblem syncError = new(NetworkProblemKind.SyncError);
-    private readonly NetworkProblem lost = new(NetworkProblemKind.Lost);
-    private readonly NetworkProblem frozen = new(NetworkProblemKind.Frozen);
-    private readonly NetworkProblem late = new(NetworkProblemKind.Late);
-    private readonly NetworkProblem otherVersion = new(NetworkProblemKind.OtherVersion);
-    private readonly NetworkProblem primary = new(NetworkProblemKind.Primary);
+    private readonly NetworkProblems problems;
+    private readonly EngineLog engineLog;
 
     private ITimer? timer;
 
@@ -81,9 +74,10 @@ public sealed partial class NetworkStatus : ObservableObject
         this.time = time;
         this.languageWatcher = languageWatcher;
         this.preferences = preferences;
-        this.log = log;
         Engines = new EngineList(peer.Timings, time);
         Traffic = new NetworkTraffic(peer, engineMessages, time);
+        problems = new NetworkProblems(peer, Engines);
+        engineLog = new EngineLog(log);
         options = peer.Options;
         Show();
     }
@@ -100,8 +94,8 @@ public sealed partial class NetworkStatus : ObservableObject
 
     public NetworkTraffic Traffic { get; }
 
-    // The problems of now, in the order of their kinds. A problem that stays is the same object.
-    public ObservableCollection<NetworkProblem> Problems { get; } = [];
+    // The problems of now, in the order of their kinds.
+    public ObservableCollection<NetworkProblem> Problems => problems.Items;
 
     public void Attach()
     {
@@ -171,36 +165,9 @@ public sealed partial class NetworkStatus : ObservableObject
     {
         Engines.AddReading(reading);
         foreach (var row in Engines.Rows)
-            LogChange(row);
+            engineLog.WriteChange(row);
 
         Show();
-    }
-
-    // Unknown says nothing: an engine that is lost before and after it is one loss.
-    private void LogChange(EngineRow row)
-    {
-        var state = row.State switch
-        {
-            EngineState.Unknown => row.LoggedState,
-            EngineState.Frozen or EngineState.Lost => row.State,
-            _ => EngineState.Running
-        };
-        if (state == row.LoggedState)
-            return;
-
-        row.LoggedState = state;
-        switch (state)
-        {
-            case EngineState.Frozen:
-                log.Warning(UiText.Format("{0} is frozen.", row.ShownName));
-                break;
-            case EngineState.Lost:
-                log.Warning(UiText.Format("{0} is lost.", row.ShownName));
-                break;
-            default:
-                log.Info(UiText.Format("{0} is back.", row.ShownName));
-                break;
-        }
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => Show();
@@ -245,8 +212,9 @@ public sealed partial class NetworkStatus : ObservableObject
     {
         ShowSync();
         ShowFacts();
+        ShowNoPrimary();
         Traffic.Show();
-        ShowProblems();
+        problems.Show();
     }
 
     private void ShowSync()
@@ -292,102 +260,12 @@ public sealed partial class NetworkStatus : ObservableObject
     // An answer in less than one millisecond shows 1.
     private static double MillisecondsOf(TimeSpan answer) => Math.Max(1, Math.Round(answer.TotalMilliseconds));
 
-    private void ShowProblems()
+    private void ShowNoPrimary()
     {
-        if (HasSyncError())
-            Show(syncError, UiText.Of("Sync error"));
-        else
-            Problems.Remove(syncError);
-
-        ShowEngines(lost, EngineState.Lost);
-        ShowEngines(frozen, EngineState.Frozen);
-        ShowEngines(late, EngineState.Late);
-        ShowEngines(otherVersion, EngineState.OtherVersion);
-        ShowPrimary();
-    }
-
-    // The sync state says these two already: the lost connection and the older data.
-    private bool HasSyncError()
-    {
-        if (string.IsNullOrEmpty(Peer.ErrorMessage) || Peer.Phase == SyncPhase.Reconnecting)
-            return false;
-
-        return Peer.ErrorMessage != SyncPhaseText.OlderStoreOfWriter;
-    }
-
-    private void ShowEngines(NetworkProblem problem, EngineState state)
-    {
-        var rows = RowsOf(state);
-        if (rows.Count == 0)
-        {
-            Problems.Remove(problem);
-            return;
-        }
-
-        var count = CountTextOf(state, rows.Count);
-        var text = count;
-        if (rows.Count == 1)
-            text = $"{count}: {rows[0].ShownName}";
-
-        Show(problem, text, count, rows[0]);
-    }
-
-    // In the order of the panel: the primary, then the others.
-    private List<EngineRow> RowsOf(EngineState state)
-    {
-        var rows = Engines.Slots.Others.Where(row => row.State == state).ToList();
-        if (Engines.Primary is { } first && first.State == state)
-            rows.Insert(0, first);
-
-        return rows;
-    }
-
-    private static string CountTextOf(EngineState state, int count) => state switch
-    {
-        EngineState.Lost => UiText.Format("{0} lost", count),
-        EngineState.Frozen => UiText.Format("{0} frozen", count),
-        EngineState.Late => UiText.Format("{0} late", count),
-        EngineState.OtherVersion => UiText.Format("{0} other version", count),
-        _ => throw new ArgumentOutOfRangeException(nameof(state))
-    };
-
-    // With no engine that runs, nothing says who should be primary.
-    private void ShowPrimary()
-    {
-        IsPrimaryMissing = Engines.RunningCount > 0 && Engines.PrimaryCount == 0;
+        IsPrimaryMissing = Engines.IsPrimaryMissing;
         if (Engines.RunningCount is null)
             NoPrimaryText = UiText.Of("Unknown");
         else
             NoPrimaryText = UiText.Of("No primary");
-
-        if (Engines.RunningCount is not > 0 || Engines.PrimaryCount == 1)
-        {
-            Problems.Remove(primary);
-            return;
-        }
-
-        if (IsPrimaryMissing)
-            Show(primary, NoPrimaryText);
-        else
-            ShowPrimaries();
-    }
-
-    // A show has one primary, so the user must know which engines to correct.
-    private void ShowPrimaries()
-    {
-        var count = UiText.Format("{0} primaries", Engines.PrimaryCount);
-        var names = string.Join(", ", Engines.Primaries.Select(row => row.ShownName));
-        Show(primary, $"{count}: {names}", count, Engines.Primary);
-    }
-
-    private void Show(NetworkProblem problem, string text) => Show(problem, text, text, null);
-
-    private void Show(NetworkProblem problem, string text, string shortText, EngineRow? target)
-    {
-        problem.Text = text;
-        problem.ShortText = shortText;
-        problem.Target = target;
-        if (!Problems.Contains(problem))
-            Problems.Insert(Problems.Count(shown => shown.Kind < problem.Kind), problem);
     }
 }

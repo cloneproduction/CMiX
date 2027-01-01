@@ -70,6 +70,9 @@ public sealed class EngineList : ObservableObject
         private set => SetProperty(ref runningCount, value);
     }
 
+    // True when engines run and none is primary.
+    public bool IsPrimaryMissing => RunningCount > 0 && PrimaryCount == 0;
+
     // The time since the start of the list.
     internal TimeSpan Now => time.GetElapsedTime(start);
 
