@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Input;
+using CMiX.Core.Rendering;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Converters;
 
@@ -60,15 +61,7 @@ internal static class ShortcutDefaults
         (ShortcutCommands.PreviewZoom200, "Ctrl+NumPad2"),
         (ShortcutCommands.PreviewZoom400, "Ctrl+NumPad4"),
         (ShortcutCommands.PreviewShowPreview, "D0"),
-        (ShortcutCommands.PreviewShowOutput1, "D1"),
-        (ShortcutCommands.PreviewShowOutput2, "D2"),
-        (ShortcutCommands.PreviewShowOutput3, "D3"),
-        (ShortcutCommands.PreviewShowOutput4, "D4"),
-        (ShortcutCommands.PreviewShowOutput5, "D5"),
-        (ShortcutCommands.PreviewShowOutput6, "D6"),
-        (ShortcutCommands.PreviewShowOutput7, "D7"),
-        (ShortcutCommands.PreviewShowOutput8, "D8"),
-        (ShortcutCommands.PreviewShowOutput9, "D9"),
+        .. Enumerable.Range(1, OutputMappingManager.SlotCount).Select(output => (ShortcutCommands.PreviewShowOutput(output), $"D{output}")),
         (ShortcutCommands.PreviewOpenView, "Z"),
         (ShortcutCommands.PreviewShowGuides, "Shift+Alt+Z"),
     ];

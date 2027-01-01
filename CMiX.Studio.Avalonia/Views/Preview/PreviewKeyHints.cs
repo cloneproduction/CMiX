@@ -19,7 +19,7 @@ public static class PreviewKeyHints
             KeyHint.Of("fill", shortcuts[ShortcutCommands.PreviewFill]),
             KeyHint.Of("zoom", shortcuts[ShortcutCommands.PreviewZoomIn], shortcuts[ShortcutCommands.PreviewZoomOut]),
             KeyHint.Of("preview", shortcuts[ShortcutCommands.PreviewShowPreview]),
-            KeyHint.Of("output 1", shortcuts[ShortcutCommands.PreviewShowOutput1])
+            KeyHint.Of("output 1", shortcuts[ShortcutCommands.PreviewShowOutput(1)])
         ];
 
         return hints.OfType<KeyHint>().ToList();

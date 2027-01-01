@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 
@@ -53,19 +54,10 @@ public static class ShortcutCommands
     public const string PreviewZoom200 = "Preview.Zoom200";
     public const string PreviewZoom400 = "Preview.Zoom400";
     public const string PreviewShowPreview = "Preview.ShowPreview";
-    public const string PreviewShowOutput1 = "Preview.ShowOutput1";
-    public const string PreviewShowOutput2 = "Preview.ShowOutput2";
-    public const string PreviewShowOutput3 = "Preview.ShowOutput3";
-    public const string PreviewShowOutput4 = "Preview.ShowOutput4";
-    public const string PreviewShowOutput5 = "Preview.ShowOutput5";
-    public const string PreviewShowOutput6 = "Preview.ShowOutput6";
-    public const string PreviewShowOutput7 = "Preview.ShowOutput7";
-    public const string PreviewShowOutput8 = "Preview.ShowOutput8";
-    public const string PreviewShowOutput9 = "Preview.ShowOutput9";
     public const string PreviewOpenView = "Preview.OpenView";
     public const string PreviewShowGuides = "Preview.ShowGuides";
 
-    // The labels that the settings tab shows. A name that is not here shows the part after the dot.
+    // The labels that the settings tab shows. A name that is not here shows the words of the part after the dot.
     private static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
     {
         [EditUndo] = "Undo",
@@ -110,15 +102,6 @@ public static class ShortcutCommands
         [PreviewZoom200] = "Zoom to 200%",
         [PreviewZoom400] = "Zoom to 400%",
         [PreviewShowPreview] = "Show Preview",
-        [PreviewShowOutput1] = "Show Output 1",
-        [PreviewShowOutput2] = "Show Output 2",
-        [PreviewShowOutput3] = "Show Output 3",
-        [PreviewShowOutput4] = "Show Output 4",
-        [PreviewShowOutput5] = "Show Output 5",
-        [PreviewShowOutput6] = "Show Output 6",
-        [PreviewShowOutput7] = "Show Output 7",
-        [PreviewShowOutput8] = "Show Output 8",
-        [PreviewShowOutput9] = "Show Output 9",
         [PreviewOpenView] = "Open View",
         [PreviewShowGuides] = "Show Guides",
         ["Curve.Remove"] = "Remove Point",
@@ -157,13 +140,16 @@ public static class ShortcutCommands
         ["Curve.Paste"] = "Paste",
     };
 
+    // The first output is 1.
+    public static string PreviewShowOutput(int output) => "Preview.ShowOutput" + output;
+
     public static string LabelOf(string name)
     {
         if (Labels.TryGetValue(name, out var label))
             return label;
 
         var dot = name.IndexOf('.');
-        return dot < 0 ? name : name[(dot + 1)..];
+        return dot < 0 ? name : LabelText.Of(name[(dot + 1)..]);
     }
 
     // The List keys act on the entries of the tree, so their card says so. Each other scope keeps its name.

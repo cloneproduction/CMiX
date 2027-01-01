@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
@@ -30,15 +32,7 @@ internal sealed class PreviewKeyInput
         (ShortcutCommands.PreviewZoom200, area => area.Zoom.SetScale(2)),
         (ShortcutCommands.PreviewZoom400, area => area.Zoom.SetScale(4)),
         (ShortcutCommands.PreviewShowPreview, area => area.ShowPreview()),
-        (ShortcutCommands.PreviewShowOutput1, area => area.ShowOutput(1)),
-        (ShortcutCommands.PreviewShowOutput2, area => area.ShowOutput(2)),
-        (ShortcutCommands.PreviewShowOutput3, area => area.ShowOutput(3)),
-        (ShortcutCommands.PreviewShowOutput4, area => area.ShowOutput(4)),
-        (ShortcutCommands.PreviewShowOutput5, area => area.ShowOutput(5)),
-        (ShortcutCommands.PreviewShowOutput6, area => area.ShowOutput(6)),
-        (ShortcutCommands.PreviewShowOutput7, area => area.ShowOutput(7)),
-        (ShortcutCommands.PreviewShowOutput8, area => area.ShowOutput(8)),
-        (ShortcutCommands.PreviewShowOutput9, area => area.ShowOutput(9)),
+        .. Enumerable.Range(1, OutputMappingManager.SlotCount).Select(output => (ShortcutCommands.PreviewShowOutput(output), ShowOutput(output))),
         (ShortcutCommands.PreviewOpenView, area => area.IsViewOpen = true),
         (ShortcutCommands.PreviewShowGuides, area => ShowOrHideGuides(area.Guides)),
     ];
@@ -129,6 +123,8 @@ internal sealed class PreviewKeyInput
 
         return focused is Visual visual && TextBoxAncestor.IsInside(visual, window);
     }
+
+    private static Action<PreviewArea> ShowOutput(int output) => area => area.ShowOutput(output);
 
     private static void ShowOrHideGuides(PreviewGuides guides) => guides.IsHidden = !guides.IsHidden;
 }
