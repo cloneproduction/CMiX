@@ -493,6 +493,8 @@ Save and Save As put a picture of the first used output that is not black into t
 
 Another project can open while a save waits for its picture. `ProjectFile` counts the projects that it opens, so the end of that save does not change the path or the saved state of the new project.
 
+`ProjectFile` writes one save after the other. A save captures the project at once, then waits for the save before it, then takes its picture. When another project opened during that wait, the save writes no picture. A Save that waited for a Save As to another path writes its own file, and the project keeps the new path and its unsaved changes.
+
 The file stores the path of every asset relative to its own folder. A project and its assets move together to another machine when the folders between them stay the same. This example has a project and an asset:
 
     VJ\compositions\bar.cmix

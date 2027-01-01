@@ -176,6 +176,136 @@ public class ProjectPictureTests : IDisposable
         await AssertTheNextSaveWritesNoPicture();
     }
 
+    // The first save holds one new composition, and the second save holds two.
+    private async Task StartASaveDuringASave(Func<Task> first, Func<Task> second, Func<Task> beforeTheEnd)
+    {
+        var held = new TaskCompletionSource<byte[]?>();
+        project.CompositionManager.AddItem(typeof(Composition));
+        output.HeldPicture = held;
+        var firstSave = first();
+        output.HeldPicture = null;
+        project.CompositionManager.AddItem(typeof(Composition));
+        var secondSave = second();
+
+        // A second save that does not wait ends here.
+        await Task.WhenAny(secondSave, Task.Delay(300));
+        await beforeTheEnd();
+        held.SetResult(FilePicture);
+        await firstSave;
+        await secondSave;
+    }
+
+    private Task StartASaveDuringASave(Func<Task> first, Func<Task> second) =>
+        StartASaveDuringASave(first, second, () => Task.CompletedTask);
+
+    private static int CompositionsIn(string path) =>
+        ProjectSerializer.Load(path).CompositionManager.ManagerData.Items.Count();
+
+    [AvaloniaFact]
+    public async Task SaveProject_WithAnEditDuringASave_WritesTheEditLast()
+    {
+        projectFile.ProjectPath = ShowPath;
+
+        await StartASaveDuringASave(Save, Save);
+
+        Assert.Equal(2, CompositionsIn(ShowPath));
+        Assert.False(projectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task NewProject_WithTheAnswerSaveDuringASave_WritesTheEditLast()
+    {
+        provider.GetRequiredService<FakeUnsavedChangesPrompt>().Answer = UnsavedChangesChoice.Save;
+        projectFile.ProjectPath = ShowPath;
+
+        await StartASaveDuringASave(Save, New);
+
+        Assert.Equal(2, CompositionsIn(ShowPath));
+        Assert.Empty(project.CompositionManager.ManagerData.Items);
+        Assert.Null(projectFile.ProjectPath);
+        Assert.False(projectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveAsProject_DuringAFailedSaveTwoTimes_WritesBothTimes()
+    {
+        var errors = new List<LogEntry>();
+        provider.GetRequiredService<Log>().ErrorOfActionAdded += (_, added) => errors.Add(added);
+
+        for (var round = 1; round <= 2; round++)
+        {
+            projectFile.ProjectPath = temp.PathOf(Path.Combine("missing", "show.cmix"));
+
+            await StartASaveDuringASave(Save, SaveAs);
+
+            Assert.Equal(round, errors.Count);
+            Assert.Equal(2 * round, CompositionsIn(SaveAsPath));
+            Assert.Equal(SaveAsPath, projectFile.ProjectPath);
+            Assert.False(projectFile.HasUnsavedChanges);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task SaveAsProject_DuringASave_WritesBothFilesAndTakesTheNewPath()
+    {
+        projectFile.ProjectPath = ShowPath;
+
+        await StartASaveDuringASave(Save, SaveAs);
+
+        Assert.Equal(1, CompositionsIn(ShowPath));
+        Assert.Equal(2, CompositionsIn(SaveAsPath));
+        Assert.Equal(SaveAsPath, projectFile.ProjectPath);
+        Assert.False(projectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveAsProject_ToThePathBeforeWhileThePathChanges_TakesItsPath()
+    {
+        projectFile.ProjectPath = SaveAsPath;
+
+        await StartASaveDuringASave(Save, SaveAs, () =>
+        {
+            projectFile.ProjectPath = NextPath;
+            return Task.CompletedTask;
+        });
+
+        Assert.Equal(2, CompositionsIn(SaveAsPath));
+        Assert.Equal(SaveAsPath, projectFile.ProjectPath);
+        Assert.False(projectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveProject_WithAnEditDuringASaveAs_KeepsTheNewPathAndTheUnsavedChange()
+    {
+        projectFile.ProjectPath = ShowPath;
+
+        await StartASaveDuringASave(SaveAs, Save);
+
+        Assert.Equal(1, CompositionsIn(SaveAsPath));
+        Assert.Equal(2, CompositionsIn(ShowPath));
+        Assert.Equal(SaveAsPath, projectFile.ProjectPath);
+        Assert.True(projectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task NewProject_WhileASecondSaveWaits_GivesTheOldFileNoPicture()
+    {
+        projectFile.ProjectPath = ShowPath;
+
+        await StartASaveDuringASave(Save, Save, async () =>
+        {
+            await New();
+            output.Picture = NewPicture;
+        });
+
+        Assert.Equal(2, CompositionsIn(ShowPath));
+        Assert.Null(ProjectArchive.ReadPicture(ShowPath));
+        Assert.Null(projectFile.ProjectPath);
+        Assert.False(projectFile.HasUnsavedChanges);
+        output.Picture = null;
+        await AssertTheNextSaveWritesNoPicture();
+    }
+
     [AvaloniaFact]
     public async Task OpenProjectFromPath_AFileWithABrokenPicture_OpensTheProjectWithNoPicture()
     {

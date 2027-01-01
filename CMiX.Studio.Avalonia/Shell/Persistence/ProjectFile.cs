@@ -43,6 +43,9 @@ public sealed partial class ProjectFile : ObservableObject
     // Another project can open while a save waits. The end of that save must not mark the new project or give it a path.
     private int _openedProjects;
 
+    // The save before the next one. It never throws.
+    private Task<bool> _lastSave = Task.FromResult(true);
+
     public static List<FileFilter> Filters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
 
     private static string OpenAction => UiText.Of("Open Project");
@@ -200,50 +203,47 @@ public sealed partial class ProjectFile : ObservableObject
     private Task SaveAsProject() => AskForPathAndWrite();
 
     private Task<bool> WriteOrAskForPath() =>
-        string.IsNullOrWhiteSpace(ProjectPath) ? AskForPathAndWrite() : WriteProjectGuarded(ProjectPath);
+        string.IsNullOrWhiteSpace(ProjectPath) ? AskForPathAndWrite() : WriteProjectGuarded(ProjectPath, ProjectPath);
 
     // True when the file was written. A cancelled dialog or a failed write returns false and keeps the path.
     private async Task<bool> AskForPathAndWrite()
     {
-        var file = await _dialogService.ShowSaveFileDialogAsync(this, new SaveFileDialogSettings
-        {
-            Filters = Filters,
-            DefaultExtension = "cmix"
-        });
-
-        var path = file?.LocalPath;
-        if (string.IsNullOrWhiteSpace(path))
-            return false;
-
-        var project = _openedProjects;
-        if (!await WriteProjectGuarded(path))
-            return false;
-        if (project == _openedProjects)
-            ProjectPath = path;
-        return true;
+        var file = await _dialogService.ShowSaveFileDialogAsync(this, new SaveFileDialogSettings { Filters = Filters, DefaultExtension = "cmix" });
+        return file?.LocalPath is { Length: > 0 } path && await WriteProjectGuarded(path, null);
     }
 
     // True when the file was written. A success adds an info to the log. A failure adds an error to the footer and the popup and returns false.
-    private async Task<bool> WriteProjectGuarded(string path)
+    private Task<bool> WriteProjectGuarded(string path, string? expectedPath) => _lastSave = WriteAfterAsync(_lastSave, path, expectedPath);
+
+    // The path and the saved state change only while the project has the expected path. Null: any path, for a Save As.
+    private async Task<bool> WriteAfterAsync(Task<bool> saveBefore, string path, string? expectedPath)
     {
         try
         {
             var model = _session.CaptureProject();
             var project = _openedProjects;
-            var picture = await _picture.TakeAsync();
+            await saveBefore;
+
+            byte[]? picture = null;
+            if (project == _openedProjects)
+                picture = await _picture.TakeAsync();
             if (picture is null)
                 await _session.WriteAsync(model, path);
             else
                 await _session.WriteWithPictureAsync(model, path, picture);
 
-            if (project == _openedProjects)
+            if (project == _openedProjects && (expectedPath is null || expectedPath == ProjectPath))
+            {
+                ProjectPath = path;
                 _unsavedChanges.MarkSaved(model);
+            }
             _log.Info(UiText.Format("Saved {0}", Path.GetFileName(path)));
             return true;
         }
         catch (Exception ex)
         {
             LogFailure(SaveAction, path, ex);
+            await saveBefore;
             return false;
         }
     }
