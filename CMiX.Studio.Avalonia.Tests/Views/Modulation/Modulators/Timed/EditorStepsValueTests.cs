@@ -359,7 +359,7 @@ public class EditorStepsValueTests : IDisposable
     // The color of the pixel in the middle of the bar at the index. The frame is BGRA.
     private static Color BarPixel(Shown shown, int index)
     {
-        var at = shown.Editor.TranslatePoint(shown.Editor.BarBox(index).Center, shown.Window)!.Value;
+        var at = shown.Editor.TranslatePoint(StepsBars.BarBox(shown.Editor, index).Center, shown.Window)!.Value;
         var frame = InkFrame.Capture(shown.Window);
         int Channel(int channel) => frame.Channel((int)at.X, (int)at.Y, channel);
         return Color.FromRgb((byte)Channel(2), (byte)Channel(1), (byte)Channel(0));

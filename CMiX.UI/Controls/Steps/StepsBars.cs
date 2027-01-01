@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using Avalonia;
 using Avalonia.Media;
 using CMiX.UI.Controls.Graphs;
@@ -8,7 +9,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Steps;
 
-// Draws the fill of the bars of the steps editor. The editor gives the box and the state of each bar.
+// Draws the fill of the bars of the steps editor. The editor gives the column and the state of each bar.
 internal static class StepsBars
 {
     private const string FillBrushKey = "SliderFillBrush";
@@ -16,12 +17,13 @@ internal static class StepsBars
     private const string FillPressedBrushKey = "SliderFillPressedBrush";
     private const string FillLitBrushKey = "TextMutedBrush";
     private const string DimmedOpacityKey = "OpacityDimmed";
+    private const string LineThicknessKey = "OutlineStrokeThickness";
 
     public static void Draw(EditorSteps editor, DrawingContext context, Rect box, double thickness)
     {
         for (var index = 0; index < editor.Count; index++)
         {
-            var bar = editor.BarBox(index);
+            var bar = BarBox(editor, index);
             if (bar.Width <= 0 || bar.Height <= 0)
                 continue;
             var shape = new RoundedRect(bar, GraphFrame.CornersAt(editor.CornerRadius, index, editor.Count, bar, box, thickness));
@@ -30,6 +32,24 @@ internal static class StepsBars
             else
                 context.DrawRectangle(BarBrush(editor, index), null, shape);
         }
+    }
+
+    // The box of the fill of the bar at the index: inside its column, from the bottom, or from the middle line when bipolar.
+    public static Rect BarBox(EditorSteps editor, int index)
+    {
+        var steps = editor.Steps;
+        if (steps is null)
+            return default;
+
+        var box = GraphFrame.BoxOf(editor);
+        var column = editor.ColumnBox(index);
+        var inset = ThemeResource.Get(editor, LineThicknessKey, 0d);
+        var top = box.Bottom - steps.Values[index] * box.Height;
+        var start = box.Bottom;
+        if (editor.IsBipolar)
+            start = box.Center.Y;
+
+        return new Rect(column.Left + inset, Math.Min(top, start), Math.Max(0, column.Width - 2 * inset), Math.Abs(start - top));
     }
 
     // The bar at rest shows through the faint light bar.

@@ -20,7 +20,7 @@ using CMiX.UI.Wheel;
 namespace CMiX.UI.Controls.Steps;
 
 // Shows the values of the steps as bars in a graph, with the look of a slider for each bar.
-// The control holds the steps, the columns and the hover. StepsDrag takes the pointer, and StepsBars draws the bars with Y up.
+// The control holds the steps, the columns and the hover. StepsDrag takes the pointer, StepsColumns and StepsBars draw the bars with Y up.
 // The template draws the outline over them.
 public class EditorSteps : EditorGraphBase, IValueText, IValuePresets
 {
@@ -38,10 +38,7 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets
     ];
 
     private const string LineThicknessKey = "OutlineStrokeThickness";
-    private const string ColumnHoverBrushKey = "SurfaceInputHoverBrush";
-    private const string ColumnPressedBrushKey = "SurfaceInputPressedBrush";
     private const string MiddleLineBrushKey = "OutlineInputBrush";
-    private const string ActiveOutlineBrushKey = "OutlineActiveBrush";
 
     private readonly StepsDrag _drag;
     private int _hoveredIndex = -1;
@@ -232,8 +229,6 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets
         return size;
     }
 
-    private Rect GraphBox() => GraphFrame.BoxOf(this);
-
     internal int Count => Steps?.Count ?? 0;
 
     // The index of the column at a place along X, or -1 outside the graph.
@@ -256,46 +251,10 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets
     // The full height box of the step at the index.
     internal Rect ColumnBox(int index)
     {
-        var box = GraphBox();
+        var box = GraphFrame.BoxOf(this);
         var left = box.X + box.Width * index / Count;
         var right = box.X + box.Width * (index + 1) / Count;
         return new Rect(left, box.Top, right - left, box.Height);
-    }
-
-    // The box of the fill of the bar at the index: inside its column, from the bottom, or from the middle line when bipolar.
-    internal Rect BarBox(int index)
-    {
-        var steps = Steps;
-        if (steps is null)
-            return default;
-
-        var box = GraphBox();
-        var column = ColumnBox(index);
-        var inset = ThemeResource.Get(this, LineThicknessKey, 0d);
-        var top = box.Bottom - steps.Values[index] * box.Height;
-        var start = box.Bottom;
-        if (IsBipolar)
-            start = box.Center.Y;
-
-        return new Rect(column.Left + inset, Math.Min(top, start), Math.Max(0, column.Width - 2 * inset), Math.Abs(start - top));
-    }
-
-    // The brush of the column at the index, or null when the column shows the graph.
-    internal IBrush? ColumnBrush(int index)
-    {
-        if (index == PressedIndex)
-            return ThemeResource.Find<IBrush>(this, ColumnPressedBrushKey);
-        if (index == HoveredIndex)
-            return ThemeResource.Find<IBrush>(this, ColumnHoverBrushKey);
-        return null;
-    }
-
-    // The pen of the outline of the column at the index. Only the active bar has an outline.
-    internal IPen? ColumnOutlinePen(int index)
-    {
-        if (Steps is null || index != Steps.ActiveIndex)
-            return null;
-        return new Pen(ThemeResource.Find<IBrush>(this, ActiveOutlineBrushKey), ThemeResource.Get(this, LineThicknessKey, 0d));
     }
 
     internal int LitIndex()
@@ -309,7 +268,7 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        var box = GraphBox();
+        var box = GraphFrame.BoxOf(this);
         if (Steps is null || box.Width <= 0 || box.Height <= 0)
             return;
 
@@ -317,7 +276,7 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets
         var grid = TimeGrid.Steps(Count);
         GraphFrame.DrawBackground(this, context, box);
         GraphBands.DrawBands(this, context, box, grid, grid.Columns, GraphBands.Rows, thickness);
-        DrawColumns(context, box);
+        StepsColumns.Draw(this, context, box);
         // The middle line covers the middle row line.
         if (IsBipolar)
         {
@@ -325,31 +284,6 @@ public class EditorSteps : EditorGraphBase, IValueText, IValuePresets
             context.DrawLine(middle, new Point(box.Left, box.Center.Y), new Point(box.Right, box.Center.Y));
         }
         StepsBars.Draw(this, context, box, thickness);
-        DrawActiveOutline(context, box, thickness);
-    }
-
-    private void DrawColumns(DrawingContext context, Rect box)
-    {
-        for (var index = 0; index < Count; index++)
-        {
-            var brush = ColumnBrush(index);
-            if (brush is null)
-                continue;
-            var column = ColumnBox(index);
-            context.DrawRectangle(brush, null, new RoundedRect(column, GraphFrame.CornersAt(CornerRadius, index, Count, column, box, 0)));
-        }
-    }
-
-    // The outline of the active bar stays inside the outline of the graph, so the outline of the graph does not cover it.
-    private void DrawActiveOutline(DrawingContext context, Rect box, double thickness)
-    {
-        var index = Steps!.ActiveIndex;
-        var pen = ColumnOutlinePen(index);
-        if (pen is null || index < 0 || index >= Count)
-            return;
-
-        var column = ColumnBox(index);
-        var area = column.Intersect(box.Deflate(thickness)).Deflate(thickness / 2);
-        context.DrawRectangle(null, pen, new RoundedRect(area, GraphFrame.CornersAt(CornerRadius, index, Count, column, box, thickness)));
+        StepsColumns.DrawActiveOutline(this, context, box, thickness);
     }
 }

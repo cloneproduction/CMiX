@@ -84,7 +84,7 @@ public class EditorStepsTests
             Assert.Equal(index * columnWidth, column.Left, Precision);
             Assert.Equal(columnWidth, column.Width, Precision);
 
-            var bar = shown.Editor.BarBox(index);
+            var bar = StepsBars.BarBox(shown.Editor, index);
             Assert.Equal(column.Left + inset, bar.Left, Precision);
             Assert.Equal(columnWidth - 2 * inset, bar.Width, Precision);
             Assert.Equal(height, bar.Bottom, Precision);
@@ -102,15 +102,15 @@ public class EditorStepsTests
         var middle = shown.Editor.Bounds.Height / 2;
         var quarter = shown.Editor.Bounds.Height / 4;
 
-        var up = shown.Editor.BarBox(0);
+        var up = StepsBars.BarBox(shown.Editor, 0);
         Assert.Equal(middle - quarter, up.Top, Precision);
         Assert.Equal(middle, up.Bottom, Precision);
 
-        var down = shown.Editor.BarBox(1);
+        var down = StepsBars.BarBox(shown.Editor, 1);
         Assert.Equal(middle, down.Top, Precision);
         Assert.Equal(middle + quarter, down.Bottom, Precision);
 
-        Assert.Equal(0, shown.Editor.BarBox(2).Height, Precision);
+        Assert.Equal(0, StepsBars.BarBox(shown.Editor, 2).Height, Precision);
     }
 
     [AvaloniaFact]
@@ -119,7 +119,7 @@ public class EditorStepsTests
         var shown = Show(Ramp(16));
 
         Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 3)));
-        Assert.Null(shown.Editor.ColumnBrush(3));
+        Assert.Null(StepsColumns.BrushOf(shown.Editor, 3));
     }
 
     [AvaloniaFact]
@@ -130,9 +130,9 @@ public class EditorStepsTests
         HoverColumn(shown, 3);
 
         Assert.Equal(3, shown.Editor.HoveredIndex);
-        Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(shown.Editor.ColumnBrush(3)));
+        Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(StepsColumns.BrushOf(shown.Editor, 3)));
         Assert.Equal(Tokens.Color("SliderFillHoverBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 3)));
-        Assert.Null(shown.Editor.ColumnBrush(4));
+        Assert.Null(StepsColumns.BrushOf(shown.Editor, 4));
         Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 4)));
     }
 
@@ -146,7 +146,7 @@ public class EditorStepsTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(-1, shown.Editor.HoveredIndex);
-        Assert.Null(shown.Editor.ColumnBrush(3));
+        Assert.Null(StepsColumns.BrushOf(shown.Editor, 3));
     }
 
     [AvaloniaFact]
@@ -156,7 +156,7 @@ public class EditorStepsTests
 
         shown.Editor.PressedIndex = 5;
 
-        Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), ColorOf(shown.Editor.ColumnBrush(5)));
+        Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), ColorOf(StepsColumns.BrushOf(shown.Editor, 5)));
         Assert.Equal(Tokens.Color("SliderFillPressedBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 5)));
     }
 
@@ -168,7 +168,7 @@ public class EditorStepsTests
         shown.Editor.Playhead = 2.5 / 16;
 
         Assert.Equal(Tokens.Color("TextMutedBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 2)));
-        Assert.Null(shown.Editor.ColumnBrush(2));
+        Assert.Null(StepsColumns.BrushOf(shown.Editor, 2));
         Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(StepsBars.BarBrush(shown.Editor, 3)));
     }
 
@@ -228,18 +228,18 @@ public class EditorStepsTests
         drawings.Where(drawing => ColorOf(drawing.Pen?.Brush) == Tokens.Color(brushKey)).ToArray();
 
     [AvaloniaFact]
-    public void ColumnOutlinePen_TheActiveBar_HasTheActiveOutlineAndAnotherBarHasNone()
+    public void OutlinePenOf_TheActiveBar_HasTheActiveOutlineAndAnotherBarHasNone()
     {
         var steps = Ramp(16);
         var shown = Show(steps);
 
         steps.Select(5);
 
-        var pen = shown.Editor.ColumnOutlinePen(5);
+        var pen = StepsColumns.OutlinePenOf(shown.Editor, 5);
         Assert.NotNull(pen);
         Assert.Equal(Tokens.Color("OutlineActiveBrush"), ColorOf(pen!.Brush));
         Assert.Equal(Tokens.Get<double>("OutlineStrokeThickness"), pen.Thickness);
-        Assert.Null(shown.Editor.ColumnOutlinePen(4));
+        Assert.Null(StepsColumns.OutlinePenOf(shown.Editor, 4));
     }
 
     [AvaloniaFact]
@@ -255,7 +255,7 @@ public class EditorStepsTests
 
         Assert.True(shown.Editor.ColumnBox(5).Contains(before.Geometry!.Bounds));
         Assert.True(shown.Editor.ColumnBox(9).Contains(after.Geometry!.Bounds));
-        Assert.Null(shown.Editor.ColumnOutlinePen(5));
+        Assert.Null(StepsColumns.OutlinePenOf(shown.Editor, 5));
     }
 
     [AvaloniaFact]
