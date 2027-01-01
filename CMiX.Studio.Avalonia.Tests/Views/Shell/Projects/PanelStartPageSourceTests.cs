@@ -193,6 +193,41 @@ public class PanelStartPageSourceTests : IDisposable
         Assert.True(ItemOf(shown, ProjectSource.Recent).IsFocused);
     }
 
+    [AvaloniaTheory]
+    [InlineData(ProjectSource.Recent)]
+    [InlineData(ProjectSource.Folder)]
+    public async Task ToolTip_OfProjectsFolder_IsItsPathAndFollowsThePreferences(ProjectSource source)
+    {
+        var shown = await Show("", 0, First);
+        ClickItem(shown, source);
+        var state = shown.Provider.GetRequiredService<StartPageState>();
+        object? Tip() => ToolTip.GetTip(ItemOf(shown, ProjectSource.Folder));
+        Assert.Null(Tip());
+
+        state.ChooseFolder(Folder);
+        Assert.Equal(Folder, Tip());
+
+        state.ChooseFolder(@"Z:\Archive");
+        Assert.Equal(@"Z:\Archive", Tip());
+        Assert.Null(ToolTip.GetTip(ItemOf(shown, ProjectSource.Recent)));
+
+        state.ResetProjectsFolderCommand.Execute(null);
+        Assert.Null(Tip());
+    }
+
+    [AvaloniaFact]
+    public async Task ToolTip_AFolderChosenBeforeTheFirstOpen_IsItsPath()
+    {
+        screen = new StartPageScreen(null, First);
+        screen.Window.Show();
+        screen.Provider.GetRequiredService<StartPageState>().ChooseFolder(Folder);
+
+        await screen.ShowAsync();
+        screen.Window.Settle();
+
+        Assert.Equal(Folder, ToolTip.GetTip(ItemOf(screen, ProjectSource.Folder)));
+    }
+
     private async Task<StartPageScreen> Show(string folder, int count, params string[] recentPaths)
     {
         screen = new StartPageScreen(null, folder, path => ReadWhenTheDriveAnswers(path, count), recentPaths);

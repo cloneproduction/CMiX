@@ -57,6 +57,7 @@ public class TextBindingTests
             (Views + "Assets/AssetManager.axaml", "{Binding FilePath}"),
             (Views + "Shell/Projects/CardProject.axaml", "{Binding Name}"),
             (Views + "Shell/Projects/CardProject.axaml", "{Binding Path}"),
+            (Views + "Shell/Projects/PanelStartPage.axaml", "{Binding $parent[ListBox].((Projects:StartPage)DataContext).Projects.Choice.FolderPath}"),
             (Views + "Shell/Projects/PanelStartPicture.axaml", "{Binding Name}"),
             (Views + "Shell/Projects/PanelStartPicture.axaml", "{Binding Folder}"),
             (Views + "Shell/Windows/MainWindow.axaml", "{Binding ProjectPath}"),

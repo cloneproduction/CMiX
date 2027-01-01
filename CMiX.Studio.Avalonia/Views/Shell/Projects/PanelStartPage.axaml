@@ -51,6 +51,10 @@
                                     <Style Selector="ListBoxItem ui|TextBlockShadowed">
                                         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
                                     </Style>
+                                    <!-- The last entry is Projects Folder. -->
+                                    <Style Selector="ListBoxItem:nth-last-child(1)">
+                                        <Setter Property="ToolTip.Tip" Value="{Binding $parent[ListBox].((Projects:StartPage)DataContext).Projects.Choice.FolderPath}" />
+                                    </Style>
                                 </ListBox.Styles>
                             </ListBox>
                             <ui:TextBoxSearch

@@ -36,6 +36,9 @@ public sealed class ProjectsFolder
 
     public bool IsChosen => !string.IsNullOrWhiteSpace(state.ProjectsFolder);
 
+    // Null: the user chose no folder.
+    public string? Path => IsChosen ? state.ProjectsFolder : null;
+
     public bool IsReading => currentRead is not null || isReadAgainNeeded;
 
     public event Action? Changed;

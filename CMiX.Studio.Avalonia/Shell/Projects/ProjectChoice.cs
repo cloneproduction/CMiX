@@ -46,6 +46,8 @@ public sealed partial class ProjectChoice : ObservableObject
 
     public bool HasSource => folder.IsChosen || recent.Paths.Count > 0 || pinned.Paths.Count > 0;
 
+    public string? FolderPath => folder.Path;
+
     // The source for a list box. It writes null while it changes. Null is no pick.
     public ProjectSource? SelectedSource
     {
@@ -85,9 +87,13 @@ public sealed partial class ProjectChoice : ObservableObject
     private void UpdateWhenShown(ProjectSource changed)
     {
         if (Source == changed)
+        {
             UpdatePaths();
-        else
-            OnPropertyChanged(nameof(HasSource));
+            return;
+        }
+
+        OnPropertyChanged(nameof(HasSource));
+        OnPropertyChanged(nameof(FolderPath));
     }
 
     private void UpdatePaths()
@@ -102,6 +108,7 @@ public sealed partial class ProjectChoice : ObservableObject
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(HasMore));
         OnPropertyChanged(nameof(HasSource));
+        OnPropertyChanged(nameof(FolderPath));
         OnPropertyChanged(nameof(EmptyText));
     }
 
