@@ -3219,6 +3219,9 @@
   <data name="The engines show this project. Recover the last session on the wall?" xml:space="preserve">
     <value>渲染引擎正在显示此项目。要在大屏上恢复上次会话吗？</value>
   </data>
+  <data name="The engines show this project. Recover the newer copy on the wall?" xml:space="preserve">
+    <value>渲染引擎正在显示此项目。要在大屏上恢复较新的副本吗？</value>
+  </data>
   <data name="The expression is empty." xml:space="preserve">
     <value>表达式为空。</value>
   </data>

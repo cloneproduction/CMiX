@@ -75,7 +75,7 @@ public sealed partial class ProjectOpener : ObservableObject
     private async Task RecoverCopy(FoundProject copy)
     {
         if (await projectFile.ConfirmDiscardAsync())
-            await RecoverAsync(copy.Path, OpenQuestionOf(copy.Path));
+            await RecoverAsync(copy.Path, UiText.Of("The engines show this project. Recover the newer copy on the wall?"));
     }
 
     private async Task RecoverAsync(string path, string question)
@@ -85,8 +85,7 @@ public sealed partial class ProjectOpener : ObservableObject
     }
 
     private Task<bool> ConfirmOpenAsync(string path) =>
-        runningShow.ConfirmAsync(OpenQuestionOf(path), UiText.Of("Open"));
-
-    private static string OpenQuestionOf(string path) =>
-        UiText.Format("The engines show this project. Open {0} on the wall?", Path.GetFileNameWithoutExtension(path));
+        runningShow.ConfirmAsync(
+            UiText.Format("The engines show this project. Open {0} on the wall?", Path.GetFileNameWithoutExtension(path)),
+            UiText.Of("Open"));
 }

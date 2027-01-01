@@ -91,7 +91,7 @@ public class ProjectOpenerTests : IAsyncLifetime
     [InlineData(New, "The engines show this project. A new project makes the wall empty. [New]", 0)]
     [InlineData(OpenFile, "The engines show this project. Open next on the wall? [Open]", 3)]
     [InlineData(Recover, "The engines show this project. Recover the last session on the wall? [Recover]", 2)]
-    [InlineData(RecoverCopy, "The engines show this project. Open shown_autosave on the wall? [Recover]", 4)]
+    [InlineData(RecoverCopy, "The engines show this project. Recover the newer copy on the wall? [Recover]", 4)]
     public async Task EachAction_WhileTheEnginesShowTheProject_AsksAndChangesItOnlyWithAYes(string action, string question, int compositions)
     {
         await ShowProjectOnTheWall();

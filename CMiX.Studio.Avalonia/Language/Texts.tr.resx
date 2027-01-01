@@ -3219,6 +3219,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="The engines show this project. Recover the last session on the wall?" xml:space="preserve">
     <value>Motorlar bu projeyi gösteriyor. Son oturum duvarda kurtarılsın mı?</value>
   </data>
+  <data name="The engines show this project. Recover the newer copy on the wall?" xml:space="preserve">
+    <value>Motorlar bu projeyi gösteriyor. Daha yeni kopya duvarda kurtarılsın mı?</value>
+  </data>
   <data name="The expression is empty." xml:space="preserve">
     <value>İfade boş.</value>
   </data>
