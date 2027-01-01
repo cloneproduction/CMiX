@@ -3,7 +3,6 @@
 
 using System;
 using System.ComponentModel;
-using System.Linq;
 using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -87,13 +86,10 @@ public sealed partial class StartPage : ObservableObject
     // An empty list keeps the card that the page showed before, when its project is still there.
     private ProjectCard? ChooseCard()
     {
-        var cards = Projects.Cards.Where(card => !card.IsMissing).ToList();
-        var before = new[] { Card }.OfType<ProjectCard>().Where(card => !card.IsMissing && Projects.Choice.Contains(card.Path)).ToList();
-        return cards.Find(card => card == PointedCard)
-            ?? cards.Find(IsOpenProject)
-            ?? before.Find(IsOpenProject)
-            ?? cards.FirstOrDefault()
-            ?? before.FirstOrDefault();
+        var before = Card;
+        if (before is not null && !Projects.Choice.Contains(before.Path))
+            before = null;
+        return StartPageCardRules.Choose(Projects.Cards, PointedCard, before, IsOpenProject);
     }
 
     private void UpdateCard()
