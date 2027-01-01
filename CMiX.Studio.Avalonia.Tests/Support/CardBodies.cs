@@ -3,7 +3,6 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
@@ -38,10 +37,13 @@ internal static class CardBodies
             yield return modulated.ModulatorManager;
     }
 
-    public static ContentControlInTurn? PlaceOf(Card card) => card.Parent as ContentControlInTurn;
+    // The card is a logical child of its list, also when it is out of the window. Null when no place has the card.
+    public static ContentControlInTurn? PlaceOf(Card card) =>
+        (card.Parent as ItemsControl)?.GetRealizedContainers().SelectMany(container => container.GetVisualChildren())
+            .OfType<ContentControlInTurn>().SingleOrDefault(place => place.Card == card);
 
     // The card of the place, also when it is out of the window.
-    public static Control? BodyMadeIn(ContentControlInTurn place) => place.GetLogicalChildren().OfType<Control>().SingleOrDefault();
+    public static Control? BodyMadeIn(ContentControlInTurn place) => place.Card;
 
     // Also the cards far from the view. Those leave the window again. A card inside a card gets its place first when the outer card is made.
     public static void MakeEveryOne(Visual root)
@@ -64,7 +66,7 @@ internal static class CardBodies
             place.TranslatePoint(default, scroller) is { } top && top.Y + place.Bounds.Height >= -near && top.Y <= scroller.Viewport.Height + near;
     }
 
-    // Also the cards that are out of the window: a card is a logical child of its place.
+    // Also the cards that are out of the window.
     public static List<Card> CardsIn(Visual root) => PartsIn(root).OfType<Card>().ToList();
 
     // Also the places that wait for their card.
@@ -73,7 +75,7 @@ internal static class CardBodies
     private static IEnumerable<Visual> PartsIn(Visual root) => ChildrenOf(root).SelectMany(PartsIn).Prepend(root);
 
     private static IEnumerable<Visual> ChildrenOf(Visual part) =>
-        part is ContentControlInTurn control ? control.GetLogicalChildren().OfType<Visual>() : part.GetVisualChildren();
+        part is ContentControlInTurn { Card: { } card } ? [card] : part.GetVisualChildren();
 
     private static List<ContentControlInTurn> OpenIn(Visual root) =>
         root.GetVisualDescendants().OfType<ContentControlInTurn>().Where(place => place is { IsOpen: true, IsEffectivelyVisible: true }).ToList();

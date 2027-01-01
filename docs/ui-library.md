@@ -182,7 +182,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   The application binds it to the manager (`SelectedItem="{Binding SelectedItem, Mode=TwoWay}"`).
   A click on a header raises `Card.HeaderClickedEvent`, the list sets `SelectedItem`, and the
   list sets `Card.IsSelected` of each card (the pseudo class `:selected`). The root of the `ItemTemplate`
-  is a `Card` or the place of a card (`ContentControlInTurn`). `CardPrepared` comes one time for each card that is made.
+  is a `Card` or the place of a card (`ContentControlInTurn`). `CardPrepared` comes one time for each card that is made, not when a card goes to another item.
   `ListCard` is an `IFocusTarget`: the keys go to the control that had the focus last, else to the header of
   the selected card, which is made first when needed, else of the first card in the window, else to its add control.
 - `ContentControlInTurn` is the place of one card in `ListCardModifier`. It makes the card only when the place is near the view: 0.1 of the window height or less.
@@ -191,8 +191,11 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   (`BodyHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300 for an open card and 24 for a closed one.
   While the cards come, the highest part in view stays in its place: the scroll follows it (`BodyScrollPlace`). The scroll bar can change its size when a new height is known.
   The card of an item that the user adds or moves comes in the same frame when its place is near the view or its item is selected. `ShowNow` makes a card for a key that goes to it.
-  A card that is farther from the view than 0.35 of the window height leaves the window (`BodyStay`), and so does a card inside a card that closes. It stays a logical child, so its bindings go on, and its place keeps its height.
+  A card that is farther from the view than 0.35 of the window height leaves the window (`BodyStay`), and so does a card inside a card that closes. It stays a logical child of its list (`ItemsControlCards`), so its bindings go on, and its place keeps its height.
   At most 24 cards stay out of the window for one `ScrollViewer`, with the cards inside them (`CardsOut`). When there are more, the one that is out for the longest time goes. Its place keeps the height.
+  In a list with more than 24 items, a place near the view that has no card takes the card that is out for the longest time and has an item of the same type. So a scroll through a long list makes few cards.
+  The card gets its next item before it loses the old one. `ViewModelToViewTemplateKept` keeps its view, but not a view with a height that the user gives (`TextBoxResizable`, `ListBoxCMiX`): that view is made again.
+  A view that holds a state of its own, as a selected point, clears it when its `DataContext` changes. A field with `TextEdit` forgets the texts for Ctrl+Z (`ReusedCardTests`).
   Near the view the same card comes back, in the layout pass of the scroll. A card that is gone is made again. A card stays in the window while it has the focus, a pressed button or an open popup.
   Until the cards near the view are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
   scroll place stays. A test that reads a card runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`), and the card must be near the view.

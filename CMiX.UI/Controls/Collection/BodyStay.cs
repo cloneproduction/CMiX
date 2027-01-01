@@ -139,6 +139,6 @@ internal sealed class BodyStay
         if (part is Popup { PlacementTarget: { } target })
             return target;
 
-        return part.Parent ?? (part as Visual)?.GetVisualParent() as StyledElement;
+        return (part as Visual)?.GetVisualParent() as StyledElement ?? part.Parent;
     }
 }

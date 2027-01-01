@@ -23,9 +23,9 @@
         ItemsSource="{Binding ManagerData.Items}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
-        <!-- The body of a card is the plain view of its item, also in a panel with its own templates, as PanelInspector. -->
+        <!-- The body of a card is the plain view of its item, also in a panel with its own templates, as PanelInspector. It stays when the card goes to another item. -->
         <ui:ListCard.DataTemplates>
-            <Views:ViewModelToViewTemplate />
+            <Views:ViewModelToViewTemplateKept />
         </ui:ListCard.DataTemplates>
 
         <!-- The place of the card of a modifier, a modulator or a filter. The card has the icon of its kind and its own view as body. -->

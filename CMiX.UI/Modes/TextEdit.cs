@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -47,6 +48,7 @@ public sealed class TextEdit : IModeTemporary
     private readonly TextBox _box;
     private PressEndsMode? _press;
     private bool _isEditing;
+    private bool _isOfAnotherItem;
     // The ShownText in the box at the start of the edit. The language can change during the edit, and the box keeps this text.
     private string? _shownAtStart;
 
@@ -111,6 +113,21 @@ public sealed class TextEdit : IModeTemporary
         _box.LostFocus += OnLostFocus;
         _box.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         _box.DetachedFromVisualTree += OnDetached;
+        _box.DataContextChanged += OnDataContextChanged;
+    }
+
+    private void OnDataContextChanged(object? sender, EventArgs e) => _isOfAnotherItem = true;
+
+    // Ctrl+Z never gives a text of the item before. The box forgets its texts when IsUndoEnabled becomes false.
+    private void ForgetTheTextsOfAnotherItem()
+    {
+        if (!_isOfAnotherItem)
+            return;
+
+        _isOfAnotherItem = false;
+        var isUndoEnabled = _box.IsUndoEnabled;
+        _box.SetCurrentValue(TextBox.IsUndoEnabledProperty, false);
+        _box.SetCurrentValue(TextBox.IsUndoEnabledProperty, isUndoEnabled);
     }
 
     private void OnGotFocus(object? sender, GotFocusEventArgs e)
@@ -118,6 +135,7 @@ public sealed class TextEdit : IModeTemporary
         if (!ReferenceEquals(e.Source, _box) || _isEditing)
             return;
 
+        ForgetTheTextsOfAnotherItem();
         _isEditing = true;
         _shownAtStart = GetShownText(_box);
         _press?.Dispose();

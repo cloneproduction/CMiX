@@ -386,27 +386,28 @@ public class KeptBodyTests : IDisposable
         }
     }
 
-    // Every card is made and most are out of the window. Gives the cards and the items that must be free after the change.
+    // Every card is made and most are out of the window. In a list of 30 some cards are gone already. Gives the cards and the items that must be free after the change.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static List<WeakReference> ShowAFilterThen(string change, PanelInspectorScreen screen)
+    private static List<WeakReference> ShowAFilterThen(string change, PanelInspectorScreen screen, int count)
     {
         screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
         var filter = screen.Layer.TextureModifierManager.ManagerData.Items[^1];
-        for (var i = 0; i < 12; i++)
+        for (var i = 0; i < count; i++)
             ((IModulatable)filter).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>()[^1]);
 
         CardBodies.MakeEveryOne(screen.Editor);
         var places = PlacesOf(screen);
-        Assert.Equal(12, places.Count);
+        Assert.Equal(count, places.Count);
         Assert.True(places.Count(place => InTheWindow(place) is null) > 6);
         ScrollTo(screen, 1500);
+        places = places.Where(place => place.Card is not null).ToList();
         if (change == "the modulator is removed")
         {
-            Assert.Null(InTheWindow(places[0]));
-            List<WeakReference> removed = [new(places[0]), new(places[0].Card), new(places[0].Content)];
-            ((IModulatable)filter).ModulatorManager.Edits.RemoveItem((IControl)places[0].Content!);
+            var place = places.First(place => InTheWindow(place) is null);
+            List<WeakReference> removed = [new(place), new(place.Card), new(place.Content)];
+            ((IModulatable)filter).ModulatorManager.Edits.RemoveItem((IControl)place.Content!);
             screen.UndoManager.Clear();
             TestServiceProviderFactory.Pump();
             return removed;
@@ -424,15 +425,18 @@ public class KeptBodyTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("another item is inspected")]
-    [InlineData("the modulator is removed")]
-    [InlineData("the panel goes")]
-    public void Change_WhileCardsAreOutOfTheWindow_LetsTheCardsAndTheRemovedItemLeaveTheMemory(string change)
+    [InlineData("another item is inspected", 12)]
+    [InlineData("another item is inspected", 30)]
+    [InlineData("the modulator is removed", 12)]
+    [InlineData("the modulator is removed", 30)]
+    [InlineData("the panel goes", 12)]
+    [InlineData("the panel goes", 30)]
+    public void Change_WhileCardsAreOutOfTheWindow_LetsTheCardsAndTheRemovedItemLeaveTheMemory(string change, int count)
     {
         var screen = PanelInspectorScreen.Show(windows);
         screen.Window.Height = 500;
 
-        var references = ShowAFilterThen(change, screen);
+        var references = ShowAFilterThen(change, screen, count);
         for (var i = 0; i < 4 && references.Any(reference => reference.IsAlive); i++)
         {
             GarbageCollection.Collect();
@@ -528,16 +532,19 @@ public class KeptBodyTests : IDisposable
         var cards = new MadeCards(screen);
         cards.Look();
 
-        foreach (var isDown in new[] { true, false })
-        {
-            Sweep(screen, cards, isDown);
-            AssertTheCardsOutAreInTheLimit(screen, cards);
-        }
-        Assert.True(cards.Made > 100, $"{cards.Made} cards were made.");
+        Sweep(screen, cards, true);
+        AssertTheCardsOutAreInTheLimit(screen, cards);
+        // A used card goes to the next modulator, so the 100 modulators need few cards and the way back needs no new one.
+        var made = cards.Made;
+        Assert.InRange(made, 1, MostCardsOut);
+
+        Sweep(screen, cards, false);
+        AssertTheCardsOutAreInTheLimit(screen, cards);
+        Assert.Equal(made, cards.Made);
     }
 
     [AvaloniaFact]
-    public void Click_100TimesBetweenTwoFiltersWith100Modulators_LeavesOnlyTheCardsNearTheView()
+    public void Click_HundredTimesBetweenTwoFiltersWith100Modulators_LeavesOnlyTheCardsNearTheView()
     {
         var screen = PanelInspectorScreen.Show(windows);
         AddAFilter(screen, 100);

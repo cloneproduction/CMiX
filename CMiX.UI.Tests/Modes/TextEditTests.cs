@@ -81,6 +81,27 @@ public class TextEditTests
         Assert.False(scene.Box.IsKeyboardFocusWithin);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false, "First")]
+    [InlineData(true, "Second")]
+    public void Undo_InTheNextEdit_GivesNoTextOfTheItemBefore(bool isOfAnotherItem, string expected)
+    {
+        var scene = new Scene();
+        scene.Box.DataContext = "item 1";
+        scene.Type("Typed");
+        KeyInput.Press(scene.Box, Key.Enter);
+        scene.Model.Name = "Second";
+        if (isOfAnotherItem)
+            scene.Box.DataContext = "item 2";
+
+        scene.Box.Focus();
+        for (var i = 0; i < 5; i++)
+            scene.Box.Undo();
+
+        Assert.True(scene.Box.IsUndoEnabled);
+        Assert.Equal(expected, scene.Box.Text);
+    }
+
     [AvaloniaFact]
     public void LeftPress_Outside_CommitsTheText()
     {

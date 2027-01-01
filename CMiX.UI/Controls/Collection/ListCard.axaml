@@ -50,7 +50,7 @@
 
         </Border>
 
-        <ItemsControl
+        <ui:ItemsControlCards
             x:Name="items"
             ContainerClearing="OnContainerClearing"
             ContainerPrepared="OnContainerPrepared"
@@ -69,7 +69,7 @@
                     <StackPanel />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
-        </ItemsControl>
+        </ui:ItemsControlCards>
 
     </StackPanel>
 

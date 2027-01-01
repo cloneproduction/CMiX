@@ -15,7 +15,7 @@ namespace CMiX.UI.Controls.Collection;
 
 // The place of a card. It makes the card that the ContentTemplate gives only when the place is near the view.
 // Until then the place has the height that BodyHeights gives, and what the user sees does not move when the card comes (BodyScrollPlace).
-// A card that is not near the view and not in use leaves the window and stays a logical child, so its bindings go on, until too many cards are out (CardsOut).
+// A card that is not near the view and not in use leaves the window and its bindings go on, until too many cards are out or another place takes it (CardsOut).
 public class ContentControlInTurn : ContentControl
 {
     private readonly BodyStay stay;
@@ -51,6 +51,8 @@ public class ContentControlInTurn : ContentControl
 
     public Card? Card => body as Card;
 
+    internal Control? Body => body;
+
     protected override Type StyleKeyOverride => typeof(ContentControl);
 
     internal bool IsBodyInTheWindow => body is not null && VisualChildren.Contains(body);
@@ -66,6 +68,7 @@ public class ContentControlInTurn : ContentControl
     {
         base.OnAttachedToLogicalTree(e);
         cardsOut = CardsOut.Around(this);
+        cardsOut.Watch(this);
         if (IsBodyKept)
             cardsOut.AddInAttach(this);
     }
@@ -199,6 +202,8 @@ public class ContentControlInTurn : ContentControl
         BodyScrollPlace.KeepInThisLayout(this);
         MeasureAgain();
         cardsOut.Remove(this);
+        if (body is null)
+            cardsOut.GiverFor(this)?.GiveCardTo(this);
         if (body is not null)
         {
             VisualChildren.Add(body);
@@ -214,7 +219,8 @@ public class ContentControlInTurn : ContentControl
         }
 
         // ContentControl adds content that is a control to the logical children.
-        if (!LogicalChildren.Contains(body))
+        ItemsControlCards.Of(this)?.AddCard(body);
+        if (body.Parent is null)
             LogicalChildren.Add(body);
         VisualChildren.Add(body);
         if (Card is not null)
@@ -266,6 +272,17 @@ public class ContentControlInTurn : ContentControl
         return made;
     }
 
+    // The new item comes before the old one goes, so the card always has an item and never sees the item of the list.
+    private void GiveCardTo(ContentControlInTurn place)
+    {
+        cardsOut.Remove(this);
+        place.body = body;
+        place.dataOfBody = body!.SetValue(DataContextProperty, place.Content, BindingPriority.Style);
+        dataOfBody?.Dispose();
+        place.Card?.IsSelected = place.IsOfTheSelectedItem;
+        (body, dataOfBody) = (null, null);
+    }
+
     // The place keeps the last height of the card.
     internal void DropCard()
     {
@@ -275,6 +292,7 @@ public class ContentControlInTurn : ContentControl
         cardsOut.Remove(this);
         VisualChildren.Remove(body);
         LogicalChildren.Remove(body);
+        (body.Parent as ItemsControlCards)?.RemoveCard(body);
         dataOfBody?.Dispose();
         dataOfBody = null;
         body = null;

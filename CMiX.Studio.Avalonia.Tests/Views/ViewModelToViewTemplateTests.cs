@@ -92,6 +92,32 @@ namespace CMiX.Studio.Avalonia.Tests.Views
             Assert.True(template.Match(blur));
             Assert.IsType<StudioViews.Blur>(template.Build(blur));
         }
+
+        [AvaloniaFact]
+        public void Build_TheNextItemWithTheViewOfTheOneBefore_KeepsTheViewOnlyForTheSameType()
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var template = new ViewModelToViewTemplateKept();
+            var view = template.Build(factory.Create(typeof(CMiX.Core.Texturing.Filters.Blur)), null);
+
+            Assert.IsType<StudioViews.Blur>(view);
+            Assert.Same(view, template.Build(factory.Create(typeof(CMiX.Core.Texturing.Filters.Blur)), view));
+            Assert.IsType<StudioViews.Wave>(template.Build(factory.Create(typeof(CMiX.Core.Texturing.Filters.Wave)), view));
+            Assert.Null(template.Build(null, view));
+        }
+
+        // The user gives a height to a part of these views, and the next item must not have it.
+        [AvaloniaTheory]
+        [InlineData(typeof(CMiX.Core.Modulation.Modifiers.SplitModifier))]
+        [InlineData(typeof(CMiX.Core.Modulation.Modifiers.ColorPaletteModifier))]
+        public void Build_TheNextItemOfAViewWithASizeOfTheUser_MakesANewView(Type type)
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+            var template = new ViewModelToViewTemplateKept();
+            var view = template.Build(factory.Create(type), null);
+
+            Assert.NotSame(view, template.Build(factory.Create(type), view));
+        }
     }
 }
 

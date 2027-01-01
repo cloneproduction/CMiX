@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -290,5 +292,146 @@ public class CardsOutTests
         Dispatcher.UIThread.RunJobs();
         ScrollThrough(scroller, places.Skip(1));
         return card;
+    }
+
+    // The cards of a list of cards are the logical children of its items control.
+    private sealed record ShownList(Window Window, ScrollViewer Scroller, ListCard List, ObservableCollection<string> Source)
+    {
+        public List<ContentControlInTurn> Places => List.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+
+        public ItemsControl Items => List.GetVisualDescendants().OfType<ItemsControl>().First();
+
+        public List<Card> Cards => Items.GetLogicalChildren().OfType<Card>().ToList();
+    }
+
+    private static ShownList ShowAList(int count)
+    {
+        var source = new ObservableCollection<string>(Enumerable.Range(0, count).Select(index => $"item {index}"));
+        var list = new ListCard
+        {
+            ItemsSource = source,
+            DataContext = "the list",
+            ItemTemplate = new FuncDataTemplate<string>((_, _) => new ContentControlInTurn
+            {
+                [!ContentControl.ContentProperty] = new Binding(),
+                ContentTemplate = new FuncDataTemplate<string>((_, _) => new Card
+                {
+                    [!Card.TitleProperty] = new Binding(),
+                    IsExpanded = true,
+                    Content = new Border { Height = CardHeight }
+                })
+            })
+        };
+        var scroller = new ScrollViewer { Content = list };
+        return new ShownList(Show(scroller), scroller, list, source);
+    }
+
+    private static void ScrollThrough(ShownList shown)
+    {
+        foreach (var place in shown.Places)
+            ScrollTo(shown.Scroller, place);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(MostCards, MostCards)]
+    [InlineData(MostCards + 1, 4)]
+    public void Scroll_ThroughAListOfCards_MakesACardForEachItemOnlyUpTo24Items(int count, int most)
+    {
+        var shown = ShowAList(count);
+        var prepared = new List<Card>();
+        shown.List.CardPrepared += (_, card) => prepared.Add(card);
+        prepared.AddRange(shown.Cards);
+
+        ScrollThrough(shown);
+        ScrollThrough(shown);
+
+        Assert.Equal(prepared.Count, prepared.Distinct().Count());
+        Assert.InRange(prepared.Count, Math.Min(count, most) == MostCards ? MostCards : 1, most);
+        Assert.Equal(prepared.ToHashSet(), shown.Cards.ToHashSet());
+        shown.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Scroll_ToTheSelectedItem_SelectsTheUsedCardAndNoOther()
+    {
+        var shown = ShowAList(30);
+        var selected = shown.Source[20];
+        shown.List.SelectedItem = selected;
+        Dispatcher.UIThread.RunJobs();
+
+        foreach (var place in shown.Places.Concat(shown.Places.AsEnumerable().Reverse()))
+        {
+            ScrollTo(shown.Scroller, place);
+            Assert.Equal(place.Content, place.Card!.Title);
+            Assert.All(shown.Places.Where(part => part.Card is not null), part => Assert.Equal(ReferenceEquals(part.Content, selected), part.Card!.IsSelected));
+        }
+        Assert.InRange(shown.Cards.Count, 1, 6);
+        shown.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Show_AgainAListOfCardsWithCardsOut_KeepsNoCardOfThePlacesThatWent()
+    {
+        var shown = ShowAList(MostCards);
+        ScrollThrough(shown);
+
+        for (var call = 0; call < 2; call++)
+        {
+            var places = shown.Places;
+            var cards = shown.Cards;
+            shown.Window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(cards, shown.Cards);
+
+            shown.Window.Content = shown.Scroller;
+            Dispatcher.UIThread.RunJobs();
+            // Avalonia makes the places of a list again when the list comes back to the logical tree.
+            Assert.Empty(places.Intersect(shown.Places));
+            Assert.All(places, place => Assert.Null(place.Card));
+            Assert.Equal(shown.Places.Select(place => place.Card).OfType<Card>(), shown.Cards);
+            Assert.Empty(cards.Intersect(shown.Cards));
+            ScrollThrough(shown);
+            Assert.Equal(MostCards, shown.Cards.Count);
+        }
+
+        // In the longer list the new items take the cards that are out, and no card is made.
+        for (var index = MostCards; index < 40; index++)
+            shown.Source.Add($"item {index}");
+        Dispatcher.UIThread.RunJobs();
+        ScrollThrough(shown);
+        Assert.Equal(MostCards, shown.Cards.Count);
+        Assert.Equal(MostCards - 1, shown.Cards.Count(card => !card.IsAttachedToVisualTree()));
+        shown.Window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("a card that is out", true)]
+    [InlineData("a card that is out", false)]
+    [InlineData("the card in the window", true)]
+    [InlineData("the card in the window", false)]
+    [InlineData("every card", true)]
+    [InlineData("every card", false)]
+    public void Remove_ItemsOfAListOfCards_LetsTheirCardsGoAtOnce(string what, bool isInTheWindow)
+    {
+        var shown = ShowAList(10);
+        ScrollThrough(shown);
+        var cards = shown.Places.Select(place => place.Card!).ToList();
+        if (!isInTheWindow)
+            shown.Window.Content = null;
+
+        List<int> removed = what switch
+        {
+            "a card that is out" => [0],
+            "the card in the window" => [9],
+            _ => [.. Enumerable.Range(0, 10)]
+        };
+        if (removed.Count == 10)
+            shown.Source.Clear();
+        else
+            shown.Source.RemoveAt(removed[0]);
+
+        Assert.Equal(cards.Where((_, index) => !removed.Contains(index)).ToHashSet(), shown.Cards.ToHashSet());
+        Assert.All(removed, index => Assert.Null(cards[index].DataContext));
+        shown.Window.Close();
     }
 }
