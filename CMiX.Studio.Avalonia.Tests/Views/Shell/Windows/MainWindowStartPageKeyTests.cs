@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -234,5 +235,48 @@ public class MainWindowStartPageKeyTests : IDisposable
         window.Press(PhysicalKey.Tab);
 
         Assert.Equal("second", Focused());
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Press_TabAfterAPressOnAnEmptyPart_GoesToAControlOfThePage(bool isOnThePicture)
+    {
+        var dialogs = new FakeFileDialogManager(null);
+        var (_, window, viewModel) = windows.ShowMainWindow(services => services.AddSingleton<IDialogService>(_ => new DialogService(dialogs)));
+        var compositions = viewModel.Project.CompositionManager;
+        compositions.Edits.AddItem(typeof(Composition));
+        viewModel.ProjectFile.ProjectPath = temp.File("second.cmix", "");
+        viewModel.ProjectFile.ProjectPath = temp.File("first.cmix", "");
+        viewModel.ProjectFile.ProjectPath = null;
+        Toggle(window);
+        var page = PageOf(window);
+        var cards = page.GetVisualDescendants().OfType<CardProject>().ToList();
+        Assert.True(cards[0].IsFocused);
+        var picture = page.GetVisualDescendants().OfType<PanelStartPicture>().Single();
+        var empty = isOnThePicture
+            ? picture.TranslatePoint(new Point(picture.Bounds.Width - 20, 20), window)!.Value
+            : cards[0].TranslatePoint(new Point(cards[0].Bounds.Width + 4, 20), window)!.Value;
+
+        for (var round = 0; round < 2; round++)
+        {
+            window.Click(empty);
+            Assert.DoesNotContain(page.GetVisualDescendants().OfType<Button>(), button => button.IsFocused);
+
+            window.Press(PhysicalKey.Z, RawInputModifiers.Control);
+            window.Press(PhysicalKey.Space, RawInputModifiers.Control);
+            window.Press(PhysicalKey.S, RawInputModifiers.Control);
+            Assert.Single(compositions.ManagerData.Items);
+            Assert.Null(viewModel.Areas.Maximized);
+            Assert.Equal(round + 1, dialogs.TimesShown);
+            Assert.True(viewModel.StartPage.IsOpen);
+
+            window.Press(PhysicalKey.Tab);
+            Assert.Contains(page.GetVisualDescendants().OfType<Button>(), button => button.IsFocused);
+
+            for (var i = 0; i < 10 && !cards[0].IsFocused; i++)
+                window.Press(PhysicalKey.Tab);
+            Assert.True(cards[0].IsFocused);
+        }
     }
 }

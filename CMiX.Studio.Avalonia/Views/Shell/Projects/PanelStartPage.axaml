@@ -7,8 +7,11 @@
     xmlns:ViewsProjects="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Projects"
     x:Name="panelStartPage"
     x:DataType="Projects:StartPage"
-    Background="{DynamicResource SurfaceWindowBrush}">
+    Background="{DynamicResource SurfaceWindowBrush}"
+    Focusable="True"
+    IsTabStop="False">
 
+    <!-- A press on an empty part gives the page the focus. Tab then goes to its first control. -->
     <Panel>
         <!-- The large picture is 56% of the page. A part in a scroll viewer does not know the height of the page, so it reads this one. -->
         <Grid RowDefinitions="56*,44*">
