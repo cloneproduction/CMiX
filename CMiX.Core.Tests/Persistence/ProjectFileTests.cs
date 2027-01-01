@@ -130,6 +130,36 @@ public class ProjectFileTests : IDisposable
         Assert.Throws<JsonException>(() => ProjectSerializer.Load(path));
     }
 
+    private static void AssertLoadsTheSameProject(ProjectModel expected, string path)
+    {
+        var loaded = ProjectSerializer.Load(path);
+
+        Assert.Equal(expected.ID, loaded.ID);
+        Assert.Equal(
+            ((IItemModel)Assert.Single(expected.CompositionManager.ManagerData.Items)).ID,
+            ((IItemModel)Assert.Single(loaded.CompositionManager.ManagerData.Items)).ID);
+    }
+
+    [Fact]
+    public void Load_AnOldJsonFile_GivesTheSameProject()
+    {
+        var model = BuildMinimalProjectModel(TestServiceProviderFactory.Create());
+        var path = Path.Combine(_directory, "old-json.cmix");
+        File.WriteAllText(path, JsonSerializer.Serialize(model, ProjectSerializer.Options));
+
+        AssertLoadsTheSameProject(model, path);
+    }
+
+    [Fact]
+    public void Load_AZipFile_GivesTheSameProject()
+    {
+        var model = BuildMinimalProjectModel(TestServiceProviderFactory.Create());
+        var path = Path.Combine(_directory, "zip.cmix");
+        ProjectArchive.Write(path, JsonSerializer.Serialize(model, ProjectSerializer.Options));
+
+        AssertLoadsTheSameProject(model, path);
+    }
+
     // A project whose one asset is an image texture on an entity of a layer.
     private static ProjectModel BuildModelWithAssetPath(string assetPath)
     {

@@ -37,7 +37,7 @@ public static class ProjectSerializer
 
     public static ProjectModel Load(string path)
     {
-        var json = File.ReadAllText(path);
+        var json = ProjectArchive.ReadProject(path);
         return JsonSerializer.Deserialize<ProjectModel>(json, FileOptions(path))
             ?? throw new InvalidOperationException("Failed to deserialize project.");
     }
