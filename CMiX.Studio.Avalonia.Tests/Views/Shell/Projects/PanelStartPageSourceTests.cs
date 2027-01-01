@@ -104,7 +104,7 @@ public class PanelStartPageSourceTests : IDisposable
         if (!isShown)
             return;
 
-        Assert.Equal("100 of 340", text.Text);
+        Assert.Equal($"{ProjectChoice.Shown} of 340", text.Text);
         Assert.Equal(8, shown.BoxOf(text).Left - shown.BoxOf(List(shown)).Right);
         LanguageScope.ChangeTwoTimes(
             () => Assert.Equal("340 中的 100", text.Text),

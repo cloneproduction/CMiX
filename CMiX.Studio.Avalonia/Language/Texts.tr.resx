@@ -25,6 +25,9 @@
   <data name="1 device linked" xml:space="preserve">
     <value>1 cihaz bağlı</value>
   </data>
+  <data name="100 of {0}" xml:space="preserve">
+    <value>{0} içinden 100</value>
+  </data>
   <data name="a camera" xml:space="preserve">
     <value>bir kamera</value>
   </data>
@@ -3725,9 +3728,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} modifier" xml:space="preserve">
     <value>{0} değiştiricisi</value>
-  </data>
-  <data name="{0} of {1}" xml:space="preserve">
-    <value>{1} içinden {0}</value>
   </data>
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0} veya {1}</value>

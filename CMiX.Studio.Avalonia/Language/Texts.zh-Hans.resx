@@ -25,6 +25,9 @@
   <data name="1 device linked" xml:space="preserve">
     <value>已连接 1 台设备</value>
   </data>
+  <data name="100 of {0}" xml:space="preserve">
+    <value>{0} 中的 100</value>
+  </data>
   <data name="a camera" xml:space="preserve">
     <value>一个摄像机</value>
   </data>
@@ -3725,9 +3728,6 @@
   </data>
   <data name="{0} modifier" xml:space="preserve">
     <value>{0}修改器</value>
-  </data>
-  <data name="{0} of {1}" xml:space="preserve">
-    <value>{1} 中的 {0}</value>
   </data>
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0}或{1}</value>

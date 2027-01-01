@@ -4,14 +4,11 @@
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
-using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Projects;
-using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Projects;
 
@@ -21,17 +18,9 @@ public partial class PanelStartPage : UserControl
     public PanelStartPage()
     {
         InitializeComponent();
-        countText.Bind(TextBlock.TextProperty, CountBinding());
         cardList.AddHandler(LostFocusEvent, OnCardLostFocus);
         AddHandler(KeyUpEvent, OnKeyUpTunnel, RoutingStrategies.Tunnel);
     }
-
-    // {ui:Text ...} takes one value, and this text has two. It follows the language too.
-    private static MultiBinding CountBinding() => new()
-    {
-        Converter = new FuncMultiValueConverter<object?, string>(values => UiText.Format("{0} of {1}", ProjectChoice.Shown, values.First())),
-        Bindings = { new Binding("Projects.Choice.Total"), UiText.TableBinding() }
-    };
 
     protected override void OnLoaded(RoutedEventArgs e)
     {

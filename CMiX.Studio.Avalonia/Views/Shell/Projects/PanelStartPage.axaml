@@ -56,7 +56,8 @@
                             <ui:TextBlockShadowed
                                 x:Name="countText"
                                 Foreground="{DynamicResource TextMutedBrush}"
-                                IsVisible="{Binding Projects.Choice.HasMore}" />
+                                IsVisible="{Binding Projects.Choice.HasMore}"
+                                Text="{ui:Text '100 of {0}', Value={Binding Projects.Choice.Total}}" />
                         </DockPanel>
                         <Panel ui:StackPanelSections.IsGroup="True">
                             <ItemsControl x:Name="cardList" ItemsSource="{Binding Projects.Cards}">
