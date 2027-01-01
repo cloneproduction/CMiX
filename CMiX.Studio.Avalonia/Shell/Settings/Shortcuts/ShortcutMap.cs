@@ -36,20 +36,22 @@ public sealed class ShortcutMap : ObservableObject
 
     private readonly Dictionary<string, KeyGesture?> gestures = [];
 
-    public ShortcutMap() : this(DefaultPath)
+    private readonly SettingsFile<ShortcutFile> file;
+
+    public ShortcutMap(string filePath) : this(new SettingsFile<ShortcutFile>(filePath))
     {
     }
 
     // The constructor reads no file. Load reads it.
-    public ShortcutMap(string filePath)
+    public ShortcutMap(SettingsFile<ShortcutFile> file)
     {
-        FilePath = filePath;
+        this.file = file;
         Names = ShortcutDefaults.Names;
         foreach (var name in Names)
             gestures[name] = ShortcutDefaults.Of(name);
     }
 
-    public string FilePath { get; }
+    public string FilePath => file.FilePath;
 
     public IReadOnlyList<string> Names { get; }
 
@@ -158,7 +160,7 @@ public sealed class ShortcutMap : ObservableObject
             return;
         }
 
-        var settings = JsonSettingsFile.Load<ShortcutFile>(FilePath);
+        var settings = file.Load();
         foreach (var name in Names)
             gestures[name] = ShortcutDefaults.Of(name);
 
@@ -193,7 +195,7 @@ public sealed class ShortcutMap : ObservableObject
         foreach (var name in Names)
             settings.Shortcuts[name] = gestures[name]?.ToString() ?? string.Empty;
 
-        JsonSettingsFile.Save(FilePath, settings);
+        file.Save(settings);
     }
 
     private static bool TryParse(string? text, out KeyGesture? gesture)

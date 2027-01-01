@@ -674,7 +674,7 @@ The menus and the popups are described in [popups.md](popups.md): the close rule
 
 ## Keyboard shortcuts
 
-The Studio reads its keyboard shortcuts from `%AppData%\CMiX\studio-shortcuts.json`. This file is separate from `studio-settings.json`. When the file is missing, the Studio writes it with the defaults. When the Studio cannot write it, the Studio starts with the defaults.
+The Studio reads its keyboard shortcuts from `%AppData%\CMiX\studio-shortcuts.json`. This file is separate from `studio-settings.json`. When the file is missing, the Studio writes it with the defaults. When the Studio cannot write it, the Studio starts with the defaults. When the Studio cannot read it, the Studio starts with the defaults, and the next save first copies the file to `studio-shortcuts.json.unread`.
 
 `ShortcutCommands` holds each command name once, as a constant. `ShortcutMap`, `ShortcutTable` and the C# code use these constants. AXAML writes the name in `Shortcuts[...]`, and `ShortcutBindingTests` checks each one.
 

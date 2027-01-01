@@ -85,7 +85,9 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();
         services.AddSingleton(_ => new SettingsFile<StudioSettings>(settingsPath, shippedSettingsPath));
-        services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<StudioSettings>>()],
+        services.AddSingleton(_ => new SettingsFile<ShortcutFile>(shortcutsPath));
+        services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<StudioSettings>>(),
+                                                            provider.GetRequiredService<SettingsFile<ShortcutFile>>()],
                                                            provider.GetRequiredService<Log>(),
                                                            provider.GetRequiredService<TimeProvider>()));
         // The theme file is in the folder of the shipped settings file.
@@ -105,9 +107,9 @@ public static class StudioServiceCollectionExtensions
             return state;
         });
         services.AddSingleton<RecentAddsState>();
-        services.AddSingleton(_ =>
+        services.AddSingleton(provider =>
         {
-            var shortcuts = new ShortcutMap(shortcutsPath);
+            var shortcuts = new ShortcutMap(provider.GetRequiredService<SettingsFile<ShortcutFile>>());
             shortcuts.Load();
             return shortcuts;
         });

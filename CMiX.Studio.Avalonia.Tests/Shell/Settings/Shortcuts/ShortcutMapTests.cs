@@ -1,9 +1,15 @@
 using System.IO;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using CMiX.Core.DependencyInjection;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Shell.DependencyInjection;
+using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Curves;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Settings.Shortcuts;
@@ -17,7 +23,16 @@ public class ShortcutMapTests : IDisposable
 
     public void Dispose() => temp.Dispose();
 
+    private string CopyPath => FilePath + SettingsFile<ShortcutFile>.UnreadSuffix;
+
     private void WriteFile(string json) => temp.File(ShortcutMap.FileName, json);
+
+    private KeyGesture? SavedGestureOf(string name)
+    {
+        var saved = new ShortcutMap(FilePath);
+        saved.Load();
+        return saved[name];
+    }
 
     [Fact]
     public void Names_ByDefault_ListEveryNameWithAGesture()
@@ -228,6 +243,69 @@ public class ShortcutMapTests : IDisposable
 
         Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["List.Rename"]);
         Assert.Equal("{ not json", File.ReadAllText(FilePath));
+        Assert.False(File.Exists(CopyPath));
+    }
+
+    [Fact]
+    public void Save_ABrokenFile_KeepsOneCopyOfIt()
+    {
+        WriteFile("{ not json");
+        var bytes = File.ReadAllBytes(FilePath);
+        var map = new ShortcutMap(FilePath);
+        map.Load();
+
+        map.Set("List.Rename", new KeyGesture(Key.F4));
+        map.Save();
+        Assert.Equal(bytes, File.ReadAllBytes(CopyPath));
+        Assert.Equal(new KeyGesture(Key.F4), SavedGestureOf("List.Rename"));
+
+        map.Set("List.Rename", new KeyGesture(Key.F3));
+        map.Save();
+        Assert.Equal(bytes, File.ReadAllBytes(CopyPath));
+        Assert.Equal(new KeyGesture(Key.F3), SavedGestureOf("List.Rename"));
+    }
+
+    [Fact]
+    public void Save_TheCopyFails_WritesNothingAndTheNextSaveWorks()
+    {
+        WriteFile("{ not json");
+        temp.File(ShortcutMap.FileName + SettingsFile<ShortcutFile>.UnreadSuffix, "older");
+        var map = new ShortcutMap(FilePath);
+        map.Load();
+        map.Set("List.Rename", new KeyGesture(Key.F4));
+
+        using (File.Open(CopyPath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Throws<IOException>(map.Save);
+            Assert.Equal("{ not json", File.ReadAllText(FilePath));
+        }
+
+        map.Save();
+
+        Assert.Equal("{ not json", File.ReadAllText(CopyPath));
+        Assert.Equal(new KeyGesture(Key.F4), SavedGestureOf("List.Rename"));
+    }
+
+    [AvaloniaFact]
+    public void Attach_ABrokenShortcutFile_WarnsInTheLog()
+    {
+        WriteFile("{ not json");
+        using var provider = new ServiceCollection().AddCMiXCore()
+            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf("shipped.json"), FilePath, temp.Path)
+            .BuildServiceProvider();
+        var map = provider.GetRequiredService<ShortcutMap>();
+        var save = provider.GetRequiredService<SettingsSave>();
+
+        save.Attach();
+        save.Detach();
+
+        var entry = Assert.Single(provider.GetRequiredService<Log>().All);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.StartsWith(ShortcutMap.FileName + " cannot be read.", entry.Text);
+        Assert.Equal("{ not json", File.ReadAllText(FilePath));
+
+        map.Save();
+        Assert.Equal("{ not json", File.ReadAllText(CopyPath));
     }
 
     [Fact]
