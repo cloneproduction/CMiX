@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Projects;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
@@ -45,6 +46,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ProjectPicture>();
         services.AddSingleton<ProjectFile>();
         services.AddSingleton<ProjectRecovery>();
+        services.AddSingleton<RecentProjects>();
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<NetworkStatus>();
         services.AddSingleton<Preferences>();

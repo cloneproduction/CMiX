@@ -31,6 +31,7 @@ public class FolderWordsTests
         ("Dialogs", "the dialogs are only in the Studio"),
         ("Keyboard", "the keys of the panels are only in the Studio"),
         ("Preview", "the engine preview is only in the Studio"),
+        ("Projects", "only the Studio lists the project files of this PC"),
     ];
 
     // Folders of CMiX.UI that name a kind of class and not a subject.
