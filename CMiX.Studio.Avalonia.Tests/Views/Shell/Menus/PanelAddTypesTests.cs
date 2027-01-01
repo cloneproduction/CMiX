@@ -100,7 +100,7 @@ public class PanelAddTypesTests : IDisposable
     }
 
     // A history of the last adds on a temp file, as MainWindow has one.
-    private RecentAddsState NewHistory() => new(new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}")));
+    private RecentAddsState NewHistory() => new(new SettingsFile<StateSettings>(temp.File(StateSettings.FileName, "{}")));
 
     private PanelAddTypes ShowInWindow(Type interfaceType, RecentAddsState recentAdds)
     {
@@ -381,13 +381,13 @@ public class PanelAddTypesTests : IDisposable
     [AvaloniaFact]
     public void Pick_AnEntry_IsStillRemembered()
     {
-        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}"));
+        var file = new SettingsFile<StateSettings>(temp.File(StateSettings.FileName, "{}"));
         var panel = new PanelAddTypes { Interface = typeof(IModulator) };
         var toggle = OpenModulatorsInPopup(panel, new RecentAddsState(file));
 
         ClickEntry(toggle, panel.List.EntryVisuals[panel.List.VisibleTexts.ToList().IndexOf("LFO")]);
 
-        Assert.Equal([TreeAddIds.ForType(typeof(LFOModulator))], file.Current.Interface!.RecentAdds);
+        Assert.Equal([TreeAddIds.ForType(typeof(LFOModulator))], file.Current.RecentAdds);
     }
 
     // The popup builds its entries again at each opening.

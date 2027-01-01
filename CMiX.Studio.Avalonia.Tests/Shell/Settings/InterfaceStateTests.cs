@@ -12,29 +12,27 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Settings;
 
-// The preferences in preferences.json, the areas and the engine count in studio-settings.json.
+// The preferences in preferences.json, the areas and the engine count in state.json.
 // A change of one key keeps the other parts of its file.
 public class InterfaceStateTests : IDisposable
 {
     private readonly TempFolder temp = TempFolder.Create("interfacestate");
     private readonly SettingsFile<PreferencesSettings> preferences;
-    private readonly SettingsFile<StudioSettings> file;
+    private readonly SettingsFile<StateSettings> file;
 
     public InterfaceStateTests()
     {
         preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
-        file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        file = new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName));
     }
 
     public void Dispose() => temp.Dispose();
 
     [Fact]
-    public void EngineListCount_Changed_KeepsEveryKeyOfTheRedisPart()
+    public void EngineListCount_Changed_KeepsTheAreasAndTheLastAddedTypes()
     {
-        temp.File(StudioSettings.FileName,
-            "{ \"Redis\": { \"Ip\": \"10.0.0.7\", \"Port\": 6391, \"Database\": 3, \"User\": \"u\", \"Password\": \"p\", " +
-            "\"KeyPrefix\": \"cmix:test\", \"PeerName\": \"Desk\", \"UseCredentialManager\": true, \"CredentialName\": \"cred\" }, " +
-            "\"Interface\": { \"EngineListCount\": 3 } }");
+        temp.File(StateSettings.FileName,
+            "{ \"EngineListCount\": 3, \"Areas\": { \"Choice\": \"Assets\" }, \"RecentAdds\": [\"a\", \"b\"] }");
         var state = new InterfaceState(preferences, file);
         state.Load();
 
@@ -42,16 +40,9 @@ public class InterfaceStateTests : IDisposable
         file.SaveCurrent();
 
         var saved = file.Load();
-        Assert.Equal(12, saved.Interface.EngineListCount);
-        Assert.Equal("10.0.0.7", saved.Redis.Ip);
-        Assert.Equal(6391, saved.Redis.Port);
-        Assert.Equal(3, saved.Redis.Database);
-        Assert.Equal("u", saved.Redis.User);
-        Assert.Equal("p", saved.Redis.Password);
-        Assert.Equal("cmix:test", saved.Redis.KeyPrefix);
-        Assert.Equal("Desk", saved.Redis.PeerName);
-        Assert.True(saved.Redis.UseCredentialManager);
-        Assert.Equal("cred", saved.Redis.CredentialName);
+        Assert.Equal(12, saved.EngineListCount);
+        Assert.Equal("Assets", saved.Areas?.Choice);
+        Assert.Equal(["a", "b"], saved.RecentAdds);
     }
 
     [Fact]
@@ -71,10 +62,9 @@ public class InterfaceStateTests : IDisposable
     }
 
     [Fact]
-    public void Key_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
+    public void Key_Changed_KeepsTheUnknownKeys()
     {
-        var path = temp.File(StudioSettings.FileName,
-            "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"Zoom\": 2.5 } }");
+        var path = temp.File(StateSettings.FileName, "{ \"Future\": { \"A\": 1 }, \"Zoom\": 2.5 }");
         var state = new InterfaceState(preferences, file);
         state.Load();
 
@@ -99,20 +89,6 @@ public class InterfaceStateTests : IDisposable
 
         Assert.False(preferences.Load().Interface.ShowKeyHints);
         Assert.Contains("\"ShowKeyHints\": false", File.ReadAllText(path));
-    }
-
-    [Fact]
-    public void EngineListCount_ChangedWithNoInterfacePart_WritesTheInterfacePart()
-    {
-        var path = temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": null }");
-        var state = new InterfaceState(preferences, file);
-        state.Load();
-
-        state.EngineListCount = 12;
-        file.SaveCurrent();
-
-        Assert.Equal(12, file.Load().Interface.EngineListCount);
-        Assert.Contains("\"EngineListCount\": 12", File.ReadAllText(path));
     }
 
     [Fact]
@@ -146,9 +122,9 @@ public class InterfaceStateTests : IDisposable
     public void Load_FilesWithOtherValuesThanTheDefaults_KeepsTheFilesAsTheyAre()
     {
         const string preferencesText = "{ \"Interface\": { \"ShowKeyHints\": false, \"LogRenderList\": true, \"Language\": \"tr\" } }";
-        const string fileText = "{ \"Interface\": { \"EngineListCount\": 12, \"Areas\": { \"Choice\": \"Assets\" } } }";
+        const string fileText = "{ \"EngineListCount\": 12, \"Areas\": { \"Choice\": \"Assets\" } }";
         temp.File(PreferencesSettings.FileName, preferencesText);
-        temp.File(StudioSettings.FileName, fileText);
+        temp.File(StateSettings.FileName, fileText);
         var state = new InterfaceState(preferences, file);
 
         state.Load();
@@ -172,8 +148,8 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Language_ChangedTwice_WritesOnlyThePreferences()
     {
-        const string fileText = "{ \"Interface\": { \"EngineListCount\": 12, \"Language\": \"tr\" } }";
-        temp.File(StudioSettings.FileName, fileText);
+        const string fileText = "{ \"EngineListCount\": 12 }";
+        temp.File(StateSettings.FileName, fileText);
         var state = new InterfaceState(preferences, file);
         state.Load();
 
@@ -188,7 +164,7 @@ public class InterfaceStateTests : IDisposable
     }
 
     [Fact]
-    public void Ratio_ChangedTwice_WritesOnlyTheStudioSettings()
+    public void Ratio_ChangedTwice_WritesOnlyTheState()
     {
         const string preferencesText = "{ \"Interface\": { \"Language\": \"tr\" } }";
         temp.File(PreferencesSettings.FileName, preferencesText);
@@ -200,23 +176,23 @@ public class InterfaceStateTests : IDisposable
             ((AreaSplit)state.Areas.Root).Ratio = ratio;
             SaveBoth();
 
-            Assert.Equal(ratio, new SettingsFile<StudioSettings>(file.FilePath).Load().Interface.Areas!.Ratio);
+            Assert.Equal(ratio, new SettingsFile<StateSettings>(file.FilePath).Load().Areas!.Ratio);
             Assert.Equal(preferencesText, File.ReadAllText(preferences.FilePath));
         }
     }
 
     [Fact]
-    public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
+    public void Defaults_InterfaceStateAndTheSettings_AreTheSame()
     {
         var state = new InterfaceState();
         var settings = new InterfaceSettings();
-        var old = new StudioInterfaceSettings();
+        var stateSettings = new StateSettings();
 
         Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
         Assert.Equal(settings.ShowStartPage, state.ShowStartPage);
         Assert.Equal(settings.LogRenderList, state.LogRenderList);
-        Assert.Equal(old.EngineListCount, state.EngineListCount);
-        Assert.Null(old.Areas);
+        Assert.Equal(stateSettings.EngineListCount, state.EngineListCount);
+        Assert.Null(stateSettings.Areas);
     }
 
     [Fact]
@@ -236,7 +212,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Load_AFileWithNoEngineListCount_GivesTen()
     {
-        var state = LoadFrom("{ \"Interface\": { \"ShowKeyHints\": true } }");
+        var state = LoadFrom("{ \"RecentAdds\": [\"a\"] }");
 
         Assert.Equal(10, state.EngineListCount);
     }
@@ -246,7 +222,7 @@ public class InterfaceStateTests : IDisposable
     [InlineData(-3)]
     public void Load_AnEngineListCountBelowOne_GivesTen(int count)
     {
-        var state = LoadFrom("{ \"Interface\": { \"EngineListCount\": " + count + " } }");
+        var state = LoadFrom("{ \"EngineListCount\": " + count + " }");
 
         Assert.Equal(10, state.EngineListCount);
     }
@@ -297,7 +273,7 @@ public class InterfaceStateTests : IDisposable
 
     private InterfaceState LoadFrom(string json)
     {
-        temp.File(StudioSettings.FileName, json);
+        temp.File(StateSettings.FileName, json);
         var state = new InterfaceState(preferences, file);
         state.Load();
         return state;
@@ -317,9 +293,9 @@ public class InterfaceStateTests : IDisposable
     private static AreaSplit SidePanelsOf(InterfaceState state) => Assert.IsType<AreaSplit>(((AreaSplit)state.Areas.Root).Second);
 
     [Fact]
-    public void Load_AFileWithTheOldSidePanelKeysAndNoAreas_GivesTheDefaultTree()
+    public void Load_AFileWithUnknownKeysAndNoAreas_GivesTheDefaultTree()
     {
-        var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
+        var state = LoadFrom("{ \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 }");
 
         var split = SidePanelsOf(state);
         Assert.Equal(0.5, split.Ratio);
@@ -345,9 +321,9 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Load_AFileWithAreas_GivesThatTree()
     {
-        var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Horizontal\", \"Ratio\": 0.25, " +
+        var state = LoadFrom("{ \"Areas\": { \"Direction\": \"Horizontal\", \"Ratio\": 0.25, " +
             "\"First\": { \"Choice\": \"Tree\" }, \"Second\": { \"Direction\": \"Vertical\", \"Ratio\": 0.6, " +
-            "\"First\": { \"Choice\": \"Inspector\" }, \"Second\": { \"Choice\": \"Assets\" } } } } }");
+            "\"First\": { \"Choice\": \"Inspector\" }, \"Second\": { \"Choice\": \"Assets\" } } } }");
 
         var split = Assert.IsType<AreaSplit>(state.Areas.Root);
         Assert.Equal(0.25, split.Ratio);
@@ -362,7 +338,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Load_ASavedSettingsKey_GivesThePanelChoiceSettings()
     {
-        var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Choice\": \"Settings\" } } }");
+        var state = LoadFrom("{ \"Areas\": { \"Choice\": \"Settings\" } }");
 
         var choice = PanelChoice.OfAreaKey(Assert.IsType<AreaLeaf>(state.Areas.Root).Key);
         Assert.Same(PanelChoice.Settings, choice);
@@ -372,8 +348,8 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Load_AnInvalidNode_GivesTheFallbackLeaf()
     {
-        var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Diagonal\", \"Ratio\": 0.5, " +
-            "\"First\": { \"Choice\": \"Assets\" }, \"Second\": { \"Choice\": \"Inspector\" } } } }");
+        var state = LoadFrom("{ \"Areas\": { \"Direction\": \"Diagonal\", \"Ratio\": 0.5, " +
+            "\"First\": { \"Choice\": \"Assets\" }, \"Second\": { \"Choice\": \"Inspector\" } } }");
 
         AssertLeaf("Tree", state.Areas.Root);
     }
@@ -399,13 +375,13 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void SplitArea_OfTheRoot_WritesTheNewShape()
     {
-        file.Save(new StudioSettings { Interface = new StudioInterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
+        file.Save(new StateSettings { Areas = new AreaSettings { Choice = "Tabs" } });
         var state = new InterfaceState(preferences, file);
         state.Load();
 
         state.Areas.SplitArea((AreaLeaf)state.Areas.Root, SplitDirection.Horizontal);
 
-        var areas = file.Current.Interface.Areas!;
+        var areas = file.Current.Areas!;
         Assert.Equal("Horizontal", areas.Direction);
         Assert.Equal("Tabs", areas.First!.Choice);
         Assert.Equal("Tabs", areas.Second!.Choice);
@@ -422,7 +398,7 @@ public class InterfaceStateTests : IDisposable
 
         ((AreaLeaf)nested.Second).Key = "Assets";
 
-        Assert.Equal("Assets", file.Current.Interface.Areas!.Second!.First!.Second!.Choice);
+        Assert.Equal("Assets", file.Current.Areas!.Second!.First!.Second!.Choice);
     }
 
     [Fact]
@@ -433,7 +409,7 @@ public class InterfaceStateTests : IDisposable
 
         ((AreaLeaf)SidePanelsOf(state).First).Source = "Output 1";
 
-        Assert.Equal("Output 1", file.Current.Interface.Areas!.Second!.First!.Source);
+        Assert.Equal("Output 1", file.Current.Areas!.Second!.First!.Source);
     }
 
     [Fact]
@@ -444,7 +420,7 @@ public class InterfaceStateTests : IDisposable
 
         ((AreaLeaf)SidePanelsOf(state).First).PanelSettings = "{}";
 
-        Assert.Equal("{}", file.Current.Interface.Areas!.Second!.First!.PanelSettings);
+        Assert.Equal("{}", file.Current.Areas!.Second!.First!.PanelSettings);
     }
 
     [Fact]
@@ -455,7 +431,7 @@ public class InterfaceStateTests : IDisposable
 
         ((AreaSplit)state.Areas.Root).Ratio = 0.7;
 
-        Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
+        Assert.Equal(0.7, file.Current.Areas!.Ratio);
     }
 
     [Fact]
@@ -465,12 +441,12 @@ public class InterfaceStateTests : IDisposable
 
         ((AreaSplit)state.Areas.Root).Ratio = 0.7;
 
-        Assert.Null(file.Current.Interface.Areas);
+        Assert.Null(file.Current.Areas);
 
         state.Load();
         ((AreaSplit)state.Areas.Root).Ratio = 0.7;
 
-        Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
+        Assert.Equal(0.7, file.Current.Areas!.Ratio);
     }
 
     [Fact]
@@ -481,7 +457,7 @@ public class InterfaceStateTests : IDisposable
 
         state.Areas.MaximizeArea((AreaLeaf)((AreaSplit)state.Areas.Root).First);
 
-        Assert.Null(file.Current.Interface.Areas);
+        Assert.Null(file.Current.Areas);
     }
 
     [Fact]
@@ -492,11 +468,11 @@ public class InterfaceStateTests : IDisposable
         var split = SidePanelsOf(state);
         var right = (AreaLeaf)split.Second;
         state.Areas.JoinArea(split, AreaSide.First);
-        file.Current.Interface.Areas = null;
+        file.Current.Areas = null;
 
         right.Key = "Assets";
 
-        Assert.Null(file.Current.Interface.Areas);
+        Assert.Null(file.Current.Areas);
     }
 
     private InterfaceState LoadLanguage(string interfaceJson) => LoadPreferencesFrom($"{{ \"Interface\": {interfaceJson} }}");

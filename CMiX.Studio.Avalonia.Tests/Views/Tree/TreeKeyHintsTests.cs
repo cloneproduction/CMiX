@@ -190,9 +190,9 @@ public class TreeKeyHintsTests : IDisposable
     public void ShowKeyHints_Changed_IsSavedAndKeepsTheAutoSave()
     {
         var file = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
-        var studioFile = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var stateFile = new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName));
         file.Save(new PreferencesSettings { AutoSave = new AutoSaveSettings { Minutes = 7, Folder = "D:/Copies" } });
-        var options = new InterfaceState(file, studioFile);
+        var options = new InterfaceState(file, stateFile);
         options.Load();
         Assert.True(options.ShowKeyHints);
 
@@ -203,7 +203,7 @@ public class TreeKeyHintsTests : IDisposable
         Assert.False(saved.Interface.ShowKeyHints);
         Assert.Equal(7, saved.AutoSave.Minutes);
         Assert.Equal("D:/Copies", saved.AutoSave.Folder);
-        var loaded = new InterfaceState(file, studioFile);
+        var loaded = new InterfaceState(file, stateFile);
         loaded.Load();
         Assert.False(loaded.ShowKeyHints);
     }
@@ -213,7 +213,7 @@ public class TreeKeyHintsTests : IDisposable
     {
         var path = temp.File(PreferencesSettings.FileName, JsonSerializer.Serialize(new { AutoSave = new { Minutes = 7 } }));
 
-        var options = new InterfaceState(new SettingsFile<PreferencesSettings>(path), new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName)));
+        var options = new InterfaceState(new SettingsFile<PreferencesSettings>(path), new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName)));
         options.Load();
 
         Assert.True(options.ShowKeyHints);

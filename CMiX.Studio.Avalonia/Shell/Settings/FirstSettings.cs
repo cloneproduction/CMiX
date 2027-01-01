@@ -17,9 +17,6 @@ public sealed class FirstSettings
         programPath = Path.Combine(programFolder, StudioSettings.FileName);
     }
 
-    // Reads the file next to the program at each call. Null when it is missing or cannot be read.
-    public StudioSettings? Studio() => JsonSettingsFile.Read<StudioSettings>(programPath);
-
     // Reads studio-settings.json at each call. Null when it is missing or cannot be read.
     public ConnectionSettings? Connection()
     {
@@ -38,6 +35,30 @@ public sealed class FirstSettings
             return null;
 
         return new PreferencesSettings { Interface = PreferencesOf(old.Interface), AutoSave = old.AutoSave };
+    }
+
+    // Reads studio-settings.json at each call. Null when it is missing or cannot be read.
+    public StateSettings? State()
+    {
+        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        if (old is null)
+            return null;
+
+        return StateOf(old.Interface);
+    }
+
+    // The unknown keys go into preferences.json only. Null gives the defaults.
+    private static StateSettings StateOf(StudioInterfaceSettings? old)
+    {
+        if (old is null)
+            return new StateSettings();
+
+        return new StateSettings
+        {
+            EngineListCount = old.EngineListCount,
+            Areas = old.Areas,
+            RecentAdds = old.RecentAdds
+        };
     }
 
     // The areas, the last added types and the engine count are no preferences. Null gives the defaults.

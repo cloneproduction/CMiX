@@ -184,7 +184,7 @@ This command pushes the package. Fallout also reads both values from the environ
 
     .\build.ps1 Push --feed <url> --api-key <key>
 
-The file `version.txt` holds the version of the zip, the package and the executable. The package installs the Studio into `C:\tools\CMiX.Studio` and adds a desktop shortcut. The Studio needs the .NET 10 runtime (package `dotnet-10.0-runtime`). An upgrade keeps the `studio-settings.json` of that folder, so a new shipped file reaches only a PC without an earlier install. See The Studio settings file.
+The file `version.txt` holds the version of the zip, the package and the executable. The package installs the Studio into `C:\tools\CMiX.Studio` and adds a desktop shortcut. The Studio needs the .NET 10 runtime (package `dotnet-10.0-runtime`). An upgrade keeps the `studio-settings.json` of that folder, so a new shipped file reaches only a PC without an earlier install. See The Studio settings files.
 
 ## Values, defaults and reset
 
@@ -602,7 +602,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
 - `Shell`: the parts that run the application. It holds:
   - `Shell/Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
   - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`, and the question before a change of a running show (`IRunningShowPrompt`).
-  - `Shell/Settings`: the files of the user: `connection.json`, `preferences.json`, `studio-settings.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
+  - `Shell/Settings`: the files of the user: `connection.json`, `preferences.json`, `state.json`, `start-page.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
   - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
   - `Shell/Projects`: the start page and the recent projects (see The start page).
   - `Shell/Networking`: the connection settings of the sync (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
@@ -691,7 +691,7 @@ The menus and the popups are described in [popups.md](popups.md): the close rule
 
 ## Keyboard shortcuts
 
-The Studio reads its keyboard shortcuts from `%AppData%\CMiX\studio-shortcuts.json`. This file is separate from `studio-settings.json`. When the file is missing, the Studio writes it with the defaults. When the Studio cannot write it, the Studio starts with the defaults. When the Studio cannot read it, the Studio starts with the defaults, and the next save first copies the file to `studio-shortcuts.json.unread`.
+The Studio reads its keyboard shortcuts from `%AppData%\CMiX\studio-shortcuts.json`. This file is separate from the other settings files. When the file is missing, the Studio writes it with the defaults. When the Studio cannot write it, the Studio starts with the defaults. When the Studio cannot read it, the Studio starts with the defaults, and the next save first copies the file to `studio-shortcuts.json.unread`.
 
 `ShortcutCommands` holds each command name once, as a constant. `ShortcutMap`, `ShortcutTable` and the C# code use these constants. AXAML writes the name in `Shortcuts[...]`, and `ShortcutBindingTests` checks each one.
 
@@ -819,7 +819,7 @@ The user picks Preview in the list of a side panel. The panel shows the image th
 
 The bar of the panel (`ToolbarPreview`) binds to the `PreviewArea` of the panel. It holds the sources: the Preview toggle, then the numbers 1 to 9 of the output slots, as the Output setting of the
 inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
-the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
+the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in `state.json` (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
 At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%. Fit and Fill also work while there is no image: the next image then comes with that mode. A fixed zoom does nothing with no image. The View button opens a popup with the channels (All, R, G, B and A) and the eight guides (`PanelPreviewGuides`, which binds to `PreviewGuides`). The options of the Grid and of the Radial show only while that guide is on. The eye hides all the guides, and a new guide shows them again. The guides, their options and the eye are saved with the area (`PanelSettings` of `AreaSettings`). The zoom and the channel are not saved.
 
@@ -1044,7 +1044,7 @@ The engine needs a patch for the new modulator. A change of a model raises `Sync
 
 The sync is described in [sync.md](sync.md): the three parts, the keys, the rules, the load, the headless engine and the tests.
 
-## The Studio settings file
+## The Studio settings files
 
 The Studio keeps its settings in `%AppData%\CMiX`, next to the shortcuts. Each file has one class and one `SettingsFile`:
 
@@ -1052,17 +1052,16 @@ The Studio keeps its settings in `%AppData%\CMiX`, next to the shortcuts. Each f
 |---|---|---|
 | `connection.json` | the Redis connection | `ConnectionSettings` |
 | `preferences.json` | the preferences of the interface and the autosave | `PreferencesSettings` |
-| `studio-settings.json` | the areas, the last added types and the engine count of the Network panel | `StudioSettings` |
+| `state.json` | the areas, the last added types and the engine count of the Network panel | `StateSettings` |
 
 A missing file takes its first settings from `FirstSettings`. The next save writes them, also with no change:
 
 - `connection.json` takes the `Redis` object of `studio-settings.json` in `%AppData%\CMiX`. When that file is missing, it takes the one of the shipped `studio-settings.json`, in the directory of the executable.
 - `preferences.json` takes the language, the key hints, the start page, the render list log and the autosave of the same file.
-- `studio-settings.json` takes the shipped file.
+- `state.json` takes the areas, the last added types and the engine count of the same file.
 
 So the shipped file gives the first settings of a new user, for example the Redis address. After that, a change of the shipped file changes nothing for this user.
-The `Redis` object that stays in `studio-settings.json` is the one of before `connection.json`. Connect does not change it.
-The preferences and the `AutoSave` object that stay in it are the ones of before `preferences.json`. Only `FirstSettings` reads them.
+`studio-settings.json` is the file from before these three files (`StudioSettings`). Only `FirstSettings` reads it. The Studio never writes it.
 
 `connection.json` holds a `Redis` object with nine fields:
 
@@ -1136,10 +1135,10 @@ The same file holds an `AutoSave` object (`AutoSaveSettings`, read and written b
 
 These values are the defaults. An empty `Folder` gives the folder `CMiX` in the temp folder of Windows (see Auto Save and Recover).
 
-`studio-settings.json` holds an `Interface` object of its own (`StudioInterfaceSettings`):
+`state.json` holds its values at the root (`StateSettings`):
 
 ```json
-{ "Interface": { "EngineListCount": 10, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
+{ "EngineListCount": 10, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] }
 ```
 
 `EngineListCount` is the number of engines that the list of the Network panel shows. `Areas` is the tree of the areas of the main window (see The areas).
@@ -1241,7 +1240,7 @@ a child from the time its leaf comes into the tree to the time it leaves. A spli
 
 An edge is a child of the panel. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So `GridSplitterEdge` gives only a left press
 to the `Thumb`. A right press stays not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. A left press starts the drag.
-During the drag the panel writes the ratio into the split. Escape or a right press gives back the ratio of the press (`AreaEdgeDrag`). The settings change in memory. The file is saved one second after the last change (see The Studio settings file).
+During the drag the panel writes the ratio into the split. Escape or a right press gives back the ratio of the press (`AreaEdgeDrag`). The settings change in memory. The file is saved one second after the last change (see The Studio settings files).
 
 The leaf is the data context of its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
 `KeyToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `Main`.
@@ -1312,12 +1311,12 @@ is not saved.
 
 ### The JSON of the areas
 
-`StudioInterfaceSettings.Areas` is an `AreaSettings`. A leaf has `Choice`. A split has `Direction` (`Horizontal` or
+`StateSettings.Areas` is an `AreaSettings`, saved in `state.json`. A leaf has `Choice`. A split has `Direction` (`Horizontal` or
 `Vertical`), `Ratio`, `First` and `Second`. `InterfaceState` copies the tree into the settings at each `AreaTree.Changed`.
 
 ```json
-{ "Interface": { "Areas": { "Direction": "Horizontal", "Ratio": 0.3,
-    "First": { "Choice": "Tree" }, "Second": { "Choice": "Inspector" } } } }
+{ "Areas": { "Direction": "Horizontal", "Ratio": 0.3,
+    "First": { "Choice": "Tree" }, "Second": { "Choice": "Inspector" } } }
 ```
 
 A node that is not valid gives a leaf with the Tree. A key that no choice has gives the Tree.

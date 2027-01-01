@@ -12,29 +12,29 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
 // The interface settings of the Studio, live, for the views and the Preferences. PreferencesSettings.Interface holds
-// the preferences. StudioSettings.Interface holds the areas and the engine count.
+// the preferences. StateSettings holds the areas and the engine count.
 // A change goes through SettingsFile.Change.
 public sealed partial class InterfaceState : ObservableObject
 {
     private readonly SettingsFile<PreferencesSettings>? preferences;
-    private readonly SettingsFile<StudioSettings>? file;
+    private readonly SettingsFile<StateSettings>? state;
 
     // With no files, nothing is read or saved.
     public InterfaceState()
     {
     }
 
-    public InterfaceState(SettingsFile<PreferencesSettings> preferences, SettingsFile<StudioSettings> file)
+    public InterfaceState(SettingsFile<PreferencesSettings> preferences, SettingsFile<StateSettings> state)
     {
         this.preferences = preferences;
-        this.file = file;
+        this.state = state;
     }
 
     // The default values of the preferences.
     private static readonly InterfaceSettings Defaults = new();
 
     // The default values of the areas and the engine count.
-    private static readonly StudioInterfaceSettings StateDefaults = new();
+    private static readonly StateSettings StateDefaults = new();
 
     // The part of the height that the Tempo area takes in the default tree, from 0 to 1.
     private const double TempoRowShare = 0.12;
@@ -81,7 +81,7 @@ public sealed partial class InterfaceState : ObservableObject
     // A missing or broken file gives the defaults.
     public void Load()
     {
-        if (preferences is null || file is null)
+        if (preferences is null || state is null)
             return;
 
         var settings = preferences.Current.Interface;
@@ -90,16 +90,15 @@ public sealed partial class InterfaceState : ObservableObject
         LogRenderList = settings.LogRenderList;
         SetProperty(ref language, LanguageOf(settings.Language), nameof(Language));
 
-        var state = file.Current.Interface ?? new StudioInterfaceSettings();
-        EngineListCount = EngineListCountOf(state);
-        if (state.Areas is not null)
-            Areas = new AreaTree(state.Areas.ToNode(PanelChoice.Tree.Key));
+        EngineListCount = EngineListCountOf(state.Current);
+        if (state.Current.Areas is not null)
+            Areas = new AreaTree(state.Current.Areas.ToNode(PanelChoice.Tree.Key));
         else
             Areas = DefaultTree();
     }
 
     // A list shows at least one engine, so 0 and less say that nothing is kept.
-    private static int EngineListCountOf(StudioInterfaceSettings settings)
+    private static int EngineListCountOf(StateSettings settings)
     {
         if (settings.EngineListCount > 0)
             return settings.EngineListCount;
@@ -149,11 +148,11 @@ public sealed partial class InterfaceState : ObservableObject
     }
 
     // Changes the areas or the engine count. The other keys keep their values.
-    private void ChangeState(Action<StudioInterfaceSettings> change)
+    private void ChangeState(Action<StateSettings> change)
     {
-        if (file is null)
+        if (state is null)
             return;
 
-        file.Change(settings => change(settings.Interface ??= new StudioInterfaceSettings()));
+        state.Change(change);
     }
 }

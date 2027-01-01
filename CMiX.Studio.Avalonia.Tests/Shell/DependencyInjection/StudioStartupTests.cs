@@ -237,7 +237,7 @@ public class StudioStartupTests : IAsyncLifetime
         {
             services.AddSingleton(_ =>
             {
-                var state = new InterfaceState(file, provider.GetRequiredService<SettingsFile<StudioSettings>>());
+                var state = new InterfaceState(file, provider.GetRequiredService<SettingsFile<StateSettings>>());
                 state.Load();
                 return state;
             });

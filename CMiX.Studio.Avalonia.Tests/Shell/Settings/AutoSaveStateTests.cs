@@ -239,7 +239,7 @@ public class AutoSaveStateTests : IDisposable
         var file = FileWith("{ }");
         var autoSave = new AutoSaveState(file);
         autoSave.Load();
-        var look = new InterfaceState(file, new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName)));
+        var look = new InterfaceState(file, new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName)));
         look.Load();
 
         if (isAutoSaveFirst)

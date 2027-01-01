@@ -76,7 +76,7 @@ public static class TestServiceProviderFactory
     {
         var provider = Create(replace);
         var window = CreateMainWindow(provider);
-        var settingsFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var settingsFile = provider.GetRequiredService<SettingsFile<StateSettings>>();
         window.Closed += (_, _) => RemoveSettingsFolderOf(settingsFile);
         window.Show();
         Dispatcher.UIThread.RunJobs();

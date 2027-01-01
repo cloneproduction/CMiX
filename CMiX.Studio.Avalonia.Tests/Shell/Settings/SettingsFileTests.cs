@@ -654,7 +654,7 @@ public class SettingsFileTests
     {
         var provider = TestServiceProviderFactory.Create();
 
-        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var file = provider.GetRequiredService<SettingsFile<StateSettings>>();
 
         Assert.DoesNotContain(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), file.FilePath);
         Assert.StartsWith(Path.GetTempPath(), file.FilePath);

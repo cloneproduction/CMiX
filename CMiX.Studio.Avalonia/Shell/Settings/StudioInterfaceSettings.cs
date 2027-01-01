@@ -31,11 +31,11 @@ public class StudioInterfaceSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AreaSettings? Areas { get; set; }
 
-    // The ids of the last types that the user added, newest first. RecentAddsState reads and writes it.
+    // The ids of the last types that the user added, newest first.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? RecentAdds { get; set; }
 
-    // The keys that this build does not know. A save writes them back.
+    // The keys that this build does not know. FirstSettings moves them into preferences.json.
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 }

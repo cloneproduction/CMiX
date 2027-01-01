@@ -17,7 +17,7 @@ public abstract class PanelChoice
         IconKey = iconKey;
     }
 
-    // The key of the choice in the area tree of studio-settings.json. Saved layouts use it: do not change it.
+    // The key of the choice in the area tree of state.json. Saved layouts use it: do not change it.
     public string Key { get; }
 
     // The text of the choice in the list. The panel shows only the icon.

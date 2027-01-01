@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The ids of the last types that the user added (StudioInterfaceSettings.RecentAdds), for the Recent group of the Add popups.
+// The ids of the last types that the user added (StateSettings.RecentAdds), for the Recent group of the Add popups.
 // A change goes through SettingsFile.Change.
 public sealed class RecentAddsState
 {
@@ -15,13 +15,12 @@ public sealed class RecentAddsState
     // 0 shows no Recent group. The adds are still remembered.
     public const int Shown = 0;
 
-    private readonly SettingsFile<StudioSettings> file;
+    private readonly SettingsFile<StateSettings> file;
 
-    public RecentAddsState(SettingsFile<StudioSettings> file) => this.file = file;
+    public RecentAddsState(SettingsFile<StateSettings> file) => this.file = file;
 
     // Puts the id first. An id that is in the list moves to the top. The list keeps Kept ids.
-    public void Remember(string id) =>
-        file.Change(settings => PutFirst((settings.Interface ??= new StudioInterfaceSettings()).RecentAdds ??= [], id));
+    public void Remember(string id) => file.Change(settings => PutFirst(settings.RecentAdds ??= [], id));
 
     private static void PutFirst(List<string> ids, string id)
     {
@@ -34,7 +33,7 @@ public sealed class RecentAddsState
     // The first Shown ids of the list that the popup can take, newest first.
     public IReadOnlyList<string> IdsAmong(IReadOnlySet<string> available)
     {
-        var ids = file.Current.Interface?.RecentAdds;
+        var ids = file.Current.RecentAdds;
         if (ids is null)
             return [];
 

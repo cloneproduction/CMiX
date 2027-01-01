@@ -8,7 +8,7 @@ using CMiX.UI.Areas.Tree;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// One node of the tree of areas in studio-settings.json. A leaf has Choice. A split has Direction, Ratio, First and Second.
+// One node of the tree of areas in state.json. A leaf has Choice. A split has Direction, Ratio, First and Second.
 public class AreaSettings
 {
     // The Key of the PanelChoice of a leaf.

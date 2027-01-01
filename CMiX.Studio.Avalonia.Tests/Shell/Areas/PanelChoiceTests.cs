@@ -19,7 +19,7 @@ public class PanelChoiceTests
         Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo, PanelChoice.Network, PanelChoice.Log, PanelChoice.Preview }, all);
     }
 
-    // The keys are saved in the area tree of studio-settings.json. They stay the same, so saved layouts keep opening.
+    // The keys are saved in the area tree of state.json. They stay the same, so saved layouts keep opening.
     [Fact]
     public void Key_EveryChoice_IsTheKeyOfSavedLayouts()
     {

@@ -10,7 +10,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Settings;
 
-// The ids of the last added types in studio-settings.json: newest first, Kept in the file, Shown in a popup.
+// The ids of the last added types in state.json: newest first, Kept in the file, Shown in a popup.
 public class RecentAddsStateTests : IDisposable
 {
     private readonly TempFolder temp = TempFolder.Create("recentadds");
@@ -27,7 +27,7 @@ public class RecentAddsStateTests : IDisposable
         state.Remember("b");
         state.Remember("a");
 
-        Assert.Equal(["a", "b"], file.Current.Interface!.RecentAdds);
+        Assert.Equal(["a", "b"], file.Current.RecentAdds);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class RecentAddsStateTests : IDisposable
         for (var index = 0; index <= RecentAddsState.Kept; index++)
             state.Remember("id" + index);
 
-        var ids = file.Current.Interface.RecentAdds!;
+        var ids = file.Current.RecentAdds!;
         Assert.Equal(RecentAddsState.Kept, ids.Count);
         Assert.Equal("id" + RecentAddsState.Kept, ids[0]);
         Assert.DoesNotContain("id0", ids);
@@ -70,13 +70,13 @@ public class RecentAddsStateTests : IDisposable
 
         var ids = state.IdsAmong(available);
 
-        Assert.Equal(file.Current.Interface!.RecentAdds!.Take(RecentAddsState.Shown), ids);
+        Assert.Equal(file.Current.RecentAdds!.Take(RecentAddsState.Shown), ids);
     }
 
     [Fact]
     public void Load_AFileWithoutRecentAdds_GivesAnEmptyHistory()
     {
-        var state = StateOf("{ \"Interface\": { \"ShowKeyHints\": true } }");
+        var state = StateOf("{ \"EngineListCount\": 12 }");
 
         Assert.Empty(state.IdsAmong(new HashSet<string> { "a" }));
     }
@@ -84,7 +84,7 @@ public class RecentAddsStateTests : IDisposable
     [Fact]
     public void SaveCurrent_AfterRemember_WritesTheKeyRecentAdds()
     {
-        var file = FileOf("{ \"Interface\": { \"ShowKeyHints\": true } }");
+        var file = FileOf("{ \"EngineListCount\": 12 }");
         var state = new RecentAddsState(file);
 
         state.Remember("b");
@@ -92,14 +92,14 @@ public class RecentAddsStateTests : IDisposable
         file.SaveCurrent();
 
         using var saved = JsonDocument.Parse(File.ReadAllText(file.FilePath));
-        var ids = saved.RootElement.GetProperty("Interface").GetProperty("RecentAdds");
+        var ids = saved.RootElement.GetProperty("RecentAdds");
         Assert.Equal(["a", "b"], ids.EnumerateArray().Select(id => id.GetString()));
     }
 
     [Fact]
     public void Remember_AnId_RaisesChangedOfTheFile()
     {
-        var file = FileOf("{ \"Interface\": null }");
+        var file = FileOf("{ \"RecentAdds\": null }");
         var state = new RecentAddsState(file);
         var raised = 0;
         file.Changed += (_, _) => raised++;
@@ -108,10 +108,40 @@ public class RecentAddsStateTests : IDisposable
         Assert.Equal(1, raised);
         state.Remember("b");
         Assert.Equal(2, raised);
-        Assert.Equal(["b", "a"], file.Current.Interface.RecentAdds);
+        Assert.Equal(["b", "a"], file.Current.RecentAdds);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Remember_WithAChangeOfTheEngineCount_KeepsBothChanges(bool isIdFirst)
+    {
+        var file = FileOf("{}");
+        var state = new RecentAddsState(file);
+        var look = new InterfaceState(new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName)), file);
+        look.Load();
+
+        if (isIdFirst)
+        {
+            state.Remember("a");
+            file.SaveCurrent();
+            look.EngineListCount = 12;
+        }
+        else
+        {
+            look.EngineListCount = 12;
+            file.SaveCurrent();
+            state.Remember("a");
+        }
+
+        file.SaveCurrent();
+
+        var saved = new SettingsFile<StateSettings>(file.FilePath).Load();
+        Assert.Equal(["a"], saved.RecentAdds);
+        Assert.Equal(12, saved.EngineListCount);
     }
 
     private RecentAddsState StateOf(string json) => new(FileOf(json));
 
-    private SettingsFile<StudioSettings> FileOf(string json) => new(temp.File(StudioSettings.FileName, json));
+    private SettingsFile<StateSettings> FileOf(string json) => new(temp.File(StateSettings.FileName, json));
 }

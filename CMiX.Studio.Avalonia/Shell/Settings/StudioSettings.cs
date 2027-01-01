@@ -7,21 +7,22 @@ using System.Text.Json.Serialization;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The settings in studio-settings.json: the areas, the last added types and the engine count. docs/DEVELOPMENT.md shows the file.
+// The shape of studio-settings.json, the file from before connection.json, preferences.json and state.json.
+// Only FirstSettings reads it. Nothing writes it.
 public class StudioSettings
 {
     public const string FileName = "studio-settings.json";
 
-    // The connection of a file from before connection.json. Only FirstSettings uses it.
+    // Goes into connection.json.
     public RedisSettings Redis { get; set; } = new();
 
-    // InterfaceState and RecentAddsState use it. Only FirstSettings uses the preferences in it.
+    // The preferences go into preferences.json, the areas, the last added types and the engine count into state.json.
     public StudioInterfaceSettings Interface { get; set; } = new();
 
-    // The autosave of a file from before preferences.json. Only FirstSettings uses it.
+    // Goes into preferences.json.
     public AutoSaveSettings AutoSave { get; set; } = new();
 
-    // The keys that this build does not know. A save writes them back.
+    // The keys that this build does not know. They stay in the old file.
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 }

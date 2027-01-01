@@ -73,7 +73,7 @@ public class PanelAddTests : IDisposable
     // A history of the last adds on a temp file, on the window, as MainWindow has one.
     private RecentAddsState HistoryOn(Shown setup)
     {
-        var recentAdds = new RecentAddsState(new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}")));
+        var recentAdds = new RecentAddsState(new SettingsFile<StateSettings>(temp.File(StateSettings.FileName, "{}")));
         setup.Window.SetValue(PanelAdd.RecentAddsProperty, recentAdds);
         return recentAdds;
     }
@@ -940,28 +940,28 @@ public class PanelAddTests : IDisposable
     public void Pick_AnEntry_IsStillRemembered()
     {
         var setup = Show();
-        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}"));
+        var file = new SettingsFile<StateSettings>(temp.File(StateSettings.FileName, "{}"));
         setup.Window.SetValue(PanelAdd.RecentAddsProperty, new RecentAddsState(file));
         OpenUnderCursor(setup);
 
         setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, AddableTypes.LabelOf(typeof(Blur))));
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal([TreeAddIds.ForType(typeof(Blur))], file.Current.Interface!.RecentAdds);
+        Assert.Equal([TreeAddIds.ForType(typeof(Blur))], file.Current.RecentAdds);
     }
 
     [AvaloniaFact]
     public void Pick_AnExistingItem_RemembersTheEntryThatOpenedItsList()
     {
         var setup = ShowWithEntitiesOnMoon();
-        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}"));
+        var file = new SettingsFile<StateSettings>(temp.File(StateSettings.FileName, "{}"));
         setup.Window.SetValue(PanelAdd.RecentAddsProperty, new RecentAddsState(file));
         OpenUnderCursor(setup);
         Click(setup, "Existing Entity");
 
         Click(setup, "Rock");
 
-        Assert.Equal([TreeAddIds.ExistingEntity], file.Current.Interface!.RecentAdds);
+        Assert.Equal([TreeAddIds.ExistingEntity], file.Current.RecentAdds);
     }
 
     // An open panel keeps its words. The next opening has the words of the new language.

@@ -96,13 +96,13 @@ public static class StudioServiceCollectionExtensions
                                                                                provider.GetRequiredService<FirstSettings>().Connection));
         services.AddSingleton(provider => new SettingsFile<PreferencesSettings>(Path.Combine(userFolder, PreferencesSettings.FileName),
                                                                                 provider.GetRequiredService<FirstSettings>().Preferences));
-        services.AddSingleton(provider => new SettingsFile<StudioSettings>(Path.Combine(userFolder, StudioSettings.FileName),
-                                                                           provider.GetRequiredService<FirstSettings>().Studio));
+        services.AddSingleton(provider => new SettingsFile<StateSettings>(Path.Combine(userFolder, StateSettings.FileName),
+                                                                          provider.GetRequiredService<FirstSettings>().State));
         services.AddSingleton(_ => new SettingsFile<ShortcutFile>(Path.Combine(userFolder, ShortcutMap.FileName)));
         services.AddSingleton(_ => new SettingsFile<StartPageSettings>(Path.Combine(userFolder, StartPageSettings.FileName)));
         services.AddSingleton(provider => new SettingsSave([provider.GetRequiredService<SettingsFile<ConnectionSettings>>(),
                                                             provider.GetRequiredService<SettingsFile<PreferencesSettings>>(),
-                                                            provider.GetRequiredService<SettingsFile<StudioSettings>>(),
+                                                            provider.GetRequiredService<SettingsFile<StateSettings>>(),
                                                             provider.GetRequiredService<SettingsFile<ShortcutFile>>(),
                                                             provider.GetRequiredService<SettingsFile<StartPageSettings>>()],
                                                            provider.GetRequiredService<Log>(),
@@ -112,7 +112,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton(provider =>
         {
             var state = new InterfaceState(provider.GetRequiredService<SettingsFile<PreferencesSettings>>(),
-                                           provider.GetRequiredService<SettingsFile<StudioSettings>>());
+                                           provider.GetRequiredService<SettingsFile<StateSettings>>());
             state.Load();
             return state;
         });

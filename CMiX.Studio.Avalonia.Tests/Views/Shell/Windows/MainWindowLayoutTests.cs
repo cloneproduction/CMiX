@@ -294,9 +294,9 @@ public class MainWindowLayoutTests : IDisposable
     }
 
     // The interface settings read from and saved to a file in the temp folder.
-    private (CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, SidePanels Sides, SettingsFile<StudioSettings> File) ShowWithSettingsFile(StudioSettings settings)
+    private (CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, SidePanels Sides, SettingsFile<StateSettings> File) ShowWithSettingsFile(StateSettings settings)
     {
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName));
         file.Save(settings);
         var preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
         var (_, shown, _) = windows.ShowMainWindow(services => services.AddSingleton(_ =>
@@ -312,26 +312,26 @@ public class MainWindowLayoutTests : IDisposable
     [AvaloniaFact]
     public void Drag_TheEdge_WritesTheAreasInTheFile()
     {
-        var (shown, sides, file) = ShowWithSettingsFile(new StudioSettings());
+        var (shown, sides, file) = ShowWithSettingsFile(new StateSettings());
         var splitter = sides.Edge;
         var start = splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, 100), shown)!.Value;
 
         shown.MouseDown(start, MouseButton.Left);
         shown.MouseMove(start + new Vector(60, 0), RawInputModifiers.LeftMouseButton);
-        Assert.True(file.Current.Interface.Areas!.Second!.Ratio > 0.5, "The settings do not follow the drag.");
-        Assert.Null(new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName)).Load().Interface.Areas);
+        Assert.True(file.Current.Areas!.Second!.Ratio > 0.5, "The settings do not follow the drag.");
+        Assert.Null(new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName)).Load().Areas);
         shown.MouseUp(start + new Vector(60, 0), MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
         shown.UpdateLayout();
         file.SaveCurrent();
 
-        var saved = file.Load().Interface;
+        var saved = file.Load();
         Assert.True(sides.LeftShare > 0.5, "The drag did not move the edge.");
         Assert.Equal(sides.LeftShare, saved.Areas!.Second!.Ratio, 3);
     }
 
     [AvaloniaFact]
-    public void Show_WithTheDefaultSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new PreferencesSettings(), new StudioSettings());
+    public void Show_WithTheDefaultSettings_ChangesNoSetting() => AssertShowChangesNoSetting(new PreferencesSettings(), new StateSettings());
 
     [AvaloniaFact]
     public void Show_WithSavedSettings_ChangesNoSetting() => AssertShowChangesNoSetting(
@@ -340,20 +340,20 @@ public class MainWindowLayoutTests : IDisposable
             Interface = new InterfaceSettings { ShowKeyHints = false, Language = "en" },
             AutoSave = new AutoSaveSettings { Minutes = 7 }
         },
-        new StudioSettings
+        new StateSettings
         {
-            Interface = new StudioInterfaceSettings
-            {
-                EngineListCount = 3,
-                Areas = AreaSettings.From(new AreaSplit(SplitDirection.Horizontal, 0.3, new AreaLeaf("Tree"), new AreaLeaf("Tabs")))
-            }
+            EngineListCount = 3,
+            Areas = AreaSettings.From(new AreaSplit(SplitDirection.Horizontal, 0.3, new AreaLeaf("Tree"), new AreaLeaf("Tabs")))
         });
 
-    private void AssertShowChangesNoSetting(PreferencesSettings preferencesSettings, StudioSettings settings)
+    private void AssertShowChangesNoSetting(PreferencesSettings preferencesSettings, StateSettings settings)
     {
+        var connection = new SettingsFile<ConnectionSettings>(temp.PathOf(ConnectionSettings.FileName));
+        connection.Save(new ConnectionSettings { Redis = new RedisSettings { PeerName = "Desk" } });
+        var connectionBefore = JsonSettingsFile.Serialize(connection.Current);
         var preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
         preferences.Save(preferencesSettings);
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName));
         file.Save(settings);
         var preferencesBefore = JsonSettingsFile.Serialize(preferences.Current);
         var before = JsonSettingsFile.Serialize(file.Current);
@@ -363,11 +363,13 @@ public class MainWindowLayoutTests : IDisposable
         var autoSave = new AutoSaveState(preferences);
         autoSave.Load();
         var changes = 0;
+        connection.Changed += (_, _) => changes++;
         preferences.Changed += (_, _) => changes++;
         file.Changed += (_, _) => changes++;
 
         var (_, shown, _) = windows.ShowMainWindow(services =>
         {
+            services.AddSingleton(_ => connection);
             services.AddSingleton(_ => preferences);
             services.AddSingleton(_ => file);
             services.AddSingleton(_ => state);
@@ -377,6 +379,7 @@ public class MainWindowLayoutTests : IDisposable
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(0, changes);
+        Assert.Equal(connectionBefore, JsonSettingsFile.Serialize(connection.Current));
         Assert.Equal(preferencesBefore, JsonSettingsFile.Serialize(preferences.Current));
         Assert.Equal(before, JsonSettingsFile.Serialize(file.Current));
     }
@@ -385,7 +388,7 @@ public class MainWindowLayoutTests : IDisposable
     public void Close_TheWindow_WritesTheInterfaceSettings()
     {
         var preferences = new SettingsFile<PreferencesSettings>(temp.PathOf(PreferencesSettings.FileName));
-        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StateSettings>(temp.PathOf(StateSettings.FileName));
         // Not through ShowMainWindow: its close removes the folder of the file.
         var provider = TestServiceProviderFactory.Create(services =>
         {
@@ -407,7 +410,7 @@ public class MainWindowLayoutTests : IDisposable
         interfaceState.ShowKeyHints = false;
         shown.Close();
 
-        Assert.Equal(0.3, file.Load().Interface.Areas!.Ratio);
+        Assert.Equal(0.3, file.Load().Areas!.Ratio);
         Assert.False(preferences.Load().Interface.ShowKeyHints);
     }
 

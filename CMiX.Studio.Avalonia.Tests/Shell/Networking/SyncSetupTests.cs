@@ -119,12 +119,12 @@ public class SyncSetupTests
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
         var file = provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
-        var studioFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
+        var stateFile = provider.GetRequiredService<SettingsFile<StateSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
         provider.GetRequiredService<SettingsFile<PreferencesSettings>>().Save(new PreferencesSettings());
-        studioFile.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.9" } });
-        File.SetLastWriteTimeUtc(studioFile.FilePath, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
-        var folder = Path.GetDirectoryName(studioFile.FilePath)!;
+        stateFile.Save(new StateSettings { EngineListCount = 12 });
+        File.SetLastWriteTimeUtc(stateFile.FilePath, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var folder = Path.GetDirectoryName(stateFile.FilePath)!;
         var before = FilesOf(folder);
         FillGoodValues(viewModel);
 
