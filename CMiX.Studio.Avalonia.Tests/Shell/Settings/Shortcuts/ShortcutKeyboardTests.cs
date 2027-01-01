@@ -53,7 +53,7 @@ public class ShortcutKeyboardTests : IDisposable
         return changes;
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Label_WithNoModifier_IsTheShortNameOfTheShortcut()
     {
         var expand = KeyOf(Key.E);
@@ -71,7 +71,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.False(KeyOf(Key.LeftShift).IsFree);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void HeldModifiers_Shift_ShowsTheShortcutsWithExactlyShift()
     {
         keyboard.HeldModifiers = KeyModifiers.Shift;
@@ -87,7 +87,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Null(KeyOf(Key.A).Label);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void HeldModifiers_WithALockedModifier_CountTogether()
     {
         Click(Key.LeftShift);
@@ -97,7 +97,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.True(KeyOf(Key.Z).IsHere);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void HeldModifiers_TheWindowsKey_ChangesNoKey()
     {
         keyboard.HeldModifiers = KeyModifiers.Meta;
@@ -106,7 +106,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.All(keyboard.Keys, key => Assert.False(key.IsPressed));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void PointedEntry_WithAGesture_ShowsItsModifiersAndItsKey()
     {
         Click(Key.LeftAlt);
@@ -129,7 +129,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal("Collapse Others", KeyOf(Key.E).Label);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(null)]
     [InlineData("Cmd+J")]
     public void PointedEntry_WithNoDrawnGesture_KeepsTheHeldModifiers(string? gesture)
@@ -143,7 +143,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.All(keyboard.Keys.Where(key => key.IsPressed), key => Assert.Equal(KeyModifiers.Shift, key.Key.Modifier));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Label_OfAPlaceAndAGlobalShortcutInConflict_IsTheOneOfThePlace()
     {
         map.Set("List.Rename", new KeyGesture(Key.Z, KeyModifiers.Control));
@@ -161,7 +161,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.False(key.IsConflict);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsConflict_OfTwoShortcutsOfOneKeyWithOtherModifiers_IsFalse()
     {
         Assert.All(keyboard.Keys, key => Assert.False(key.IsConflict));
@@ -173,7 +173,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.False(KeyOf(Key.H).IsConflict);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Tip_OfAKey_HasOneLineForEachShortcut()
     {
         var lines = KeyOf(Key.E).Tip!.Split('\n');
@@ -195,14 +195,14 @@ public class ShortcutKeyboardTests : IDisposable
             () => Assert.Contains("Shift+E: Expand the Branch", KeyOf(Key.E).Tip));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsModifier_OfTheKeys_IsTrueForSixKeys()
     {
         Assert.Equal(6, keyboard.Keys.Count(key => key.IsModifier));
         Assert.False(KeyOf(Key.LWin).IsModifier);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Set_AGestureInTheMap_ChangesTheSameKeys()
     {
         var keys = keyboard.Keys.ToList();
@@ -221,7 +221,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal(keys, keyboard.Keys);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Set_AGestureWhenTheFileCannotBeSaved_StillChangesTheKey()
     {
         var failing = new ShortcutTable(new ShortcutMap(temp.PathOf("bad\0name.json")), LanguageScope.WatcherOf(new InterfaceState()), language);
@@ -238,7 +238,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal("Hide", keys[Key.K].Label);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(Key.J, KeyModifiers.Meta)]
     [InlineData(Key.J, KeyModifiers.Meta | KeyModifiers.Shift)]
     [InlineData(Key.NumPad1, KeyModifiers.None)]
@@ -254,7 +254,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Empty(PickedEntries());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Place_AnotherPlace_ShowsItsShortcutsAndClearsThePointedEntry()
     {
         keyboard.Press(Key.Delete);
@@ -276,7 +276,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Null(KeyOf(Key.C).Label);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Place_ThePreview_ShowsItsShortcuts()
     {
         keyboard.Place = PlaceOf("Preview");
@@ -290,7 +290,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal("Fill", KeyOf(Key.F).Label);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Place_Null_KeepsThePlace()
     {
         keyboard.Place = PlaceOf("Curve Editor");
@@ -300,7 +300,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Same(PlaceOf("Curve Editor"), keyboard.Place);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void FollowLanguage_AnotherLanguageTwoTimes_MovesTheShortcutsWithTheirLetters()
     {
         keyboard.HeldModifiers = KeyModifiers.Control;
@@ -323,7 +323,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.NotSame(american, keyboard.Keys);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void FollowLanguage_TheSameLanguage_KeepsTheKeys()
     {
         var before = keyboard.Keys;
@@ -333,7 +333,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Same(before, keyboard.Keys);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Places_OfTheKeyboard_HaveTheirScopesAndTheGlobalScopes()
     {
         Assert.Equal(["Project Tree", "Preview", "Curve Editor"], keyboard.Places.Select(place => place.Name));
@@ -346,7 +346,7 @@ public class ShortcutKeyboardTests : IDisposable
             PlaceOf(name).Columns.Select(column => $"{column.Title}: {string.Join('+', column.Scopes.Select(scope => scope.Name))}");
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void HasMore_OfAKey_IsTrueWhenOtherModifiersHaveAShortcut()
     {
         Assert.True(KeyOf(Key.E).HasMore);
@@ -361,7 +361,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.False(KeyOf(Key.W).IsFree);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Press_AKeyInAClosedCardTwoTimes_OpensItsCardsEachTime()
     {
         var column = keyboard.Place.Columns[0];
@@ -383,7 +383,7 @@ public class ShortcutKeyboardTests : IDisposable
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void HeldModifiers_ChangedWhileAKeyIsHeld_KeepsTheCardThatTheUserClosed()
     {
         var column = keyboard.Place.Columns[0];
@@ -395,7 +395,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.False(column.IsExpanded);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void PointedEntry_InAConflict_ShowsItsOwnNameOnTheKey()
     {
         map.Set("List.Rename", new KeyGesture(Key.Delete));
@@ -407,7 +407,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal("Rename", KeyOf(Key.Delete).Label);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Press_AKeyThenItsReleaseTwoTimes_LightsItsLinesOnlyWhileItIsHeld()
     {
         for (var time = 0; time < 2; time++)
@@ -429,7 +429,7 @@ public class ShortcutKeyboardTests : IDisposable
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Press_AModifierKey_DoesNothing()
     {
         keyboard.Press(Key.LeftShift);
@@ -438,7 +438,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void PointedKey_AKey_LightsItsLinesAndSeeksNone()
     {
         keyboard.PointedKey = Key.H;
@@ -452,7 +452,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Empty(PickedEntries());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ClickCommand_AKeyTwoTimes_SeeksItsFirstLineEachTime()
     {
         var changes = ChangesOf(Entry("Tree.Expand"));
@@ -470,7 +470,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Empty(PickedEntries());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ClickCommand_AModifierKeyTwoTimes_LocksAndUnlocks()
     {
         Click(Key.LeftShift);
@@ -488,7 +488,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal("Expand", KeyOf(Key.E).Label);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ClickCommand_WithNoKey_DoesNothing()
     {
         keyboard.ClickCommand.Execute(null);
@@ -496,7 +496,7 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Null(SoughtEntry());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Clear_TwoTimes_ClearsAllButThePlace()
     {
         keyboard.Place = PlaceOf("Curve Editor");
@@ -523,7 +523,7 @@ public class ShortcutKeyboardTests : IDisposable
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void PropertyChanged_OfAKey_IsRaisedOnlyForAValueThatChanged()
     {
         var expand = ChangesOf(KeyOf(Key.E));

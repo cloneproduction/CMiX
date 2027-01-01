@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.IO;
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
@@ -59,7 +60,7 @@ public class SyncSetupTests
         Assert.False(File.Exists(file.FilePath));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Connect_ASaveFailure_ShowsTheMessage()
     {
         // A file in the place of the folder makes the save fail.

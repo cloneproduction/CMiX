@@ -63,7 +63,7 @@ public class TreeDropTests
 
     private string LoggedText() => Assert.IsType<LogEntry>(scene.Provider.GetRequiredService<Log>().Latest).Text.ReplaceLineEndings("\n");
 
-    [Fact]
+    [AvaloniaFact]
     public void Move_ATargetThatLeftTheProject_MovesNothingAndTheNextMoveWorks()
     {
         var drop = DropOfScene();
@@ -84,7 +84,7 @@ public class TreeDropTests
         Assert.Same(before[0], Assert.Single(scene.LayerOfA(1).ModelEntityManager.ManagerData.Items));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Move_ASourceThatLeftTheProject_MovesNothing()
     {
         var removed = RemovedEntityNode();
@@ -97,7 +97,7 @@ public class TreeDropTests
     }
 
     // The two entities are in one list, so without the check the entry counts as an entry that stays in its place.
-    [Fact]
+    [AvaloniaFact]
     public void MoveBlock_ANeighborThatLeftTheProject_GivesTheRefusal()
     {
         var removed = RemovedEntityNode();
@@ -109,7 +109,7 @@ public class TreeDropTests
         Assert.Single(Entities);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void MoveBlock_OneEntryThatLeftTheProject_MovesNoEntry()
     {
         var first = EntityAt(0);

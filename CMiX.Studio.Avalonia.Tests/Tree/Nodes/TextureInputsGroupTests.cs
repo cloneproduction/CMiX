@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs.Managers;
@@ -173,7 +174,7 @@ public class TextureInputsGroupTests
         Assert.Equal([new KindCount(TreeCategory.Texture, 1)], filter.Badges.KindCounts);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_AFilterWithAnEmptyInput_AddsTheTextureToTheInput()
     {
         var scene = CreateScene();
@@ -184,7 +185,7 @@ public class TextureInputsGroupTests
         Assert.IsType<CheckerBoard>(Assert.Single(displace.MapSelector.ManagerData.Items));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_AFilterWithAFullInput_AddsTheTextureAboveTheScene()
     {
         var scene = CreateScene();
@@ -213,7 +214,7 @@ public class TextureInputsGroupTests
         Assert.False(scene.DropRules.CanDrop(scene.NodeB, FilterNode(scene), DropPosition.Inside));
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(DropPosition.Before)]
     [InlineData(DropPosition.After)]
     public void CanDrop_ATextureOfAnotherListOnATextureInputRowOfAFilter_IsFalse(DropPosition position)

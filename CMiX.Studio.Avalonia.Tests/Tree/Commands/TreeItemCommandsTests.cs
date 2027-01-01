@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
+using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Commands;
 using Xunit;
@@ -14,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Commands;
 public class TreeItemCommandsTests
 {
     // The menu of a row runs with no focus in the tree, so its two commands do not have the condition of the keys.
-    [Fact]
+    [AvaloniaFact]
     public void CanExecute_FocusInThePanelThenADrag_TurnsEveryKeyOff()
     {
         var scene = CreateScene(layers: [3]);

@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
@@ -126,7 +127,7 @@ public class ProjectTreeSelectionAfterDropTests
         Assert.Same(scene.LayerNodeOfA(1), selected.Parent);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Drop_ABlockedMove_KeepsTheSelection()
     {
         var scene = CreateScene();

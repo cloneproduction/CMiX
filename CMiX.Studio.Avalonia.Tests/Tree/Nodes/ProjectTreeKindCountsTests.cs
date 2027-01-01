@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
@@ -253,7 +254,7 @@ public class ProjectTreeKindCountsTests
         Assert.Equal(wasExpanded, node.IsExpanded);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(TreeCategory.Composition, 1, "1 Group")]
     [InlineData(TreeCategory.Composition, 4, "4 Groups")]
     [InlineData(TreeCategory.Layer, 1, "1 Scene")]

@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
@@ -193,7 +194,7 @@ public class ProjectTreeGroupsTests
 
     private static IEnumerable<string> Sorted(IEnumerable<string> labels) => labels.OrderBy(label => label, StringComparer.Ordinal);
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_AnEntity_OffersAndAddsTheTextureSources()
     {
         var scene = CreateScene();
@@ -207,7 +208,7 @@ public class ProjectTreeGroupsTests
         Assert.IsType<CMiX.Core.Texturing.Sources.Image>(Assert.Single(entity.Texture.DiffuseTexture.TextureManager.ManagerData.Items));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Build_AModifierFilterOrTexture_HasNoModulatorChild()
     {
         var scene = CreateScene();
@@ -233,7 +234,7 @@ public class ProjectTreeGroupsTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_TheModifierEntryOfAnEntity_AddsTheModifierToTheEntity()
     {
         var scene = CreateScene();
@@ -321,7 +322,7 @@ public class ProjectTreeGroupsTests
         Assert.True(scene.Tree.Drag.CanDrag(Scene.Rows<FiltersGroup>(scene.LayerNode)[0]));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ACompositionEntry_OffersALayerAndAddsItToTheComposition()
     {
         var scene = CreateScene();

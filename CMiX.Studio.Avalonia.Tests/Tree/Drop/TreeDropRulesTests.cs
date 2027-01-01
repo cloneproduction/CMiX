@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
@@ -181,7 +182,7 @@ public partial class TreeDropRulesTests
         Assert.True(scene.DropRules.CanDrop(scene.LayerNodeOfA(0), scene.NodeB, DropPosition.Inside));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void DescribeBlock_ALayerWithSharedItems_NamesTheLayerTheCompositionsAndTheItems()
     {
         var scene = CreateScene();
@@ -322,7 +323,7 @@ public partial class TreeDropRulesTests
         Assert.Contains(entity, SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Drop_AnEntityThatAnotherLayerUsesToAnotherComposition_StaysAndReturnsTheSharingLayers()
     {
         var scene = CreateScene();
@@ -344,7 +345,7 @@ public partial class TreeDropRulesTests
         Assert.Contains($"\"{scene.LayerOfA(1).Name.Value}\"", text);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Drop_AnEntityThatTwoOtherLayersUseToAnotherComposition_ReturnsBothLayers()
     {
         var scene = CreateScene();
@@ -497,7 +498,7 @@ public partial class TreeDropRulesTests
         Assert.True(scene.DropRules.CanDrop(modifier, otherEntity, DropPosition.Inside));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void BlockReason_AnEntityThatAnotherLayerShares_NamesTheLayer()
     {
         var scene = CreateScene();
@@ -510,7 +511,7 @@ public partial class TreeDropRulesTests
         Assert.Equal(expected, scene.DropRules.BlockReason(source, scene.LayerNodeOfB(0)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void BlockReason_AModifierForAnOwnerThatCannotHoldIt_GivesTheReason()
     {
         var scene = CreateScene();
@@ -523,7 +524,7 @@ public partial class TreeDropRulesTests
         Assert.False(scene.DropRules.IsInsideTarget(modifier, scene.LayerNodeOfB(0)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void BlockReason_ATargetListThatRefusesTheItem_NamesTheList()
     {
         var scene = CreateScene();
@@ -540,7 +541,7 @@ public partial class TreeDropRulesTests
         entity.Texture.DiffuseTexture.TextureManager.Edits.AddExistingItem(scene.A);
     });
 
-    [Fact]
+    [AvaloniaFact]
     public void Drop_AnEntityOnASceneOfAGroupThatItWears_IsRefusedWithTheReason()
     {
         var scene = CreateSceneWithAnEntityThatWearsA();
@@ -557,7 +558,7 @@ public partial class TreeDropRulesTests
         Assert.Contains(entity, SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Drop_AnEntityInANewSceneOfAGroupThatItWears_IsRefusedWithTheReason()
     {
         var scene = CreateSceneWithAnEntityThatWearsA();

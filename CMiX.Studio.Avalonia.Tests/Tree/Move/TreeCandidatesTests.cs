@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -184,7 +185,7 @@ public class TreeCandidatesTests
         return TreeDrag.Start(scene.Tree, TreeSnapshot.Of(scene.Tree.Roots), entity, press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void OfKey_EveryCandidate_IsTheNearCardOfAPointerAtThePlaceOfTheCandidate()
     {
         var press = new TreePress(new TreePoint(120, 0), 16, 3);

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -17,7 +18,7 @@ public class TreeDragStateTests
     private static Scene CreateScene() => TreeFixtures.CreateScene([1, 2]);
 
     // A scene cannot go onto T1 or T2, but it can go before or after them, so the closed group B leads to a place.
-    [Fact]
+    [AvaloniaFact]
     public void BeginDrag_AClosedGroupWhoseRowsAreOnlyNeighbors_HasADropTargetBelow()
     {
         var scene = CreateScene();
@@ -34,7 +35,7 @@ public class TreeDragStateTests
     }
 
     // The entries are marked after the events of the start, and cleared after the events of the end.
-    [Fact]
+    [AvaloniaFact]
     public void IsDragging_TwoStartsAndTwoEnds_RaisesOnceEachInOrder()
     {
         var scene = CreateScene();
@@ -52,7 +53,7 @@ public class TreeDragStateTests
         Assert.Equal(["IsDragging True False", "FocusSearch", "ClearSearch", "IsDragging False True", "FocusSearch", "ClearSearch"], events);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void BeginDrag_ARowThatIsOnlyANeighbor_KeepsTheReasonOfADropOntoIt()
     {
         var scene = CreateScene();
@@ -64,7 +65,7 @@ public class TreeDragStateTests
     }
 
     // The scenes of B are no place for an entity that S2 of A also holds: the drop before or after them is refused.
-    [Fact]
+    [AvaloniaFact]
     public void BeginDrag_AClosedGroupWhoseRowsRefuseTheNeighborDrop_HasNoDropTargetBelow()
     {
         var scene = TreeFixtures.CreateScene([2, 0], filled =>

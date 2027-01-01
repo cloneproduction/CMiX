@@ -152,7 +152,7 @@ public class TreeViewHooksTests
         Assert.Equal(expected, tree.ViewCommands.OpenMenuAtTargetCommand.CanExecute(null));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void AddAtTargetCommand_DuringADrag_CannotRun()
     {
         var scene = CreateScene();

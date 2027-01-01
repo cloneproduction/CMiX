@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
@@ -230,7 +231,7 @@ public partial class TreeDropRulesTests
         { "camera", "onto a light", "refused" },
     };
 
-    [Theory]
+    [AvaloniaTheory]
     [MemberData(nameof(Table))]
     public void Drop_EveryKindOnEveryRow_GivesTheResultOfTheTable(string dragged, string place, string result)
     {
@@ -250,7 +251,7 @@ public partial class TreeDropRulesTests
     }
 
     // A1 holds EA, and A holds N: the drop would put the item inside itself.
-    [Theory]
+    [AvaloniaTheory]
     [InlineData("A1", "EA", "\"EA\" cannot take \"A1\"")]
     [InlineData("A", "EA", "\"EA\" cannot take \"A\"")]
     [InlineData("A", "N", "\"N\" cannot take \"A\"")]
@@ -297,7 +298,7 @@ public partial class TreeDropRulesTests
     }
 
     // The entity of B wears N, so B would hold itself inside N.
-    [Fact]
+    [AvaloniaFact]
     public void Drop_AGroupIntoAGroupThatItsEntityWears_IsRefusedWithAText()
     {
         var scene = CreateTableScene();
@@ -316,7 +317,7 @@ public partial class TreeDropRulesTests
     }
 
     // The entity of A1 shows under A2 too, so it cannot leave the stack of A.
-    [Theory]
+    [AvaloniaTheory]
     [InlineData("between rows of a group")]
     [InlineData("between rows of the root")]
     [InlineData("onto a group")]
@@ -415,7 +416,7 @@ public partial class TreeDropRulesTests
         scene.All().First(node => node.Item is not null && node.Header == name && !node.IsInStack);
 
     // N is in the stack of A, and EB wears it. Its worn row would put it into a second stack.
-    [Theory]
+    [AvaloniaTheory]
     [InlineData("onto a group")]
     [InlineData("between rows of a group")]
     [InlineData("between rows of the root")]
@@ -440,7 +441,7 @@ public partial class TreeDropRulesTests
         Assert.Equal(0, scene.Undo.StepCount);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void BlockReason_AWornGroupRowOntoAGroupOfAnotherStack_NamesTheStackThatHoldsIt()
     {
         var scene = CreateTableScene();

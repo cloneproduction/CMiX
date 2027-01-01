@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
@@ -51,7 +52,7 @@ public class TreeAddCatalogueTests
         return scene.Tree.Selection.SelectedNode!.Item!;
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Execute_ASceneFromASceneOrItsMosaic_GoesAboveThatScene(bool fromTheMosaic)
@@ -76,7 +77,7 @@ public class TreeAddCatalogueTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_AnEntityFromAFilterOfTheScene_GoesIntoThatSceneInOneUndoStep()
     {
         Select(Added(scene.Layer.TextureModifierManager, typeof(Mosaic)));
@@ -93,7 +94,7 @@ public class TreeAddCatalogueTests
         Assert.Single(ItemsOf(scene.Layer.TextureModifierManager));
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Execute_AFilterNextToTheSelectedFilter_UndoSelectsThatFilterAgain(bool inTheStack)
@@ -113,7 +114,7 @@ public class TreeAddCatalogueTests
     }
 
     // The bottom filter of a stack runs first. The top own filter of a scene runs first.
-    [Fact]
+    [AvaloniaFact]
     public void Add_ThreeFiltersInARow_RunInTheOrderOfTheAdds()
     {
         Type[] adds = [typeof(Blur), typeof(Mosaic), typeof(Displace)];
@@ -129,7 +130,7 @@ public class TreeAddCatalogueTests
         Assert.Equal(ownFilters, ItemsOf(scene.Layer.TextureModifierManager));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void AddAt_TheOtherPlace_AddsThere()
     {
         var catalogue = new TreeAddCatalogue(scene.Provider.GetRequiredService<ControlRepository>(), scene.Provider.GetRequiredService<StackRules>());
@@ -155,7 +156,7 @@ public class TreeAddCatalogueTests
     private static string[] HeadersOf(TreeAddGroup group) =>
         group.Items.Select(item => item.Group?.EnglishHeader ?? group.EnglishHeader).Distinct().ToArray();
 
-    [Fact]
+    [AvaloniaFact]
     public void GroupOf_TheKindsWithCategories_HoldsTheTypesInTheirCategories()
     {
         var modulators = TreeAddCatalogue.GroupOf([typeof(LFOModulator), typeof(RedisFloatModulator), typeof(RandomModulator)], _ => { });
@@ -169,7 +170,7 @@ public class TreeAddCatalogueTests
         Assert.All(filters.Items, item => Assert.All(item.Group!.Items, leaf => Assert.Equal(item.EnglishHeader, FilterCategoryAttribute.Of(leaf.Type!).ToString())));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GroupOf_TheModifiers_HoldsTheTypesWithNoCategory()
     {
         var group = TreeAddCatalogue.GroupOf([typeof(TranslateModifier), typeof(AlphaModifier)], _ => { });
@@ -178,7 +179,7 @@ public class TreeAddCatalogueTests
         Assert.Equal([typeof(TranslateModifier), typeof(AlphaModifier)], group.Items.Select(item => item.Type));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GroupOf_AType_RunsTheAddWithTheType()
     {
         var added = new List<Type>();

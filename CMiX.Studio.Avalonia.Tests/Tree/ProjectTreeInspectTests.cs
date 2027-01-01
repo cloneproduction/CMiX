@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Rendering.Lights;
@@ -26,7 +27,7 @@ public class ProjectTreeInspectTests
         return tree.Adds.AddItemAndSelect(add, add.Places.Default!, _ => false)!;
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void AddItemAndSelect_ANewRow_ShowsItInTheInspector()
     {
         var scene = CreateScene();
@@ -84,7 +85,7 @@ public class ProjectTreeInspectTests
         Assert.Same(scene.LayerNode, scene.Tree.Inspector.InspectedNode);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Undo_AnAddTwoTimes_ShowsTheRowBeforeEachTime()
     {
         var scene = CreateScene();
@@ -120,7 +121,7 @@ public class ProjectTreeInspectTests
         Assert.Same(scene.Tree.Selection.SelectedNode, scene.Tree.Inspector.InspectedNode);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Undo_WithAnotherRowShown_KeepsTheInspector()
     {
         var scene = CreateScene();
@@ -177,7 +178,7 @@ public class ProjectTreeInspectTests
     }
 
     // A disposed tree does not answer to an undo of the project.
-    [Fact]
+    [AvaloniaFact]
     public void Dispose_BeforeAnUndo_LeavesTheInspector()
     {
         var scene = CreateScene();

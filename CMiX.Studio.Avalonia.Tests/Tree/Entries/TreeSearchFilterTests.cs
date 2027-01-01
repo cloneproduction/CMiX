@@ -192,7 +192,7 @@ public class TreeSearchFilterTests
         Assert.DoesNotContain(scene.LayerOfA(1), shown);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void MatchesOf_FiltersOff_HidesAFilterThatMatches()
     {
         var scene = WithARenamedEcho();
@@ -204,7 +204,7 @@ public class TreeSearchFilterTests
         Assert.DoesNotContain(shown, model => model is ITextureFilter);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Filter_ASearchWithNoMatch_ShowsNoEntry()
     {
         var scene = WithARenamedEcho();

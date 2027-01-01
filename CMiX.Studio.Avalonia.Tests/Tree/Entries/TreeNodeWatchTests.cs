@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using Xunit;
@@ -10,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries;
 
 public class TreeNodeWatchTests
 {
-    [Fact]
+    [AvaloniaFact]
     public void Changed_AMarkOfTheSearch_IsRaisedOneTimeForEachMark()
     {
         var scene = CreateScene([1]);
@@ -22,7 +23,7 @@ public class TreeNodeWatchTests
         Assert.Equal(2, changes());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Unwatch_AMarkOfTheSearch_RaisesNoChange()
     {
         var scene = CreateScene([1]);

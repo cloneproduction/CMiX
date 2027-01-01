@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
+using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Commands;
 using Xunit;
@@ -13,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Commands;
 
 public class TreeOpenCommandsTests
 {
-    [Fact]
+    [AvaloniaFact]
     public void CanExecute_FocusInThePanelThenADrag_LeavesOnlyExpand()
     {
         var scene = CreateScene();
@@ -28,7 +29,7 @@ public class TreeOpenCommandsTests
         Assert.Equal(["Expand"], CommandsThatCanRun(tree.OpenCommands));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void CanExecute_FocusInATextBoxInADrag_TurnsExpandOff()
     {
         var scene = CreateScene();
@@ -42,7 +43,7 @@ public class TreeOpenCommandsTests
     }
 
     // A command can run with no check of its condition, so each method has its own check of the drag.
-    [Fact]
+    [AvaloniaFact]
     public void Execute_InADrag_KeepsEveryEntryOpenOrClosed()
     {
         var scene = CreateScene();

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
@@ -31,7 +32,7 @@ public class ProjectTreeSearchEditTests
 
     private static void RemoveAtCursor(Scene scene) => scene.Tree.ItemCommands.RemoveItemByKeyCommand.Execute(null);
 
-    [Fact]
+    [AvaloniaFact]
     public void RemoveItem_TwiceOnTheSelectedMatch_RemovesTwoFiltersOfTheSameLayer()
     {
         var scene = WithFilters([typeof(Echo)], [typeof(Echo), typeof(Blur), typeof(Echo), typeof(Echo)]);
@@ -50,7 +51,7 @@ public class ProjectTreeSearchEditTests
     }
 
     // Enter in the search field moves the cursor and not the selection.
-    [Fact]
+    [AvaloniaFact]
     public void RemoveItem_TwiceWithTheSelectionInAnotherLayer_RemovesTwoFiltersOfTheSameLayer()
     {
         var scene = WithFilters([typeof(Echo)], [typeof(Echo), typeof(Echo), typeof(Echo)]);
@@ -67,7 +68,7 @@ public class ProjectTreeSearchEditTests
         Assert.Equal([second[2]], ItemsOf(scene, 1));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void RemoveItem_TheLastMatchOfALayer_MovesTheCursorToTheNearestMatch()
     {
         var scene = WithFilters([typeof(Echo)], [typeof(Echo)], [typeof(Blur)], [typeof(Echo)]);
@@ -80,7 +81,7 @@ public class ProjectTreeSearchEditTests
         Assert.Same(nearest, scene.Tree.Selection.CursorNode);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void RemoveItem_InAnotherLayer_KeepsTheCursor()
     {
         var scene = WithFilters([typeof(Echo), typeof(Echo)], [typeof(Echo)]);
@@ -93,7 +94,7 @@ public class ProjectTreeSearchEditTests
         Assert.Same(cursor, scene.Tree.Selection.CursorNode);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Rename_AnotherEntryThatThenMatches_KeepsTheCursor()
     {
         var scene = WithFilters([typeof(Blur)], [typeof(Echo)]);

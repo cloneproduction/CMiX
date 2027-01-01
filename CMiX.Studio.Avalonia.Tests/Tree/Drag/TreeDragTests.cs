@@ -156,7 +156,7 @@ public class TreeDragTests
         return drag.PickCandidate(drag.Candidates[0])!;
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void WithNearCard_ACardAndAKey_NamesTheKeyThatOpensTheCard()
     {
         var look = LookOf(EntityAt(1));
@@ -167,7 +167,7 @@ public class TreeDragTests
         Assert.Equal(TreeDragNote.OfNearCard(look, card, "E"), note);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void WithNearCard_NoCardOrNoKey_IsThePlainNote()
     {
         var look = LookOf(EntityAt(1));
@@ -223,7 +223,7 @@ public class TreeDragTests
         Assert.Equal(2, index);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IndexBelow_TheLastCandidate_StaysAtTheLast()
     {
         var drag = GrabOf(EntityAt(1));
@@ -235,7 +235,7 @@ public class TreeDragTests
         Assert.Equal(last, index);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IndexAbove_TheFirstCandidate_StaysAtTheFirst()
     {
         var drag = GrabOf(EntityAt(1));

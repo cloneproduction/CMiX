@@ -72,7 +72,7 @@ public class ProjectTreeLevelKeysTests
         AssertCursorShows(scene.Tree);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ExpandBranch_DuringASearch_KeepsTheBranchOpenAfterTheSearch()
     {
         var scene = Nested();
@@ -163,7 +163,7 @@ public class ProjectTreeLevelKeysTests
         Assert.False(scene.Undo.CanUndo);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void CollapseAll_DuringADrag_ChangesNothing()
     {
         var scene = Nested();

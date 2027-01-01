@@ -15,7 +15,7 @@ public class PreviewProblemToTextConverterTests
     private static object? Convert(object? problem) =>
         new PreviewProblemToTextConverter().Convert([problem, "CMiX Preview"], typeof(string), null, CultureInfo.InvariantCulture);
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(PreviewProblem.NoSender, "No image from the engine (sender CMiX Preview)")]
     [InlineData(PreviewProblem.WrongFormat, "The engine sends a format that the preview cannot show. Send R8G8B8A8.")]
     [InlineData(PreviewProblem.OtherGpu, "Cannot open the engine image. Run the engine and the Studio on the same GPU.")]
@@ -35,7 +35,7 @@ public class PreviewProblemToTextConverterTests
         LanguageScope.RunInChinese(() => Assert.Equal("没有来自渲染引擎的图像（发送端 CMiX Preview）", Convert(PreviewProblem.NoSender)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Convert_NoSenderOfAnOutput_NamesThatSender()
     {
         var text = new PreviewProblemToTextConverter().Convert([PreviewProblem.NoSender, "CMiX Output 2"], typeof(string), null,

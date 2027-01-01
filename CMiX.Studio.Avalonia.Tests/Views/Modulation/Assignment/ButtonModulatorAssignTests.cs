@@ -197,7 +197,7 @@ public class ButtonModulatorAssignTests : IDisposable
         Assert.Equal(CMiX.UI.Popups.Placement.PopupSide.Bottom, CMiX.UI.Popups.Placement.ToolTipDefaults.AnchoringOf(inner)!.Side);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Convert_NoModulatorOrNoOutput_GivesTheTitle()
     {
         var converter = new ModulatorToToolTipConverter();

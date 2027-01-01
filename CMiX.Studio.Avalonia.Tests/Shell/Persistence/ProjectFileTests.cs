@@ -577,7 +577,7 @@ public class ProjectFileTests : IDisposable
         public bool AreSame(IControlModel local, IControlModel stored) => false;
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ClearPath_OfASavedProject_GivesNoPathAndUnsavedChanges()
     {
         var provider = TestServiceProviderFactory.Create();

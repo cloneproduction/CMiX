@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -85,7 +86,7 @@ public class ProjectTreeCursorCloseTests
     }
 
     // The end of the search opens the parents of the cursor entry, so the cursor stays on its entry.
-    [Fact]
+    [AvaloniaFact]
     public void Clear_TheSearch_KeepsTheCursorOnItsEntry()
     {
         var scene = Scene();

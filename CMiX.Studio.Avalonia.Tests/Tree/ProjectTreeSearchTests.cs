@@ -150,7 +150,7 @@ public class ProjectTreeSearchTests
         ChangeTwoTimes(scene, () => Assert.Empty(scene.Tree.Search.SearchMatches), () => Assert.Empty(scene.Tree.Search.SearchMatches));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_TheNameOfAnEntityOfASceneWithAFilter_FindsTheEntityDirectlyUnderTheScene()
     {
         var (scene, _) = WithARenamedEcho();
@@ -166,7 +166,7 @@ public class ProjectTreeSearchTests
         Assert.True(scene.LayerNode.Search.HasSearchMatchBelow);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_AnEmptyText_MatchesNothing()
     {
         var (scene, _) = WithARenamedEcho();
@@ -179,7 +179,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All(), node => Assert.False(node.Search.IsSearchMatch));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_AnEmptyText_ClearsTheParents()
     {
         var (scene, _) = WithARenamedEcho();
@@ -191,7 +191,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All(), node => Assert.False(node.Search.HasSearchMatchBelow));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Clear_ASearchWithNoMatch_MatchesNoEntry()
     {
         var (scene, _) = WithARenamedEcho();
@@ -205,7 +205,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All(), node => Assert.False(node.Search.IsSearchMatch || node.Search.HasSearchMatchBelow));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_AName_MatchesTheEntryWithThatName()
     {
         var scene = CreateScene([2]);
@@ -217,7 +217,7 @@ public class ProjectTreeSearchTests
         Assert.True(scene.LayerNodeOfA(1).Search.IsSearchMatch);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_TheKindOfARenamedItem_FindsTheItem()
     {
         var (scene, echo) = WithARenamedEcho();
@@ -227,7 +227,7 @@ public class ProjectTreeSearchTests
         Assert.Equal([NodeOf(scene, echo)], scene.Tree.Search.SearchMatches);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_ATextWithOtherCaseAndSpaces_IsTrimmedAndIgnoresTheCase()
     {
         var (scene, echo) = WithARenamedEcho();
@@ -237,7 +237,7 @@ public class ProjectTreeSearchTests
         Assert.Equal([NodeOf(scene, echo)], scene.Tree.Search.SearchMatches);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_AMatch_MatchesOnlyThatEntry()
     {
         var (scene, echo) = WithARenamedEcho();
@@ -249,7 +249,7 @@ public class ProjectTreeSearchTests
         Assert.True(match.Search.IsSearchMatch);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Search_AName_MarksTheParentsOfTheMatch()
     {
         var (scene, echo) = WithARenamedEcho();
@@ -263,7 +263,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All().Where(node => !parents.Contains(node)), node => Assert.False(node.Search.HasSearchMatchBelow));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsSearchParent_AParentOfAMatch_IsTrue()
     {
         var (scene, echo) = WithARenamedEcho();
@@ -275,7 +275,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All().Where(node => !parents.Contains(node)), node => Assert.False(node.Search.IsSearchParent));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsSearchParent_AMatchWithAMatchBelow_IsFalse()
     {
         var scene = CreateScene([2]);
@@ -288,7 +288,7 @@ public class ProjectTreeSearchTests
         Assert.False(scene.NodeA.Search.IsSearchParent);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsSearchParent_TheEndOfTheSearch_IsFalseEverywhere()
     {
         var (scene, _) = WithARenamedEcho();
@@ -299,7 +299,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All(), node => Assert.False(node.Search.IsSearchParent));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsSearchParent_ASearchThatMarksAParent_RaisesItsChange()
     {
         var (scene, _) = WithARenamedEcho();
@@ -316,7 +316,7 @@ public class ProjectTreeSearchTests
         Assert.Equal(2, changes);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void SearchHighlight_AMatch_IsTheTrimmedSearchText()
     {
         var (scene, echo) = WithARenamedEcho();
@@ -327,7 +327,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All().Where(node => !node.Search.IsSearchMatch), node => Assert.Null(node.Search.SearchHighlight));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void SearchHighlight_TheEndOfTheSearch_IsNull()
     {
         var (scene, _) = WithARenamedEcho();
@@ -338,7 +338,7 @@ public class ProjectTreeSearchTests
         Assert.All(scene.All(), node => Assert.Null(node.Search.SearchHighlight));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void SearchMatches_OfTwoEntries_AreCountedInTheOrderOfTheTree()
     {
         var scene = CreateScene([2], s =>
@@ -355,7 +355,7 @@ public class ProjectTreeSearchTests
         Assert.Equal([first, second], scene.Tree.Search.SearchMatches);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Rename_DuringASearch_MakesAnEntryMatchAndStopMatching()
     {
         var scene = CreateScene([2]);
@@ -371,7 +371,7 @@ public class ProjectTreeSearchTests
         Assert.False(scene.LayerNodeOfA(0).Search.IsSearchMatch);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void AddItem_DuringASearch_CountsANewMatch()
     {
         var scene = CreateScene([1]);
@@ -385,7 +385,7 @@ public class ProjectTreeSearchTests
         Assert.True(added.Search.IsSearchMatch);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void RemoveItem_DuringASearch_TakesTheMatchAway()
     {
         var (scene, echo) = WithARenamedEcho();
@@ -398,7 +398,7 @@ public class ProjectTreeSearchTests
         Assert.Empty(scene.Tree.Search.SearchMatches);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void LeaveSearch_WithAText_EmptiesTheTextAndKeepsTheFocus()
     {
         var scene = CreateScene([1]);
@@ -424,7 +424,7 @@ public class ProjectTreeSearchTests
         Assert.Equal(1, focusRequests);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void LeaveSearch_DuringADrag_CancelsTheDrag()
     {
         var scene = CreateScene([2]);
@@ -439,7 +439,7 @@ public class ProjectTreeSearchTests
         Assert.Equal("Echo", scene.Tree.Search.SearchText);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void MoveCursorToNextMatch_DuringADrag_CannotRun()
     {
         var scene = CreateScene([2]);
@@ -449,7 +449,7 @@ public class ProjectTreeSearchTests
         Assert.False(scene.Tree.SearchCommands.MoveCursorToPreviousMatchCommand.CanExecute(null));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void MoveCursorToPreviousMatch_TwoMatches_MovesToTheMatchBefore()
     {
         var scene = CreateScene([2], s =>
@@ -467,7 +467,7 @@ public class ProjectTreeSearchTests
         Assert.Same(first, scene.Tree.Selection.CursorNode);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void FocusTreeCommand_DuringADrag_CannotRun()
     {
         var scene = CreateScene([2]);

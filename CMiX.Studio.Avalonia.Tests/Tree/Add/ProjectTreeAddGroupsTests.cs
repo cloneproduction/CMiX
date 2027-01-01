@@ -57,7 +57,7 @@ public class ProjectTreeAddGroupsTests
         return scene;
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_AnyNode_ListsTheSameGroupsInTheSameOrder()
     {
         var scene = SceneWithContent();
@@ -66,7 +66,7 @@ public class ProjectTreeAddGroupsTests
             Assert.Equal(AllGroups, Headers(scene.Tree.Adds.GetAddGroups(node)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_AnyNode_ListsTheSameEntries()
     {
         var scene = SceneWithContent();
@@ -131,7 +131,7 @@ public class ProjectTreeAddGroupsTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_TheFilterGroup_HoldsOneEntryPerCategoryThatOpensItsFilters()
     {
         var scene = CreateScene();
@@ -149,7 +149,7 @@ public class ProjectTreeAddGroupsTests
             filter.Items.Single(item => item.Header == "Blur").Group!.Items.Select(item => item.Header));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_TheTextureGroup_HoldsOneEntryPerCategoryThatOpensItsSources()
     {
         var scene = CreateScene();
@@ -166,7 +166,7 @@ public class ProjectTreeAddGroupsTests
             texture.Items.Single(item => item.Header == "Noise").Group!.Items.Select(item => item.Header));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ANodeThatTakesNoFilter_OffersTheFiltersToItsScene()
     {
         var scene = CreateScene();
@@ -180,7 +180,7 @@ public class ProjectTreeAddGroupsTests
 
     private static readonly string[] AllContent = ["Entity", "Fullscreen Quad", "Text", "Camera", "Light"];
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_NoNode_EnablesWhatTheRootStackTakes()
     {
         var scene = CreateScene();
@@ -194,7 +194,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Empty(Enabled(groups, "Modifier"));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ACompositionNode_EnablesWhatItsStackTakesAndTheModifiersOfItsType()
     {
         var scene = CreateScene();
@@ -208,7 +208,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal(AddableTypes.ForOwner(typeof(Composition)).Count, EnabledCount(groups, "Modifier"));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ALayerNode_EnablesWhatItAndItsStackTakeAndTheModifiersOfItsType()
     {
         var scene = CreateScene();
@@ -222,7 +222,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal(AddableTypes.ForOwner(typeof(Layer)).Count, EnabledCount(groups, "Modifier"));
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(typeof(Entity), true, true)]
     [InlineData(typeof(FullscreenQuad), true, false)]
     [InlineData(typeof(TextEntity), false, true)]
@@ -240,7 +240,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(groups, "Filter"));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ACameraOrALightNode_EnablesItsModifiersAndWhatAParentTakes()
     {
         var scene = CreateScene();
@@ -258,7 +258,7 @@ public class ProjectTreeAddGroupsTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_AFilterNode_HasNoModulatorGroup()
     {
         var scene = SceneWithContent();
@@ -269,7 +269,7 @@ public class ProjectTreeAddGroupsTests
         Assert.DoesNotContain(groups, group => group.Category == TreeCategory.Modulator || group.Header == "Modulator");
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_EveryNode_GivesEveryEnabledEntryAnAction()
     {
         var scene = SceneWithContent();
@@ -279,7 +279,7 @@ public class ProjectTreeAddGroupsTests
                 Assert.Equal(item.Enabled, item.Execute is not null);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_AnEntityOrAFilterNode_OffersAGroupAndASceneAboveItsScene()
     {
         var scene = SceneWithContent();
@@ -291,7 +291,7 @@ public class ProjectTreeAddGroupsTests
                 item => Assert.Equal(new ListPlace(scene.A.LayerManager, 0), item.Places.Default!.Place));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_TheEntries_HaveNoWordAddAndTheirKind()
     {
         var scene = CreateScene();
@@ -310,7 +310,7 @@ public class ProjectTreeAddGroupsTests
         Assert.All(GroupOf(groups, "Texture").Items, item => Assert.Equal(TreeCategory.Texture, item.Category));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_TheEntriesOfALayerNode_AddWhatTheyName()
     {
         var scene = CreateScene();
@@ -323,7 +323,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Single(scene.Layer.ModelEntityManager.ManagerData.Items);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_TheEntriesOfTheComposableGroupOnAGroup_AddAGroupAndASceneInsideIt()
     {
         var scene = CreateScene();
@@ -341,7 +341,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal(compositions, scene.Project.CompositionManager.ManagerData.Items.Count);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_AFilterOnAGroup_AddsTheFilterAtTheTopOfTheStack()
     {
         var scene = CreateScene();
@@ -352,7 +352,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Empty(scene.A.TextureModifierManager.ManagerData.Items);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_ATextureAtTheRoot_GivesItOutputOne()
     {
         var scene = CreateScene();
@@ -363,7 +363,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal(1, texture.SelectedOutput.Value);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_AnEntityOnAGroup_MakesASceneWithTheEntityInOneUndoStep()
     {
         var scene = CreateScene();
@@ -416,7 +416,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal("Camera.001", HeaderOfCamera());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_ExistingCameraOnMoon_PutsCameraAIntoMoonInOneUndoStep()
     {
         var (scene, planet, moon, cameraA) = CameraOnPlanet();
@@ -431,7 +431,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal(1, scene.Undo.StepCount);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_ExistingCameraOnMoonWithASelectedCamera_PutsCameraAAfterItInOneUndoStep()
     {
         var (scene, _, moon, cameraA) = CameraOnPlanet();
@@ -451,7 +451,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Same(cameraB, moon.CameraManager.ManagerData.SelectedItem);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ExistingCameraOnMoonAfterThePick_NoLongerOffersCameraA()
     {
         var (scene, _, _, cameraA) = CameraOnPlanet();
@@ -466,7 +466,7 @@ public class ProjectTreeAddGroupsTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ExistingCameraOnANodeWithNoSceneAbove_IsGreyed()
     {
         var (scene, _, _, _) = CameraOnPlanet();
@@ -479,7 +479,7 @@ public class ProjectTreeAddGroupsTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void GetAddGroups_ExistingLightInAProjectWithNoLight_IsGreyed()
     {
         var (scene, _, _, _) = CameraOnPlanet();
@@ -487,7 +487,7 @@ public class ProjectTreeAddGroupsTests
         Assert.False(ExistingEntry(scene.Tree, scene.LayerNodeOfA(1), TreeAddIds.ExistingLight).Enabled);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Execute_ExistingCameraOnAFilterOfMoon_PutsCameraAIntoMoon()
     {
         var (scene, _, moon, cameraA) = CameraOnPlanet();
@@ -524,7 +524,7 @@ public class ProjectTreeAddGroupsTests
         Assert.Equal([false, false, false, false], KeysEnabled(scene.Tree));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Add_WithNothingSelected_AddsACompositionAtTheTop()
     {
         var scene = TreeFixtures.CreateScene();
@@ -571,7 +571,7 @@ public class ProjectTreeAddGroupsTests
         Assert.False(scene.Tree.ViewCommands.AddAtTargetCommand.CanExecute(null));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Add_WithACompositionSelected_AddsALayerToIt()
     {
         var scene = TreeFixtures.CreateScene();
@@ -599,7 +599,7 @@ public class ProjectTreeAddGroupsTests
     private static TreeAdd EntryOf(ProjectTree tree, TreeNode? node, string id) =>
         tree.Adds.GetAddGroups(node).SelectMany(group => group.Leaves).Single(item => item.Id == id);
 
-    [Fact]
+    [AvaloniaFact]
     public void Add_WithALayerSelected_AddsACameraOrALight()
     {
         var scene = TreeFixtures.CreateScene();

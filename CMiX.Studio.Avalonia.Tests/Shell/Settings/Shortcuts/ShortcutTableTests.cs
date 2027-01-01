@@ -29,7 +29,7 @@ public class ShortcutTableTests : IDisposable
     private static CMiX.Studio.Avalonia.Shell.Settings.Shortcuts.ShortcutEntry Entry(ShortcutTable settings, string name) =>
         settings.Scopes.SelectMany(scope => scope.Entries).Single(entry => entry.Name == name);
 
-    [Fact]
+    [AvaloniaFact]
     public void Entries_ByDefault_ListEveryNameOfTheMap()
     {
         var (map, settings) = Create();
@@ -50,7 +50,7 @@ public class ShortcutTableTests : IDisposable
         Assert.Equal("Finer Grid", Entry(settings, "Curve.GridFiner").Label);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Gesture_SetOnAnEntry_ChangesTheMapAndSaves()
     {
         var (map, settings) = Create();
@@ -68,7 +68,7 @@ public class ShortcutTableTests : IDisposable
         Assert.Null(settings.SaveError);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Gesture_SetWithNoFile_CreatesTheFile()
     {
         var (_, settings) = Create();
@@ -79,7 +79,7 @@ public class ShortcutTableTests : IDisposable
         Assert.True(File.Exists(FilePath));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsConflict_TwoEntriesWithOneGesture_MarksBoth()
     {
         var (_, settings) = Create();
@@ -99,7 +99,7 @@ public class ShortcutTableTests : IDisposable
         Assert.Contains(nameof(rename.IsConflict), changed);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ConflictText_TreeGestureOnUndo_NamesTheGlobalEntry()
     {
         var (_, settings) = Create();
@@ -114,7 +114,7 @@ public class ShortcutTableTests : IDisposable
         Assert.Contains(ShortcutCommands.LabelOf("List.Rename"), undo.ConflictText);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ConflictText_IsNull_WhenIsConflictIsFalse()
     {
         var (_, settings) = Create();
@@ -129,7 +129,7 @@ public class ShortcutTableTests : IDisposable
         Assert.Null(open.ConflictText);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ResetAll_AfterChanges_RestoresTheDefaults()
     {
         var (map, settings) = Create();
@@ -145,7 +145,7 @@ public class ShortcutTableTests : IDisposable
         Assert.Equal(new KeyGesture(Key.Enter), copy["Tree.Open"]);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ResetCommand_OfAnEntry_RestoresItsDefault()
     {
         var (map, settings) = Create();
@@ -242,7 +242,7 @@ public class ShortcutTableTests : IDisposable
         Assert.Equal([true], clearedOnUiThread);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void SaveError_WhenThePathHasAnInvalidCharacter_KeepsTheChangeAndSetsTheError()
     {
         var path = temp.PathOf("bad\0name.json");

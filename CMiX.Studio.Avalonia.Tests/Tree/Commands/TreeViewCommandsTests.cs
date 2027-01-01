@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
+using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Commands;
 using Xunit;
@@ -13,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Commands;
 
 public class TreeViewCommandsTests
 {
-    [Fact]
+    [AvaloniaFact]
     public void CanExecute_FocusInThePanelThenADrag_TurnsEveryCommandOff()
     {
         var scene = CreateScene();
