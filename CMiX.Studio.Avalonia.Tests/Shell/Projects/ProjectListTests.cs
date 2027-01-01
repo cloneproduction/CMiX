@@ -19,6 +19,8 @@ namespace CMiX.Studio.Avalonia.Tests.Shell.Projects;
 
 public class ProjectListTests : IDisposable
 {
+    private const string AnyPlace = @"Y:\place.cmix";
+
     private static readonly ProjectCardFile AnyFile = new(new DateTime(2026, 11, 2), [1]);
 
     private readonly TempFolder temp = TempFolder.Create("projectlist");
@@ -84,6 +86,33 @@ public class ProjectListTests : IDisposable
 
         list.Refresh();
         await WaitUntil(() => reads.Count == 2);
+    }
+
+    // The handler runs between the start of the first read and the rest of Refresh, and it goes on when this read ended.
+    [AvaloniaFact]
+    public async Task Refresh_ANewCardWhoseReadEndsAtOnce_ReadsItsFileOneTime()
+    {
+        using var allPlaces = new Barrier(ProjectCardReader.ReadsPerDrive);
+        var reader = new ProjectCardReader(path =>
+        {
+            if (path == AnyPlace)
+                allPlaces.SignalAndWait();
+            return ReadOrWait(path);
+        });
+        var list = ListOf(CreateAttached(reader, @"Y:\first.cmix"));
+        list.Choice.Changed += () =>
+        {
+            var frame = new DispatcherFrame { Continue = list.Cards[0].SavedAt is null };
+            list.Changed += () => frame.Continue = list.Cards[0].SavedAt is null;
+            Dispatcher.UIThread.PushFrame(frame);
+        };
+
+        list.Refresh();
+        // These reads take each place of the drive at the same time, so a second read of the card ended before them.
+        await Task.WhenAll(Enumerable.Range(0, ProjectCardReader.ReadsPerDrive).Select(_ => reader.ReadAsync(AnyPlace)));
+
+        Assert.NotNull(list.Cards[0].SavedAt);
+        Assert.Single(reads, path => path != AnyPlace);
     }
 
     [AvaloniaFact]

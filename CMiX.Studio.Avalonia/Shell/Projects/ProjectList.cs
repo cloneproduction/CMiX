@@ -37,8 +37,10 @@ public sealed partial class ProjectList
     // Reads each file again: a save changes the picture, and a file can go away or come back.
     public void Refresh()
     {
+        var cardsBefore = Cards.ToList();
         Choice.Refresh();
-        foreach (var card in Cards)
+        // OnChoiceChanged reads the new cards.
+        foreach (var card in cardsBefore.Where(Cards.Contains))
             _ = ReadAsync(card);
     }
 
