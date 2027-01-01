@@ -3,7 +3,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Shell.Projects;
@@ -12,9 +14,6 @@ namespace CMiX.Studio.Avalonia.Shell.Projects;
 public sealed partial class ProjectChoice : ObservableObject
 {
     public const int Shown = 100;
-    public const string NothingRecentText = "No project was opened on this PC yet";
-    public const string NoFolderText = "No projects folder. Choose one in Preferences.";
-    public const string EmptyFolderText = "No project in this folder";
 
     private readonly RecentProjects recent;
     private readonly ProjectsFolder folder;
@@ -24,6 +23,9 @@ public sealed partial class ProjectChoice : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedSource))]
     private ProjectSource source = ProjectSource.Recent;
+
+    [ObservableProperty]
+    private string searchText = "";
 
     public ProjectChoice(RecentProjects recent, ProjectsFolder folder, PinnedProjects pinned)
     {
@@ -37,9 +39,11 @@ public sealed partial class ProjectChoice : ObservableObject
 
     public IReadOnlyList<string> Paths { get; private set; } = [];
 
-    // How many projects the list has with the pinned ones, also the ones after the first 100.
+    // How many projects the search finds, also the pinned ones and the ones after the first 100.
     public int Total { get; private set; }
+
     public bool HasMore => Total > Shown;
+
     public bool HasSource => folder.IsChosen || recent.Paths.Count > 0 || pinned.Paths.Count > 0;
 
     // The source for a list box. It writes null while it changes. Null is no pick.
@@ -53,20 +57,7 @@ public sealed partial class ProjectChoice : ObservableObject
         }
     }
 
-    // In English. Null: the list has a project, or the folder is not read yet.
-    public string? EmptyText
-    {
-        get
-        {
-            if (Total > 0)
-                return null;
-            if (Source == ProjectSource.Recent)
-                return NothingRecentText;
-            if (!folder.IsChosen)
-                return NoFolderText;
-            return folder.IsReading ? null : EmptyFolderText;
-        }
-    }
+    public string? EmptyText { get; private set; }
 
     public event Action? Changed;
 
@@ -84,7 +75,11 @@ public sealed partial class ProjectChoice : ObservableObject
     }
 
     partial void OnSourceChanged(ProjectSource value) => UpdatePaths();
+
+    partial void OnSearchTextChanged(string value) => UpdatePaths();
+
     private void OnRecentChanged() => UpdateWhenShown(ProjectSource.Recent);
+
     private void OnFolderChanged() => UpdateWhenShown(ProjectSource.Folder);
 
     private void UpdateWhenShown(ProjectSource changed)
@@ -99,12 +94,17 @@ public sealed partial class ProjectChoice : ObservableObject
     {
         var sourcePaths = Source == ProjectSource.Folder ? folder.Paths : recent.Paths;
         var paths = pinned.Paths.Concat(sourcePaths).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        Total = paths.Count;
-        Paths = [.. paths.Take(Shown)];
+        var found = paths.Where(IsFound).ToList();
+        Total = found.Count;
+        Paths = [.. found.Take(Shown)];
+        EmptyText = ProjectChoiceText.Of(Source, folder, paths.Count, found.Count);
         Changed?.Invoke();
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(HasMore));
         OnPropertyChanged(nameof(HasSource));
         OnPropertyChanged(nameof(EmptyText));
     }
+
+    private bool IsFound(string path) =>
+        SearchRules.MatchesEveryWord(SearchText, Path.GetFileNameWithoutExtension(path), Path.GetDirectoryName(path));
 }

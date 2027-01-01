@@ -371,6 +371,55 @@ public class StartPageTests : IDisposable
         Assert.Null(page.Card);
     }
 
+    [AvaloniaTheory]
+    [InlineData("zzz", 0)]
+    [InlineData("third", 1)]
+    public void Card_ASearchThatHidesTheOpenAndThePointedCard_IsTheOpenProject(string search, int found)
+    {
+        var provider = Create(First, Second, Third);
+        var page = PageOf(provider);
+        page.Open();
+        FileOf(provider).ProjectPath = First;
+        var open = page.Card;
+        page.PointedCard = CardOf(page, Second);
+        Assert.Equal(Second, page.Card?.Path);
+
+        page.Projects.Choice.SearchText = search;
+
+        Assert.Equal(found, page.Projects.Cards.Count);
+        Assert.Same(open, page.Card);
+        Assert.True(page.IsCardOpenProject);
+
+        page.Projects.Choice.SearchText = "";
+        Assert.Equal(First, page.Card?.Path);
+    }
+
+    [AvaloniaFact]
+    public void Card_ASearchThatFindsNothingWithNoOpenProject_IsTheCardOfBeforeThePointedOne()
+    {
+        var page = PageOf(Create(First, Second));
+        page.Open();
+        page.PointedCard = CardOf(page, Second);
+
+        page.Projects.Choice.SearchText = "zzz";
+
+        Assert.Equal(First, page.Card?.Path);
+    }
+
+    [AvaloniaFact]
+    public void Open_AfterASearch_EmptiesItBeforeTheCardsAreMade()
+    {
+        var page = PageOf(Create(First, Second));
+        page.Open();
+        page.Projects.Choice.SearchText = "first";
+        page.ToggleCommand.Execute(null);
+
+        page.Open();
+
+        Assert.Equal("", page.Projects.Choice.SearchText);
+        Assert.Equal([First, Second], page.Projects.Cards.Select(card => card.Path));
+    }
+
     private static ProjectCard CardOf(StartPage page, string path) => page.Projects.Cards.Single(card => card.Path == path);
 
     private async Task<(StartPage Page, ProjectFile File)> OpenOnTheFolder(string[] found, params string[] recentPaths)

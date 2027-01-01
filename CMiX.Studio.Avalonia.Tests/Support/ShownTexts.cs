@@ -294,8 +294,8 @@ internal static class ShownTexts
         yield return new ShownText(new AutoSaveState().FolderChoices[0].Name, ViewModel, nameof(AutoSaveState));
         var startPage = new StartPageState(new SettingsFile<StartPageSettings>(StartPageSettings.FileName));
         yield return new ShownText(startPage.FolderChoices[0].Name, ViewModel, nameof(StartPageState));
-        foreach (var text in new[] { ProjectChoice.NothingRecentText, ProjectChoice.NoFolderText, ProjectChoice.EmptyFolderText })
-            yield return new ShownText(text, ViewModel, nameof(ProjectChoice));
+        foreach (var text in new[] { ProjectChoiceText.NothingRecent, ProjectChoiceText.NoFolder, ProjectChoiceText.EmptyFolder, ProjectChoiceText.NoMatch })
+            yield return new ShownText(text, ViewModel, nameof(ProjectChoiceText));
 
         yield return new ShownText(SyncSetup.PortErrorText, ViewModel, nameof(SyncSetup));
         yield return new ShownText(SyncSetup.DatabaseErrorText, ViewModel, nameof(SyncSetup));

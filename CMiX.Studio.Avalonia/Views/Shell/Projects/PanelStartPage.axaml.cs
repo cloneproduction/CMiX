@@ -22,6 +22,7 @@ public partial class PanelStartPage : UserControl
         cardList.ContainerPrepared += (_, e) => ContextMenuProject.AttachTo(e.Container, this);
         cardList.AddHandler(LostFocusEvent, OnCardLostFocus);
         cardList.AddHandler(Button.ClickEvent, OnPinClick);
+        searchField.KeyDown += OnSearchKeyDown;
         AddHandler(KeyUpEvent, OnKeyUpTunnel, RoutingStrategies.Tunnel);
     }
 
@@ -76,6 +77,15 @@ public partial class PanelStartPage : UserControl
         (card ?? startPicture.newButton).Focus();
         if (DataContext is StartPage page)
             page.PointedCard = null;
+    }
+
+    private void OnSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || searchField.Text.Length == 0)
+            return;
+
+        searchField.Text = "";
+        e.Handled = true;
     }
 
     // A button clicks when Space goes up, also when a shortcut took the press, as Ctrl+Space. Then the button is not pressed.

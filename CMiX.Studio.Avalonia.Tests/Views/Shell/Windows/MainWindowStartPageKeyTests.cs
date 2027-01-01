@@ -17,6 +17,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Shell.Projects;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Areas;
+using CMiX.UI.Search;
 using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
@@ -199,6 +200,50 @@ public class MainWindowStartPageKeyTests : IDisposable
         Assert.False(screen.Tree.Search.IsSearchActive);
         Assert.True(screen.ViewModel.StartPage.IsOpen);
         Assert.True(PageOf(screen.Window).IsKeyboardFocusWithin);
+    }
+
+    [AvaloniaFact]
+    public void Press_EscapeInTheSearchOfThePage_EmptiesOnlyThePage()
+    {
+        var screen = ShowTwoSearches();
+
+        screen.Window.Press(PhysicalKey.Escape);
+
+        Assert.Equal("", screen.ViewModel.StartPage.Projects.Choice.SearchText);
+        Assert.Equal("Layer", screen.Tree.Search.SearchText);
+        Assert.True(screen.ViewModel.StartPage.IsOpen);
+
+        screen.Window.Press(PhysicalKey.Escape);
+        Assert.Equal("Layer", screen.Tree.Search.SearchText);
+        Assert.True(screen.ViewModel.StartPage.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Press_AltFInTheSearchOfThePage_EmptiesOnlyTheTree()
+    {
+        var screen = ShowTwoSearches();
+
+        screen.Window.Press(PhysicalKey.F, RawInputModifiers.Alt);
+
+        Assert.Equal("open", screen.ViewModel.StartPage.Projects.Choice.SearchText);
+        Assert.Equal("", screen.Tree.Search.SearchText);
+        Assert.True(PageOf(screen.Window).IsKeyboardFocusWithin);
+    }
+
+    // The focus is in the field of the page.
+    private TreeMainScreen ShowTwoSearches()
+    {
+        var screen = TreeMainScreen.Show(windows);
+        screen.ViewModel.ProjectFile.ProjectPath = temp.File("open.cmix", "");
+        Toggle(screen.Window);
+        screen.Tree.Search.SearchText = "Layer";
+        var field = PageOf(screen.Window).GetVisualDescendants().OfType<TextBoxSearch>().Single();
+        field.FocusInput();
+        screen.Window.KeyTextInput("open");
+        screen.Window.Settle();
+        Assert.Equal("open", screen.ViewModel.StartPage.Projects.Choice.SearchText);
+        Assert.True(screen.Tree.Search.IsSearchActive);
+        return screen;
     }
 
     [AvaloniaFact]

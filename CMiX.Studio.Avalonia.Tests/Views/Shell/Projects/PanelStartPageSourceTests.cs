@@ -173,12 +173,17 @@ public class PanelStartPageSourceTests : IDisposable
         var shown = await Show("", 0, First);
         Assert.True(shown.Cards[0].IsFocused);
 
+        var search = shown.Part<TextBox>("PART_Search");
+        shown.Window.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
+        Assert.True(search.IsFocused);
         shown.Window.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
         Assert.True(ItemOf(shown, ProjectSource.Recent).IsFocused);
         shown.Window.Press(PhysicalKey.Tab);
+        Assert.True(search.IsFocused);
+        shown.Window.Press(PhysicalKey.Tab);
         Assert.True(shown.Cards[0].IsFocused);
 
-        shown.Window.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
+        ItemOf(shown, ProjectSource.Recent).Focus();
         shown.Window.Press(PhysicalKey.ArrowRight);
         Assert.Equal(ProjectSource.Folder, shown.Page.Projects.Choice.Source);
         Assert.True(ItemOf(shown, ProjectSource.Folder).IsFocused);

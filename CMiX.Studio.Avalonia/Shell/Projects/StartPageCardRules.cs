@@ -10,7 +10,7 @@ namespace CMiX.Studio.Avalonia.Shell.Projects;
 // The rules of the card of the large picture. A card of a file that is gone is never taken.
 public static class StartPageCardRules
 {
-    // The first rule that gives a card wins. The card before is the one that the page showed, and it can be out of the list.
+    // The first rule that gives a card wins. The card before is the one that the page showed with no pointed card, and it can be out of the list.
     public static ProjectCard? Choose(IEnumerable<ProjectCard> listed, ProjectCard? pointed, ProjectCard? before, Predicate<ProjectCard> isOpenProject)
     {
         var cards = listed.Where(card => !card.IsMissing).ToList();

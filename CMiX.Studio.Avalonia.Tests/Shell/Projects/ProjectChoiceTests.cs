@@ -234,7 +234,7 @@ public class ProjectChoiceTests : IDisposable
         Assert.Null(choice.EmptyText);
 
         choice.Source = ProjectSource.Folder;
-        Assert.Equal(ProjectChoice.NoFolderText, choice.EmptyText);
+        Assert.Equal(ProjectChoiceText.NoFolder, choice.EmptyText);
 
         drive.Reset();
         var raised = RaisedNames();
@@ -243,11 +243,11 @@ public class ProjectChoiceTests : IDisposable
         Assert.Contains(nameof(ProjectChoice.EmptyText), raised);
 
         await EndReadOfFolder();
-        Assert.Equal(ProjectChoice.EmptyFolderText, choice.EmptyText);
+        Assert.Equal(ProjectChoiceText.EmptyFolder, choice.EmptyText);
 
         ClearRecent();
         choice.Source = ProjectSource.Recent;
-        Assert.Equal(ProjectChoice.NothingRecentText, choice.EmptyText);
+        Assert.Equal(ProjectChoiceText.NothingRecent, choice.EmptyText);
     }
 
     [AvaloniaFact]
@@ -273,6 +273,123 @@ public class ProjectChoiceTests : IDisposable
         Assert.True(choice.Contains(First.ToUpperInvariant()));
         Assert.True(choice.Contains(found[0].Path));
         Assert.False(choice.Contains(@"Y:\other.cmix"));
+    }
+
+    [AvaloniaFact]
+    public async Task SearchText_OfAFolderOf340Projects_FindsTheProject300()
+    {
+        found = ManyProjects();
+        await RefreshFolder();
+        choice.Source = ProjectSource.Folder;
+        Assert.DoesNotContain(@"Y:\Shows\show300.cmix", choice.Paths);
+        var raised = RaisedNames();
+
+        choice.SearchText = "show300";
+
+        Assert.Equal([@"Y:\Shows\show300.cmix"], choice.Paths);
+        Assert.Equal(1, choice.Total);
+        Assert.False(choice.HasMore);
+        string[] bound = [nameof(ProjectChoice.Total), nameof(ProjectChoice.HasMore), nameof(ProjectChoice.EmptyText)];
+        Assert.Subset(raised.ToHashSet(), bound.ToHashSet<string?>());
+    }
+
+    [AvaloniaFact]
+    public async Task SearchText_ThatFindsMoreThan100Projects_CountsTheOnesItFinds()
+    {
+        found = [.. ManyProjects(), new FoundProject(@"Y:\Other\opening.cmix", SavedAt)];
+        await RefreshFolder();
+        choice.Source = ProjectSource.Folder;
+        Assert.Equal(341, choice.Total);
+
+        choice.SearchText = "show";
+
+        Assert.Equal(340, choice.Total);
+        Assert.Equal(100, choice.Paths.Count);
+        Assert.True(choice.HasMore);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("night dataland")]
+    [InlineData("DATALAND Night")]
+    [InlineData("berlin")]
+    [InlineData("berlin night")]
+    public async Task SearchText_WordsOfTheNameOrTheFolder_FindTheProjectInAnyOrder(string search)
+    {
+        found = [.. Projects("Opening"), new FoundProject(@"Y:\Berlin\Dataland_Night.cmix", SavedAt)];
+        await RefreshFolder();
+        choice.Source = ProjectSource.Folder;
+
+        choice.SearchText = search;
+
+        Assert.Equal([@"Y:\Berlin\Dataland_Night.cmix"], choice.Paths);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("cmix")]
+    [InlineData("first second")]
+    [InlineData("zzz")]
+    public void SearchText_ThatFindsNothing_SaysNoMatchAndKeepsTheSource(string search)
+    {
+        choice.Refresh();
+
+        choice.SearchText = search;
+
+        Assert.Empty(choice.Paths);
+        Assert.Equal(ProjectChoiceText.NoMatch, choice.EmptyText);
+        Assert.True(choice.HasSource);
+
+        choice.SearchText = "";
+        Assert.Equal([First, Second], choice.Paths);
+        Assert.Null(choice.EmptyText);
+    }
+
+    [AvaloniaFact]
+    public void SearchText_APinnedProjectThatDoesNotMatch_IsHidden()
+    {
+        provider.GetRequiredService<PinnedProjects>().Toggle(Second);
+        choice.Refresh();
+        Assert.Equal([Second, First], choice.Paths);
+
+        choice.SearchText = "first";
+        Assert.Equal([First], choice.Paths);
+
+        choice.SearchText = "second";
+        Assert.Equal([Second], choice.Paths);
+    }
+
+    [AvaloniaFact]
+    public async Task SearchText_AfterAChangeOfTheSource_StaysAndSearchesTheOtherSource()
+    {
+        found = Projects("first night", "show");
+        await RefreshFolder();
+        choice.SearchText = "first";
+
+        choice.Source = ProjectSource.Folder;
+
+        Assert.Equal("first", choice.SearchText);
+        Assert.Equal([found[0].Path], choice.Paths);
+    }
+
+    [AvaloniaFact]
+    public async Task EmptyText_ASearchWhileTheFolderIsReadForTheFirstTime_SaysNothing()
+    {
+        provider.GetRequiredService<PinnedProjects>().Toggle(First);
+        Folder.ChooseFolder(@"Y:\Shows");
+        drive.Reset();
+        found = Projects("show");
+        choice.Refresh();
+        choice.Source = ProjectSource.Folder;
+
+        choice.SearchText = "zzz";
+        Assert.Empty(choice.Paths);
+        Assert.Null(choice.EmptyText);
+
+        await EndReadOfFolder();
+        Assert.Equal(ProjectChoiceText.NoMatch, choice.EmptyText);
+
+        drive.Reset();
+        choice.Refresh();
+        Assert.Equal(ProjectChoiceText.NoMatch, choice.EmptyText);
     }
 
     private StartPageState Folder => provider.GetRequiredService<StartPageState>();

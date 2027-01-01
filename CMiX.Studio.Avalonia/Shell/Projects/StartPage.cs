@@ -16,6 +16,9 @@ public sealed partial class StartPage : ObservableObject
     private readonly ProjectFile projectFile;
     private bool isOpen;
 
+    // The card of the large picture while no card is pointed at. The search can hide it from the list.
+    private ProjectCard? cardAtRest;
+
     // The card that the pointer or the focus is on. The view sets it.
     [ObservableProperty]
     private ProjectCard? pointedCard;
@@ -56,6 +59,7 @@ public sealed partial class StartPage : ObservableObject
 
     public void Open()
     {
+        Projects.Choice.SearchText = "";
         IsOpen = true;
         Projects.Refresh();
     }
@@ -89,18 +93,12 @@ public sealed partial class StartPage : ObservableObject
 
     private void OnProjectFileChanged(object? sender, PropertyChangedEventArgs e) => UpdateCard();
 
-    // An empty list keeps the card that the page showed before, when its project is still there.
-    private ProjectCard? ChooseCard()
-    {
-        var before = Card;
-        if (before is not null && !Projects.Choice.Contains(before.Path))
-            before = null;
-        return StartPageCardRules.Choose(Projects.Cards, PointedCard, before, IsOpenProject);
-    }
-
     private void UpdateCard()
     {
-        Card = ChooseCard();
+        if (cardAtRest is not null && !Projects.Choice.Contains(cardAtRest.Path))
+            cardAtRest = null;
+        cardAtRest = StartPageCardRules.Choose(Projects.Cards, null, cardAtRest, IsOpenProject);
+        Card = StartPageCardRules.Choose(Projects.Cards, PointedCard, cardAtRest, IsOpenProject);
         OnPropertyChanged(nameof(Card));
         OnPropertyChanged(nameof(IsCardOpenProject));
         OnPropertyChanged(nameof(OpenProjectName));

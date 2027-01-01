@@ -53,6 +53,12 @@
                                     </Style>
                                 </ListBox.Styles>
                             </ListBox>
+                            <ui:TextBoxSearch
+                                x:Name="searchField"
+                                Width="{DynamicResource SearchFieldWidth}"
+                                DockPanel.Dock="Right"
+                                ShowsClear="True"
+                                Text="{Binding Projects.Choice.SearchText}" />
                             <ui:TextBlockShadowed
                                 x:Name="countText"
                                 Foreground="{DynamicResource TextMutedBrush}"
