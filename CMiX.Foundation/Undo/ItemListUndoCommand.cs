@@ -10,6 +10,7 @@ public abstract class ItemListUndoCommand : IUndoCommand
 {
     private IControl _selectedBefore;
     private IControl _selectedAfter;
+    private IControl _selectedAtUndo;
     private bool _executedOnce;
 
     protected ItemListUndoCommand(IItemList list) => List = list;
@@ -18,8 +19,9 @@ public abstract class ItemListUndoCommand : IUndoCommand
 
     public void Execute()
     {
+        var selected = List.SelectedItem;
         if (!_executedOnce)
-            _selectedBefore = List.SelectedItem;
+            _selectedBefore = selected;
 
         try
         {
@@ -29,7 +31,7 @@ public abstract class ItemListUndoCommand : IUndoCommand
         }
         catch
         {
-            TakeBack();
+            TakeBack(ChangeBack, selected);
             throw;
         }
 
@@ -40,10 +42,10 @@ public abstract class ItemListUndoCommand : IUndoCommand
     }
 
     // The list finishes each change also when a listener throws, so the inverse change is always right.
-    private void TakeBack()
+    private void TakeBack(Action inverse, IControl selected)
     {
-        IgnoreError(ChangeBack);
-        IgnoreError(() => RestoreSelection(_selectedBefore));
+        IgnoreError(inverse);
+        IgnoreError(() => RestoreSelection(selected));
     }
 
     // The same listener can throw again. The caller gets the first error.
@@ -62,9 +64,18 @@ public abstract class ItemListUndoCommand : IUndoCommand
     {
         if (!_executedOnce)
             throw new InvalidOperationException("Execute the step before an undo.");
-        ChangeBack();
-        RestoreSelection(_selectedBefore);
+        _selectedAtUndo = List.SelectedItem;
+        try
+        {
+            ChangeBack();
+        }
+        finally
+        {
+            RestoreSelection(_selectedBefore);
+        }
     }
+
+    public void TakeBackUndo() => TakeBack(Change, _selectedAtUndo);
 
     // The list change of the step.
     protected abstract void Change();

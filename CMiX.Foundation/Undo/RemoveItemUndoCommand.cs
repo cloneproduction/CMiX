@@ -23,7 +23,12 @@ public class RemoveItemUndoCommand : ItemListUndoCommand, IDisposable
         List.RemoveItem(_item);
     }
 
-    protected override void ChangeBack() => List.InsertItem(_item, _index);
+    // A peer can change the list after the step. An index outside the list would stop each later undo.
+    protected override void ChangeBack()
+    {
+        if (_index >= 0)
+            List.InsertItem(_item, Math.Min(_index, List.Count));
+    }
 
     public void Dispose()
     {

@@ -42,6 +42,7 @@ public class ValueSyncTests
         public ActionUndoCommand(Action undo) => _undo = undo;
         public void Execute() { }
         public void Undo() => _undo();
+        public void TakeBackUndo() { }
     }
 
     private static Scene Create() => Create(TestServiceProviderFactory.Create());

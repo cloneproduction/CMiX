@@ -284,6 +284,7 @@ The rules:
 6. A transaction has no `await`. It runs on the UI thread.
 7. An error inside a transaction loses no change. The transaction records and sends what changed.
    A command that throws takes back its own part (`TransactionManager.Run`), so it is not in the step.
+   An undo or a redo that throws changes nothing, and its step stays on its stack.
    An action that must be whole calls `Transaction.Revert` on an error: a move to another list (`ListEdits.MoveItemToManager`) and a drop in the tree.
 8. `IsMomentary` is a property of the value. `IsPeerGateClosed` is a state of the connection. Neither one is an origin.
 

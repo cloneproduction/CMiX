@@ -188,6 +188,7 @@ public class TransactionManagerTests
 
         public void Execute() => Executed++;
         public void Undo() => Undone++;
+        public void TakeBackUndo() { }
     }
 
     [Fact]
@@ -214,6 +215,7 @@ public class TransactionManagerTests
         AssertEngineFollows(studio, engine);
         var before = studio.Hash;
         var steps = studio.Undo.StepCount;
+        var redoSteps = studio.Undo.RedoStepCount;
 
         broken.ManagerData.Items.CollectionChanged += FailOnChange;
         var error = Assert.Throws<InvalidOperationException>(action);
@@ -222,7 +224,86 @@ public class TransactionManagerTests
         Assert.Equal("The list is broken.", error.Message);
         Assert.Equal(before, studio.Hash);
         Assert.Equal(steps, studio.Undo.StepCount);
+        Assert.Equal(redoSteps, studio.Undo.RedoStepCount);
         AssertEngineFollows(studio, engine);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Undo_OfAMoveWithAListThatThrows_KeepsTheStepAndTheLists(bool isNewListBroken)
+    {
+        var studio = new Peer();
+        var from = AddComposition(studio).LayerManager;
+        var to = AddComposition(studio).LayerManager;
+        var layer = MoveALayer(from, to);
+
+        AssertAFailedActionChangesNothing(studio, isNewListBroken ? to : from, studio.Transactions.Undo);
+
+        Assert.DoesNotContain(layer, from.ManagerData.Items);
+        Assert.Same(layer, Assert.Single(to.ManagerData.Items));
+
+        studio.Transactions.Undo();
+        Assert.Same(layer, from.ManagerData.Items[0]);
+        Assert.Empty(to.ManagerData.Items);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Redo_OfAMoveWithAListThatThrows_KeepsTheStepAndTheLists(bool isNewListBroken)
+    {
+        var studio = new Peer();
+        var from = AddComposition(studio).LayerManager;
+        var to = AddComposition(studio).LayerManager;
+        var layer = MoveALayer(from, to);
+        studio.Transactions.Undo();
+
+        AssertAFailedActionChangesNothing(studio, isNewListBroken ? to : from, studio.Transactions.Redo);
+
+        Assert.Same(layer, from.ManagerData.Items[0]);
+        Assert.Empty(to.ManagerData.Items);
+
+        studio.Transactions.Redo();
+        Assert.DoesNotContain(layer, from.ManagerData.Items);
+        Assert.Same(layer, Assert.Single(to.ManagerData.Items));
+    }
+
+    // The undo fails at the new list, then the old list fails while the undo is taken back.
+    [Fact]
+    public void Undo_OfAMoveWhenEachRemoveThrows_KeepsTheStepAndTheLists()
+    {
+        var studio = new Peer();
+        var from = AddComposition(studio).LayerManager;
+        var to = AddComposition(studio).LayerManager;
+        var layer = MoveALayer(from, to);
+        var before = studio.Hash;
+        var steps = studio.Undo.StepCount;
+        from.ManagerData.Items.CollectionChanged += FailOnRemove;
+        to.ManagerData.Items.CollectionChanged += FailOnRemove;
+
+        Assert.Throws<InvalidOperationException>(studio.Transactions.Undo);
+
+        Assert.Equal(before, studio.Hash);
+        Assert.Equal(steps, studio.Undo.StepCount);
+        Assert.Same(layer, Assert.Single(to.ManagerData.Items));
+    }
+
+    private static void FailOnRemove(object sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Remove)
+            FailOnChange(sender, e);
+    }
+
+    // Moves the first of two layers, and gives it.
+    private static IControl MoveALayer(PrefabManager from, PrefabManager to)
+    {
+        from.Edits.AddItem(typeof(Layer));
+        from.Edits.AddItem(typeof(Layer));
+        var layer = from.ManagerData.Items[0];
+        from.SelectAt(0);
+        to.Edits.MoveItemToManager(layer, from, 0);
+        return layer;
     }
 
     [Theory]

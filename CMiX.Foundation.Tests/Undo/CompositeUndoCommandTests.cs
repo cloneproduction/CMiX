@@ -51,10 +51,33 @@ public class CompositeUndoCommandTests
         Assert.Equal(new[] { "Execute 1", "Execute 2", "Undo 2", "Undo 1" }, log);
     }
 
+    [Fact]
+    public void Undo_AStepThatThrows_UndoesTheOtherStepsThenThrows()
+    {
+        var log = new List<string>();
+        var composite = new CompositeUndoCommand([new RecordingUndoCommand(1, log), new ThrowingUndoCommand(), new RecordingUndoCommand(2, log)]);
+
+        Assert.Throws<NotSupportedException>(composite.Undo);
+
+        Assert.Equal(new[] { "Undo 2", "Undo 1" }, log);
+    }
+
+    [Fact]
+    public void TakeBackUndo_TwoSteps_TakesThemBackOldestFirst()
+    {
+        var log = new List<string>();
+        var composite = new CompositeUndoCommand([new RecordingUndoCommand(1, log), new RecordingUndoCommand(2, log)]);
+
+        composite.TakeBackUndo();
+
+        Assert.Equal(new[] { "TakeBackUndo 1", "TakeBackUndo 2" }, log);
+    }
+
     private sealed class ThrowingUndoCommand : IUndoCommand
     {
         public void Execute() => throw new InvalidOperationException();
         public void Undo() => throw new NotSupportedException();
+        public void TakeBackUndo() { }
     }
 
     private sealed class RecordingUndoCommand : IUndoCommand
@@ -70,5 +93,6 @@ public class CompositeUndoCommandTests
 
         public void Execute() => _log.Add($"Execute {_id}");
         public void Undo() => _log.Add($"Undo {_id}");
+        public void TakeBackUndo() => _log.Add($"TakeBackUndo {_id}");
     }
 }

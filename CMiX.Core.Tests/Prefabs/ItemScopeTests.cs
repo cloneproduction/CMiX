@@ -129,6 +129,7 @@ public class ItemScopeTests
     {
         public void Execute() { }
         public void Undo() { }
+        public void TakeBackUndo() { }
     }
 
     [Fact]

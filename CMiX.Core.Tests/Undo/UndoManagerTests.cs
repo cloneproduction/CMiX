@@ -214,9 +214,8 @@ public class UndoManagerTests
         Assert.True(undoManager.CanUndo);
     }
 
-    // The group undoes newest first, so a throwing command stops the walk before the older commands.
     [Fact]
-    public void Capture_ThrowingCommandInsideTheGroup_LeavesIsApplyingFalseAndStopsTheWalk()
+    public void Undo_ThrowingCommandInsideAGroup_TakesTheWholeGroupBackAndKeepsTheStep()
     {
         var provider = TestServiceProviderFactory.Create();
         var undoManager = provider.GetRequiredService<UndoManager>();
@@ -233,9 +232,10 @@ public class UndoManagerTests
         Assert.Throws<InvalidOperationException>(() => undoManager.Undo());
 
         Assert.False(undoManager.IsApplying);
-        // Undo() reverses the group, so the throwing command (pushed last) runs first and the
-        // exception stops the walk before command 1's Undo ever runs.
-        Assert.Empty(executed);
+        Assert.Equal(1, undoManager.StepCount);
+        Assert.Equal(0, undoManager.RedoStepCount);
+        // A negative number is a taken back undo.
+        Assert.Equal(new[] { 1, -1 }, executed);
     }
 
     [Fact]
@@ -578,6 +578,7 @@ public class UndoManagerTests
 
         public void Execute() { }
         public void Undo() => _undoManager.Push(_pushed);
+        public void TakeBackUndo() { }
     }
 
     private sealed class ThrowingUndoCommand : IUndoCommand
@@ -596,6 +597,8 @@ public class UndoManagerTests
             if (_throwOnUndo)
                 throw new InvalidOperationException("Undo failed");
         }
+
+        public void TakeBackUndo() { }
     }
 
     private sealed class RecordingUndoCommand : IUndoCommand
@@ -611,5 +614,6 @@ public class UndoManagerTests
 
         public void Execute() { }
         public void Undo() => _log.Add(_id);
+        public void TakeBackUndo() => _log.Add(-_id);
     }
 }

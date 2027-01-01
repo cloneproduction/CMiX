@@ -24,6 +24,32 @@ public class ValueChangedUndoCommand : IUndoCommand
 
     public void MergeBefore(IControlModel before) => _before = before;
 
-    public void Execute() => _control.FromModel(_after);
+    public void Execute()
+    {
+        try
+        {
+            _control.FromModel(_after);
+        }
+        catch
+        {
+            TakeBack(_before);
+            throw;
+        }
+    }
+
     public void Undo() => _control.FromModel(_before);
+
+    public void TakeBackUndo() => TakeBack(_after);
+
+    // The same listener can throw again. The caller gets the first error.
+    private void TakeBack(IControlModel model)
+    {
+        try
+        {
+            _control.FromModel(model);
+        }
+        catch
+        {
+        }
+    }
 }

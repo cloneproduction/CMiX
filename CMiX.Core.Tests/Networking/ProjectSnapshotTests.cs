@@ -73,6 +73,7 @@ public class ProjectSnapshotTests
     {
         public void Execute() { }
         public void Undo() { }
+        public void TakeBackUndo() { }
     }
 
     private static Guid FirstCompositionId(ProjectModel model)

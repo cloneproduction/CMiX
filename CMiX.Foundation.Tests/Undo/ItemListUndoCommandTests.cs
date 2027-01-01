@@ -90,6 +90,24 @@ public class ItemListUndoCommandTests
         Assert.Equal(new[] { "Insert 1", "Remove" }, list.Calls);
     }
 
+    [Fact]
+    public void TakeBackUndo_AfterAnUndo_RestoresTheListAndTheSelectionBeforeTheUndo()
+    {
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var c = new FakeControl();
+        var list = new FakeItemList { Items = { a, b }, SelectedItem = a };
+        var step = new InsertStep(list, c, 1);
+        step.Execute();
+        list.SelectAt(2);
+        step.Undo();
+
+        step.TakeBackUndo();
+
+        Assert.Equal(new IControl[] { a, c, b }, list.Items);
+        Assert.Same(b, list.SelectedItem);
+    }
+
     private sealed class InsertStep : ItemListUndoCommand
     {
         private readonly IControl _item;

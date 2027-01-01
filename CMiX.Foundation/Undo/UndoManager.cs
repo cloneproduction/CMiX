@@ -130,6 +130,7 @@ public class UndoManager
             DropCommand(command);
     }
 
+    // The step goes to the other stack only when it ends. On an error it stays, and nothing is changed.
     public void Undo()
     {
         if (_captureStarts.Count > 0)
@@ -137,13 +138,26 @@ public class UndoManager
         if (!CanUndo)
             return;
         var command = _undoStack.Last.Value;
-        _undoStack.RemoveLast();
 
         using (_origins.Enter(ChangeOrigin.History))
-            command.Undo();
+            UndoOrTakeBack(command);
 
+        _undoStack.RemoveLast();
         _redoStack.Push(command);
         RaiseChanged();
+    }
+
+    private static void UndoOrTakeBack(IUndoCommand command)
+    {
+        try
+        {
+            command.Undo();
+        }
+        catch
+        {
+            command.TakeBackUndo();
+            throw;
+        }
     }
 
     public void Redo()
@@ -152,11 +166,12 @@ public class UndoManager
             return;
         if (!CanRedo)
             return;
-        var command = _redoStack.Pop();
+        var command = _redoStack.Peek();
 
         using (_origins.Enter(ChangeOrigin.History))
             command.Execute();
 
+        _redoStack.Pop();
         _undoStack.AddLast(command);
         RaiseChanged();
     }

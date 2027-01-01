@@ -95,6 +95,37 @@ public class RemoveItemUndoCommandTests
     }
 
     [Fact]
+    public void Undo_WhenTheListIsShorterThanBefore_InsertsTheItemAtTheEnd()
+    {
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var c = new FakeControl();
+        var list = new FakeItemList { Items = { a, b, c } };
+        var command = new RemoveItemUndoCommand(list, c);
+        command.Execute();
+        list.RemoveItem(b);
+        list.Calls.Clear();
+
+        command.Undo();
+
+        Assert.Equal(new IControl[] { a, c }, list.Items);
+        Assert.Equal("Insert 1", list.Calls[0]);
+    }
+
+    [Fact]
+    public void Undo_WhenTheListDidNotHoldTheItem_ChangesNothing()
+    {
+        var a = new FakeControl();
+        var list = new FakeItemList { Items = { a } };
+        var command = new RemoveItemUndoCommand(list, new FakeControl());
+        command.Execute();
+
+        command.Undo();
+
+        Assert.Equal(new IControl[] { a }, list.Items);
+    }
+
+    [Fact]
     public void Dispose_AfterExecute_ReleasesTheItem()
     {
         var a = new FakeControl();
