@@ -111,8 +111,10 @@ public class ListCardTests
     {
         var source = new ObservableCollection<string> { "one", "two", "three", "four" };
         var (scroller, list, prepared) = ShowPlaces(source);
-        Assert.Equal(source, prepared);
         var first = PlacesOf(list)[0];
+        foreach (var place in PlacesOf(list))
+            place.ShowNow();
+        Assert.Equal(source, prepared);
 
         for (var call = 0; call < 2; call++)
         {
@@ -126,6 +128,7 @@ public class ListCardTests
         Assert.Equal(source, prepared);
 
         source.Add("five");
+        scroller.ScrollToEnd();
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(source, prepared);
     }
@@ -136,6 +139,7 @@ public class ListCardTests
         var source = new ObservableCollection<string> { "one", "two" };
         var (_, list, prepared) = ShowPlaces(source);
         var place = PlacesOf(list)[1];
+        place.ShowNow();
         source.RemoveAt(1);
         Dispatcher.UIThread.RunJobs();
 

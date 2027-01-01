@@ -11,8 +11,8 @@ using Avalonia.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
 
-// Keeps a part of the view in its place on the screen while a body comes: the scroll moves by the distance that the part moves in the content.
-// When the content is too short for this scroll, it gets a MinHeight until every body is in.
+// Keeps a part of the view in its place on the screen while a card comes or a place gets another height: the scroll moves by the distance that the part moves in the content.
+// When the content is too short for this scroll, it gets a MinHeight until the cards near the view are in.
 internal sealed class BodyScrollPlace
 {
     // The place that waits for the end of the running layout pass, on the ScrollViewer.
@@ -47,7 +47,7 @@ internal sealed class BodyScrollPlace
         return new BodyScrollPlace(scroller, content, found.Visual);
     }
 
-    // For a body that comes back inside a layout pass: the scroll follows at the end of the pass, before the frame. One place serves every body of the pass.
+    // The scroll follows at the end of the next or the running layout pass, before the frame. One place serves every change of the pass.
     public static void KeepInThisLayout(Control control)
     {
         if (control.FindAncestorOfType<ScrollViewer>() is not { } scroller || scroller.GetValue(PendingProperty) is not null)
@@ -92,7 +92,7 @@ internal sealed class BodyScrollPlace
         // This priority leaves a MinHeight that another part sets as it is.
         heldHeight = content.SetValue(Layoutable.MinHeightProperty, height, BindingPriority.Animation);
         content.DetachedFromVisualTree += OnContentDetached;
-        // ApplicationIdle is below the priority of the bodies.
+        // ApplicationIdle is below the priority of the cards.
         Dispatcher.UIThread.Post(ReleaseHeight, DispatcherPriority.ApplicationIdle);
         content.UpdateLayout();
     }

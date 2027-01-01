@@ -14,6 +14,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
@@ -34,11 +35,14 @@ using LFOModulator = CMiX.Core.Modulation.Modulators.LFOModulator;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
-// The inspector shows the places of the cards in the first frame, then the cards in turn. It keeps its scroll place.
+// The inspector shows the places of the cards in the first frame, then the cards near the view. It keeps its scroll place.
 public class PanelInspectorCardsTests : IDisposable
 {
     // The cards of a layer with no body are not high enough for this place.
     private const double Place = 1000;
+
+    // Every card of a layer of these tests is in view.
+    private const double HighWindow = 8000;
 
     private readonly TestWindows windows = new();
 
@@ -56,6 +60,15 @@ public class PanelInspectorCardsTests : IDisposable
         TestServiceProviderFactory.Pump();
         screen.Window.Height = 500;
         screen.Select(NodeAt(screen, 0));
+        CardBodies.MakeEveryOne(screen.Editor);
+        return screen;
+    }
+
+    private PanelInspectorScreen ShowLayersInAHighWindow()
+    {
+        var screen = ShowLayers();
+        screen.Window.Height = HighWindow;
+        TestServiceProviderFactory.Pump();
         return screen;
     }
 
@@ -108,9 +121,9 @@ public class PanelInspectorCardsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Inspect_ALayerWithFilters_ShowsThePlacesInTheFirstFrameAndEveryCardAfterThePump()
+    public void Inspect_ALayerWithFilters_ShowsThePlacesInTheFirstFrameAndEveryCardInViewAfterThePump()
     {
-        var screen = ShowLayers();
+        var screen = ShowLayersInAHighWindow();
 
         for (var call = 1; call <= 2; call++)
         {
@@ -127,9 +140,9 @@ public class PanelInspectorCardsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Inspect_AFilterWithModulators_ShowsTheirCardsInTurn()
+    public void Inspect_AFilterWithModulators_ShowsTheirCardsAfterTheFirstFrame()
     {
-        var screen = ShowLayers();
+        var screen = ShowLayersInAHighWindow();
         var layer = LayerAt(screen, 1);
 
         InspectForOneFrame(screen, NodeAt(screen, 1).Rows<FiltersGroup>()[1]);
@@ -143,7 +156,7 @@ public class PanelInspectorCardsTests : IDisposable
     [AvaloniaFact]
     public void Inspect_AnotherLayerWhileCardsWait_ShowsOnlyTheCardsOfTheNewLayer()
     {
-        var screen = ShowLayers();
+        var screen = ShowLayersInAHighWindow();
         InspectForOneFrame(screen, NodeAt(screen, 1));
         var waiting = Places(screen);
         Assert.Equal(3, waiting.Count);
@@ -155,7 +168,7 @@ public class PanelInspectorCardsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Inspect_ALayerWithManyFilters_ShowsTheCardsInViewThenTheOthers()
+    public void Inspect_ALayerWithManyFilters_MakesOnlyTheCardsNearTheView()
     {
         var screen = ShowLayers();
         var layer = LayerAt(screen, 1);
@@ -166,12 +179,10 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.Equal(10, PlaceItems(screen).Count);
         Assert.Empty(Cards(screen));
 
-        Dispatcher.UIThread.RunJobs(DispatcherPriority.Background);
+        TestServiceProviderFactory.Pump();
         Assert.Contains(FiltersOf(layer)[0], BodyItems(screen));
         Assert.DoesNotContain(FiltersOf(layer)[^1], BodyItems(screen));
-
-        TestServiceProviderFactory.Pump();
-        Assert.Equal(12, BodyItems(screen).Count);
+        Assert.Equal(CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content), BodyItems(screen));
     }
 
     // The bodies of these filters end with a section, with a list of modulators or with a row.
@@ -206,6 +217,7 @@ public class PanelInspectorCardsTests : IDisposable
         for (var i = 0; i < modulators; i++)
             ((IModulatable)FiltersOf(screen.Layer)[0]).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
         TestServiceProviderFactory.Pump();
+        screen.Window.Height = HighWindow;
         var largest = 0d;
         void OnLayoutUpdated(object? sender, EventArgs e) => largest = Math.Max(largest, screen.Scroller.Extent.Height);
 
@@ -306,7 +318,7 @@ public class PanelInspectorCardsTests : IDisposable
     [AvaloniaFact]
     public void Remove_TheInspectedLayerWhileCardsWait_GivesNoError()
     {
-        var screen = ShowLayers();
+        var screen = ShowLayersInAHighWindow();
         InspectForOneFrame(screen, NodeAt(screen, 1));
 
         ((Composition)screen.CompositionNode.Item!).LayerManager.Edits.RemoveItem(LayerAt(screen, 1));
@@ -320,7 +332,7 @@ public class PanelInspectorCardsTests : IDisposable
     [AvaloniaFact]
     public void Press_TheKeysWhileCardsWait_MovesTheFocusAndKeepsIt()
     {
-        var screen = ShowLayers();
+        var screen = ShowLayersInAHighWindow();
         var input = new MeasuredInput(screen.Window);
         InspectForOneFrame(screen, NodeAt(screen, 1).Rows<FiltersGroup>()[1]);
         Assert.Empty(Cards(screen));
@@ -352,6 +364,8 @@ public class PanelInspectorCardsTests : IDisposable
     {
         var screen = ShowLayers();
         var layer = LayerAt(screen, 0);
+        screen.Scroller.ScrollToEnd();
+        TestServiceProviderFactory.Pump();
 
         layer.TextureModifierManager.Edits.AddItem(typeof(Blur));
         RunFirstFrame();
@@ -369,9 +383,9 @@ public class PanelInspectorCardsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void MoveItem_AFilterWithModulators_ShowsEveryCardInTheSameFrame()
+    public void MoveItem_AFilterWithModulatorsInView_ShowsEveryCardInTheSameFrame()
     {
-        var screen = ShowLayers();
+        var screen = ShowLayersInAHighWindow();
         var layer = LayerAt(screen, 0);
         var items = EveryCardOf(layer).ToHashSet();
 
@@ -409,7 +423,7 @@ public class PanelInspectorCardsTests : IDisposable
     {
         var screen = ShowLayers();
         var inspector = new PanelInspector { DataContext = screen.Tree.Inspector };
-        var window = new Window { Content = inspector, Width = 400, Height = 500 };
+        var window = new Window { Content = inspector, Width = 400, Height = HighWindow };
         window.Show();
         TestServiceProviderFactory.Pump();
         var editor = inspector.FindControl<ContentControl>("editor")!;
@@ -487,6 +501,7 @@ public class PanelInspectorCardsTests : IDisposable
         const int mostControls = 15000;
         var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), modulators));
 
+        CardBodies.MakeEveryOne(screen.Editor);
         Assert.Equal(modulators, BodyItems(screen).Count);
         screen.Scroller.Offset = new Vector(0, Places(screen)[3].TranslatePoint(default, (Visual)screen.Scroller.Content!)!.Value.Y);
         TestServiceProviderFactory.Pump();
@@ -495,12 +510,145 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.True(controls < mostControls, $"The window has {controls} controls.");
     }
 
+    private static void RunIdleJobs() => Dispatcher.UIThread.RunJobs(DispatcherPriority.ApplicationIdle);
+
+    // A reference to each card that a place makes from now on.
+    private static List<WeakReference> WatchMadeCards(PanelInspectorScreen screen)
+    {
+        var made = new List<WeakReference>();
+        foreach (var place in Places(screen))
+            place.CardShown += (_, card) => made.Add(new WeakReference(card));
+        return made;
+    }
+
+    [AvaloniaFact]
+    public void Inspect_AFilterWith100Modulators_MakesOnlyTheCardsNearTheViewAlsoAfterTheIdleJobs()
+    {
+        var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), 100));
+        screen.Window.Height = 1000;
+        ShowPlacesAgain(screen);
+        var made = WatchMadeCards(screen);
+
+        RunIdleJobs();
+        RunIdleJobs();
+        GarbageCollection.Collect();
+
+        var near = CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Count;
+        Assert.InRange(made.Count(card => card.IsAlive), 1, near);
+        Assert.Equal(Cards(screen).Count, made.Count);
+    }
+
+    // Of the items of the list. The card of the selected item also counts when it is far.
+    private static void AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(PanelInspectorScreen screen, PrefabManager list)
+    {
+        var allowed = CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content).Append(list.SelectedItem).ToHashSet();
+        var made = Cards(screen).Select(card => card.DataContext).Where(item => list.ManagerData.Items.Contains(item)).ToList();
+        Assert.NotEmpty(made);
+        Assert.Subset(allowed, made.ToHashSet());
+    }
+
+    [AvaloniaFact]
+    public void Redo_OfManyModulatorsInOneStep_MakesOnlyTheCardsNearTheViewAndTheSelectedOne()
+    {
+        const int added = 60;
+        var screen = ShowModulators([typeof(LFOModulator)]);
+        screen.Window.Height = 2500;
+        TestServiceProviderFactory.Pump();
+        var list = ModulatorListOf(screen);
+        using (screen.UndoManager.Capture())
+            for (var i = 0; i < added; i++)
+                list.Edits.AddItem(typeof(LFOModulator));
+        screen.UndoManager.Undo();
+        TestServiceProviderFactory.Pump();
+        Assert.Single(Places(screen));
+
+        screen.UndoManager.Redo();
+        list.SelectAt(added);
+        RunFirstFrame();
+
+        Assert.Equal(added + 1, Places(screen).Count);
+        AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
+        Assert.Contains(list.ManagerData.Items[1], BodyItems(screen));
+        Assert.Subset(BodyItems(screen).ToHashSet(), CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content).ToHashSet());
+        Assert.Contains(list.SelectedItem, BodyItems(screen));
+        RunIdleJobs();
+        AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
+    }
+
+    // The filter comes back with its modulators as one new item of a list that shows another filter.
+    [AvaloniaFact]
+    public void Undo_OfTheRemovalOfAFilterWithManyModulators_MakesOnlyTheCardsNearTheViewAndTheSelectedOne()
+    {
+        const int modulators = 60;
+        var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), modulators));
+        var filters = screen.Layer.TextureModifierManager;
+        filters.Edits.AddItem(typeof(Blur));
+        screen.Window.Height = 2500;
+        screen.Select(screen.LayerNode);
+        var filter = (Wave)filters.ManagerData.Items[0];
+        filters.Edits.RemoveItem(filter);
+        TestServiceProviderFactory.Pump();
+        Assert.Single(Places(screen));
+
+        screen.UndoManager.Undo();
+        RunFirstFrame();
+
+        var list = filter.ModulatorManager;
+        Assert.Same(filter, filters.ManagerData.Items[0]);
+        Assert.Equal(modulators + 2, Places(screen).Count);
+        AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
+        Assert.Contains(list.ManagerData.Items[0], BodyItems(screen));
+        RunIdleJobs();
+        AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
+    }
+
+    [AvaloniaFact]
+    public void Inspect_AFilterWhoseSelectedModulatorIsFarFromTheView_DoesNotMakeItsCard()
+    {
+        var screen = ShowPlaces();
+        ModulatorListOf(screen).SelectAt(ManyModulators - 1);
+
+        ShowPlacesAgain(screen);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Null(CardBodies.BodyMadeIn(Places(screen)[^1]));
+    }
+
+    // The place of the scroll is in the middle of cards that were never made.
+    [AvaloniaFact]
+    public void Inspect_AnotherFilterWithManyModulatorsWhenScrolledDown_KeepsTheScrollPlace()
+    {
+        const double place = 5000;
+        var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), 40));
+        screen.Layer.TextureModifierManager.Edits.DuplicateItem(FiltersOf(screen.Layer)[0]);
+        // The height of a modulator is known from here.
+        Places(screen)[0].ShowNow();
+        TestServiceProviderFactory.Pump();
+        ScrollTo(screen, place);
+
+        foreach (var index in new[] { 1, 0, 1 })
+        {
+            InspectForOneFrame(screen, screen.LayerNode.Rows<FiltersGroup>()[index]);
+            Assert.Equal(place, screen.Scroller.Offset.Y);
+            var inView = Places(screen).First(part => TopInView(screen.Scroller, part) >= 0);
+            var top = TopInView(screen.Scroller, inView);
+
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(top, TopInView(screen.Scroller, inView));
+            Assert.Equal(place, screen.Scroller.Offset.Y);
+            Assert.False(screen.Editor.IsSet(Layoutable.MinHeightProperty));
+            Assert.False(((Control)screen.Scroller.Content!).IsSet(Layoutable.MinHeightProperty));
+            Assert.All(screen.Editor.GetVisualDescendants().OfType<ItemsControl>(), list => Assert.False(list.IsSet(Layoutable.MinHeightProperty)));
+        }
+    }
+
     // Every card is made, and the arrows also go over the cards that are out of the window.
     [AvaloniaFact]
     public void Press_TheArrowsOverCardsOutOfView_GoesToEachHeader()
     {
         var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), 8));
         var input = new MeasuredInput(screen.Window);
+        CardBodies.MakeEveryOne(screen.Editor);
         var cards = Cards(screen);
         Places(screen)[0].ShowNow()!.Focus(NavigationMethod.Tab);
 
@@ -660,7 +808,8 @@ public class PanelInspectorCardsTests : IDisposable
         ModulatorListOf(screen).SelectAt(selected);
         RunFirstFrame();
         if (wasMade)
-            TestServiceProviderFactory.Pump();
+            Places(screen)[selected].ShowNow();
+        TestServiceProviderFactory.Pump();
         Assert.Null(CardBodies.BodyInTheWindow(Places(screen)[selected]));
         Assert.Equal(wasMade, CardBodies.BodyMadeIn(Places(screen)[selected]) is not null);
 
@@ -748,7 +897,10 @@ public class PanelInspectorCardsTests : IDisposable
             modulator.IsExpanded = true;
             TestServiceProviderFactory.Pump();
             Assert.Equal(height, place.Bounds.Height);
-            Assert.NotNull(CardBodies.BodyMadeIn(place));
+            Assert.Equal(call == 1, CardBodies.BodyMadeIn(place) is not null);
+
+            place.ShowNow();
+            TestServiceProviderFactory.Pump();
             Assert.Null(CardBodies.BodyInTheWindow(place));
         }
     }
@@ -759,6 +911,7 @@ public class PanelInspectorCardsTests : IDisposable
         var screen = ShowModulators([typeof(LFOModulator), typeof(LFOModulator)]);
         var modulator = (LFOModulator)ModulatorListOf(screen).ManagerData.Items[0];
         modulator.IsExpanded = false;
+        screen.Window.Height = HighWindow;
         ShowPlacesAgain(screen);
         TestServiceProviderFactory.Pump();
         var card = Cards(screen)[0];
@@ -770,7 +923,7 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.Single(card.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.LFOModulator>());
     }
 
-    // The filter comes in its turn, so its modulators come in theirs.
+    // The place of the filter was there in the first frame, so its modulators are not new.
     [AvaloniaFact]
     public void ShowNow_OfAFilterWithModulators_LetsItsModulatorsWait()
     {
@@ -798,7 +951,7 @@ public class PanelInspectorCardsTests : IDisposable
                 ((IModulatable)FiltersOf(layer)[i]).ModulatorManager.Edits.AddItem(typeof(LFOModulator));
     }
 
-    // A check runs after each layout, before the next card. The text is the highest one in view, before the first card when a text is in view.
+    // A check runs after each layout, before the next card. The text is in the card of the highest place that starts in view.
     [AvaloniaTheory]
     [InlineData("one type", 0.3)]
     [InlineData("one type", 0.6)]
@@ -813,13 +966,12 @@ public class PanelInspectorCardsTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         AddManyFilters(screen.Layer, kind);
         TestServiceProviderFactory.Pump();
-        screen.Window.Height = 500;
+        screen.Window.Height = 3000;
         InspectForOneFrame(screen, screen.LayerNode);
         var scroller = screen.Scroller;
         scroller.Offset = new Vector(0, scroller.Extent.Height * part);
         RunFirstFrame();
-        if (HighestTextInView(scroller) is null)
-            Dispatcher.UIThread.RunJobs(DispatcherPriority.Background);
+        Places(screen).First(place => TopInView(scroller, place) >= 0).ShowNow();
         var before = BodyItems(screen).Count;
         var text = HighestTextInView(scroller)!;
         var top = TopInView(scroller, text);
@@ -847,7 +999,7 @@ public class PanelInspectorCardsTests : IDisposable
     }
 
     // The inspector knows the height of a Wave with modulators. The Waves of this layer have none, so their cards are lower than their places.
-    // The last place is at the top of the view, and every card is in, but no job of the release ran.
+    // The last place is at the top of the view and its card is in, but no job of the release ran.
     private (PanelInspectorScreen Screen, Control Place) ShowTheEndOfALayerWithLowCards()
     {
         var screen = ShowLayers();
@@ -865,14 +1017,14 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.Empty(Cards(screen));
 
         Dispatcher.UIThread.RunJobs(DispatcherPriority.ContextIdle);
-        Assert.Equal(3, BodyItems(screen).Count);
+        Assert.Contains(place.Content, BodyItems(screen));
         Assert.Equal(0, TopInView(screen.Scroller, place));
         Assert.True(((Control)screen.Scroller.Content!).IsSet(Layoutable.MinHeightProperty));
         return (screen, place);
     }
 
     [AvaloniaFact]
-    public void Scroll_AtTheEndOfALayerWithLowCards_GoesToTheEndWhenEveryCardIsIn()
+    public void Scroll_AtTheEndOfALayerWithLowCards_GoesToTheEndWhenTheCardsInViewAreIn()
     {
         var (screen, place) = ShowTheEndOfALayerWithLowCards();
 

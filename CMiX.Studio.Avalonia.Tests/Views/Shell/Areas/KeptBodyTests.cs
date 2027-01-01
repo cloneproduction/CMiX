@@ -22,6 +22,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -30,6 +31,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Popups.Input;
 using Xunit;
@@ -357,8 +359,36 @@ public class KeptBodyTests : IDisposable
         Assert.Same(card, CardBodies.BodyMadeIn(place));
     }
 
+    // Only the view knows the height that the user gives to a text box with its grip.
+    [AvaloniaFact]
+    public void Return_OfACardWithAResizedTextBox_KeepsItsHeight()
+    {
+        const double height = 150;
+        var screen = PanelInspectorScreen.Show(windows);
+        var text = screen.Layer.ModelEntityManager.ManagerData.Items.OfType<TextEntity>().First();
+        for (var i = 0; i < 10; i++)
+            ((IModifiable)text).ModifierManager.Edits.AddItem(typeof(CMiX.Core.Modulation.Modifiers.SplitModifier));
+        screen.Window.Height = 500;
+        screen.Select(NodeOf(screen, typeof(TextEntity)));
+        var place = PlacesOf(screen).First(control => control.Content is CMiX.Core.Modulation.Modifiers.SplitModifier);
+        ScrollTo(screen, PlaceOf(screen, place));
+        var card = place.Card!;
+        var box = card.GetVisualDescendants().OfType<TextBoxResizable>().First().GetVisualDescendants().OfType<TextBox>().First();
+        box.Height = height;
+
+        for (var call = 0; call < 2; call++)
+        {
+            ScrollTo(screen, double.MaxValue);
+            Assert.Null(InTheWindow(place));
+            ScrollTo(screen, PlaceOf(screen, place));
+            Assert.Same(card, InTheWindow(place));
+            Assert.Equal(height, box.Bounds.Height);
+        }
+    }
+
+    // Every card is made and most are out of the window. Gives the cards and the items that must be free after the change.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static List<WeakReference> InspectAFilter(PanelInspectorScreen screen)
+    private static List<WeakReference> ShowAFilterThen(string change, PanelInspectorScreen screen)
     {
         screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
         var filter = screen.Layer.TextureModifierManager.ManagerData.Items[^1];
@@ -367,26 +397,42 @@ public class KeptBodyTests : IDisposable
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>()[^1]);
 
+        CardBodies.MakeEveryOne(screen.Editor);
         var places = PlacesOf(screen);
         Assert.Equal(12, places.Count);
         Assert.True(places.Count(place => InTheWindow(place) is null) > 6);
         ScrollTo(screen, 1500);
-        var references = places.Select(place => new WeakReference(CardBodies.BodyMadeIn(place)!)).Append(new WeakReference(filter)).ToList();
+        if (change == "the modulator is removed")
+        {
+            Assert.Null(InTheWindow(places[0]));
+            List<WeakReference> removed = [new(places[0]), new(places[0].Card), new(places[0].Content)];
+            ((IModulatable)filter).ModulatorManager.Edits.RemoveItem((IControl)places[0].Content!);
+            screen.UndoManager.Clear();
+            TestServiceProviderFactory.Pump();
+            return removed;
+        }
 
-        screen.Select(screen.Rows<CamerasGroup>()[0]);
+        var references = places.Select(place => new WeakReference(place.Card!)).Append(new WeakReference(filter)).ToList();
+        if (change == "the panel goes")
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
+        screen.Tree.Inspector.Inspect(screen.Rows<CamerasGroup>()[0]);
+        screen.Tree.Selection.SelectedNode = screen.Rows<CamerasGroup>()[0];
         screen.Layer.TextureModifierManager.Edits.RemoveItem(filter);
         screen.UndoManager.Clear();
         TestServiceProviderFactory.Pump();
         return references;
     }
 
-    [AvaloniaFact]
-    public void Inspect_AnotherItem_LetsTheFilterAndTheCardsThatNeverCameIntoViewLeaveTheMemory()
+    [AvaloniaTheory]
+    [InlineData("another item is inspected")]
+    [InlineData("the modulator is removed")]
+    [InlineData("the panel goes")]
+    public void Change_WhileCardsAreOutOfTheWindow_LetsTheCardsAndTheRemovedItemLeaveTheMemory(string change)
     {
         var screen = PanelInspectorScreen.Show(windows);
         screen.Window.Height = 500;
 
-        var references = InspectAFilter(screen);
+        var references = ShowAFilterThen(change, screen);
         for (var i = 0; i < 4 && references.Any(reference => reference.IsAlive); i++)
         {
             GarbageCollection.Collect();

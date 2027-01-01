@@ -6,14 +6,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.VisualTree;
-using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Collection;
 
-// Gives the height for the place of a body that is not made yet. The ScrollViewer around the cards keeps the last height of each kind of body.
-// The last measured height counts at each width: the bodies in the window measure again when the panel gets another width, and the places follow.
+// Gives the height for a place that has no height of its own. The ScrollViewer around the cards keeps the last height of each kind of card.
+// The last measured height counts at each width: the cards in the window measure again when the panel gets another width, and the places follow.
 internal sealed class BodyHeights
 {
     private const double OpenHeightWhenNoneIsKnown = 300;
@@ -44,26 +42,9 @@ internal sealed class BodyHeights
         return made;
     }
 
-    // The height of the place of a body of this height. The body of the card does not give the space below the last section, but a place has no section.
-    public static double OfPlaceOf(Control control, double height)
-    {
-        if (control.GetVisualParent() is PanelSectionBody around && StackPanelSections.LastPartOf(control) is ExpanderIndented last)
-            return height - around.SpaceOf(last);
-
-        return height;
-    }
-
     // The place has content.
     private static Kind KindOf(ContentControlInTurn place) =>
         new(place.Content!.GetType(), place.IsOpen, place.FindAncestorOfType<ContentControlInTurn>() is not null);
-
-    // The parts between are measured again too, so the outer part never keeps a height with an old place in it.
-    public static void MeasureAgain(Visual from, Layoutable upTo)
-    {
-        for (Visual? part = from; part is not null && part != upTo; part = part.GetVisualParent())
-            (part as Layoutable)?.InvalidateMeasure();
-        upTo.InvalidateMeasure();
-    }
 
     public void Keep(ContentControlInTurn place, double height)
     {

@@ -43,7 +43,26 @@ internal static class CardBodies
     // The card of the place, also when it is out of the window.
     public static Control? BodyMadeIn(ContentControlInTurn place) => place.GetLogicalChildren().OfType<Control>().SingleOrDefault();
 
+    // Also the cards far from the view. Those leave the window again. A card inside a card gets its place first when the outer card is made.
+    public static void MakeEveryOne(Visual root)
+    {
+        while (PlacesIn(root).Where(place => place.Card is null).ToList() is { Count: > 0 } waiting)
+            foreach (var place in waiting)
+                Assert.NotNull(place.ShowNow());
+        TestServiceProviderFactory.Pump();
+    }
+
     public static Control? BodyInTheWindow(ContentControlInTurn place) => place.GetVisualChildren().OfType<Control>().SingleOrDefault();
+
+    // The places that are near the view now, by the distance of BodyStay: a tenth of the window height.
+    public static List<ContentControlInTurn> PlacesNearTheView(Window window, ScrollViewer scroller)
+    {
+        var near = window.Bounds.Height * 0.1;
+        return PlacesIn(scroller).Where(IsNear).ToList();
+
+        bool IsNear(ContentControlInTurn place) =>
+            place.TranslatePoint(default, scroller) is { } top && top.Y + place.Bounds.Height >= -near && top.Y <= scroller.Viewport.Height + near;
+    }
 
     // Also the cards that are out of the window: a card is a logical child of its place.
     public static List<Card> CardsIn(Visual root) => PartsIn(root).OfType<Card>().ToList();

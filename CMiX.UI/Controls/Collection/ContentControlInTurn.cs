@@ -12,11 +12,21 @@ using Avalonia.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
 
-// The place of a card. The body is the card that the ContentTemplate makes: at once for an item that the user adds or moves, else in a job of its own.
+// The place of a card. It makes the card that the ContentTemplate gives only when the place is near the view.
 // Until then the place has the height that BodyHeights gives, and what the user sees does not move when the card comes (BodyScrollPlace).
 // A card that is not near the view and not in use leaves the window and stays a logical child, so its bindings go on.
 public class ContentControlInTurn : ContentControl
 {
+    private readonly BodyStay stay;
+    private BodyHeights heights = new();
+    private Control? body;
+    private IDisposable? dataOfBody;
+    // The height that the card had last, or 0 when the content has no view. Null: the place follows the heights of the other cards.
+    private double? ownHeight;
+    private bool isInAShownList;
+    private bool showIsPosted;
+    private bool leaveIsPosted;
+
     static ContentControlInTurn() => TemplateProperty.OverrideDefaultValue<ContentControlInTurn>(null);
 
     public ContentControlInTurn()
@@ -38,40 +48,30 @@ public class ContentControlInTurn : ContentControl
 
     public Card? Card => body as Card;
 
-    private readonly BodyStay stay;
-
-    private Control? body;
-    private IDisposable? dataOfBody;
-    private BodyHeights heights = new();
-    // Not null while the body waits. A job of an older turn does nothing.
-    private object? turn;
-    private bool wasShown;
-    // The height of the place of a body that is out of the window. Null when the state changed after the body left.
-    private double? keptHeight;
-    private bool leaveIsPosted;
-    // The control around this one, while it counts this one as waiting.
-    private ContentControlInTurn? outer;
-    // The number of controls directly inside the body that wait, or that have a control that waits inside.
-    private int waitingInside;
-
     protected override Type StyleKeyOverride => typeof(ContentControl);
+
+    private bool IsBodyInTheWindow => body is not null && VisualChildren.Contains(body);
+
+    private bool IsBodyKept => body is not null && !VisualChildren.Contains(body);
+
+    private bool HasNoView => body is null && ownHeight is not null;
+
+    // True until the first frame of an item that the user adds or moves.
+    private bool IsNew => isInAShownList && !IsLoaded;
+
+    private bool IsOfTheSelectedItem => ReferenceEquals(this.FindAncestorOfType<ListCard>()?.SelectedItem, Content);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         heights = BodyHeights.Around(this);
+        heights.Changed += OnHeightsChanged;
+        isInAShownList = ListCard.IsInAShownList(this);
         base.OnAttachedToVisualTree(e);
-        if (IsBodyKept)
-            return;
-
-        if (wasShown || ListCard.IsInAShownList(this))
-            ShowBody();
-        else
-            WaitForTurn();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        EndTurn();
+        heights.Changed -= OnHeightsChanged;
         stay.Stop();
         base.OnDetachedFromVisualTree(e);
     }
@@ -81,145 +81,125 @@ public class ContentControlInTurn : ContentControl
         base.OnPropertyChanged(change);
         if (change.Property == BoundsProperty)
         {
-            ComeSoonerNearTheView();
+            PostShow();
             PostLeave();
         }
 
         if (change.Property == IsOpenProperty)
-        {
-            if (IsBodyKept)
-                BodyScrollPlace.KeepInThisLayout(this);
-            keptHeight = null;
-            InvalidateMeasure();
-        }
+            ForgetOwnHeight();
 
-        if (change.Property != ContentProperty && change.Property != ContentTemplateProperty)
+        if (change.Property == ContentProperty || change.Property == ContentTemplateProperty)
+        {
+            DropBody();
+            ForgetOwnHeight();
+            PostShow();
+        }
+    }
+
+    private void ForgetOwnHeight()
+    {
+        ownHeight = null;
+        if (!IsBodyInTheWindow)
+            BodyScrollPlace.KeepInThisLayout(this);
+        InvalidateMeasure();
+    }
+
+    // A card in the window never follows the others: two cards of one type with two heights would measure each other for ever.
+    private void OnHeightsChanged()
+    {
+        if (IsBodyInTheWindow || ownHeight is not null || Content is null)
             return;
 
-        DropBody();
+        BodyScrollPlace.KeepInThisLayout(this);
         InvalidateMeasure();
-        if (Content is null || !this.IsAttachedToVisualTree())
-            EndTurn();
-        else if (wasShown)
-            ShowBody();
-        else
-            WaitForTurn();
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (turn is not null || IsBodyKept)
-            return new Size(0, keptHeight ?? heights.HeightFor(this));
+        if (Content is null)
+            return default;
+
+        if (!IsBodyInTheWindow)
+            return new Size(0, ownHeight ?? heights.HeightFor(this));
 
         var size = LayoutHelper.MeasureChild(body, availableSize, Padding);
-        if (body is not null && waitingInside == 0)
-            heights.Keep(this, BodyHeights.OfPlaceOf(this, size.Height));
+        ownHeight = size.Height;
+        heights.Keep(this, size.Height);
         return size;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        LayoutHelper.ArrangeChild(body, finalSize, Padding);
+        if (IsBodyInTheWindow)
+            LayoutHelper.ArrangeChild(body, finalSize, Padding);
         return finalSize;
     }
 
-    private bool IsBodyInTheWindow => body is not null && VisualChildren.Contains(body);
-
-    private bool IsBodyKept => body is not null && !VisualChildren.Contains(body);
-
-    // Runs inside the layout pass, so a kept body is back in the same frame as the scroll that shows it.
+    // Runs inside the layout pass, so a kept card and the card of a new item are in the same frame as the change that shows them.
     private void OnEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
     {
         stay.Viewport = e.EffectiveViewport;
-        ComeSoonerNearTheView();
-        if (IsBodyKept && stay.IsNearTheView)
-            ReturnBody();
+        if (stay.IsNearTheView && (IsBodyKept || IsNew) || IsNew && IsOfTheSelectedItem)
+            Show();
+        PostShow();
         PostLeave();
     }
 
-    // A place comes near the view by a scroll, or because it grows.
-    private void ComeSoonerNearTheView()
-    {
-        if (turn is not null && stay.IsNearTheView)
-            Dispatcher.UIThread.Post(ShowWhenNear, turn, DispatcherPriority.Background);
-    }
+    private bool CanShow => !IsBodyInTheWindow && !HasNoView && Content is not null && stay.IsNearTheView;
 
-    private void WaitForTurn()
+    // Each card has a job of its own, so the keys and the mouse work between two cards.
+    private void PostShow()
     {
-        if (turn is not null || Content is null)
+        if (showIsPosted || !CanShow)
             return;
 
-        turn = new object();
-        heights.Changed += InvalidateMeasure;
-        EnterOuter();
-        Dispatcher.UIThread.Post(ShowWhenIdle, turn, DispatcherPriority.ContextIdle);
+        showIsPosted = true;
+        Dispatcher.UIThread.Post(ShowWhenNear, DispatcherPriority.Background);
     }
 
-    private void EndTurn()
+    // The first layout applies a change that waits, so the scroll follows only the change of this card.
+    private void ShowWhenNear()
     {
-        turn = null;
-        heights.Changed -= InvalidateMeasure;
-        LeaveOuter();
-    }
-
-    private void EnterOuter()
-    {
-        if (outer is not null || this.FindAncestorOfType<ContentControlInTurn>() is not { } around)
-            return;
-
-        outer = around;
-        around.waitingInside++;
-        around.EnterOuter();
-    }
-
-    private void LeaveOuter()
-    {
-        if (outer is null || turn is not null || waitingInside > 0)
-            return;
-
-        var left = outer;
-        outer = null;
-        if (--left.waitingInside > 0)
-            return;
-
-        left.PostLeave();
-        BodyHeights.MeasureAgain(this, left);
-        left.LeaveOuter();
-    }
-
-    private void ShowWhenNear(object? turnOfJob)
-    {
-        if (stay.IsNearTheView)
-            ShowWhenIdle(turnOfJob);
-    }
-
-    // The first layout applies a change that waits, so the scroll follows only the change of this body.
-    private void ShowWhenIdle(object? turnOfJob)
-    {
-        if (turnOfJob != turn)
+        showIsPosted = false;
+        if (!CanShow)
             return;
 
         UpdateLayout();
-        if (turnOfJob != turn)
+        if (!CanShow)
             return;
 
-        var place = BodyScrollPlace.Around(this);
-        ShowBody();
+        Show();
         UpdateLayout();
-        place?.Restore();
     }
 
-    private void ShowBody()
+    // Brings the card into the window and lays it out, so its header can take the focus. Null when the content has no card.
+    public Control? ShowNow()
     {
-        EndTurn();
-        InvalidateMeasure();
-        wasShown = true;
+        Show();
+        UpdateLayout();
+        PostLeave();
+        return Card?.HeaderToggle;
+    }
+
+    private void Show()
+    {
+        if (IsBodyInTheWindow || HasNoView || Content is null)
+            return;
+
+        BodyScrollPlace.KeepInThisLayout(this);
+        MeasureAgain();
         if (body is not null)
+        {
+            VisualChildren.Add(body);
             return;
+        }
 
         body = MakeBody();
         if (body is null)
+        {
+            ownHeight = 0;
             return;
+        }
 
         // ContentControl adds content that is a control to the logical children.
         if (!LogicalChildren.Contains(body))
@@ -227,27 +207,11 @@ public class ContentControlInTurn : ContentControl
         VisualChildren.Add(body);
         if (Card is not null)
             CardShown?.Invoke(this, Card);
-        PostLeave();
     }
 
-    // Brings the card into the window and lays it out, so its header can take the focus. Null when the content has no card.
-    public Control? ShowNow()
-    {
-        ShowBody();
-        if (IsBodyKept)
-            ReturnBody();
-        UpdateLayout();
-        return Card?.HeaderToggle;
-    }
+    private bool CanLeave => IsBodyInTheWindow && stay.IsFarFromTheView && !stay.IsInUse();
 
-    private void ReturnBody()
-    {
-        BodyScrollPlace.KeepInThisLayout(this);
-        VisualChildren.Add(body!);
-        BodyHeights.MeasureAgain(this, (Layoutable)this.GetVisualParent()!);
-    }
-
-    // The job comes after the frame, so a body that comes at once gives its height first.
+    // The job comes after the frame, so a card that comes at once gives its height first.
     private void PostLeave()
     {
         if (leaveIsPosted || !IsBodyInTheWindow || !stay.IsFarFromTheView)
@@ -256,8 +220,6 @@ public class ContentControlInTurn : ContentControl
         leaveIsPosted = true;
         Dispatcher.UIThread.Post(LeaveWhenFar, DispatcherPriority.Background);
     }
-
-    private bool CanLeave => IsBodyInTheWindow && waitingInside == 0 && stay.IsFarFromTheView && !stay.IsInUse();
 
     private void LeaveWhenFar()
     {
@@ -270,9 +232,14 @@ public class ContentControlInTurn : ContentControl
         if (!CanLeave || !IsMeasureValid)
             return;
 
-        keptHeight = BodyHeights.OfPlaceOf(this, DesiredSize.Height);
         VisualChildren.Remove(body!);
-        BodyHeights.MeasureAgain(this, (Layoutable)this.GetVisualParent()!);
+        MeasureAgain();
+    }
+
+    private void MeasureAgain()
+    {
+        InvalidateMeasure();
+        (this.GetVisualParent() as Layoutable)?.InvalidateMeasure();
     }
 
     private Control? MakeBody()

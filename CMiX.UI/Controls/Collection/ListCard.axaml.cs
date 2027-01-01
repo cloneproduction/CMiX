@@ -27,6 +27,9 @@ namespace CMiX.UI.Controls.Collection;
 // SelectedItem is selected. The focus follows it while it is on the header of a card.
 public partial class ListCard : UserControl, IFocusTarget
 {
+    // A cleared container has no content any more, so the list keeps the places that it listens to.
+    private readonly Dictionary<Control, ContentControlInTurn> places = [];
+
     static ListCard()
     {
         ItemsSourceProperty.Changed.AddClassHandler<ListCard>((list, e) => list.HoldHeight());
@@ -218,7 +221,7 @@ public partial class ListCard : UserControl, IFocusTarget
     private bool ShowsAnItem => items.GetRealizedContainers().Any(container => container.IsLoaded);
 
     // True when the list of the part shows an item already, so the part is of an item that the user adds, moves or opens.
-    // A list in the body of a new card comes with that card, but not when the card itself comes in turn: then its place is loaded already.
+    // A list in the body of a new card is as new as the card. It is not new when the place of the card was there in an earlier frame.
     internal static bool IsInAShownList(Control part)
     {
         if (part.FindAncestorOfType<ListCard>() is not { } list)
@@ -231,8 +234,8 @@ public partial class ListCard : UserControl, IFocusTarget
             && outer.GetVisualParent() is not ContentControlInTurn { IsLoaded: true } && IsInAShownList(outer);
     }
 
-    // The new cards come in turn (ContentControlInTurn). The list keeps its height until they are in, so the panel around it keeps its scroll place.
-    // ApplicationIdle is below the priority of the cards.
+    // The new cards come after the first frame (ContentControlInTurn). The list keeps its height until the cards near the view are in, so the
+    // panel around it keeps its scroll place. ApplicationIdle is below the priority of the cards.
     private void HoldHeight()
     {
         items.MinHeight = items.Bounds.Height;
@@ -246,9 +249,6 @@ public partial class ListCard : UserControl, IFocusTarget
     }
 
     private void ReleaseHeight() => items.ClearValue(MinHeightProperty);
-
-    // A cleared container has no content any more, so the list keeps the places that it listens to.
-    private readonly Dictionary<Control, ContentControlInTurn> places = [];
 
     private static ContentControlInTurn? PlaceIn(Control container) => (container as ContentPresenter)?.Child as ContentControlInTurn;
 
