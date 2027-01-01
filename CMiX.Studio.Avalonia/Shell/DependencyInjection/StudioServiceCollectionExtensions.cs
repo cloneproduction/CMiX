@@ -122,6 +122,12 @@ public static class StudioServiceCollectionExtensions
             state.Load();
             return state;
         });
+        services.AddSingleton(provider =>
+        {
+            var state = new StartPageState(provider.GetRequiredService<SettingsFile<StartPageSettings>>());
+            state.Load();
+            return state;
+        });
         services.AddSingleton<RecentAddsState>();
         services.AddSingleton(provider =>
         {

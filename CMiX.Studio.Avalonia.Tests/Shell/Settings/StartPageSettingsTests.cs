@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Logs;
@@ -53,6 +54,19 @@ public class StartPageSettingsTests : IDisposable
                 Assert.Equal(@"D:\Shows\Second.cmix", second.Path);
                 Assert.Equal(secondTime, second.OpenedAt);
             });
+    }
+
+    [Fact]
+    public void SaveCurrent_AnUnknownKeyInTheFile_StaysAfterAChange()
+    {
+        temp.File(StartPageSettings.FileName, "{ \"KeyOfANewerStudio\": [\"D:/Shows/First.cmix\"] }");
+
+        file.Change(settings => settings.ProjectsFolder = "D:/Shows");
+        file.SaveCurrent();
+
+        using var saved = JsonDocument.Parse(File.ReadAllText(file.FilePath));
+        Assert.Equal("D:/Shows/First.cmix", saved.RootElement.GetProperty("KeyOfANewerStudio")[0].GetString());
+        Assert.Equal("D:/Shows", saved.RootElement.GetProperty("ProjectsFolder").GetString());
     }
 
     // Connect in Preferences replaces all the studio settings and saves them.
