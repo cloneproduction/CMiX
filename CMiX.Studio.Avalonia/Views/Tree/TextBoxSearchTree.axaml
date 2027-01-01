@@ -14,7 +14,7 @@
 
     <ui:TextBoxSearch
         x:Name="searchField"
-        Width="{DynamicResource TreeSearchWidth}"
+        Width="{DynamicResource SearchFieldWidth}"
         IsReadOnly="{Binding Drag.IsDragging}"
         ShowsClear="True"
         Text="{Binding Search.SearchText, Mode=TwoWay}" />

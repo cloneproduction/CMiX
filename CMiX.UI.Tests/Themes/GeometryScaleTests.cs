@@ -69,7 +69,7 @@ public class GeometryScaleTests
         ["AddPanelWidth"] = "owner question: 240, a width of the Add panel",
         ["SettingsSyncErrorMinHeight"] = "owner question: 40, a height of the room of an error",
         ["TextButtonWidth"] = "owner question: 64, a width of a button with a short text",
-        ["TreeSearchWidth"] = "owner question: 160, a width of the search field of the tree",
+        ["SearchFieldWidth"] = "owner decision: 160, the width of the search field of the tree and of the start page",
         ["StartPictureMinHeight"] = "owner decision: 260, the least height of the large picture in the mockup of the start page",
         ["NotificationWidth"] = "owner decision: 360, the width of a box in the mockup of the start page",
         ["CardProjectMinWidth"] = "owner decision: 190, the least width of a card in the mockup of the start page",
