@@ -170,6 +170,64 @@ public class EditorStepsValueTests : IDisposable
         Assert.Equal(8, shown.Editor.Steps!.Count);
     }
 
+    // The view of the modulator, so the pattern and the count come from its bindings.
+    private (Window Window, CMiX.Studio.Avalonia.Views.StepModulator View) ShowTheViewOf(StepModulator modulator)
+    {
+        var view = new CMiX.Studio.Avalonia.Views.StepModulator { DataContext = modulator };
+        var window = windows.Add(new Window { Content = view, Width = 340, Height = 500 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return (window, view);
+    }
+
+    private static StepsEdit StepsIn(Visual view) => view.GetVisualDescendants().OfType<EditorSteps>().Single().Steps!;
+
+    [AvaloniaTheory]
+    [InlineData(32, 20, 8, 5)]
+    [InlineData(8, 5, 32, 20)]
+    [InlineData(16, 15, 4, 3)]
+    public void DataContext_AnotherModulatorAndBack_ShowsTheActiveStepOfEachOne(int firstCount, int firstStep, int secondCount, int secondStep)
+    {
+        var (first, second) = (NewModulator(), NewModulator());
+        first.StepCount.Value = firstCount;
+        second.StepCount.Value = secondCount;
+        var view = ShowTheViewOf(first).View;
+        StepsIn(view).Select(firstStep);
+
+        view.DataContext = second;
+        Assert.Equal(0, StepsIn(view).ActiveIndex);
+        Assert.Equal(secondCount, StepsIn(view).Count);
+        StepsIn(view).Select(secondStep);
+
+        view.DataContext = first;
+        Assert.Equal(firstStep, StepsIn(view).ActiveIndex);
+        Assert.Equal(firstCount, StepsIn(view).Count);
+        view.DataContext = second;
+        Assert.Equal(secondStep, StepsIn(view).ActiveIndex);
+        Assert.Equal(secondCount, StepsIn(view).Count);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(32, 20)]
+    [InlineData(8, 0)]
+    [InlineData(48, 0)]
+    public void Return_ToTheWindow_ShowsTheActiveStepOnlyWithTheSameCount(int countOfTheReturn, int expected)
+    {
+        var modulator = NewModulator();
+        modulator.StepCount.Value = 32;
+        var (window, view) = ShowTheViewOf(modulator);
+        StepsIn(view).Select(20);
+
+        window.Content = null;
+        Dispatcher.UIThread.RunJobs();
+        modulator.StepCount.Value = countOfTheReturn;
+        window.Content = view;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(expected, StepsIn(view).ActiveIndex);
+        Assert.Equal(countOfTheReturn, StepsIn(view).Count);
+    }
+
     [AvaloniaFact]
     public void Show_AModulator_GivesTheStepsFieldTheLimitsOfTheEditor()
     {

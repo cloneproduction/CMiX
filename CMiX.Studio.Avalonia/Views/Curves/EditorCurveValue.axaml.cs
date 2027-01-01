@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views.Curves;
 // The sync of the value lives while the control is in the visual tree.
 public partial class EditorCurveValue : UserControl
 {
-    private readonly EditSyncLifetime<CoreCurve, CurveEditSync> editSyncLifetime;
+    private readonly EditSyncLifetime<CoreCurve, CurveEdit, CurveEditSync> editSyncLifetime;
     private IReadOnlyList<GenericValue<CoreCurve>> watchedGhosts = [];
 
     public EditorCurveValue()

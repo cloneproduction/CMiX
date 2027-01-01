@@ -47,6 +47,13 @@ public sealed partial class StepsEditSync : EditSync<StepPattern, StepsEdit>
 
     protected override void Load(StepsEdit editor, StepPattern value) => editor.Load(value.Values);
 
+    internal override IReadOnlyList<int> Selection => [Editor.ActiveIndex];
+
+    // The number of shown steps. The pattern always has the same number of values.
+    internal override int PointCount => Editor.Count;
+
+    protected override void Select(StepsEdit editor, IReadOnlyList<int> selection) => editor.Select(selection[0]);
+
     protected override void ShowActive()
     {
         OnPropertyChanged(nameof(ActiveCaption));

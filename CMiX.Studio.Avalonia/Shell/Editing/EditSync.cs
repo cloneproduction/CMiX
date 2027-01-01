@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows.Input;
 using CMiX.Foundation.BaseControls;
@@ -12,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the data of an editor and a Core value the same, in both directions.
 // An edit writes only a value that differs from the Core value, so a change of the selection writes nothing.
-// A load only shows the value.
+// A load and a restore of the selection write nothing.
 public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, IDisposable
     where TValue : class
     where TEdit : IEditorData
@@ -28,6 +29,11 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
 
     public TEdit Editor { get; }
 
+    // The indices of the selected points, steps or stops, in the order of the selection.
+    internal abstract IReadOnlyList<int> Selection { get; }
+
+    internal abstract int PointCount { get; }
+
     public ICommand ResetCommand => value.ResetCommand;
 
     // The value that Reset restores. Null when the Core value has no default.
@@ -39,6 +45,11 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
     protected abstract TValue ValueOf(TEdit editor);
 
     protected abstract void Load(TEdit editor, TValue value);
+
+    protected abstract void Select(TEdit editor, IReadOnlyList<int> selection);
+
+    // The editor is new, and it has as many points as at the time of the selection.
+    internal void RestoreSelection(IReadOnlyList<int> selection) => ChangeWithoutWrite(() => Select(Editor, selection));
 
     // Each subclass calls it at the end of its constructor.
     protected void Start()
@@ -76,7 +87,6 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
     }
 
     // A value that the editor already shows is not loaded again, so the selection stays.
-    // The editor can correct the value that it loads. A load writes nothing back.
     private void LoadEditor()
     {
         if (value.Value is null)
@@ -84,10 +94,16 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
         if (value.Value.Equals(ValueOf(Editor)))
             return;
 
+        ChangeWithoutWrite(() => Load(Editor, value.Value));
+    }
+
+    // The editor can correct the value that it loads, so its points can differ from the value with no edit of the user.
+    private void ChangeWithoutWrite(Action change)
+    {
         loading = true;
         try
         {
-            Load(Editor, value.Value);
+            change();
         }
         finally
         {

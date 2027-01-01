@@ -74,6 +74,16 @@ public sealed partial class CurveEditSync : EditSync<CoreCurve, CurveEdit>
 
     protected override void Load(CurveEdit editor, CoreCurve value) => editor.Load(PointsOf(value));
 
+    internal override IReadOnlyList<int> Selection => Editor.Selection;
+
+    internal override int PointCount => Editor.Points.Count;
+
+    protected override void Select(CurveEdit editor, IReadOnlyList<int> selection)
+    {
+        foreach (var index in selection)
+            editor.SelectAlso(index);
+    }
+
     protected override void ShowActive()
     {
         OnPropertyChanged(nameof(HasActivePoint));

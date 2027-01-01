@@ -15,12 +15,12 @@ namespace CMiX.Studio.Avalonia.Views.Modulation;
 // The sync of the pattern lives while the control is in the visual tree.
 public partial class EditorStepsValue : UserControl
 {
-    private readonly EditSyncLifetime<StepPattern, StepsEditSync> editSyncLifetime;
+    private readonly EditSyncLifetime<StepPattern, StepsEdit, StepsEditSync> editSyncLifetime;
     private GenericValue<int>? watchedCount;
 
     public EditorStepsValue()
     {
-        editSyncLifetime = new(this, ValueProperty, value => new StepsEditSync(value), Show, Hide);
+        editSyncLifetime = new(this, ValueProperty, CreateSync, Show, Hide);
         InitializeComponent();
         dragValueCount.Minimum = StepsEdit.MinimumCount;
         dragValueCount.Maximum = StepsEdit.ValueCount;
@@ -37,7 +37,7 @@ public partial class EditorStepsValue : UserControl
         set => SetValue(ValueProperty, value);
     }
 
-    // The number of shown steps. The editor follows it.
+    // The number of shown steps. The editor follows its value. Set it before Value: the editor of the pattern before never gets the count of the next one.
     public static readonly StyledProperty<GenericValue<int>?> CountProperty =
         AvaloniaProperty.Register<EditorStepsValue, GenericValue<int>?>(nameof(Count));
     public GenericValue<int>? Count
@@ -97,9 +97,17 @@ public partial class EditorStepsValue : UserControl
         UnwatchCount();
     }
 
+    // The editor has its count before it gets the selection of its pattern back.
+    private StepsEditSync CreateSync(GenericValue<StepPattern> value)
+    {
+        var sync = new StepsEditSync(value);
+        if (Count is not null)
+            sync.Editor.SetCount(Count.Value);
+        return sync;
+    }
+
     private void Show(StepsEditSync sync)
     {
-        ApplyCount();
         editor.DataContext = sync;
         panelStep.DataContext = sync;
     }
@@ -119,7 +127,6 @@ public partial class EditorStepsValue : UserControl
         watchedCount = Count;
         if (watchedCount is not null)
             watchedCount.PropertyChanged += Count_PropertyChanged;
-        ApplyCount();
     }
 
     private void UnwatchCount()

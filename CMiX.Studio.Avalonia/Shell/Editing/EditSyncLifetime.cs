@@ -5,19 +5,23 @@ using System;
 using Avalonia;
 using Avalonia.VisualTree;
 using CMiX.Foundation.BaseControls;
+using IEditorData = CMiX.UI.Values.IEditorData;
 
 namespace CMiX.Studio.Avalonia.Shell.Editing;
 
-// Keeps the sync of a value view alive while the view is in the window and has a value.
-public sealed class EditSyncLifetime<TValue, TSync>
+// Keeps the sync of a value view alive while the view is in the window and has a value. The next sync of the value gets the selection of the last one.
+public sealed class EditSyncLifetime<TValue, TEdit, TSync>
     where TValue : class
-    where TSync : class, IDisposable
+    where TEdit : IEditorData
+    where TSync : EditSync<TValue, TEdit>
 {
     private readonly Visual view;
     private readonly StyledProperty<GenericValue<TValue>?> valueProperty;
     private readonly Func<GenericValue<TValue>, TSync> create;
     private readonly Action<TSync> show;
     private readonly Action<TSync> hide;
+    private EditorSelections selections = new();
+    private GenericValue<TValue>? valueOfSync;
 
     public EditSyncLifetime(
         Visual view,
@@ -56,7 +60,11 @@ public sealed class EditSyncLifetime<TValue, TSync>
         if (!view.IsAttachedToVisualTree() || value is null)
             return;
 
+        // At the release, the view can be out of its window and have another value.
+        selections = EditorSelections.Around(view);
+        valueOfSync = value;
         Sync = create(value);
+        selections.Restore(value, Sync);
         show(Sync);
     }
 
@@ -66,6 +74,8 @@ public sealed class EditSyncLifetime<TValue, TSync>
         if (sync is null)
             return;
 
+        selections.Keep(valueOfSync!, sync);
+        valueOfSync = null;
         Sync = null;
         hide(sync);
         sync.Dispose();

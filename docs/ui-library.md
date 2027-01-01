@@ -195,7 +195,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   At most 24 cards stay out of the window for one `ScrollViewer`, with the cards inside them (`CardsOut`). When there are more, the one that is out for the longest time goes. Its place keeps the height.
   In a list with more than 24 items, a place near the view that has no card takes the card that is out for the longest time and has an item of the same type. So a scroll through a long list makes few cards.
   The card gets its next item before it loses the old one. `ViewModelToViewTemplateKept` keeps its view, but not a view with a height that the user gives (`TextBoxResizable`, `ListBoxCMiX`): that view is made again.
-  A view that holds a state of its own, as a selected point, clears it when its `DataContext` changes. A field with `TextEdit` forgets the texts for Ctrl+Z (`ReusedCardTests`).
+  A view that holds a state of its own clears it when its `DataContext` changes. The selected points of a curve, the active step and the active stop stay with their value (`EditorSelections` in the Studio): the card shows the selection of its item. A field with `TextEdit` forgets the texts for Ctrl+Z (`ReusedCardTests`).
   Near the view the same card comes back, in the layout pass of the scroll. A card that is gone is made again. A card stays in the window while it has the focus, a pressed button or an open popup.
   Until the cards near the view are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
   scroll place stays. A test that reads a card runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`), and the card must be near the view.

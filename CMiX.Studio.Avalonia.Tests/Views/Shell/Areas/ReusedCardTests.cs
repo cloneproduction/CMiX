@@ -30,7 +30,9 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Editing;
+using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -42,6 +44,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Steps;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Popups.Frames;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
 using Color = Avalonia.Media.Color;
@@ -494,7 +497,9 @@ public class ReusedCardTests : IDisposable
 
     private sealed record LongListOfOneType(PanelInspectorScreen Screen, PrefabManager Manager, IReadOnlyList<IControl> Items);
 
-    private LongListOfOneType ShowALongListOf(Type type)
+    private LongListOfOneType ShowALongListOf(Type type) => ShowAListOf(type, LongList);
+
+    private LongListOfOneType ShowAListOf(Type type, int count)
     {
         var screen = ShowAScreen();
         var node = screen.LayerNode;
@@ -510,7 +515,7 @@ public class ReusedCardTests : IDisposable
             list = ((IModifiable)node.Item!).ModifierManager;
         }
 
-        for (var i = 0; i < LongList; i++)
+        for (var i = 0; i < count; i++)
             list.Edits.AddItem(type);
         foreach (var item in list.ManagerData.Items)
             OpenTheSections(item);
@@ -627,6 +632,8 @@ public class ReusedCardTests : IDisposable
         var asNew = PictureOf((Control)card.Content!);
 
         SetTheState(state, shown, card);
+        var isSelection = state is "curve points" or "step" or "ramp stop";
+        var selection = isSelection ? SelectionIn(state, card) : [];
         Assert.False(asNew.Pixels.SequenceEqual(PictureOf((Control)card.Content!).Pixels), "The card does not show the state.");
         // The card stays while it has the focus.
         PlacesOf(shown.Screen)[^1].ShowNow()!.Focus();
@@ -640,8 +647,216 @@ public class ReusedCardTests : IDisposable
         AssertSame(asNew, PictureOf((Control)card.Content!), $"The card after the state \"{state}\"");
         if (state == "typed text")
             AssertUndoGivesNoTypedText(card);
+        if (isSelection)
+            Assert.Equal(selection, SelectionIn(state, ScrollToTheCardOf(shown.Screen, shown.Items[0]).Card!));
         Assert.Equal(project, ProjectStateHash.ComputeWithoutSelection(shown.Screen.ViewModel.Project));
         Assert.Equal(steps, shown.Screen.UndoManager.StepCount);
+    }
+
+    // ---- the selection in an editor stays with its value
+
+    private static List<int> SelectionIn(string state, Card card) => state switch
+    {
+        "curve points" => [.. CurveIn(card).Selection],
+        "step" => [StepsIn(card).ActiveIndex],
+        _ => [RampIn(card).ActiveIndex]
+    };
+
+    // The selection of an editor that is new.
+    private static List<int> NoSelection(string state) => state switch
+    {
+        "curve points" => [],
+        "step" => [0],
+        _ => [1]
+    };
+
+    // Another selection for each number. The points of a curve are selected from the right to the left.
+    private static List<int> SelectIn(string state, Card card, int number)
+    {
+        switch (state)
+        {
+            case "curve points":
+                CurveIn(card).Select(2 - number);
+                CurveIn(card).SelectAlso(1 - number);
+                return [2 - number, 1 - number];
+            case "step":
+                StepsIn(card).Select(5 + number);
+                return [5 + number];
+            default:
+                RampIn(card).Select(2 * number);
+                return [2 * number];
+        }
+    }
+
+    // Each curve and each ramp has three points.
+    private static void GiveThreePoints(LongListOfOneType shown)
+    {
+        foreach (var value in shown.Items.SelectMany(item => ValuesIn(item, 3)).Where(value => value is GenericValue<CoreCurve> or GenericValue<Ramp>).ToList())
+            value.GetType().GetProperty("Value")!.SetValue(value, NewValueOf(value, NewValues.Other));
+        shown.Screen.UndoManager.Clear();
+        shown.Screen.Window.Settle();
+    }
+
+    private static void ChangeTheNumberOfPoints(IControl item)
+    {
+        switch (item)
+        {
+            case CurveModulator curve:
+                curve.Curve.Value = CoreCurve.Identity();
+                break;
+            case StepModulator steps:
+                steps.StepCount.Value = 12;
+                break;
+            case GradientMap map:
+                map.Ramp.Value = Ramp.Default();
+                break;
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("curve points", 100)]
+    [InlineData("curve points", LongList - 1)]
+    [InlineData("step", LongList)]
+    [InlineData("ramp stop", LongList)]
+    public void Scroll_ACardAwayAndBack_KeepsTheSelectionOfEachEditor(string state, int count)
+    {
+        var shown = ShowAListOf(TypeFor(state), count);
+        GiveThreePoints(shown);
+        var project = ProjectStateHash.ComputeWithoutSelection(shown.Screen.ViewModel.Project);
+        var first = ScrollToTheCardOf(shown.Screen, shown.Items[0]).Card!;
+        var ofTheFirst = SelectIn(state, first, 0);
+
+        var last = ScrollToTheCardOf(shown.Screen, shown.Items[^1]).Card!;
+        Assert.Equal(NoSelection(state), SelectionIn(state, last));
+        var ofTheLast = SelectIn(state, last, 1);
+        // The cards go to other items on the way.
+        var cards = new HashSet<Card>();
+        foreach (var item in shown.Items.Skip(1).SkipLast(1))
+        {
+            var card = ScrollToTheCardOf(shown.Screen, item).Card!;
+            Assert.Equal(NoSelection(state), SelectionIn(state, card));
+            cards.Add(card);
+        }
+
+        var firstAgain = ScrollToTheCardOf(shown.Screen, shown.Items[0]).Card!;
+        Assert.Equal(count >= LongList, cards.Contains(first));
+        if (count == 100)
+            Assert.NotSame(first, firstAgain);
+        Assert.Equal(ofTheFirst, SelectionIn(state, firstAgain));
+        Assert.Equal(ofTheLast, SelectionIn(state, ScrollToTheCardOf(shown.Screen, shown.Items[^1]).Card!));
+        Assert.Equal(project, ProjectStateHash.ComputeWithoutSelection(shown.Screen.ViewModel.Project));
+        Assert.Equal(0, shown.Screen.UndoManager.StepCount);
+    }
+
+    [AvaloniaFact]
+    public void Click_AnotherModulator_KeepsTheSelectedPointsAndGivesItTheKeys()
+    {
+        var shown = ShowALongListOf(typeof(CurveModulator));
+        GiveThreePoints(shown);
+        var window = shown.Screen.Window;
+        var card = ScrollToTheCardOf(shown.Screen, shown.Items[0]).Card!;
+        Part<EditorCurve>(card).Focus();
+        var selection = SelectIn("curve points", card, 0);
+
+        var other = PlaceFor(shown.Screen, shown.Items[1]).ShowNow()!;
+        other.BringIntoView();
+        window.Settle();
+        window.Click(other);
+
+        Assert.Equal(selection, SelectionIn("curve points", card));
+        Assert.Same(shown.Items[1], ((Control)window.FocusManager!.GetFocusedElement()!).DataContext);
+        ScrollTo(shown.Screen, double.MaxValue);
+        Assert.Equal(selection, SelectionIn("curve points", ScrollToTheCardOf(shown.Screen, shown.Items[0]).Card!));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("curve points", false)]
+    [InlineData("step", false)]
+    [InlineData("ramp stop", false)]
+    [InlineData("curve points", true)]
+    [InlineData("step", true)]
+    [InlineData("ramp stop", true)]
+    public void Inspect_AnotherItemThenBack_KeepsTheSelectionOnlyWithTheSameNumberOfPoints(string state, bool numberChanges)
+    {
+        var shown = ShowAListOf(TypeFor(state), 2);
+        GiveThreePoints(shown);
+        var node = shown.Screen.Tree.Selection.SelectedNode!;
+        var card = ScrollToTheCardOf(shown.Screen, shown.Items[0]).Card!;
+        var selection = SelectIn(state, card, 0);
+
+        shown.Screen.Select(shown.Screen.Rows<CamerasGroup>()[0]);
+        if (numberChanges)
+            ChangeTheNumberOfPoints(shown.Items[0]);
+        shown.Screen.Select(node);
+
+        var newCard = ScrollToTheCardOf(shown.Screen, shown.Items[0]).Card!;
+        Assert.NotSame(card, newCard);
+        Assert.Equal(numberChanges ? NoSelection(state) : selection, SelectionIn(state, newCard));
+    }
+
+    [AvaloniaFact]
+    public void Click_AnotherChannelOfTheColorCurves_ShowsTheSelectionOfEachCurve()
+    {
+        var shown = ShowAListOf(typeof(ColorCurves), 1);
+        GiveThreePoints(shown);
+        var curves = (ColorCurves)shown.Items[0];
+        var card = ScrollToTheCardOf(shown.Screen, curves).Card!;
+        var first = curves.Channel;
+        var selection = SelectIn("curve points", card, 0);
+
+        curves.Channel = ColorCurvesChannel.Blue;
+        TestServiceProviderFactory.Pump();
+        Assert.NotEqual(first, curves.Channel);
+        Assert.Empty(CurveIn(card).Selection);
+        var ofBlue = SelectIn("curve points", card, 1);
+
+        curves.Channel = first;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(selection, SelectionIn("curve points", card));
+        curves.Channel = ColorCurvesChannel.Blue;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(ofBlue, SelectionIn("curve points", card));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static List<WeakReference> SelectInACurveThenCloseTheProject(TreeMainScreen main)
+    {
+        main.Layer(0).TextureModifierManager.Edits.AddItem(typeof(Wave));
+        var modulators = ((IModulatable)main.Layer(0).TextureModifierManager.ManagerData.Items[0]).ModulatorManager;
+        modulators.Edits.AddItem(typeof(CurveModulator));
+        var modulator = (CurveModulator)modulators.ManagerData.Items[0];
+        TestServiceProviderFactory.ShowChoice(main.Window, PanelChoice.Inspector, PanelSidePosition.Right);
+        var node = main.LayerNode(0).Rows<FiltersGroup>()[0];
+        main.Tree.Selection.SelectedNode = node;
+        main.Tree.Inspector.Inspect(node);
+        TestServiceProviderFactory.Pump();
+        var sync = (CurveEditSync)Part<EditorCurve>(main.Window).DataContext!;
+        var project = ProjectStateHash.Compute(main.ViewModel.Project);
+        sync.Editor.Select(1);
+        // The file holds no selection of an editor.
+        Assert.Equal(project, ProjectStateHash.Compute(main.ViewModel.Project));
+
+        main.Provider.GetRequiredService<FakeUnsavedChangesPrompt>().Answer = UnsavedChangesChoice.DontSave;
+        main.ViewModel.ProjectFile.NewProjectCommand.Execute(null);
+        TestServiceProviderFactory.Pump();
+        Assert.Empty(main.ViewModel.Project.CompositionManager.ManagerData.Items);
+        return [new(modulator), new(modulator.Curve), new(sync)];
+    }
+
+    [AvaloniaFact]
+    public void NewProject_AfterASelectionInACurve_LetsTheCurveLeaveTheMemory()
+    {
+        var main = TreeMainScreen.Show(windows, layers: 1);
+
+        var references = SelectInACurveThenCloseTheProject(main);
+        for (var i = 0; i < 4; i++)
+        {
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            TestServiceProviderFactory.Pump();
+            GarbageCollection.Collect();
+        }
+
+        Assert.Equal([false, false, false], references.Select(reference => reference.IsAlive));
     }
 
     // Ctrl+Z in the field of the used card gives no text that the user typed for the item before.

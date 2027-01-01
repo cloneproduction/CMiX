@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using CMiX.Core.Colors;
 using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Shell.Editing;
+using CMiX.UI.Controls.ColorRamp;
 
 namespace CMiX.Studio.Avalonia.Views.Colors;
 
@@ -16,7 +17,7 @@ public partial class EditorRampValue : UserControl
     {
         InitializeComponent();
         editor.DataContext = null;
-        _ = new EditSyncLifetime<Ramp, RampEditSync>(this, ValueProperty, value => new RampEditSync(value), Show, Hide);
+        _ = new EditSyncLifetime<Ramp, RampEdit, RampEditSync>(this, ValueProperty, value => new RampEditSync(value), Show, Hide);
     }
 
     public static readonly StyledProperty<GenericValue<Ramp>?> ValueProperty =

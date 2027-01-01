@@ -267,6 +267,102 @@ public class EditorCurveValueTests : IDisposable
         Assert.Equal(CoreCurve.Identity(), value.Value);
     }
 
+    private static CoreCurve WithTwoMiddlePoints() => new(
+    [
+        new CoreCurvePoint(0f, 0f, CoreCurvePointShape.Smooth, 0f),
+        new CoreCurvePoint(0.3f, 0.7f, CoreCurvePointShape.Hold, 0f),
+        new CoreCurvePoint(0.6f, 0.2f, CoreCurvePointShape.Hold, 0f),
+        new CoreCurvePoint(1f, 1f, CoreCurvePointShape.Smooth, 0f),
+    ]);
+
+    private static void TakeOut(Shown shown)
+    {
+        ((StackPanel)shown.View.Parent!).Children.Clear();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void PutBack(Shown shown)
+    {
+        ((StackPanel)((Border)shown.Window.Content!).Child!).Children.Add(shown.View);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void Return_ToTheWindow_ShowsTheSelectedPointsWithTheirShapeAndFields()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var undoManager = provider.GetRequiredService<UndoManager>();
+        var value = CreateActiveCurve(provider, WithTwoMiddlePoints());
+        var shown = Show(value);
+        shown.Editor.Curve!.Select(2);
+        shown.Editor.Curve!.SelectAlso(1);
+
+        TakeOut(shown);
+        PutBack(shown);
+
+        Assert.Equal([2, 1], shown.Editor.Curve!.Selection);
+        Assert.Equal(1, shown.Editor.Curve!.ActiveIndex);
+        Assert.True(ItemOf(shown, CurvePointShape.Hold).IsSelected);
+        Assert.True(FieldOf(shown, "dragValueX").IsEnabled);
+        Assert.Equal(0.3, FieldOf(shown, "dragValueX").Value, 4);
+        Assert.Equal(0.7, FieldOf(shown, "dragValueY").Value, 4);
+        Assert.True(RemoveOf(shown).IsEffectivelyEnabled);
+        Assert.Equal(WithTwoMiddlePoints(), value.Value);
+        Assert.Equal(0, undoManager.StepCount);
+    }
+
+    [AvaloniaFact]
+    public void Return_AfterAnotherSelectionOrNone_ShowsTheLastOne()
+    {
+        var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), WithTwoMiddlePoints()));
+        shown.Editor.Curve!.Select(2);
+        shown.Editor.Curve!.Select(1);
+        TakeOut(shown);
+        PutBack(shown);
+        Assert.Equal([1], shown.Editor.Curve!.Selection);
+
+        shown.Editor.Curve!.ClearSelection();
+        TakeOut(shown);
+        PutBack(shown);
+
+        Assert.Empty(shown.Editor.Curve!.Selection);
+    }
+
+    [AvaloniaFact]
+    public void Return_AfterAnotherNumberOfPoints_ShowsNoSelection()
+    {
+        var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithTwoMiddlePoints());
+        var shown = Show(value);
+        shown.Editor.Curve!.Select(1);
+
+        TakeOut(shown);
+        value.Value = WithMiddlePoint();
+        PutBack(shown);
+
+        Assert.Empty(shown.Editor.Curve!.Selection);
+        Assert.False(FieldOf(shown, "dragValueX").IsEnabled);
+        Assert.All(shown.View.GetVisualDescendants().OfType<ListBoxItem>(), item => Assert.False(item.IsSelected));
+    }
+
+    [AvaloniaFact]
+    public void Value_AnotherOneAndBack_ShowsTheSelectionOfEachValue()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var first = CreateActiveCurve(provider, WithTwoMiddlePoints());
+        var second = CreateActiveCurve(provider, WithTwoMiddlePoints());
+        var shown = Show(first);
+        shown.Editor.Curve!.Select(2);
+
+        shown.View.Value = second;
+        Assert.Empty(shown.Editor.Curve!.Selection);
+        shown.Editor.Curve!.Select(0);
+
+        shown.View.Value = first;
+        Assert.Equal([2], shown.Editor.Curve!.Selection);
+        shown.View.Value = second;
+        Assert.Equal([0], shown.Editor.Curve!.Selection);
+    }
+
     [AvaloniaFact]
     public void Gesture_RemappedInTheShortcutMap_ReachesTheEditor()
     {
