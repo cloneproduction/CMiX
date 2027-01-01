@@ -24,7 +24,6 @@ public class ClassSizeTests
         ("CMiX.UI/Controls/Pickers/ListGroupedSearch", 575),
         ("CMiX.Studio.Avalonia/Shell/Networking/EngineList", 550),
         ("CMiX.Foundation/Networking/PushPull", 500),
-        ("CMiX.UI/Popups/Input/PopupPressDrag", 475),
         ("CMiX.Studio.Avalonia/Shell/Networking/NetworkStatus", 450),
         ("CMiX.Foundation/Networking/SyncPeer", 400),
         ("CMiX.UI/Drag/ListBoxReorder", 375),
