@@ -101,6 +101,10 @@ public sealed class ListEdits
 
     public void MoveItemDown(IControl item) => MoveItemTo(item, _list.ManagerData.Items.IndexOf(item) + 1);
 
+    public void MoveItemToTop(IControl item) => MoveItemTo(item, 0);
+
+    public void MoveItemToBottom(IControl item) => MoveItemTo(item, _list.ManagerData.Items.Count - 1);
+
     public void MoveItem(int oldIndex, int newIndex)
     {
         var count = _list.ManagerData.Items.Count;

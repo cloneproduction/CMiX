@@ -51,13 +51,13 @@ public sealed partial class TreeItemCommands
         if (PlaceOfTarget() is not { } place)
             return;
 
-        ListEdit.DuplicateItem(place);
+        place.List.Edits.DuplicateItem(place.Item);
         inspector.Inspect(selection.SelectedNode);
     }
 
-    private bool CanMoveItemUp() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemUp(place);
+    private bool CanMoveItemUp() => PlaceOfTarget() is { } place && place.List.CanMoveItemUp(place.Item);
 
-    private bool CanMoveItemDown() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemDown(place);
+    private bool CanMoveItemDown() => PlaceOfTarget() is { } place && place.List.CanMoveItemDown(place.Item);
 
     private bool HasTargetPlace() => PlaceOfTarget() is not null;
 
@@ -108,7 +108,7 @@ public sealed partial class TreeItemCommands
     private void RemoveItemByKey()
     {
         if (PlaceOfTarget() is { } place)
-            ListEdit.RemoveItem(place);
+            place.List.Edits.RemoveItem(place.Item);
     }
 
     private bool CanRemoveItemByKey() => CanRunTreeKey() && HasTargetPlace();
@@ -122,7 +122,7 @@ public sealed partial class TreeItemCommands
     private void MoveItemUpByKey()
     {
         if (PlaceOfTarget() is { } place)
-            ListEdit.MoveItemUp(place);
+            place.List.Edits.MoveItemUp(place.Item);
     }
 
     private bool CanMoveItemUpByKey() => CanRunTreeKey() && CanMoveItemUp();
@@ -131,7 +131,7 @@ public sealed partial class TreeItemCommands
     private void MoveItemDownByKey()
     {
         if (PlaceOfTarget() is { } place)
-            ListEdit.MoveItemDown(place);
+            place.List.Edits.MoveItemDown(place.Item);
     }
 
     private bool CanMoveItemDownByKey() => CanRunTreeKey() && CanMoveItemDown();
@@ -140,7 +140,7 @@ public sealed partial class TreeItemCommands
     private void MoveItemToTopByKey()
     {
         if (PlaceOfTarget() is { } place)
-            ListEdit.MoveItemToTop(place);
+            place.List.Edits.MoveItemToTop(place.Item);
     }
 
     private bool CanMoveItemToTopByKey() => CanRunTreeKey() && CanMoveItemUp();
@@ -149,7 +149,7 @@ public sealed partial class TreeItemCommands
     private void MoveItemToBottomByKey()
     {
         if (PlaceOfTarget() is { } place)
-            ListEdit.MoveItemToBottom(place);
+            place.List.Edits.MoveItemToBottom(place.Item);
     }
 
     private bool CanMoveItemToBottomByKey() => CanRunTreeKey() && CanMoveItemDown();

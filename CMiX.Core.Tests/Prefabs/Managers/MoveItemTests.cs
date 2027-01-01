@@ -124,6 +124,53 @@ public class MoveItemTests
     }
 
     [Fact]
+    public void MoveItemUpAndDown_TheMiddleItem_MoveItOnePlace()
+    {
+        var (_, layers, items) = ThreeLayers();
+
+        layers.Edits.MoveItemUp(items[1]);
+        Assert.Equal(new[] { items[1], items[0], items[2] }, layers.ManagerData.Items);
+
+        layers.Edits.MoveItemDown(items[1]);
+        Assert.Equal(items, layers.ManagerData.Items);
+    }
+
+    [Fact]
+    public void MoveItemToTopAndBottom_TheMiddleItem_MoveItToTheEdges()
+    {
+        var (_, layers, items) = ThreeLayers();
+
+        layers.Edits.MoveItemToTop(items[1]);
+        Assert.Equal(new[] { items[1], items[0], items[2] }, layers.ManagerData.Items);
+
+        layers.Edits.MoveItemToBottom(items[1]);
+        Assert.Equal(new[] { items[0], items[2], items[1] }, layers.ManagerData.Items);
+    }
+
+    [Fact]
+    public void MoveItemToBottom_AnItem_KeepsTheSelectionAndIsOneUndoStep()
+    {
+        var (provider, layers, items) = ThreeLayers();
+        layers.SelectAt(1);
+
+        layers.Edits.MoveItemToBottom(items[0]);
+        Assert.Same(items[1], layers.SelectedItem);
+
+        provider.GetRequiredService<UndoManager>().Undo();
+        Assert.Equal(items, layers.ManagerData.Items);
+    }
+
+    [Fact]
+    public void CanMoveItem_AnItemOfAnotherList_IsFalse()
+    {
+        var (_, layers, _) = ThreeLayers();
+        var other = ThreeLayers().items[0];
+
+        Assert.False(layers.CanMoveItemUp(other));
+        Assert.False(layers.CanMoveItemDown(other));
+    }
+
+    [Fact]
     public void CanMoveItemUp_TheFirstItem_IsFalse()
     {
         var (_, layers, items) = ThreeLayers();

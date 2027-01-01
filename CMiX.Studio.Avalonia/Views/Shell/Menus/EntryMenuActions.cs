@@ -7,7 +7,6 @@ using System.Linq;
 using System.Windows.Input;
 using Avalonia.VisualTree;
 using CMiX.Core.Texturing;
-using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Presets;
@@ -54,7 +53,7 @@ public static class EntryMenuActions
         if (context.DuplicateItem is { } duplicateItem)
             return () => duplicateItem.Execute(null);
 
-        return () => ListEdit.DuplicateItem(context.Place!);
+        return () => context.Place!.List.Edits.DuplicateItem(context.Place.Item);
     }
 
     // The entry is greyed when the selected rows cannot go into a group.
@@ -75,23 +74,23 @@ public static class EntryMenuActions
         }) with { CanRun = context.Place is not null && context.NameBox is { IsReadOnly: false } };
 
     private static MenuAction MoveUp(EntryMenuContext context) =>
-        Entry(ShortcutCommands.ListMoveUp, "ArrowUp", () => ListEdit.MoveItemUp(context.Place!))
-            with { CanRun = context.Place is not null && ListEdit.CanMoveItemUp(context.Place) };
+        Entry(ShortcutCommands.ListMoveUp, "ArrowUp", () => context.Place!.List.Edits.MoveItemUp(context.Place.Item))
+            with { CanRun = context.Place is not null && context.Place.List.CanMoveItemUp(context.Place.Item) };
 
     private static MenuAction MoveDown(EntryMenuContext context) =>
-        Entry(ShortcutCommands.ListMoveDown, "ArrowDown", () => ListEdit.MoveItemDown(context.Place!))
-            with { CanRun = context.Place is not null && ListEdit.CanMoveItemDown(context.Place) };
+        Entry(ShortcutCommands.ListMoveDown, "ArrowDown", () => context.Place!.List.Edits.MoveItemDown(context.Place.Item))
+            with { CanRun = context.Place is not null && context.Place.List.CanMoveItemDown(context.Place.Item) };
 
     private static MenuAction MoveToTop(EntryMenuContext context) =>
-        Entry(ShortcutCommands.ListMoveToTop, "MoveToTop", () => ListEdit.MoveItemToTop(context.Place!))
-            with { CanRun = context.Place is not null && ListEdit.CanMoveItemUp(context.Place) };
+        Entry(ShortcutCommands.ListMoveToTop, "MoveToTop", () => context.Place!.List.Edits.MoveItemToTop(context.Place.Item))
+            with { CanRun = context.Place is not null && context.Place.List.CanMoveItemUp(context.Place.Item) };
 
     private static MenuAction MoveToBottom(EntryMenuContext context) =>
-        Entry(ShortcutCommands.ListMoveToBottom, "MoveToBottom", () => ListEdit.MoveItemToBottom(context.Place!))
-            with { CanRun = context.Place is not null && ListEdit.CanMoveItemDown(context.Place) };
+        Entry(ShortcutCommands.ListMoveToBottom, "MoveToBottom", () => context.Place!.List.Edits.MoveItemToBottom(context.Place.Item))
+            with { CanRun = context.Place is not null && context.Place.List.CanMoveItemDown(context.Place.Item) };
 
     private static MenuAction Remove(EntryMenuContext context) =>
-        Entry(ShortcutCommands.ListRemove, "Remove", () => ListEdit.RemoveItem(context.Place!))
+        Entry(ShortcutCommands.ListRemove, "Remove", () => context.Place!.List.Edits.RemoveItem(context.Place.Item))
             with { CanRun = context.Place is not null, ReplacesData = true };
 
     private static MenuAction RemoveEverywhere(EntryMenuContext context) =>
