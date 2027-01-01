@@ -13,6 +13,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;

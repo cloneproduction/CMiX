@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Spout;
 using Silk.NET.Core.Native;
 using Silk.NET.Direct3D11;
 using Silk.NET.DXGI;

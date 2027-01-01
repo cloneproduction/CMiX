@@ -4,7 +4,7 @@
 using System.IO;
 using System.IO.MemoryMappedFiles;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Spout;
 
 // This is the SharedTextureInfo that Spout writes in the map named after the sender.
 public sealed record SpoutSenderInfo(nint Handle, uint Width, uint Height, uint Format)

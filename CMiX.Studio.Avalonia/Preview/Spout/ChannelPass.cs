@@ -8,7 +8,7 @@ using Silk.NET.Core.Native;
 using Silk.NET.Direct3D11;
 using Silk.NET.DXGI;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Spout;
 
 // Writes one channel of a texture as gray into another texture, with alpha 1. The owner of the device frees the pass first.
 internal sealed unsafe class ChannelPass : IDisposable

@@ -5,10 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
-using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Guides;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Preview;
+namespace CMiX.Studio.Avalonia.Tests.Preview.Guides;
 
 public class PreviewGuideLinesTests
 {

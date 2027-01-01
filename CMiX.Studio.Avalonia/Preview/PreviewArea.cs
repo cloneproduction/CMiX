@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Linq;
+using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

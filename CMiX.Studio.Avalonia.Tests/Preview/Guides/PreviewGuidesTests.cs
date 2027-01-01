@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json.Nodes;
-using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Tree;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Preview;
+namespace CMiX.Studio.Avalonia.Tests.Preview.Guides;
 
 public class PreviewGuidesTests
 {

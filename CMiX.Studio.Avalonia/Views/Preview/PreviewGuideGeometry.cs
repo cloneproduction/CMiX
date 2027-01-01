@@ -5,6 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Guides;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 

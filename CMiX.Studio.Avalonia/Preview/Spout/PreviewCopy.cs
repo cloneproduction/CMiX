@@ -4,7 +4,7 @@
 using System;
 using System.Linq;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Spout;
 
 // Owns the copy of the Spout sender and checks that the image can take it.
 internal sealed class PreviewCopy

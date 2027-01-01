@@ -3,6 +3,6 @@
 
 using Avalonia;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Guides;
 
 public readonly record struct PreviewGuideLine(Point Start, Point End);

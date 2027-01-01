@@ -553,7 +553,7 @@ The folders of `Views` are:
 - `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text (`SettingsMeshBox`).
 - `Views/Colors`: the ramp editor. `Views/Curves`: the curve editor of a value (`EditorCurveValue`).
 - `Views/Text`: the toggles of the text style and the font row (`ComboBoxFontFamily`). `Views/Presets`: the preset list.
-- `Views/Preview`: the panel of the engine preview (`PanelPreview`) and its bar (`ToolbarPreview`).
+- `Views/Preview`: the panel of the engine preview (`PanelPreview`), its bar (`ToolbarPreview`), the guides of the View popup (`PanelPreviewGuides`) and the lines on the image (`FrameGuides`).
 - `Views/Tempo`: the tempo panel, the clock states, the easing and the quantize.
 - `Views/Prefabs`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
 - `Views/Tree`: the view `PanelProjectTree` and its parts. See [tree.md](tree.md).
@@ -601,7 +601,7 @@ are in `.claude/rules/code.md`, section Folders and names of the Studio.
   `EnumValueStyles` (in `Shell/Themes/Styles`) sets it on every `ComboBoxCaptioned` and `ListBoxCaptioned`. A new list of enum values in one of them needs nothing.
   A value with a `[Description]` shows that text: `SRgb` is sRGB. The search of a list finds an entry by its code name and by the text that it shows.
   A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.
-- `Preview`: the engine preview: the Spout sender, the copy of its texture and the image (see Engine preview).
+- `Preview`: the engine preview: the state of a panel (`PreviewArea`), the sources, the zoom and the receiver (see Engine preview). `Preview/Guides` holds the guides and their lines. `Preview/Spout` holds the info of the Spout sender and the copy of its texture.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble`, see The beat clock of the Studio). The beat converter `BeatToLitPadConverter` is in `Views/Tempo`.
 - `Tree`: the hub, the rules, the layout math and the drag snapshots of the project tree. `Tree/Badges` holds the badges of the entries.
@@ -759,7 +759,7 @@ The panels are the side panels of the window. The keys go to the panel under the
 
 Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition, also `List.Add`: no text box has the focus and the panel of a tree has the focus. The panel of a tree gets the focus when the pointer goes into it, so a shortcut acts in the tree that the user points at. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
 
-The `Preview` keys act on the active panel, and only while it shows the Preview (`PreviewKeyInput`). The main window gives them each key that no key binding took. They do nothing while a text box has the focus, a popup is open or a drag runs. Only the letters of the View popup and `Preview.ShowGuides` work while that popup is open.
+The `Preview` keys act on the active panel, and only while it shows the Preview. `PreviewKeyInput` runs them on the `PreviewArea` of that panel. The main window gives them each key that no key binding took. They do nothing while a text box has the focus, a popup is open or a drag runs. While the View popup is open, only its letters, `Preview.ShowGuides` and Escape work. Escape closes the popup.
 
 The Keymap page of Preferences edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red "!" marks a gesture that two commands have and that can conflict, and its tooltip names the other command.
 
@@ -774,7 +774,7 @@ The page draws a keyboard above the lists (`PanelShortcutKeyboard`, with its sta
 
 The title bar of the main window is one line of `TitleBarHeight` (32): the main menu, the name of the project, the sync status and the window buttons (`TitleBarButtonWidth`, 46). `PanelTitleBar` puts the name in the middle and moves or cuts it when the sides need the room. The sync status is `ButtonSyncStatus`, as in the bar of the Network panel: when the projects are not in sync, it is a button that opens Resolve Sync. Below a width of 640 it shows its dot only. A drag of the bar moves the window. A double click maximizes it, or restores it.
 
-The footer of the main window shows the key hints of the control under the pointer, at the left. The latest entry (`PanelLog`) is centered after the hints. `PanelFooter` gives it `LogEntryMinWidth` (240) and its width is at most `LogEntryMaxWidth` (800). The entry keeps its zone while the hints are empty. An Info and a Warning end after 5 s, an Error after 10 s (`Log.LatestDuration`, `LatestErrorDuration`). The level gives the color: the icon box, and the text band at `OpacityLow` (`LogLevelStyles`). `Log.All` keeps the entries of the session, 100 at most. A click on the entry opens the Log window (`WindowLog` on `WindowOwned`, one window), a list of the log with a Copy button on each row (`ListLog`). An error of an action that the user started (Open Project, Save Project, Add Assets) uses `Log.ErrorOfAction`: it adds the Error and opens `DialogError` at `CenterOfWindow`. Any other error uses `Log.Error` and shows in the footer only. The popup moves by its title. A press outside or Escape closes it. A running temporary mode keeps the hints of its owner. `KeyHintSource.Hints` holds the hints of a control. `KeyHintPointer` finds the nearest control with hints and sets its content on the window. The `KeyHintStrip` of the footer shows it. Over the tree, the footer shows the keys of the current mode of the tree (`TreeHints`): the entries (Arrows move, Enter select, E open, W menu, Shift+A add, Ctrl+Z undo) and the search field (Enter next, Shift+Enter previous, Down to tree, Escape clear). While a popup or a menu is open, the footer shows only the hints of the control under the pointer inside it, else nothing. It shows the gestures of the shortcut file, so a changed key shows correctly. The strip takes no click and no focus. The entry takes a click. The toggle "Show key hints" in the card Footer of the Preferences hides it. The Studio saves the toggle at once in `studio-settings.json`, as `Interface.ShowKeyHints`.
+The footer of the main window shows the key hints of the control under the pointer, at the left. The latest entry (`PanelLog`) is centered after the hints. `PanelFooter` gives it `LogEntryMinWidth` (240) and its width is at most `LogEntryMaxWidth` (800). The entry keeps its zone while the hints are empty. An Info and a Warning end after 5 s, an Error after 10 s (`Log.LatestDuration`, `LatestErrorDuration`). The level gives the color: the icon box, and the text band at `OpacityLow` (`LogLevelStyles`). `Log.All` keeps the entries of the session, 100 at most. A click on the entry opens the Log window (`WindowLog` on `WindowOwned`, one window), a list of the log with a Copy button on each row (`ListLog`). An error of an action that the user started (Open Project, Save Project, Add Assets) uses `Log.ErrorOfAction`: it adds the Error and opens `DialogError` at `CenterOfWindow`. Any other error uses `Log.Error` and shows in the footer only. The popup moves by its title. A press outside or Escape closes it. A running temporary mode keeps the hints of its owner. `KeyHintSource.Hints` holds the hints of a control. `KeyHintPointer` finds the nearest control with hints and sets its content on the window. The `KeyHintStrip` of the footer shows it. Over the tree, the footer shows the keys of the current mode of the tree (`TreeHints`): the entries (Arrows move, Enter select, E open, W menu, Shift+A add, Ctrl+Z undo) and the search field (Enter next, Shift+Enter previous, Down to tree, Escape clear). Over the image of the Preview, the footer shows the keys of the zoom and the sources (`PreviewKeyHints`). While a popup or a menu is open, the footer shows only the hints of the control under the pointer inside it, else nothing. It shows the gestures of the shortcut file, so a changed key shows correctly. The strip takes no click and no focus. The entry takes a click. The toggle "Show key hints" in the card Footer of the Preferences hides it. The Studio saves the toggle at once in `studio-settings.json`, as `Interface.ShowKeyHints`.
 
 While a text box has the focus, the text box gets the keys first. In the tree, the shortcuts do nothing while a name is edited.
 
@@ -794,23 +794,23 @@ The project tree is described in [tree.md](tree.md): what the user sees, the two
 
 The user picks Preview in the list of a side panel. The panel shows the image that the engine sends.
 
-The bar of the panel (`ToolbarPreview`) holds the sources: the Preview toggle, then the numbers 1 to 9 of the output slots, as the Output setting of the
+The bar of the panel (`ToolbarPreview`) binds to the `PreviewArea` of the panel. It holds the sources: the Preview toggle, then the numbers 1 to 9 of the output slots, as the Output setting of the
 inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
 the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
-At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%. The View button opens a popup with the channels (All, R, G, B and A) and the eight guides. The options of the Grid and of the Radial show only while that guide is on. The eye hides all the guides, and a new guide shows them again. The guides, their options and the eye are saved with the area (`PanelSettings` of `AreaSettings`). The zoom and the channel are not saved.
+At the right end, the Fit button is on while the image is fit, and the zoom button shows the percent and opens a menu: Fit, Fill and 25% to 400%. Fit and Fill also work while there is no image: the next image then comes with that mode. A fixed zoom does nothing with no image. The View button opens a popup with the channels (All, R, G, B and A) and the eight guides (`PanelPreviewGuides`, which binds to `PreviewGuides`). The options of the Grid and of the Radial show only while that guide is on. The eye hides all the guides, and a new guide shows them again. The guides, their options and the eye are saved with the area (`PanelSettings` of `AreaSettings`). The zoom and the channel are not saved.
 
-The image fits the panel, and a checkerboard shows behind its transparent parts. Each side panel has its own zoom (`PreviewZoom` in `PreviewViewSettings`), which stays when the source changes and is not saved. The wheel zooms at the pointer, the middle drag moves the image, and Ctrl with the middle drag zooms at the point of the press (`PreviewPan`).
+The image fits the panel, and a checkerboard shows behind its transparent parts. Each side panel has its own zoom (`PreviewZoom` in `PreviewArea`), which stays when the source changes and is not saved. The wheel zooms at the pointer, the middle drag moves the image, and Ctrl with the middle drag zooms at the point of the press (`PreviewPan`).
 
 ### The path
 
 1. The engine sends the final image with the vvvv `SpoutSender`. The name of the sender is `CMiX Preview`. Each used output has its own sender, `CMiX Output 1`, `CMiX Output 2`.
 2. `SpoutSenderInfo` reads the 280 bytes of the sender info from Spout shared memory: handle, width, height and format.
 3. `SpoutTextureCopy` opens the texture of the sender and copies it into its own texture with a keyed mutex. Avalonia refuses a texture with no keyed mutex.
-4. `PreviewReceiver` reads one sender at each tick and sets the problem. Its `PreviewCopy` owns the copy and checks the GPU. Its `PreviewLog` writes the problem to the Log. Its `PreviewImage` imports the copy into Avalonia and updates one surface. `PreviewReceivers` gives one receiver per sender, made on the first ask. `PreviewSources` holds the source list. Both are singletons.
-5. Each `PanelPreview` shows the surface of the receiver of its source with its own visual. Its `PreviewFrameLoop` ticks the receiver on each animation frame and shows the surface. Two panels on one source share one receiver.
+4. `PreviewReceiver` reads one sender at each tick and sets the problem. Its `PreviewCopy` owns the copy and checks the GPU. Its `PreviewLog` writes the problem to the Log. Its `PreviewImage` imports the copy into Avalonia and updates one surface. `PreviewReceivers` gives one receiver per sender and channel, made on the first ask. `PreviewSources` holds the source list. Both are singletons.
+5. Each `PanelPreview` shows the surface of the receiver of its source with its own visual. Its `PreviewFrameLoop` ticks the receiver on each animation frame and shows the surface. Two panels on one source and one channel share one receiver.
 
-The code is in `CMiX.Studio.Avalonia/Preview` and `CMiX.Studio.Avalonia/Views/Preview`.
+The code is in `CMiX.Studio.Avalonia/Preview`, with the subfolders `Guides` and `Spout`, and in `CMiX.Studio.Avalonia/Views/Preview`.
 
 ### The limits
 
@@ -851,7 +851,7 @@ In `CMiX_ENGINE.Definitions.vl`, `StackProcessor` gives the texture of `PreviewT
 
 ### The tests
 
-The tests are in `CMiX.Studio.Avalonia.Tests/Preview`. The tests that need a GPU use `[GpuFact]`. They skip when no hardware D3D11 device exists.
+The tests are in `CMiX.Studio.Avalonia.Tests/Preview`, with the same subfolders, and in `CMiX.Studio.Avalonia.Tests/Views/Preview`. The tests that need a GPU use `[GpuFact]`. They skip when no hardware D3D11 device exists.
 
 ## How to test the engine patch
 
@@ -1144,7 +1144,7 @@ of the project: Output Mappings and Redis Addresses. No menu entry opens it: the
 ### The tree
 
 `AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an `AreaSplit`. A leaf holds a `Key`, the `Key` of a choice, and two texts
-that the panel of the area reads and writes: `Source` (the output of a Preview panel) and `PanelSettings` (the toggles of a tree and the guides of a Preview panel). `TreeViewSettings` and `PreviewViewSettings` each replace only their own keys in that text.
+that the panel of the area reads and writes: `Source` (the output of a Preview panel) and `PanelSettings` (the toggles of a tree and the guides of a Preview panel). `TreeViewSettings` and `PreviewGuides` each replace only their own keys in that text.
 The tree never knows what an area shows. A split has a `SplitDirection`, a `Ratio` (the share of the first child) and two children.
 `SplitDirection.Horizontal` puts the children side by side. `SplitDirection.Vertical` puts one above the other. The menu words follow
 Blender: a Vertical Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.

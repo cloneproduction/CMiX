@@ -6,7 +6,7 @@ using Silk.NET.Core.Native;
 using Silk.NET.Direct3D11;
 using Silk.NET.DXGI;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Spout;
 
 // Copies the texture of a Spout sender into a preview texture with a keyed mutex, on its own D3D11 device.
 public sealed class SpoutTextureCopy : IDisposable

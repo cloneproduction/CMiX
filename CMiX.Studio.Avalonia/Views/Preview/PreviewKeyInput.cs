@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;

@@ -10,6 +10,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Rendering.Composition;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Spout;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;

@@ -5,7 +5,7 @@ using Silk.NET.Core.Native;
 using Silk.NET.Direct3D11;
 using Silk.NET.DXGI;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Spout;
 
 // The D3D11 calls that the copy and the test sender share: a hardware device, and the open of a shared texture.
 internal static class D3D11Shared

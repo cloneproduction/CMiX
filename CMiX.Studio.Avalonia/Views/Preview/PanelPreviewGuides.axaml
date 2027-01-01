@@ -3,9 +3,9 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
+    xmlns:previewGuides="clr-namespace:CMiX.Studio.Avalonia.Preview.Guides"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    x:DataType="preview:PreviewGuides">
+    x:DataType="previewGuides:PreviewGuides">
 
     <ui:StackPanelSections>
         <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
@@ -27,7 +27,7 @@
             x:Name="guideList"
             Classes.hidden="{Binding IsHidden}"
             Focusable="False"
-            ItemsSource="{Views:EnumValues {x:Type preview:PreviewGuide}}"
+            ItemsSource="{Views:EnumValues {x:Type previewGuides:PreviewGuide}}"
             SelectedItems="{Binding Shown, Mode=OneWay}"
             SelectionMode="Multiple,Toggle">
             <ListBox.Styles>
@@ -52,7 +52,7 @@
                 </ItemsPanelTemplate>
             </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
-                <DataTemplate DataType="preview:PreviewGuide">
+                <DataTemplate DataType="previewGuides:PreviewGuide">
                     <ui:ContentIconName
                         IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
                         Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />
@@ -63,19 +63,19 @@
             x:Name="gridCellsList"
             Caption="Grid Cells"
             IsVisible="{Binding HasGrid}"
-            ItemsSource="{x:Static preview:PreviewGuides.GridCellsChoices}"
+            ItemsSource="{x:Static previewGuides:PreviewGuides.GridCellsChoices}"
             SelectedItem="{Binding GridCells, Mode=TwoWay}" />
         <ui:ListBoxCaptioned
             x:Name="gridGapList"
             Caption="Grid Gap"
             IsVisible="{Binding HasGrid}"
-            ItemsSource="{Views:EnumValues {x:Type preview:PreviewGridGap}}"
+            ItemsSource="{Views:EnumValues {x:Type previewGuides:PreviewGridGap}}"
             SelectedItem="{Binding GridGap, Mode=TwoWay}" />
         <ui:ListBoxCaptioned
             x:Name="radialPartsList"
             Caption="Radial Parts"
             IsVisible="{Binding HasRadial}"
-            ItemsSource="{x:Static preview:PreviewGuides.RadialPartsChoices}"
+            ItemsSource="{x:Static previewGuides:PreviewGuides.RadialPartsChoices}"
             SelectedItem="{Binding RadialParts, Mode=TwoWay}" />
     </ui:StackPanelSections>
 

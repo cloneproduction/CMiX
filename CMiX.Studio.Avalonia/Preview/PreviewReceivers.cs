@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using CMiX.Studio.Avalonia.Preview.Spout;
 using CMiX.Studio.Avalonia.Shell.Logs;
 
 namespace CMiX.Studio.Avalonia.Preview;

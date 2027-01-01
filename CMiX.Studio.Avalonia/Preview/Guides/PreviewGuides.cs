@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Guides;
 
 // The guides of one Preview panel and their options. They are saved in the PanelSettings of the area.
 public sealed class PreviewGuides : ObservableObject

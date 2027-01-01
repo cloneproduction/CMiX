@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Preview.Guides;
 
 // What one guide draws over an image, in pixels of the image.
 public sealed class PreviewGuideLines

@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Spout;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Silk.NET.Core.Native;
 using Silk.NET.Direct3D11;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Preview;
+namespace CMiX.Studio.Avalonia.Tests.Preview.Spout;
 
 public class SpoutTextureCopyTests
 {

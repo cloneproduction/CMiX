@@ -11,6 +11,7 @@ using CMiX.Core.Tempo;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;

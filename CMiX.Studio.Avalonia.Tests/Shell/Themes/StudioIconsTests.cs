@@ -7,7 +7,7 @@ using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Text;
-using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Themes;
 using Xunit;

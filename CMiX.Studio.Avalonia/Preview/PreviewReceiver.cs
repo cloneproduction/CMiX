@@ -4,6 +4,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Rendering.Composition;
+using CMiX.Studio.Avalonia.Preview.Spout;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
