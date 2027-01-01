@@ -21,12 +21,12 @@ internal sealed class CardsOut
         AvaloniaProperty.RegisterAttached<CardsOut, ScrollViewer, CardsOut?>("Instance");
 
     // The longest out is first.
-    private readonly List<ContentControlInTurn> places = [];
+    private readonly List<ContentControlNearView> places = [];
     private bool trimIsPosted;
 
     // A place inside a card that is out of the window has only logical parents up to the ScrollViewer.
     // With no ScrollViewer around it, a place has a limit of its own.
-    public static CardsOut Around(ContentControlInTurn place)
+    public static CardsOut Around(ContentControlNearView place)
     {
         if (place.FindLogicalAncestorOfType<ScrollViewer>() is not { } scroller)
             return new CardsOut();
@@ -40,16 +40,16 @@ internal sealed class CardsOut
     }
 
     // Until the place leaves the logical tree, also while its card is in the window.
-    public void Watch(ContentControlInTurn place) => place.DetachedFromLogicalTree += OnPlaceDetached;
+    public void Watch(ContentControlNearView place) => place.DetachedFromLogicalTree += OnPlaceDetached;
 
-    public void Add(ContentControlInTurn place)
+    public void Add(ContentControlNearView place)
     {
         Enter(place);
         Trim();
     }
 
     // Avalonia goes through the logical children during the call, so a card can go only in a later job.
-    public void AddInAttach(ContentControlInTurn place)
+    public void AddInAttach(ContentControlNearView place)
     {
         Enter(place);
         if (trimIsPosted)
@@ -59,11 +59,11 @@ internal sealed class CardsOut
         Dispatcher.UIThread.Post(TrimLater, DispatcherPriority.Background);
     }
 
-    public void Remove(ContentControlInTurn place) => places.Remove(place);
+    public void Remove(ContentControlNearView place) => places.Remove(place);
 
     // The place whose card can go to this place: the card has an item of the same type and is out for the longest time.
     // Null when the place makes a new card. In a list of MostCards items or less, each item keeps its own card.
-    public ContentControlInTurn? GiverFor(ContentControlInTurn place)
+    public ContentControlNearView? GiverFor(ContentControlNearView place)
     {
         if (ItemsControlCards.Of(place) is not { ItemCount: > MostCards } list)
             return null;
@@ -71,7 +71,7 @@ internal sealed class CardsOut
         return places.Find(other => ItemsControlCards.Of(other) == list && other.Content!.GetType() == place.Content!.GetType());
     }
 
-    private void Enter(ContentControlInTurn place)
+    private void Enter(ContentControlNearView place)
     {
         Remove(place);
         places.Add(place);
@@ -80,10 +80,10 @@ internal sealed class CardsOut
     // The card of a place that goes alone goes at once. When the whole list goes, Avalonia goes through its children now, and the card goes with it.
     private void OnPlaceDetached(object? sender, LogicalTreeAttachmentEventArgs e)
     {
-        var place = (ContentControlInTurn)sender!;
+        var place = (ContentControlNearView)sender!;
         place.DetachedFromLogicalTree -= OnPlaceDetached;
         Remove(place);
-        if (place.Body?.Parent is ItemsControlCards and ILogical { IsAttachedToLogicalTree: true })
+        if (place.CardControl?.Parent is ItemsControlCards and ILogical { IsAttachedToLogicalTree: true })
             place.DropCard();
     }
 
@@ -101,12 +101,12 @@ internal sealed class CardsOut
     }
 
     // The card of the place and the cards that are still in it. A card that left it before has its own line in the list.
-    private static int CardsOf(ContentControlInTurn place) => 1 + CardsIn(place.Body!);
+    private static int CardsOf(ContentControlNearView place) => 1 + CardsIn(place.CardControl!);
 
     private static int CardsIn(Visual part)
     {
         var count = 0;
-        if (part is ContentControlInTurn { IsBodyInTheWindow: true })
+        if (part is ContentControlNearView { IsCardInTheWindow: true })
             count = 1;
         foreach (var child in part.GetVisualChildren())
             count += CardsIn(child);

@@ -12,7 +12,7 @@ namespace CMiX.UI.Controls.Collection;
 
 // Gives the height for a place that has no height of its own. The ScrollViewer around the cards keeps the last height of each kind of card.
 // The last measured height counts at each width: the cards in the window measure again when the panel gets another width, and the places follow.
-internal sealed class BodyHeights
+internal sealed class CardHeights
 {
     private const double OpenHeightWhenNoneIsKnown = 300;
     private const double ClosedHeightWhenNoneIsKnown = 24;
@@ -20,8 +20,8 @@ internal sealed class BodyHeights
     // IsInside: the place is inside another place.
     private readonly record struct Kind(Type Type, bool IsOpen, bool IsInside);
 
-    private static readonly AttachedProperty<BodyHeights?> InstanceProperty =
-        AvaloniaProperty.RegisterAttached<BodyHeights, ScrollViewer, BodyHeights?>("Instance");
+    private static readonly AttachedProperty<CardHeights?> InstanceProperty =
+        AvaloniaProperty.RegisterAttached<CardHeights, ScrollViewer, CardHeights?>("Instance");
 
     private readonly Dictionary<Kind, double> heights = [];
 
@@ -29,24 +29,24 @@ internal sealed class BodyHeights
     public event Action? Changed;
 
     // With no ScrollViewer around it, a control has heights of its own.
-    public static BodyHeights Around(Control control)
+    public static CardHeights Around(Control control)
     {
         if (control.FindAncestorOfType<ScrollViewer>() is not { } scroller)
-            return new BodyHeights();
+            return new CardHeights();
 
         if (scroller.GetValue(InstanceProperty) is { } known)
             return known;
 
-        var made = new BodyHeights();
+        var made = new CardHeights();
         scroller.SetValue(InstanceProperty, made);
         return made;
     }
 
     // The place has content.
-    private static Kind KindOf(ContentControlInTurn place) =>
-        new(place.Content!.GetType(), place.IsOpen, place.FindAncestorOfType<ContentControlInTurn>() is not null);
+    private static Kind KindOf(ContentControlNearView place) =>
+        new(place.Content!.GetType(), place.IsOpen, place.FindAncestorOfType<ContentControlNearView>() is not null);
 
-    public void Keep(ContentControlInTurn place, double height)
+    public void Keep(ContentControlNearView place, double height)
     {
         var kind = KindOf(place);
         if (heights.TryGetValue(kind, out var known) && known == height)
@@ -57,7 +57,7 @@ internal sealed class BodyHeights
     }
 
     // The last height of the kind, else of its type at the other depth, else the middle of the heights with the same state at the same depth.
-    public double HeightFor(ContentControlInTurn place)
+    public double HeightFor(ContentControlNearView place)
     {
         var kind = KindOf(place);
         if (heights.TryGetValue(kind, out var known) || heights.TryGetValue(kind with { IsInside = !kind.IsInside }, out known))

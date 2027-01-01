@@ -46,7 +46,7 @@ come from the value editors of vvvv:
 | `Curves` | the points of a curve | `EditorCurve`, `CurveEdit`, `CurvePoint`, `CurveText` |
 | `Steps` | the bars of a step pattern | `EditorSteps`, `StepsEdit`, `StepsText` |
 | `Graphs` | nothing: what the graphs share. `EditorGraphBase` watches the data of a graph editor and holds its `ResetCommand`. `GraphHistory` is a read-only graph of the last values, and it draws with `GraphFrame` | `EditorGraphBase`, `GraphFrame`, `GraphBands`, `TimeGrid`, `GraphHistory` |
-| `Collection` | a list of items | `Card`, `ListCard`, `ContentControlInTurn`, `EntryIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
+| `Collection` | a list of items | `Card`, `ListCard`, `ContentControlNearView`, `EntryIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
 | `Pickers` | one item of a long list, with a search | `ListPicker`, `ListPickerSearch`, `ListGroupedSearch` |
 | `Parts` | nothing: what every editor is made of | `AppIcon`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `SelectorCaptioned`, `UserControlCaptioned` |
 
@@ -182,16 +182,16 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   The application binds it to the manager (`SelectedItem="{Binding SelectedItem, Mode=TwoWay}"`).
   A click on a header raises `Card.HeaderClickedEvent`, the list sets `SelectedItem`, and the
   list sets `Card.IsSelected` of each card (the pseudo class `:selected`). The root of the `ItemTemplate`
-  is a `Card` or the place of a card (`ContentControlInTurn`). `CardPrepared` comes one time for each card that is made, not when a card goes to another item.
+  is a `Card` or the place of a card (`ContentControlNearView`). `CardPrepared` comes one time for each card that is made, not when a card goes to another item.
   `ListCard` is an `IFocusTarget`: the keys go to the control that had the focus last, else to the header of
   the selected card, which is made first when needed, else of the first card in the window, else to its add control.
-- `ContentControlInTurn` is the place of one card in `ListCardModifier`. It makes the card only when the place is near the view: 0.1 of the window height or less.
+- `ContentControlNearView` is the place of one card in `ListCardModifier`. It makes the card only when the place is near the view: 0.1 of the window height or less.
   A new list shows its places in the first frame, then each card near the view comes in a job of its own, so the keys and the mouse work between two cards.
   A card far from the view is not made, also not in idle moments. Its place has the last height of an open or a closed card of that type
-  (`BodyHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300 for an open card and 24 for a closed one.
-  While the cards come, the highest part in view stays in its place: the scroll follows it (`BodyScrollPlace`). The scroll bar can change its size when a new height is known.
+  (`CardHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300 for an open card and 24 for a closed one.
+  While the cards come, the highest part in view stays in its place: the scroll follows it (`CardScrollPlace`). The scroll bar can change its size when a new height is known.
   The card of an item that the user adds or moves comes in the same frame when its place is near the view or its item is selected. `ShowNow` makes a card for a key that goes to it.
-  A card that is farther from the view than 0.35 of the window height leaves the window (`BodyStay`), and so does a card inside a card that closes. It stays a logical child of its list (`ItemsControlCards`), so its bindings go on, and its place keeps its height.
+  A card that is farther from the view than 0.35 of the window height leaves the window (`CardStay`), and so does a card inside a card that closes. It stays a logical child of its list (`ItemsControlCards`), so its bindings go on, and its place keeps its height.
   At most 24 cards stay out of the window for one `ScrollViewer`, with the cards inside them (`CardsOut`). When there are more, the one that is out for the longest time goes. Its place keeps the height.
   In a list with more than 24 items, a place near the view that has no card takes the card that is out for the longest time and has an item of the same type. So a scroll through a long list makes few cards.
   The card gets its next item before it loses the old one. `ViewModelToViewTemplateKept` keeps its view, but not a view with a height that the user gives (`TextBoxResizable`, `ListBoxCMiX`): that view is made again.
@@ -199,7 +199,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   Near the view the same card comes back, in the layout pass of the scroll. A card that is gone is made again. A card stays in the window while it has the focus, a pressed button or an open popup.
   Until the cards near the view are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
   scroll place stays. A test that reads a card runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`), and the card must be near the view.
-  A test that reads every card makes its window high enough and calls `CardBodies.AssertEveryOneIsInTheWindow`, or makes the cards with `CardBodies.MakeEveryOne`, for an inspector with no more than 24 cards.
+  A test that reads every card makes its window high enough and calls `CardPlaces.AssertEveryOneIsInTheWindow`, or makes the cards with `CardPlaces.MakeEveryOne`, for an inspector with no more than 24 cards.
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
   `EntryContent`, as an entry of the tree and the header of `Card` do: the `Chevron` in the disclosure cell,
   the name (`Header`, a string), the `Suffix` after the name and the `Toggles` at the right end. `Suffix` and

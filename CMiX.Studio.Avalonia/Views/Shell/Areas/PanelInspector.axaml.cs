@@ -38,7 +38,7 @@ public partial class PanelInspector : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    // The cards of a new item come after the first frame (ContentControlInTurn). The editor keeps its height until the cards near the
+    // The cards of a new item come after the first frame (ContentControlNearView). The editor keeps its height until the cards near the
     // view are in, so the inspector keeps its scroll place. ApplicationIdle is below the priority of the cards.
     private void OnEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {

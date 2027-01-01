@@ -21,14 +21,14 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
 
-// A list of items with an add button. The application sets the ItemTemplate: its root is a Card or the place of a Card (ContentControlInTurn).
+// A list of items with an add button. The application sets the ItemTemplate: its root is a Card or the place of a Card (ContentControlNearView).
 // The add button opens a popup that shows AddContent, else raises AddRequested so that the owner opens what it adds.
 // The list is reordered by the user only when ReorderTarget is set. A click on the header of a card selects its item, and the card of
 // SelectedItem is selected. The focus follows it while it is on the header of a card.
 public partial class ListCard : UserControl, IFocusTarget
 {
     // A cleared container has no content any more, so the list keeps the places that it listens to.
-    private readonly Dictionary<Control, ContentControlInTurn> places = [];
+    private readonly Dictionary<Control, ContentControlNearView> places = [];
 
     static ListCard()
     {
@@ -231,10 +231,10 @@ public partial class ListCard : UserControl, IFocusTarget
             return true;
 
         return list.FindAncestorOfType<Card>() is { IsLoaded: false } outer
-            && outer.GetVisualParent() is not ContentControlInTurn { IsLoaded: true } && IsInAShownList(outer);
+            && outer.GetVisualParent() is not ContentControlNearView { IsLoaded: true } && IsInAShownList(outer);
     }
 
-    // The new cards come after the first frame (ContentControlInTurn). The list keeps its height until the cards near the view are in, so the
+    // The new cards come after the first frame (ContentControlNearView). The list keeps its height until the cards near the view are in, so the
     // panel around it keeps its scroll place. ApplicationIdle is below the priority of the cards.
     private void HoldHeight()
     {
@@ -250,7 +250,7 @@ public partial class ListCard : UserControl, IFocusTarget
 
     private void ReleaseHeight() => items.ClearValue(MinHeightProperty);
 
-    private static ContentControlInTurn? PlaceIn(Control container) => (container as ContentPresenter)?.Child as ContentControlInTurn;
+    private static ContentControlNearView? PlaceIn(Control container) => (container as ContentPresenter)?.Child as ContentControlNearView;
 
     private static Card? CardIn(Control container) => PlaceIn(container)?.Card ?? (container as ContentPresenter)?.Child as Card;
 

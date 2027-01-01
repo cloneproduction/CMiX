@@ -20,7 +20,7 @@ public class PartsListTests
         ["ColorPickerBase"] = "A base class",
         ["ColorPickerSliders"] = "ColorPickerFull shows it",
         ["ColorPickerWheel"] = "ColorPickerFull shows it",
-        ["ContentControlInTurn"] = "Only ListCardModifier uses it, for the body of a card",
+        ["ContentControlNearView"] = "Only ListCardModifier uses it, for the place of a card",
         ["DropdownFrame"] = "The popups draw it",
         ["ListPickerBase"] = "A base class",
         ["NumericInput"] = "The number editors show it",

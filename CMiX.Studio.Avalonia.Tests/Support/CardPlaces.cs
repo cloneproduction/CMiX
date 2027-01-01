@@ -14,14 +14,14 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
 // The cards of the filters, the modulators and the modifiers, and their places. A card that is not near the view is not in the window.
-internal static class CardBodies
+internal static class CardPlaces
 {
     // A rule that reads the open cards calls this, else it passes with fewer cards. The count comes from the model, not from the view.
     public static void AssertEveryOneIsInTheWindow(Visual root, int count)
     {
         var open = OpenIn(root);
         Assert.Equal(count, open.Count);
-        Assert.Equal(count, open.Count(place => BodyInTheWindow(place) is Card { IsExpanded: true }));
+        Assert.Equal(count, open.Count(place => CardInTheWindow(place) is Card { IsExpanded: true }));
     }
 
     // The cards that the inspector shows for an item, with the cards inside them. The items in its texture slots do not count.
@@ -38,12 +38,12 @@ internal static class CardBodies
     }
 
     // The card is a logical child of its list, also when it is out of the window. Null when no place has the card.
-    public static ContentControlInTurn? PlaceOf(Card card) =>
+    public static ContentControlNearView? PlaceOf(Card card) =>
         (card.Parent as ItemsControl)?.GetRealizedContainers().SelectMany(container => container.GetVisualChildren())
-            .OfType<ContentControlInTurn>().SingleOrDefault(place => place.Card == card);
+            .OfType<ContentControlNearView>().SingleOrDefault(place => place.Card == card);
 
     // The card of the place, also when it is out of the window.
-    public static Control? BodyMadeIn(ContentControlInTurn place) => place.Card;
+    public static Control? CardMadeIn(ContentControlNearView place) => place.Card;
 
     // Also the cards far from the view. Those leave the window again. A card inside a card gets its place first when the outer card is made.
     public static void MakeEveryOne(Visual root)
@@ -54,15 +54,15 @@ internal static class CardBodies
         TestServiceProviderFactory.Pump();
     }
 
-    public static Control? BodyInTheWindow(ContentControlInTurn place) => place.GetVisualChildren().OfType<Control>().SingleOrDefault();
+    public static Control? CardInTheWindow(ContentControlNearView place) => place.GetVisualChildren().OfType<Control>().SingleOrDefault();
 
-    // The places that are near the view now, by the distance of BodyStay: a tenth of the window height.
-    public static List<ContentControlInTurn> PlacesNearTheView(Window window, ScrollViewer scroller)
+    // The places that are near the view now, by the distance of CardStay: a tenth of the window height.
+    public static List<ContentControlNearView> PlacesNearTheView(Window window, ScrollViewer scroller)
     {
         var near = window.Bounds.Height * 0.1;
         return PlacesIn(scroller).Where(IsNear).ToList();
 
-        bool IsNear(ContentControlInTurn place) =>
+        bool IsNear(ContentControlNearView place) =>
             place.TranslatePoint(default, scroller) is { } top && top.Y + place.Bounds.Height >= -near && top.Y <= scroller.Viewport.Height + near;
     }
 
@@ -70,13 +70,13 @@ internal static class CardBodies
     public static List<Card> CardsIn(Visual root) => PartsIn(root).OfType<Card>().ToList();
 
     // Also the places that wait for their card.
-    public static List<ContentControlInTurn> PlacesIn(Visual root) => PartsIn(root).OfType<ContentControlInTurn>().ToList();
+    public static List<ContentControlNearView> PlacesIn(Visual root) => PartsIn(root).OfType<ContentControlNearView>().ToList();
 
     private static IEnumerable<Visual> PartsIn(Visual root) => ChildrenOf(root).SelectMany(PartsIn).Prepend(root);
 
     private static IEnumerable<Visual> ChildrenOf(Visual part) =>
-        part is ContentControlInTurn { Card: { } card } ? [card] : part.GetVisualChildren();
+        part is ContentControlNearView { Card: { } card } ? [card] : part.GetVisualChildren();
 
-    private static List<ContentControlInTurn> OpenIn(Visual root) =>
-        root.GetVisualDescendants().OfType<ContentControlInTurn>().Where(place => place is { IsOpen: true, IsEffectivelyVisible: true }).ToList();
+    private static List<ContentControlNearView> OpenIn(Visual root) =>
+        root.GetVisualDescendants().OfType<ContentControlNearView>().Where(place => place is { IsOpen: true, IsEffectivelyVisible: true }).ToList();
 }

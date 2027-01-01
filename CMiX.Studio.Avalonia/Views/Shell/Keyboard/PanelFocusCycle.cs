@@ -268,7 +268,7 @@ public sealed class PanelFocusCycle
         }
 
         e.Handled = true;
-        if (next is ContentControlInTurn place)
+        if (next is ContentControlNearView place)
             next = place.ShowNow();
         if (next is null)
             return;

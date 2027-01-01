@@ -88,7 +88,7 @@ public class GapRuleTests : IDisposable
         var closed = DrawnGaps.MistakesIn(view);
         DrawnGaps.OpenEverySection(view);
         TextShadowRuleTests.AssertShadows(name, view);
-        CardBodies.AssertEveryOneIsInTheWindow(view, cards);
+        CardPlaces.AssertEveryOneIsInTheWindow(view, cards);
         return closed.Union(DrawnGaps.MistakesIn(view)).Select(mistake => $"{name}: {mistake}").ToList();
     }
 
@@ -110,7 +110,7 @@ public class GapRuleTests : IDisposable
         var window = windows.Add(new Window { Content = behind, Width = 440, Height = 6000 });
         window.Show();
         TestServiceProviderFactory.Pump();
-        var mistakes = MistakesClosedAndOpen(type.Name, window, CardBodies.CountFor(data));
+        var mistakes = MistakesClosedAndOpen(type.Name, window, CardPlaces.CountFor(data));
         TestWindows.Close(window);
         return mistakes;
     }
@@ -128,7 +128,7 @@ public class GapRuleTests : IDisposable
         foreach (var item in items)
         {
             screen.Select(WithChildren(screen.CompositionNode).First(node => ReferenceEquals(node.Item, item)));
-            found.AddRange(MistakesClosedAndOpen(item.GetType().Name, screen.Editor, CardBodies.CountFor(item)));
+            found.AddRange(MistakesClosedAndOpen(item.GetType().Name, screen.Editor, CardPlaces.CountFor(item)));
         }
         Assert.NotEmpty(items);
         return found.Distinct().ToList();

@@ -92,7 +92,7 @@ public class ListCardTests
     private static (ScrollViewer Scroller, ListCard List, List<string> Prepared) ShowPlaces(ObservableCollection<string> source)
     {
         var list = NewList(source);
-        list.ItemTemplate = new FuncDataTemplate<string>((text, _) => new ContentControlInTurn
+        list.ItemTemplate = new FuncDataTemplate<string>((text, _) => new ContentControlNearView
         {
             Content = text,
             ContentTemplate = new FuncDataTemplate<string>((title, _) => new Card { Title = title, IsExpanded = true, Content = new Border { Height = 300 } })
@@ -104,7 +104,7 @@ public class ListCardTests
         return (scroller, list, prepared);
     }
 
-    private static List<ContentControlInTurn> PlacesOf(ListCard list) => list.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+    private static List<ContentControlNearView> PlacesOf(ListCard list) => list.GetVisualDescendants().OfType<ContentControlNearView>().ToList();
 
     [AvaloniaFact]
     public void CardPrepared_ACardThatLeavesTheWindowAndComesBack_IsRaisedOneTime()

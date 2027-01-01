@@ -13,11 +13,11 @@ namespace CMiX.UI.Controls.Collection;
 
 // Keeps a part of the view in its place on the screen while a card comes or a place gets another height: the scroll moves by the distance that the part moves in the content.
 // When the content is too short for this scroll, it gets a MinHeight until the cards near the view are in.
-internal sealed class BodyScrollPlace
+internal sealed class CardScrollPlace
 {
     // The place that waits for the end of the running layout pass, on the ScrollViewer.
-    private static readonly AttachedProperty<BodyScrollPlace?> PendingProperty =
-        AvaloniaProperty.RegisterAttached<BodyScrollPlace, ScrollViewer, BodyScrollPlace?>("Pending");
+    private static readonly AttachedProperty<CardScrollPlace?> PendingProperty =
+        AvaloniaProperty.RegisterAttached<CardScrollPlace, ScrollViewer, CardScrollPlace?>("Pending");
 
     private readonly ScrollViewer scroller;
     private readonly Control content;
@@ -26,7 +26,7 @@ internal sealed class BodyScrollPlace
     private readonly double top;
     private IDisposable? heldHeight;
 
-    private BodyScrollPlace(ScrollViewer scroller, Control content, Visual part)
+    private CardScrollPlace(ScrollViewer scroller, Control content, Visual part)
     {
         this.scroller = scroller;
         this.content = content;
@@ -36,7 +36,7 @@ internal sealed class BodyScrollPlace
     }
 
     // Null when there is nothing to keep: no ScrollViewer, the scroll at the top, or no part in view.
-    public static BodyScrollPlace? Around(Control control)
+    public static CardScrollPlace? Around(Control control)
     {
         if (control.FindAncestorOfType<ScrollViewer>() is not { Offset.Y: > 0, IsEffectivelyVisible: true } scroller)
             return null;
@@ -44,7 +44,7 @@ internal sealed class BodyScrollPlace
         if (scroller.Presenter?.Child is not { } content || PartInView(content, content.Bounds.Y, scroller.Viewport.Height) is not { } found)
             return null;
 
-        return new BodyScrollPlace(scroller, content, found.Visual);
+        return new CardScrollPlace(scroller, content, found.Visual);
     }
 
     // The scroll follows at the end of the next or the running layout pass, before the frame. One place serves every change of the pass.
@@ -65,7 +65,7 @@ internal sealed class BodyScrollPlace
         scroller.LayoutUpdated -= OnLayoutUpdated;
         scroller.ClearValue(PendingProperty);
         Restore();
-        // The new offset can show more kept bodies.
+        // The new offset can show more kept cards.
         scroller.UpdateLayout();
     }
 

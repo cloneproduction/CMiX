@@ -13,14 +13,14 @@ using CMiX.UI.Popups.Input;
 
 namespace CMiX.UI.Controls.Collection;
 
-// Tells when the body of a control can leave the window: it is far from the view, and the user does not use it.
+// Tells when the card of a place can leave the window: it is far from the view, and the user does not use it.
 // In use: the focus is in it, a button that was pressed in it is still down, or a popup of it is open.
-internal sealed class BodyStay
+internal sealed class CardStay
 {
     // The distance above and below the view that is near the view, as a part of the window height.
     private const double Near = 0.1;
 
-    // A body leaves the window at this larger distance, so a small scroll does not take it out and in.
+    // A card leaves the window at this larger distance, so a small scroll does not take it out and in.
     private const double Far = 0.35;
 
     private readonly Control control;
@@ -29,7 +29,7 @@ internal sealed class BodyStay
     private TopLevel? pressedWindow;
     private Popup? openPopup;
 
-    public BodyStay(Control control, Action ended)
+    public CardStay(Control control, Action ended)
     {
         this.control = control;
         this.ended = ended;
@@ -104,7 +104,7 @@ internal sealed class BodyStay
     private bool HasAnOpenPopup()
     {
         StopPopup();
-        openPopup = PopupSessions.In(TopLevel.GetTopLevel(control))?.Open.FirstOrDefault(IsOfTheBody);
+        openPopup = PopupSessions.In(TopLevel.GetTopLevel(control))?.Open.FirstOrDefault(IsOfTheCard);
         if (openPopup is null)
             return false;
 
@@ -126,7 +126,7 @@ internal sealed class BodyStay
     }
 
     // Goes up from the popup, also through a popup that opened it.
-    private bool IsOfTheBody(Popup popup)
+    private bool IsOfTheCard(Popup popup)
     {
         StyledElement? part = popup;
         while (part is not null && part != control)

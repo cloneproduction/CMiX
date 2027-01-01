@@ -32,8 +32,8 @@
         <ui:ListCard.ItemTemplate>
             <DataTemplate>
 
-                <ui:ContentControlInTurn Content="{Binding}" IsOpen="{Binding IsExpanded}">
-                    <ui:ContentControlInTurn.ContentTemplate>
+                <ui:ContentControlNearView Content="{Binding}" IsOpen="{Binding IsExpanded}">
+                    <ui:ContentControlNearView.ContentTemplate>
                         <DataTemplate>
 
                             <ui:Card
@@ -61,8 +61,8 @@
                             </ui:Card>
 
                         </DataTemplate>
-                    </ui:ContentControlInTurn.ContentTemplate>
-                </ui:ContentControlInTurn>
+                    </ui:ContentControlNearView.ContentTemplate>
+                </ui:ContentControlNearView>
 
             </DataTemplate>
         </ui:ListCard.ItemTemplate>

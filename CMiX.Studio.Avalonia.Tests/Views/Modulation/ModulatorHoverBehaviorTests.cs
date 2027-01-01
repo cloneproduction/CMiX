@@ -60,7 +60,7 @@ public class ModulatorHoverBehaviorTests : IDisposable
     }
 
     // The inspector of a filter with modulators. The pointer is over the first card.
-    private (PanelInspectorScreen Screen, List<LFOModulator> Modulators, ContentControlInTurn Place) HoverTheFirstCard()
+    private (PanelInspectorScreen Screen, List<LFOModulator> Modulators, ContentControlNearView Place) HoverTheFirstCard()
     {
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.Edits.AddItem(typeof(Wave));
@@ -69,14 +69,14 @@ public class ModulatorHoverBehaviorTests : IDisposable
             list.Edits.AddItem(typeof(LFOModulator));
         screen.Window.Height = 500;
         screen.Select(screen.Rows<FiltersGroup>()[0]);
-        var place = CardBodies.PlacesIn(screen.Editor)[0];
+        var place = CardPlaces.PlacesIn(screen.Editor)[0];
         var modulators = list.ManagerData.Items.Cast<LFOModulator>().ToList();
         HoverTheCardOf(screen, place);
         Assert.Equal([modulators[0]], modulators.Where(modulator => modulator.IsHovered));
         return (screen, modulators, place);
     }
 
-    private static void HoverTheCardOf(PanelInspectorScreen screen, ContentControlInTurn place)
+    private static void HoverTheCardOf(PanelInspectorScreen screen, ContentControlNearView place)
     {
         screen.Scroller.Offset = new Vector(0, place.TranslatePoint(default, (Visual)screen.Scroller.Content!)!.Value.Y);
         screen.Window.Settle();

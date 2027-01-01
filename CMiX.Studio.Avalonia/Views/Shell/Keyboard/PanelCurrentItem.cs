@@ -58,7 +58,7 @@ public static class PanelCurrentItem
         panel.GetVisualDescendants().OfType<Control>().Where(control => IsItem(control) && CanFocus(control) || IsPlaceWithNoCard(control));
 
     private static bool IsPlaceWithNoCard(Control control) =>
-        control is ContentControlInTurn { IsEffectivelyVisible: true } place && place.Card?.IsAttachedToVisualTree() != true;
+        control is ContentControlNearView { IsEffectivelyVisible: true } place && place.Card?.IsAttachedToVisualTree() != true;
 
     private static Control? TitleOf(Expander section) =>
         section.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault(toggle => ReferenceEquals(toggle.TemplatedParent, section));

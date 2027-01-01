@@ -75,12 +75,12 @@ public class ReusedCardTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    private static List<ContentControlInTurn> PlacesOf(PanelInspectorScreen screen) => CardBodies.PlacesIn(screen.Editor);
+    private static List<ContentControlNearView> PlacesOf(PanelInspectorScreen screen) => CardPlaces.PlacesIn(screen.Editor);
 
-    private static ContentControlInTurn PlaceFor(PanelInspectorScreen screen, object item) =>
+    private static ContentControlNearView PlaceFor(PanelInspectorScreen screen, object item) =>
         PlacesOf(screen).First(place => ReferenceEquals(place.Content, item));
 
-    private static bool IsInTheWindow(ContentControlInTurn place) => CardBodies.BodyInTheWindow(place) is not null;
+    private static bool IsInTheWindow(ContentControlNearView place) => CardPlaces.CardInTheWindow(place) is not null;
 
     private static void ScrollTo(PanelInspectorScreen screen, double place)
     {
@@ -90,7 +90,7 @@ public class ReusedCardTests : IDisposable
     }
 
     // The heights of the places on the way can change, so the second scroll corrects the first one.
-    private static ContentControlInTurn ScrollToTheCardOf(PanelInspectorScreen screen, object item)
+    private static ContentControlNearView ScrollToTheCardOf(PanelInspectorScreen screen, object item)
     {
         var place = PlaceFor(screen, item);
         for (var call = 0; call < 2; call++)
@@ -312,7 +312,7 @@ public class ReusedCardTests : IDisposable
 
         public void Look()
         {
-            foreach (var card in CardBodies.CardsIn(screen.Editor))
+            foreach (var card in CardPlaces.CardsIn(screen.Editor))
             {
                 if (!items.TryGetValue(card, out var had))
                     items[card] = had = [];
@@ -339,7 +339,7 @@ public class ReusedCardTests : IDisposable
     {
         for (var call = 0; ; call++)
         {
-            var records = CardBodies.CardsIn(screen.Editor).Select(card => new DataRecord(card)).ToList();
+            var records = CardPlaces.CardsIn(screen.Editor).Select(card => new DataRecord(card)).ToList();
             var card = ScrollToTheCardOf(screen, item).Card!;
             history.Look();
             foreach (var record in records)
@@ -526,7 +526,7 @@ public class ReusedCardTests : IDisposable
     }
 
     // Scrolls down until the card shows another item, and gives the place that took it.
-    private static ContentControlInTurn GoToTheNextItemOf(LongListOfOneType shown, Card card)
+    private static ContentControlNearView GoToTheNextItemOf(LongListOfOneType shown, Card card)
     {
         foreach (var item in shown.Items.Skip(1))
         {

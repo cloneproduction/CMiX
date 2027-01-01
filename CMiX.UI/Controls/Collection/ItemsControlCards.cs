@@ -13,7 +13,7 @@ internal sealed class ItemsControlCards : ItemsControl
     protected override Type StyleKeyOverride => typeof(ItemsControl);
 
     // Null when the place is not the root of an item of such a list.
-    public static ItemsControlCards? Of(ContentControlInTurn place) => (place.Parent as ContentPresenter)?.Parent as ItemsControlCards;
+    public static ItemsControlCards? Of(ContentControlNearView place) => (place.Parent as ContentPresenter)?.Parent as ItemsControlCards;
 
     // A control that is the content of its place has a parent already and stays there.
     public void AddCard(Control card)

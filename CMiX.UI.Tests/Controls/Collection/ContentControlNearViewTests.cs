@@ -27,11 +27,11 @@ using Xunit;
 namespace CMiX.UI.Tests.Controls.Collection;
 
 // The bodies near the view come after the first frame, and no other body is made. The body of a card that the user adds or moves near the view comes in the same frame.
-public class ContentControlInTurnTests
+public class ContentControlNearViewTests
 {
     private const double BodyHeight = 50;
 
-    private static ContentControlInTurn NewControl() => new() { Content = "text", ContentTemplate = BodyTemplate() };
+    private static ContentControlNearView NewControl() => new() { Content = "text", ContentTemplate = BodyTemplate() };
 
     private static FuncDataTemplate<string> BodyTemplate() => new((_, _) => NewBody());
 
@@ -40,14 +40,14 @@ public class ContentControlInTurnTests
     // The jobs down to the input: the layout is done, and the frame can draw.
     private static void RunFirstFrame() => Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
 
-    private static Control? BodyIn(ContentControlInTurn control) => control.GetVisualChildren().OfType<Control>().SingleOrDefault();
+    private static Control? BodyIn(ContentControlNearView control) => control.GetVisualChildren().OfType<Control>().SingleOrDefault();
 
     // The body that the control made, in the window or out of it.
-    private static Control? MadeBodyOf(ContentControlInTurn control) => control.GetLogicalChildren().OfType<Control>().SingleOrDefault();
+    private static Control? MadeBodyOf(ContentControlNearView control) => control.GetLogicalChildren().OfType<Control>().SingleOrDefault();
 
-    private static bool IsKept(ContentControlInTurn control) => BodyIn(control) is null && MadeBodyOf(control) is not null;
+    private static bool IsKept(ContentControlNearView control) => BodyIn(control) is null && MadeBodyOf(control) is not null;
 
-    private static bool ShowsContent(ContentControlInTurn control) => control.IsEffectivelyVisible && BodyIn(control) is Border { Bounds.Height: BodyHeight };
+    private static bool ShowsContent(ContentControlNearView control) => control.IsEffectivelyVisible && BodyIn(control) is Border { Bounds.Height: BodyHeight };
 
     [AvaloniaFact]
     public void Attach_ToAWindow_ShowsNoContentBeforeTheNextJobAndTheContentAfterIt()
@@ -128,7 +128,7 @@ public class ContentControlInTurnTests
     [AvaloniaFact]
     public void Attach_AnItemWithNoView_LeavesItsPlaceEmptyAndTheOtherBodiesGoOn()
     {
-        var (first, empty, last) = (NewControl(), new ContentControlInTurn { Content = new ItemWithNoView() }, NewControl());
+        var (first, empty, last) = (NewControl(), new ContentControlNearView { Content = new ItemWithNoView() }, NewControl());
         var window = TestWindow.Show(new StackPanel { Children = { first, empty, last } });
 
         Assert.True(ShowsContent(first));
@@ -177,7 +177,7 @@ public class ContentControlInTurnTests
     [AvaloniaFact]
     public void Content_AControl_IsItsOwnBodyOneTimeAndKeepsTheDataAround()
     {
-        var control = new ContentControlInTurn { Content = NewBody(), DataContext = "around" };
+        var control = new ContentControlNearView { Content = NewBody(), DataContext = "around" };
         var window = TestWindow.Show(control);
 
         for (var call = 0; call < 2; call++)
@@ -230,7 +230,7 @@ public class ContentControlInTurnTests
         var row = NewBody();
         var section = new ExpanderIndented { Header = "Section", Content = new StackPanelSections { Children = { row } } };
         var view = new UserControl { Content = new StackPanelSections { Children = { section } } };
-        var card = new Card { Title = "Card", IsExpanded = true, Content = new ContentControlInTurn { Content = "text", ContentTemplate = new FuncDataTemplate<string>((_, _) => view) } };
+        var card = new Card { Title = "Card", IsExpanded = true, Content = new ContentControlNearView { Content = "text", ContentTemplate = new FuncDataTemplate<string>((_, _) => view) } };
         var window = TestWindow.Show(new StackPanel { Children = { card } }, 300, 600);
 
         var bottomOfTheRow = row.TranslatePoint(new Point(0, BodyHeight), card)!.Value.Y;
@@ -246,7 +246,7 @@ public class ContentControlInTurnTests
         var parts = name.Split('.');
         object body = parts.Length == 1 ? name : NewList(new ObservableCollection<string>(parts[1].Split(',')));
         var template = parts.Length == 1 ? BodyTemplate() : null;
-        return new Card { Title = parts[0], IsExpanded = !name.StartsWith("closed"), Content = new ContentControlInTurn { Content = body, ContentTemplate = template } };
+        return new Card { Title = parts[0], IsExpanded = !name.StartsWith("closed"), Content = new ContentControlNearView { Content = body, ContentTemplate = template } };
     }
 
     private static ListCard NewList(ObservableCollection<string> source) =>
@@ -264,7 +264,7 @@ public class ContentControlInTurnTests
     // The titles of the cards whose body shows.
     private static List<string> ShownBodies(ListCard list) =>
         list.GetVisualDescendants().OfType<Card>()
-            .Where(card => card.GetVisualDescendants().OfType<ContentControlInTurn>().FirstOrDefault() is { IsEffectivelyVisible: true } body && BodyIn(body) is { Bounds.Height: >= BodyHeight })
+            .Where(card => card.GetVisualDescendants().OfType<ContentControlNearView>().FirstOrDefault() is { IsEffectivelyVisible: true } body && BodyIn(body) is { Bounds.Height: >= BodyHeight })
             .Select(card => card.Title).ToList();
 
     [AvaloniaFact]
@@ -297,7 +297,7 @@ public class ContentControlInTurnTests
     public void Open_AClosedCard_ShowsItsBodyInTheSameFrame()
     {
         var (window, list, _) = ShowList("one", "closed");
-        Assert.Empty(CardIn(list, "closed").GetVisualDescendants().OfType<ContentControlInTurn>());
+        Assert.Empty(CardIn(list, "closed").GetVisualDescendants().OfType<ContentControlNearView>());
 
         OpenWithNoAnimation(CardIn(list, "closed"));
         RunFirstFrame();
@@ -418,7 +418,7 @@ public class ContentControlInTurnTests
                 return NewBody();
             });
             List.ItemTemplate = new FuncDataTemplate<string>((name, _) =>
-                new Card { Title = name, IsExpanded = !name.StartsWith("closed"), Content = new ContentControlInTurn { Content = name, ContentTemplate = body } });
+                new Card { Title = name, IsExpanded = !name.StartsWith("closed"), Content = new ContentControlNearView { Content = name, ContentTemplate = body } });
             List.ItemsSource = names;
             Window = TestWindow.Show(new ScrollViewer { Content = List }, 400, 400);
         }
@@ -524,7 +524,7 @@ public class ContentControlInTurnTests
 
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(first, ShownBodies(list));
-        var controls = list.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+        var controls = list.GetVisualDescendants().OfType<ContentControlNearView>().ToList();
         Assert.Equal(14, controls.Count);
         Assert.Null(MadeBodyOf(controls.Single(control => control.Content is "l")));
         Assert.Null(MadeBodyOf(controls.Single(control => control.Content is "last")));
@@ -578,7 +578,7 @@ public class ContentControlInTurnTests
         var bodies = new MadeBodies([]);
         bodies.List.ItemsSource = Names(4);
         RunFirstFrame();
-        var waiting = bodies.List.GetVisualDescendants().OfType<ContentControlInTurn>().Select(control => new WeakReference(control)).ToList();
+        var waiting = bodies.List.GetVisualDescendants().OfType<ContentControlNearView>().Select(control => new WeakReference(control)).ToList();
 
         bodies.Window.Close();
         Dispatcher.UIThread.RunJobs();
@@ -637,7 +637,7 @@ public class ContentControlInTurnTests
     [AvaloniaFact]
     public void Attach_AnItemWithNoView_HasAPlaceOnlyUntilItsTurn()
     {
-        var empty = new ContentControlInTurn { Content = new ItemWithNoView() };
+        var empty = new ContentControlNearView { Content = new ItemWithNoView() };
         var window = TestWindow.Show(new Panel());
 
         window.Content = new StackPanel { Children = { empty } };
@@ -657,7 +657,7 @@ public class ContentControlInTurnTests
     private sealed record ItemOfAnItem(ItemOfItems Item);
     private sealed record ItemOfAList(params object[] Items);
 
-    private static ContentControlInTurn ControlOf(object item) => new() { Content = item, ContentTemplate = new FuncDataTemplate<object>((data, _) => ViewOf(data)) };
+    private static ContentControlNearView ControlOf(object item) => new() { Content = item, ContentTemplate = new FuncDataTemplate<object>((data, _) => ViewOf(data)) };
 
     private static Control ViewOf(object item) => item switch
     {
@@ -715,7 +715,7 @@ public class ContentControlInTurnTests
         PlacesOf(scroller, new Item(250), new Item(250), new Item(250), new Item(250));
         RunBodiesInView();
 
-        var last = (ContentControlInTurn)((StackPanel)scroller.Content!).Children[^1];
+        var last = (ContentControlNearView)((StackPanel)scroller.Content!).Children[^1];
         Assert.Null(BodyIn(last));
         Assert.Equal(250, last.Bounds.Height);
         window.Close();
@@ -725,15 +725,15 @@ public class ContentControlInTurnTests
     private const double OpenHeight = 200;
 
     // A place that holds a whole card. Its body is as high as the card is in its state.
-    private static ContentControlInTurn CardPlaceOf(object item, double openHeight, bool isOpen)
+    private static ContentControlNearView CardPlaceOf(object item, double openHeight, bool isOpen)
     {
-        var place = new ContentControlInTurn { Content = item, IsOpen = isOpen };
+        var place = new ContentControlNearView { Content = item, IsOpen = isOpen };
         place.ContentTemplate = new FuncDataTemplate<object>((_, _) =>
         {
             var card = new Border { Height = HeightOf(place.IsOpen) };
             place.PropertyChanged += (_, e) =>
             {
-                if (e.Property == ContentControlInTurn.IsOpenProperty)
+                if (e.Property == ContentControlNearView.IsOpenProperty)
                     card.Height = HeightOf(place.IsOpen);
             };
             return card;
@@ -744,7 +744,7 @@ public class ContentControlInTurnTests
     }
 
     // The heights of the places, before a card is in.
-    private static List<double> ShowCardPlaces(ScrollViewer scroller, params ContentControlInTurn[] places)
+    private static List<double> ShowCardPlaces(ScrollViewer scroller, params ContentControlNearView[] places)
     {
         var stack = new StackPanel();
         stack.Children.AddRange(places);
@@ -760,7 +760,7 @@ public class ContentControlInTurnTests
         var card = new Card { Title = "Card", IsExpanded = false };
         var window = TestWindow.Show(new StackPanel { Children = { card } });
 
-        Assert.Equal(card.Bounds.Height, new BodyHeights().HeightFor(ClosedPlaceOf(new Item(1))));
+        Assert.Equal(card.Bounds.Height, new CardHeights().HeightFor(ClosedPlaceOf(new Item(1))));
         window.Close();
     }
 
@@ -781,14 +781,14 @@ public class ContentControlInTurnTests
         window.Close();
     }
 
-    private static ContentControlInTurn OpenPlaceOf(object item) => new() { Content = item };
+    private static ContentControlNearView OpenPlaceOf(object item) => new() { Content = item };
 
-    private static ContentControlInTurn ClosedPlaceOf(object item) => new() { Content = item, IsOpen = false };
+    private static ContentControlNearView ClosedPlaceOf(object item) => new() { Content = item, IsOpen = false };
 
     // Puts the place into the body of another place.
-    private static ContentControlInTurn Inside(ContentControlInTurn place)
+    private static ContentControlNearView Inside(ContentControlNearView place)
     {
-        var outer = new ContentControlInTurn { Content = place };
+        var outer = new ContentControlNearView { Content = place };
         outer.ShowNow();
         Assert.Same(outer, place.GetVisualParent());
         return place;
@@ -797,7 +797,7 @@ public class ContentControlInTurnTests
     [AvaloniaFact]
     public void HeightFor_APlaceWithNoHeight_TakesItsTypeAtTheOtherDepthElseTheMiddleOfItsStateAndDepth()
     {
-        var heights = new BodyHeights();
+        var heights = new CardHeights();
         heights.Keep(OpenPlaceOf(new Item(1)), 900);
         heights.Keep(Inside(OpenPlaceOf(new OtherItem(1))), 100);
         heights.Keep(Inside(ClosedPlaceOf(new OtherItem(1))), 30);
@@ -892,7 +892,7 @@ public class ContentControlInTurnTests
         window.Close();
     }
 
-    private sealed class PlaceThatCounts : ContentControlInTurn
+    private sealed class PlaceThatCounts : ContentControlNearView
     {
         public int Measures { get; private set; }
 
@@ -958,7 +958,7 @@ public class ContentControlInTurnTests
     {
         const double area = 40000;
         var template = new FuncDataTemplate<string>((_, _) => new PanelThatWraps(area));
-        var controls = Enumerable.Range(0, 8).Select(_ => new ContentControlInTurn { Content = "text", ContentTemplate = template }).ToList();
+        var controls = Enumerable.Range(0, 8).Select(_ => new ContentControlNearView { Content = "text", ContentTemplate = template }).ToList();
         var stack = new StackPanel();
         stack.Children.AddRange(controls);
         var window = TestWindow.Show(new Panel());
@@ -998,7 +998,7 @@ public class ContentControlInTurnTests
         });
         var list = new ListCard
         {
-            ItemTemplate = new FuncDataTemplate<string>((name, _) => new ContentControlInTurn { Content = name, ContentTemplate = template })
+            ItemTemplate = new FuncDataTemplate<string>((name, _) => new ContentControlNearView { Content = name, ContentTemplate = template })
         };
         var window = TestWindow.Show(new ScrollViewer { Content = list });
         list.ItemsSource = new[] { "first" };
@@ -1008,7 +1008,7 @@ public class ContentControlInTurnTests
         {
             list.ItemsSource = new[] { "second" };
             RunFirstFrame();
-            var place = list.GetVisualDescendants().OfType<ContentControlInTurn>().Single();
+            var place = list.GetVisualDescendants().OfType<ContentControlNearView>().Single();
             Assert.Null(BodyIn(place));
             var height = place.Bounds.Height;
 
@@ -1021,7 +1021,7 @@ public class ContentControlInTurnTests
     }
 
     // Shows the item in a scroll area that knows the height of the known item, before the body of the item is in.
-    private static (Window Window, ContentControlInTurn Outer) ShowAfter(object? known, object item)
+    private static (Window Window, ContentControlNearView Outer) ShowAfter(object? known, object item)
     {
         var scroller = new ScrollViewer();
         var window = TestWindow.Show(scroller);
@@ -1031,12 +1031,12 @@ public class ContentControlInTurnTests
 
         var stack = StackOf(item);
         scroller.Content = stack;
-        return (window, (ContentControlInTurn)stack.Children[0]);
+        return (window, (ContentControlNearView)stack.Children[0]);
     }
 
-    private static List<ContentControlInTurn> ControlsIn(ContentControlInTurn outer) => outer.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+    private static List<ContentControlNearView> ControlsIn(ContentControlNearView outer) => outer.GetVisualDescendants().OfType<ContentControlNearView>().ToList();
 
-    private static double KeptHeightOf(ContentControlInTurn control) => BodyHeights.Around(control).HeightFor(control);
+    private static double KeptHeightOf(ContentControlNearView control) => CardHeights.Around(control).HeightFor(control);
 
     [AvaloniaFact]
     public void Height_OfABodyWithAListOfAnUnknownType_StaysBoundedWhileTheBodiesOfTheListCome()
@@ -1224,7 +1224,7 @@ public class ContentControlInTurnTests
     // Each place in view has its body, and a place far from the view has none.
     private static void AssertOnlyTheBodiesNearTheViewAreMade(ScrollViewer scroller)
     {
-        var places = ((StackPanel)scroller.Content!).Children.OfType<ContentControlInTurn>().ToList();
+        var places = ((StackPanel)scroller.Content!).Children.OfType<ContentControlNearView>().ToList();
         var view = new Rect(scroller.Bounds.Size);
         var inView = places.Where(place => view.Intersects(new Rect(new Point(0, TopInView(scroller, place)), place.Bounds.Size))).ToList();
         Assert.NotEmpty(inView);
@@ -1388,7 +1388,7 @@ public class ContentControlInTurnTests
     private const double WindowHeight = 300;
 
     // Every body is made, and the scroll is at the top.
-    private static (Window Window, ScrollViewer Scroller, List<ContentControlInTurn> Controls) ShowControls(params ContentControlInTurn[] controls)
+    private static (Window Window, ScrollViewer Scroller, List<ContentControlNearView> Controls) ShowControls(params ContentControlNearView[] controls)
     {
         var stack = new StackPanel();
         stack.Children.AddRange(controls);
@@ -1399,7 +1399,7 @@ public class ContentControlInTurnTests
         return (window, scroller, [.. controls]);
     }
 
-    private static void MakeEveryBody(IEnumerable<ContentControlInTurn> controls)
+    private static void MakeEveryBody(IEnumerable<ContentControlNearView> controls)
     {
         foreach (var control in controls.Where(control => MadeBodyOf(control) is null))
         {
@@ -1408,10 +1408,10 @@ public class ContentControlInTurnTests
         }
     }
 
-    private static (Window Window, ScrollViewer Scroller, List<ContentControlInTurn> Controls) ShowItems(params object[] items) =>
+    private static (Window Window, ScrollViewer Scroller, List<ContentControlNearView> Controls) ShowItems(params object[] items) =>
         ShowControls([.. items.Select(ControlOf)]);
 
-    private static ContentControlInTurn ControlWith(Control view) => new() { Content = "text", ContentTemplate = new FuncDataTemplate<string>((_, _) => view) };
+    private static ContentControlNearView ControlWith(Control view) => new() { Content = "text", ContentTemplate = new FuncDataTemplate<string>((_, _) => view) };
 
     private static void ScrollTo(ScrollViewer scroller, double place)
     {
@@ -1570,7 +1570,7 @@ public class ContentControlInTurnTests
         var outer = controls[1];
         Assert.True(IsKept(outer));
         Assert.Equal(1800, outer.Bounds.Height);
-        var inner = MadeBodyOf(outer)!.GetLogicalDescendants().OfType<ContentControlInTurn>().ToList();
+        var inner = MadeBodyOf(outer)!.GetLogicalDescendants().OfType<ContentControlNearView>().ToList();
         Assert.Equal(threeLevels ? 4 : 3, inner.Count);
         Assert.All(inner, control => Assert.NotNull(MadeBodyOf(control)));
         var made = inner.Select(MadeBodyOf).ToList();
@@ -1774,7 +1774,7 @@ public class ContentControlInTurnTests
         bodies.List.SelectedItem = "new";
         RunFirstFrame();
         var card = CardIn(bodies.List, "new");
-        var control = (ContentControlInTurn)card.Content!;
+        var control = (ContentControlNearView)card.Content!;
         Assert.NotNull(BodyIn(control));
         var height = card.Bounds.Height;
 
@@ -1795,7 +1795,7 @@ public class ContentControlInTurnTests
     {
         var bodies = new MadeBodies(Names(20));
         var card = CardIn(bodies.List, "name 0");
-        var control = (ContentControlInTurn)card.Content!;
+        var control = (ContentControlNearView)card.Content!;
         var body = MadeBodyOf(control);
         var height = card.Bounds.Height;
         foreach (var collapse in card.GetVisualDescendants().OfType<PanelCollapse>())
@@ -1906,7 +1906,7 @@ public class ContentControlInTurnTests
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference RemoveKept(StackPanel stack, List<ContentControlInTurn> controls, bool becauseOfNewContent)
+    private static WeakReference RemoveKept(StackPanel stack, List<ContentControlNearView> controls, bool becauseOfNewContent)
     {
         Assert.True(IsKept(controls[1]));
         var kept = new WeakReference(MadeBodyOf(controls[1]));

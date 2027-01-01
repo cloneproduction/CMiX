@@ -60,7 +60,7 @@ public class PanelInspectorCardsTests : IDisposable
         TestServiceProviderFactory.Pump();
         screen.Window.Height = 500;
         screen.Select(NodeAt(screen, 0));
-        CardBodies.MakeEveryOne(screen.Editor);
+        CardPlaces.MakeEveryOne(screen.Editor);
         return screen;
     }
 
@@ -103,15 +103,15 @@ public class PanelInspectorCardsTests : IDisposable
     private static void RunFirstFrame() => Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
 
     // Also the cards that are out of the window.
-    private static List<Card> Cards(PanelInspectorScreen screen) => CardBodies.CardsIn(screen.Editor);
+    private static List<Card> Cards(PanelInspectorScreen screen) => CardPlaces.CardsIn(screen.Editor);
 
-    private static List<ContentControlInTurn> Places(PanelInspectorScreen screen) => CardBodies.PlacesIn(screen.Editor);
+    private static List<ContentControlNearView> Places(PanelInspectorScreen screen) => CardPlaces.PlacesIn(screen.Editor);
 
     private static List<object?> PlaceItems(PanelInspectorScreen screen) => Places(screen).Select(place => place.Content).ToList();
 
     // The items whose card is made with its body. A card that is not near the view is a logical child only.
-    private static List<object?> BodyItems(PanelInspectorScreen screen) =>
-        Cards(screen).Where(card => CardBodies.PlaceOf(card) is { IsEffectivelyVisible: true } && card is { HeaderToggle.Bounds.Height: > 0, Content: Control { Bounds.Height: > 0 } }).Select(card => card.DataContext).ToList();
+    private static List<object?> CardItems(PanelInspectorScreen screen) =>
+        Cards(screen).Where(card => CardPlaces.PlaceOf(card) is { IsEffectivelyVisible: true } && card is { HeaderToggle.Bounds.Height: > 0, Content: Control { Bounds.Height: > 0 } }).Select(card => card.DataContext).ToList();
 
     private static void ScrollTo(PanelInspectorScreen screen, double place)
     {
@@ -135,7 +135,7 @@ public class PanelInspectorCardsTests : IDisposable
 
             TestServiceProviderFactory.Pump();
             Assert.Equal(EveryCardOf(layer), PlaceItems(screen));
-            Assert.Equal(EveryCardOf(layer), BodyItems(screen));
+            Assert.Equal(EveryCardOf(layer), CardItems(screen));
         }
     }
 
@@ -150,7 +150,7 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.Empty(Cards(screen));
 
         TestServiceProviderFactory.Pump();
-        Assert.Equal(ModulatorsOf(layer), BodyItems(screen));
+        Assert.Equal(ModulatorsOf(layer), CardItems(screen));
     }
 
     [AvaloniaFact]
@@ -163,8 +163,8 @@ public class PanelInspectorCardsTests : IDisposable
 
         screen.Select(NodeAt(screen, 0));
 
-        Assert.All(waiting, place => Assert.Null(CardBodies.BodyMadeIn(place)));
-        Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
+        Assert.All(waiting, place => Assert.Null(CardPlaces.CardMadeIn(place)));
+        Assert.Equal(EveryCardOf(LayerAt(screen, 0)), CardItems(screen));
     }
 
     [AvaloniaFact]
@@ -180,9 +180,9 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.Empty(Cards(screen));
 
         TestServiceProviderFactory.Pump();
-        Assert.Contains(FiltersOf(layer)[0], BodyItems(screen));
-        Assert.DoesNotContain(FiltersOf(layer)[^1], BodyItems(screen));
-        Assert.Equal(CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content), BodyItems(screen));
+        Assert.Contains(FiltersOf(layer)[0], CardItems(screen));
+        Assert.DoesNotContain(FiltersOf(layer)[^1], CardItems(screen));
+        Assert.Equal(CardPlaces.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content), CardItems(screen));
     }
 
     // The bodies of these filters end with a section, with a list of modulators or with a row.
@@ -225,7 +225,7 @@ public class PanelInspectorCardsTests : IDisposable
         screen.Select(screen.LayerNode);
         screen.Scroller.LayoutUpdated -= OnLayoutUpdated;
 
-        Assert.Equal(modulators + 1, BodyItems(screen).Count);
+        Assert.Equal(modulators + 1, CardItems(screen).Count);
         var highestModulator = Places(screen).Skip(1).Max(place => place.Bounds.Height);
         var bound = screen.Scroller.Extent.Height + modulators * Math.Max(300, highestModulator);
         Assert.True(largest <= bound, $"The largest height is {largest}, the bound is {bound}.");
@@ -310,7 +310,7 @@ public class PanelInspectorCardsTests : IDisposable
 
             Assert.False(screen.Editor.IsSet(Layoutable.MinHeightProperty));
             Assert.Equal(cards, Cards(screen));
-            Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
+            Assert.Equal(EveryCardOf(LayerAt(screen, 0)), CardItems(screen));
             Assert.Equal(Place, screen.Scroller.Offset.Y);
         }
     }
@@ -324,9 +324,9 @@ public class PanelInspectorCardsTests : IDisposable
         ((Composition)screen.CompositionNode.Item!).LayerManager.Edits.RemoveItem(LayerAt(screen, 1));
         TestServiceProviderFactory.Pump();
 
-        Assert.DoesNotContain(Places(screen), place => place.IsEffectivelyVisible && CardBodies.BodyMadeIn(place) is null);
+        Assert.DoesNotContain(Places(screen), place => place.IsEffectivelyVisible && CardPlaces.CardMadeIn(place) is null);
         screen.Select(NodeAt(screen, 0));
-        Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
+        Assert.Equal(EveryCardOf(LayerAt(screen, 0)), CardItems(screen));
     }
 
     [AvaloniaFact]
@@ -355,7 +355,7 @@ public class PanelInspectorCardsTests : IDisposable
 
         TestServiceProviderFactory.Pump();
         Assert.Equal(cards, Cards(screen));
-        Assert.Equal(ModulatorsOf(LayerAt(screen, 1)), BodyItems(screen));
+        Assert.Equal(ModulatorsOf(LayerAt(screen, 1)), CardItems(screen));
         Assert.True(focused.IsFocused);
     }
 
@@ -375,7 +375,7 @@ public class PanelInspectorCardsTests : IDisposable
         RunFirstFrame();
 
         Assert.Same(FiltersOf(layer)[^1], card.DataContext);
-        Assert.Contains(card.DataContext, BodyItems(screen));
+        Assert.Contains(card.DataContext, CardItems(screen));
         var bottom = card.TranslatePoint(new Point(0, height), screen.Scroller)!.Value.Y;
         TestServiceProviderFactory.Pump();
         Assert.Equal(height, card.Bounds.Height);
@@ -394,7 +394,7 @@ public class PanelInspectorCardsTests : IDisposable
             layer.TextureModifierManager.Edits.MoveItem(1, 2 * call);
             RunFirstFrame();
 
-            Assert.Equal(items, BodyItems(screen).Cast<IControl>().ToHashSet());
+            Assert.Equal(items, CardItems(screen).Cast<IControl>().ToHashSet());
         }
     }
 
@@ -412,7 +412,7 @@ public class PanelInspectorCardsTests : IDisposable
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
         Assert.Empty(screen.Window.GetVisualDescendants().OfType<PanelInspector>());
-        Assert.All(places, place => Assert.Null(CardBodies.BodyMadeIn(place)));
+        Assert.All(places, place => Assert.Null(CardPlaces.CardMadeIn(place)));
         Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
         editor.Content = null;
         Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
@@ -439,9 +439,9 @@ public class PanelInspectorCardsTests : IDisposable
             TestServiceProviderFactory.Pump();
 
             Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
-            var places = CardBodies.PlacesIn(editor);
+            var places = CardPlaces.PlacesIn(editor);
             Assert.Equal(EveryCardOf(LayerAt(screen, call % 2)), places.Select(place => place.Content));
-            Assert.All(places, place => Assert.NotNull(CardBodies.BodyMadeIn(place)));
+            Assert.All(places, place => Assert.NotNull(CardPlaces.CardMadeIn(place)));
         }
         window.Close();
     }
@@ -479,7 +479,7 @@ public class PanelInspectorCardsTests : IDisposable
         }
     }
 
-    private static bool IsInTheWindow(Card card) => CardBodies.BodyInTheWindow(CardBodies.PlaceOf(card)!) is not null;
+    private static bool IsInTheWindow(Card card) => CardPlaces.CardInTheWindow(CardPlaces.PlaceOf(card)!) is not null;
 
     // Shows the filter of a new layer, with these modulators.
     private PanelInspectorScreen ShowModulators(IEnumerable<Type> types)
@@ -537,7 +537,7 @@ public class PanelInspectorCardsTests : IDisposable
         RunIdleJobs();
         GarbageCollection.Collect();
 
-        var near = CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Count;
+        var near = CardPlaces.PlacesNearTheView(screen.Window, screen.Scroller).Count;
         Assert.InRange(made.Count(card => card.IsAlive), 1, near);
         Assert.Equal(Cards(screen).Count, made.Count);
     }
@@ -545,7 +545,7 @@ public class PanelInspectorCardsTests : IDisposable
     // Of the items of the list. The card of the selected item also counts when it is far.
     private static void AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(PanelInspectorScreen screen, PrefabManager list)
     {
-        var allowed = CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content).Append(list.SelectedItem).ToHashSet();
+        var allowed = CardPlaces.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content).Append(list.SelectedItem).ToHashSet();
         var made = Cards(screen).Select(card => card.DataContext).Where(item => list.ManagerData.Items.Contains(item)).ToList();
         Assert.NotEmpty(made);
         Assert.Subset(allowed, made.ToHashSet());
@@ -572,9 +572,9 @@ public class PanelInspectorCardsTests : IDisposable
 
         Assert.Equal(added + 1, Places(screen).Count);
         AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
-        Assert.Contains(list.ManagerData.Items[1], BodyItems(screen));
-        Assert.Subset(BodyItems(screen).ToHashSet(), CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content).ToHashSet());
-        Assert.Contains(list.SelectedItem, BodyItems(screen));
+        Assert.Contains(list.ManagerData.Items[1], CardItems(screen));
+        Assert.Subset(CardItems(screen).ToHashSet(), CardPlaces.PlacesNearTheView(screen.Window, screen.Scroller).Select(place => place.Content).ToHashSet());
+        Assert.Contains(list.SelectedItem, CardItems(screen));
         RunIdleJobs();
         AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
     }
@@ -601,7 +601,7 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.Same(filter, filters.ManagerData.Items[0]);
         Assert.Equal(modulators + 2, Places(screen).Count);
         AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
-        Assert.Contains(list.ManagerData.Items[0], BodyItems(screen));
+        Assert.Contains(list.ManagerData.Items[0], CardItems(screen));
         RunIdleJobs();
         AssertOnlyTheCardsNearTheViewAndTheSelectedOneAreMade(screen, list);
     }
@@ -615,7 +615,7 @@ public class PanelInspectorCardsTests : IDisposable
         ShowPlacesAgain(screen);
         TestServiceProviderFactory.Pump();
 
-        Assert.Null(CardBodies.BodyMadeIn(Places(screen)[^1]));
+        Assert.Null(CardPlaces.CardMadeIn(Places(screen)[^1]));
     }
 
     // The place of the scroll is in the middle of cards that were never made.
@@ -652,7 +652,7 @@ public class PanelInspectorCardsTests : IDisposable
     {
         var screen = ShowModulators(Enumerable.Repeat(typeof(LFOModulator), 8));
         var input = new MeasuredInput(screen.Window);
-        CardBodies.MakeEveryOne(screen.Editor);
+        CardPlaces.MakeEveryOne(screen.Editor);
         var cards = Cards(screen);
         Places(screen)[0].ShowNow()!.Focus(NavigationMethod.Tab);
 
@@ -746,7 +746,7 @@ public class PanelInspectorCardsTests : IDisposable
 
         var card = Assert.Single(Cards(screen));
         Assert.Same(item, card.DataContext);
-        Assert.Equal([item], BodyItems(screen));
+        Assert.Equal([item], CardItems(screen));
         Assert.True(IsInTheWindow(card));
         Assert.True(card.IsSelected);
         Assert.True(ContextMenuOpener.HasMenu(card));
@@ -792,7 +792,7 @@ public class PanelInspectorCardsTests : IDisposable
         // The title of the list cannot take the focus here, so only places are left.
         foreach (var title in panel.GetVisualDescendants().OfType<Control>().Where(PanelCurrentItem.IsTitle).ToList())
             title.Focusable = false;
-        Assert.IsType<ContentControlInTurn>(PanelCurrentItem.Before(panel, new Button()));
+        Assert.IsType<ContentControlNearView>(PanelCurrentItem.Before(panel, new Button()));
         Assert.Null(PanelCurrentItem.FirstOf(panel));
 
         var header = Places(screen)[2].ShowNow();
@@ -814,8 +814,8 @@ public class PanelInspectorCardsTests : IDisposable
         if (wasMade)
             Places(screen)[selected].ShowNow();
         TestServiceProviderFactory.Pump();
-        Assert.Null(CardBodies.BodyInTheWindow(Places(screen)[selected]));
-        Assert.Equal(wasMade, CardBodies.BodyMadeIn(Places(screen)[selected]) is not null);
+        Assert.Null(CardPlaces.CardInTheWindow(Places(screen)[selected]));
+        Assert.Equal(wasMade, CardPlaces.CardMadeIn(Places(screen)[selected]) is not null);
 
         var target = screen.Editor.GetVisualDescendants().OfType<ListCard>().Single().FocusTarget(null);
 
@@ -872,7 +872,7 @@ public class PanelInspectorCardsTests : IDisposable
         RunFirstFrame();
         Assert.Equal([items[1], items[0], .. items.Skip(2)], ModulatorListOf(screen).ManagerData.Items);
         Assert.Equal(ModulatorListOf(screen).ManagerData.Items, PlaceItems(screen));
-        Assert.Contains(items[0], BodyItems(screen));
+        Assert.Contains(items[0], CardItems(screen));
 
         screen.UndoManager.Undo();
         RunFirstFrame();
@@ -901,11 +901,11 @@ public class PanelInspectorCardsTests : IDisposable
             modulator.IsExpanded = true;
             TestServiceProviderFactory.Pump();
             Assert.Equal(height, place.Bounds.Height);
-            Assert.Equal(call == 1, CardBodies.BodyMadeIn(place) is not null);
+            Assert.Equal(call == 1, CardPlaces.CardMadeIn(place) is not null);
 
             place.ShowNow();
             TestServiceProviderFactory.Pump();
-            Assert.Null(CardBodies.BodyInTheWindow(place));
+            Assert.Null(CardPlaces.CardInTheWindow(place));
         }
     }
 
@@ -976,7 +976,7 @@ public class PanelInspectorCardsTests : IDisposable
         scroller.Offset = new Vector(0, scroller.Extent.Height * part);
         RunFirstFrame();
         Places(screen).First(place => TopInView(scroller, place) >= 0).ShowNow();
-        var before = BodyItems(screen).Count;
+        var before = CardItems(screen).Count;
         var text = HighestTextInView(scroller)!;
         var top = TopInView(scroller, text);
 
@@ -988,7 +988,7 @@ public class PanelInspectorCardsTests : IDisposable
         scroller.LayoutUpdated -= OnLayoutUpdated;
         Check();
 
-        var came = BodyItems(screen).Count - before;
+        var came = CardItems(screen).Count - before;
         Assert.True(came > 5, $"Only {came} cards came.");
         Assert.True(moves.Count >= came, $"{moves.Count} checks for {came} cards.");
         Assert.True(moves.All(move => move == 0), $"The largest move is {moves.MaxBy(Math.Abs)}, the last one {moves[^1]}.");
@@ -1021,7 +1021,7 @@ public class PanelInspectorCardsTests : IDisposable
         Assert.Empty(Cards(screen));
 
         Dispatcher.UIThread.RunJobs(DispatcherPriority.ContextIdle);
-        Assert.Contains(place.Content, BodyItems(screen));
+        Assert.Contains(place.Content, CardItems(screen));
         Assert.Equal(0, TopInView(screen.Scroller, place));
         Assert.True(((Control)screen.Scroller.Content!).IsSet(Layoutable.MinHeightProperty));
         return (screen, place);

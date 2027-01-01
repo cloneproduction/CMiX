@@ -45,15 +45,15 @@ using Wave = CMiX.Core.Texturing.Filters.Wave;
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // A card leaves the window when it is not in view, and comes back as the same control with the values of now.
-public class KeptBodyTests : IDisposable
+public class KeptCardTests : IDisposable
 {
     private readonly TestWindows windows = new();
 
     public void Dispose() => windows.Dispose();
 
-    private static List<ContentControlInTurn> PlacesOf(PanelInspectorScreen screen) => CardBodies.PlacesIn(screen.Editor);
+    private static List<ContentControlNearView> PlacesOf(PanelInspectorScreen screen) => CardPlaces.PlacesIn(screen.Editor);
 
-    private static Control? InTheWindow(ContentControlInTurn control) => CardBodies.BodyInTheWindow(control);
+    private static Control? InTheWindow(ContentControlNearView control) => CardPlaces.CardInTheWindow(control);
 
     private static void ScrollTo(PanelInspectorScreen screen, double place)
     {
@@ -141,7 +141,7 @@ public class KeptBodyTests : IDisposable
     }
 
     // A new card of the item at the same place.
-    private static List<string> ShownByANewCard(ContentControlInTurn control)
+    private static List<string> ShownByANewCard(ContentControlNearView control)
     {
         var item = control.Content;
         control.SetCurrentValue(ContentControl.ContentProperty, null);
@@ -151,7 +151,7 @@ public class KeptBodyTests : IDisposable
     }
 
     // Changes the values while the card is out, and gives true when the card shows a new value after its return.
-    private static bool ShowsANewValueAfterTheReturn(PanelInspectorScreen screen, ContentControlInTurn control, ValueKind kind)
+    private static bool ShowsANewValueAfterTheReturn(PanelInspectorScreen screen, ContentControlNearView control, ValueKind kind)
     {
         ScrollTo(screen, PlaceOf(screen, control));
         var card = InTheWindow(control);
@@ -344,7 +344,7 @@ public class KeptBodyTests : IDisposable
     public void Scroll_ACardInUseOutOfTheView_StaysInTheWindowUntilTheUseEnds(string use, int count)
     {
         var (screen, card) = ShowAListFor(use, count);
-        var place = CardBodies.PlaceOf(card)!;
+        var place = CardPlaces.PlaceOf(card)!;
         var end = Start(use, screen, card);
 
         ScrollTo(screen, double.MaxValue);
@@ -356,7 +356,7 @@ public class KeptBodyTests : IDisposable
         PlacesOf(screen)[^1].ShowNow()!.Focus();
         TestServiceProviderFactory.Pump();
         Assert.Null(InTheWindow(place));
-        Assert.Same(card, CardBodies.BodyMadeIn(place));
+        Assert.Same(card, CardPlaces.CardMadeIn(place));
     }
 
     // Only the view knows the height that the user gives to a text box with its grip.
@@ -397,7 +397,7 @@ public class KeptBodyTests : IDisposable
         TestServiceProviderFactory.Pump();
         screen.Select(screen.Rows<FiltersGroup>()[^1]);
 
-        CardBodies.MakeEveryOne(screen.Editor);
+        CardPlaces.MakeEveryOne(screen.Editor);
         var places = PlacesOf(screen);
         Assert.Equal(count, places.Count);
         Assert.True(places.Count(place => InTheWindow(place) is null) > 6);
@@ -471,7 +471,7 @@ public class KeptBodyTests : IDisposable
         public void Look()
         {
             var known = cards.Select(card => card.Target).ToHashSet();
-            cards.AddRange(CardBodies.CardsIn(screen.Editor).Where(card => !known.Contains(card)).Select(card => new WeakReference(card)));
+            cards.AddRange(CardPlaces.CardsIn(screen.Editor).Where(card => !known.Contains(card)).Select(card => new WeakReference(card)));
         }
 
         public int Made => cards.Count;
@@ -488,10 +488,10 @@ public class KeptBodyTests : IDisposable
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int CountInTheWindow(PanelInspectorScreen screen) =>
-        screen.Editor.GetVisualDescendants().OfType<ContentControlInTurn>().Count(place => InTheWindow(place) is not null);
+        screen.Editor.GetVisualDescendants().OfType<ContentControlNearView>().Count(place => InTheWindow(place) is not null);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static int CountNearTheView(PanelInspectorScreen screen) => CardBodies.PlacesNearTheView(screen.Window, screen.Scroller).Count;
+    private static int CountNearTheView(PanelInspectorScreen screen) => CardPlaces.PlacesNearTheView(screen.Window, screen.Scroller).Count;
 
     private static void AssertTheCardsOutAreInTheLimit(PanelInspectorScreen screen, MadeCards cards)
     {
@@ -503,7 +503,7 @@ public class KeptBodyTests : IDisposable
     private static bool ShowsACardInView(PanelInspectorScreen screen)
     {
         var view = new Rect(screen.Scroller.Viewport);
-        return screen.Editor.GetVisualDescendants().OfType<ContentControlInTurn>()
+        return screen.Editor.GetVisualDescendants().OfType<ContentControlNearView>()
             .Any(place => InTheWindow(place) is not null && view.Intersects(new Rect(place.TranslatePoint(default, screen.Scroller)!.Value, place.Bounds.Size)));
     }
 
@@ -592,7 +592,7 @@ public class KeptBodyTests : IDisposable
     }
 
     private static bool HasAModulatorInTheWindow(PanelInspectorScreen screen) =>
-        screen.Editor.GetVisualDescendants().OfType<ContentControlInTurn>().Any(place => place.Content is LFOModulator && InTheWindow(place) is not null);
+        screen.Editor.GetVisualDescendants().OfType<ContentControlNearView>().Any(place => place.Content is LFOModulator && InTheWindow(place) is not null);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ScrollToTheCardOf(PanelInspectorScreen screen, object item) =>
@@ -644,7 +644,7 @@ public class KeptBodyTests : IDisposable
             SetOpen(filter, false);
             AnimationFrames.RunUntil(() => InTheWindow(place) is null);
             Assert.Null(InTheWindow(place));
-            Assert.Same(card, CardBodies.BodyMadeIn(place));
+            Assert.Same(card, CardPlaces.CardMadeIn(place));
 
             SetOpen(filter, true);
             AnimationFrames.RunUntil(() => InTheWindow(place) is not null);

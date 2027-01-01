@@ -87,7 +87,7 @@ public class SectionColorTests : IDisposable
     private static void Record(Visual root, int cards, SortedSet<string> colors)
     {
         OpenAll(root);
-        CardBodies.AssertEveryOneIsInTheWindow(root, cards);
+        CardPlaces.AssertEveryOneIsInTheWindow(root, cards);
         foreach (var section in root.GetVisualDescendants().OfType<ExpanderIndented>())
             colors.Add(PathOf(section) + " = " + ColorName(section.Background));
     }
@@ -131,7 +131,7 @@ public class SectionColorTests : IDisposable
             window.Height = node.Item is Layer ? HeightForEveryBody : height;
             viewModel.ProjectTree.Inspector.Inspect(node);
             TestServiceProviderFactory.Pump();
-            Record(inspector, CardBodies.CountFor(node.Item), colors);
+            Record(inspector, CardPlaces.CountFor(node.Item), colors);
         }
         window.Height = height;
 

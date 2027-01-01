@@ -24,12 +24,12 @@ public class CardsOutTests
     private const int MostCards = 24;
     private const double CardHeight = 600;
 
-    private static Control? CardMadeIn(ContentControlInTurn place) => place.GetLogicalChildren().OfType<Control>().SingleOrDefault();
+    private static Control? CardMadeIn(ContentControlNearView place) => place.GetLogicalChildren().OfType<Control>().SingleOrDefault();
 
-    private static bool IsOut(ContentControlInTurn place) => CardMadeIn(place) is not null && !place.GetVisualChildren().Any();
+    private static bool IsOut(ContentControlNearView place) => CardMadeIn(place) is not null && !place.GetVisualChildren().Any();
 
     // The card has places inside, one below the other.
-    private static ContentControlInTurn NewPlace(int inside = 0) => new()
+    private static ContentControlNearView NewPlace(int inside = 0) => new()
     {
         Content = "text",
         ContentTemplate = new FuncDataTemplate<string>((_, _) =>
@@ -40,11 +40,11 @@ public class CardsOutTests
         })
     };
 
-    private static List<ContentControlInTurn> PlacesInside(ContentControlInTurn place) => ((StackPanel)CardMadeIn(place)!).Children.Cast<ContentControlInTurn>().ToList();
+    private static List<ContentControlNearView> PlacesInside(ContentControlNearView place) => ((StackPanel)CardMadeIn(place)!).Children.Cast<ContentControlNearView>().ToList();
 
-    private static List<ContentControlInTurn> NewPlaces(int count) => Enumerable.Range(0, count).Select(_ => NewPlace()).ToList();
+    private static List<ContentControlNearView> NewPlaces(int count) => Enumerable.Range(0, count).Select(_ => NewPlace()).ToList();
 
-    private static ScrollViewer ScrollerWith(IEnumerable<ContentControlInTurn> places)
+    private static ScrollViewer ScrollerWith(IEnumerable<ContentControlNearView> places)
     {
         var stack = new StackPanel();
         stack.Children.AddRange(places);
@@ -54,20 +54,20 @@ public class CardsOutTests
     private static Window Show(Control content) => TestWindow.Show(content, 400, 300);
 
     // Brings the card of the place into view. The card that was in view leaves the window.
-    private static void ScrollTo(ScrollViewer scroller, ContentControlInTurn place)
+    private static void ScrollTo(ScrollViewer scroller, ContentControlNearView place)
     {
         scroller.Offset = new Vector(0, place.TranslatePoint(default, (Visual)scroller.Content!)!.Value.Y + 150);
         Dispatcher.UIThread.RunJobs();
         Assert.Single(place.GetVisualChildren());
     }
 
-    private static void ScrollThrough(ScrollViewer scroller, IEnumerable<ContentControlInTurn> places)
+    private static void ScrollThrough(ScrollViewer scroller, IEnumerable<ContentControlNearView> places)
     {
         foreach (var place in places)
             ScrollTo(scroller, place);
     }
 
-    private static List<int> Dropped(List<ContentControlInTurn> places) =>
+    private static List<int> Dropped(List<ContentControlNearView> places) =>
         Enumerable.Range(0, places.Count).Where(index => CardMadeIn(places[index]) is null).ToList();
 
     [AvaloniaFact]
@@ -165,8 +165,8 @@ public class CardsOutTests
                 ScrollThrough(scroller, PlacesInside(place));
             }
 
-            var living = scroller.GetLogicalDescendants().OfType<ContentControlInTurn>().Count(place => CardMadeIn(place) is not null);
-            var inTheWindow = scroller.GetVisualDescendants().OfType<ContentControlInTurn>().Count(place => place.GetVisualChildren().Any());
+            var living = scroller.GetLogicalDescendants().OfType<ContentControlNearView>().Count(place => CardMadeIn(place) is not null);
+            var inTheWindow = scroller.GetVisualDescendants().OfType<ContentControlNearView>().Count(place => place.GetVisualChildren().Any());
             Assert.InRange(living - inTheWindow, MostCards - 3, MostCards);
         }
         window.Close();
@@ -199,7 +199,7 @@ public class CardsOutTests
     [AvaloniaFact]
     public void Show_AgainAPanelWithCardsInsideACardOut_CountsThemAgain()
     {
-        List<ContentControlInTurn> places = [NewPlace(inside: 10), .. NewPlaces(40)];
+        List<ContentControlNearView> places = [NewPlace(inside: 10), .. NewPlaces(40)];
         var scroller = ScrollerWith(places);
         var window = Show(scroller);
         var inside = PlacesInside(places[0]);
@@ -297,7 +297,7 @@ public class CardsOutTests
     // The cards of a list of cards are the logical children of its items control.
     private sealed record ShownList(Window Window, ScrollViewer Scroller, ListCard List, ObservableCollection<string> Source)
     {
-        public List<ContentControlInTurn> Places => List.GetVisualDescendants().OfType<ContentControlInTurn>().ToList();
+        public List<ContentControlNearView> Places => List.GetVisualDescendants().OfType<ContentControlNearView>().ToList();
 
         public ItemsControl Items => List.GetVisualDescendants().OfType<ItemsControl>().First();
 
@@ -311,7 +311,7 @@ public class CardsOutTests
         {
             ItemsSource = source,
             DataContext = "the list",
-            ItemTemplate = new FuncDataTemplate<string>((_, _) => new ContentControlInTurn
+            ItemTemplate = new FuncDataTemplate<string>((_, _) => new ContentControlNearView
             {
                 [!ContentControl.ContentProperty] = new Binding(),
                 ContentTemplate = new FuncDataTemplate<string>((_, _) => new Card
