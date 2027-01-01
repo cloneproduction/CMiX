@@ -58,7 +58,7 @@ class Build : FalloutBuild
                 .SetOutput(PublishDirectory)
                 .SetVersion(Version));
 
-            ShippedSettingsFile.Copy(PublishDirectory / "connection.json",ExistsPolicy.FileOverwrite);
+            ShippedSettingsFile.Copy(PublishDirectory / "connection.json", ExistsPolicy.FileOverwrite);
             Log.Information("Shipped settings file: {File}", ShippedSettingsFile);
         });
 
