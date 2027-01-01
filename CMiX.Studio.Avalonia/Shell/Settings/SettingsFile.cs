@@ -38,6 +38,11 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
 
     private string? lastText;
 
+    // The text of the first settings, from a load that found no file to the first write that works. Else null.
+    private string? firstText;
+
+    private bool wasMissing;
+
     // The last settings read or saved. The first call reads the disk.
     public T Current => current ??= Load();
 
@@ -46,20 +51,23 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
     {
         var read = JsonSettingsFile.Read<T>(FilePath);
         IsUnread = read is null && File.Exists(FilePath);
-        if (read is null && !IsUnread)
+        wasMissing = read is null && !IsUnread;
+        if (wasMissing)
             return LoadFirstSettings();
 
         current = read ?? new T();
         lastText = JsonSettingsFile.Serialize(current);
+        firstText = null;
         return current;
     }
 
-    // The next SaveCurrent writes the first settings, also with no change. It does not write the defaults.
+    // While the file is missing, the next SaveCurrent writes the first settings, also with no change. It does not write the defaults.
     private T LoadFirstSettings()
     {
         var first = firstSettings();
         current = first ?? new T();
-        lastText = first is null ? JsonSettingsFile.Serialize(current) : null;
+        firstText = JsonSettingsFile.Serialize(current);
+        lastText = first is null ? firstText : null;
         return current;
     }
 
@@ -80,11 +88,14 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
         Write(settings);
     }
 
-    // A close with no change touches no disk. A write that fails throws, and the next call tries again.
+    // A close with no change keeps a file that appeared after the load. A write that fails throws, and the next call tries again.
     public void SaveCurrent()
     {
-        if (JsonSettingsFile.Serialize(Current) != lastText)
-            Write(Current);
+        var text = JsonSettingsFile.Serialize(Current);
+        if (text == lastText || (text == firstText && File.Exists(FilePath)))
+            return;
+
+        Write(Current);
     }
 
     private void Write(T settings)
@@ -93,13 +104,15 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
         KeepUnreadFile();
         JsonSettingsFile.Save(FilePath, settings);
         lastText = JsonSettingsFile.Serialize(settings);
+        firstText = null;
+        wasMissing = false;
         Saved?.Invoke(this, EventArgs.Empty);
     }
 
     // A copy that fails throws, so the write does not replace the only copy of the file.
     private void KeepUnreadFile()
     {
-        if (IsUnread && File.Exists(FilePath))
+        if ((IsUnread || wasMissing) && File.Exists(FilePath))
             File.Copy(FilePath, FilePath + UnreadSuffix, overwrite: true);
 
         IsUnread = false;

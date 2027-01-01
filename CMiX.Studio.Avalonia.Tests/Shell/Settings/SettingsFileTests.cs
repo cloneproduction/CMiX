@@ -391,6 +391,105 @@ public class SettingsFileTests
         Assert.False(File.Exists(file.FilePath + SettingsFile<StudioSettings>.UnreadSuffix));
     }
 
+    [Fact]
+    public void SaveCurrent_TheFileAppearsAndNothingChanged_KeepsTheFile()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => SettingsWith("10.0.0.5"));
+        file.Load();
+        File.WriteAllText(file.FilePath, AppearedText);
+
+        file.SaveCurrent();
+        file.SaveCurrent();
+
+        Assert.Equal(AppearedText, File.ReadAllText(file.FilePath));
+        Assert.False(File.Exists(CopyOf(file)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SaveCurrent_TheFileAppearsAndTheUserChanged_KeepsOneCopyOfIt(bool hasFirstSettings)
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => hasFirstSettings ? SettingsWith("10.0.0.5") : null);
+        file.Load();
+        File.WriteAllText(file.FilePath, AppearedText);
+
+        file.Current.Redis.Ip = "10.0.0.6";
+        file.SaveCurrent();
+        Assert.Equal(AppearedText, File.ReadAllText(CopyOf(file)));
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+
+        file.Current.Redis.Ip = "10.0.0.7";
+        file.SaveCurrent();
+        Assert.Equal(AppearedText, File.ReadAllText(CopyOf(file)));
+        Assert.Equal("10.0.0.7", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
+    [Fact]
+    public void Save_TheFileAppears_KeepsOneCopyOfIt()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => SettingsWith("10.0.0.5"));
+        file.Load();
+        File.WriteAllText(file.FilePath, AppearedText);
+
+        file.Save(SettingsWith("10.0.0.6"));
+        Assert.Equal(AppearedText, File.ReadAllText(CopyOf(file)));
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+
+        file.Save(SettingsWith("10.0.0.7"));
+        Assert.Equal(AppearedText, File.ReadAllText(CopyOf(file)));
+        Assert.Equal("10.0.0.7", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
+    // The first write fails before the file appears, the second one after.
+    [Fact]
+    public void SaveCurrent_TheFileAppearsAndTheWriteFails_KeepsACopyAtTheNextSave()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => SettingsWith("10.0.0.5"));
+        file.Load();
+        file.Current.Redis.Ip = "10.0.0.6";
+
+        using (File.Open(file.FilePath + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            Assert.Throws<IOException>(file.SaveCurrent);
+            File.WriteAllText(file.FilePath, AppearedText);
+            Assert.Throws<IOException>(file.SaveCurrent);
+            Assert.Equal(AppearedText, File.ReadAllText(file.FilePath));
+        }
+
+        file.SaveCurrent();
+
+        Assert.Equal(AppearedText, File.ReadAllText(CopyOf(file)));
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
+    [Fact]
+    public void SaveCurrent_TheFileAppearsAndTheCopyFails_WritesNothingUntilTheCopyWorks()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => SettingsWith("10.0.0.5"));
+        file.Load();
+        File.WriteAllText(file.FilePath, AppearedText);
+        File.WriteAllText(CopyOf(file), "older");
+        file.Current.Redis.Ip = "10.0.0.6";
+
+        using (File.Open(CopyOf(file), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Throws<IOException>(file.SaveCurrent);
+            Assert.Throws<IOException>(file.SaveCurrent);
+            Assert.Equal(AppearedText, File.ReadAllText(file.FilePath));
+        }
+
+        file.SaveCurrent();
+
+        Assert.Equal(AppearedText, File.ReadAllText(CopyOf(file)));
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
     // Its own thread ends the lock: a busy thread pool could end it too late.
     [Fact]
     public void Load_FileLockedForAMoment_ReadsTheFile()
@@ -570,6 +669,10 @@ public class SettingsFileTests
 
         Assert.IsType<FakeCredentialStore>(store);
     }
+
+    private const string AppearedText = "{ \"Redis\": { \"Ip\": \"10.0.0.9\" } }";
+
+    private static string CopyOf(SettingsFile<StudioSettings> file) => file.FilePath + SettingsFile<StudioSettings>.UnreadSuffix;
 
     private static StudioSettings SettingsWith(string ip) => new() { Redis = new RedisSettings { Ip = ip } };
 }
