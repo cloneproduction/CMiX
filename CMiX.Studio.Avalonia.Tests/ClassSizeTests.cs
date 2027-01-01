@@ -41,7 +41,6 @@ public class ClassSizeTests
     private static readonly (string Class, int Files)[] Split =
     [
         ("CMiX.Studio.Avalonia/Shell/Networking/EngineList", 2),
-        ("CMiX.Studio.Avalonia/Shell/Networking/EngineRow", 2),
     ];
 
     private const int CeilingStep = 25;
