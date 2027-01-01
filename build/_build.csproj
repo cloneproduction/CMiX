@@ -8,7 +8,12 @@
     <FalloutRootDirectory>..</FalloutRootDirectory>
     <FalloutScriptDirectory>..</FalloutScriptDirectory>
     <IsPackable>false</IsPackable>
+    <Nullable>annotations</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CMiX.Studio.Avalonia\Shell\Settings\RedisSettings.cs" Link="RedisSettings.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Fallout.Common" Version="10.4.0" />

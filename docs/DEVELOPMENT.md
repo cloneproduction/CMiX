@@ -163,7 +163,7 @@ The Fallout pipeline in `build/Build.cs` publishes the Studio for distribution. 
 Targets:
 
 - `Clean`: empties `artifacts`.
-- `Publish`: publishes the Studio to `artifacts/CMiX.Studio` and copies the settings file over `studio-settings.json`.
+- `Publish`: publishes the Studio to `artifacts/CMiX.Studio` and copies the settings file over `connection.json`.
 - `Zip`: zips the folder to `artifacts/CMiX.Studio_<version>_win-x64.zip`. This is the default target.
 - `Pack`: builds the Chocolatey package in `artifacts` from the zip.
 - `Push`: pushes the Chocolatey package to a feed.
@@ -172,9 +172,11 @@ This command builds `artifacts\CMiX.Studio` and the zip:
 
     .\build.ps1
 
-This command ships your settings file as `studio-settings.json`. Without the parameter, the file in `CMiX.Studio.Avalonia` ships. Keep a file with project values outside the repository.
+This command ships your settings file as `connection.json`. Without the parameter, the file in `CMiX.Studio.Avalonia` ships. Keep a file with project values outside the repository.
 
-    .\build.ps1 --settings-file C:\path\to\studio-settings.json
+    .\build.ps1 --settings-file C:\path\to\connection.json
+
+The file holds only the `Redis` object. The build stops before `Clean` when the file has another key at the first level, when it has no `Redis` object, or when the Studio cannot read it. The build log names the other keys, never a value. The name of the file is free: an old `studio-settings.json` with only a `Redis` object still works as it is.
 
 This command adds the Chocolatey package:
 
@@ -184,7 +186,7 @@ This command pushes the package. Fallout also reads both values from the environ
 
     .\build.ps1 Push --feed <url> --api-key <key>
 
-The file `version.txt` holds the version of the zip, the package and the executable. The package installs the Studio into `C:\tools\CMiX.Studio` and adds a desktop shortcut. The Studio needs the .NET 10 runtime (package `dotnet-10.0-runtime`). An upgrade keeps the `studio-settings.json` of that folder, so a new shipped file reaches only a PC without an earlier install. See The Studio settings files.
+The file `version.txt` holds the version of the zip, the package and the executable. The package installs the Studio into `C:\tools\CMiX.Studio` and adds a desktop shortcut. The Studio needs the .NET 10 runtime (package `dotnet-10.0-runtime`). An upgrade replaces the `connection.json` of that folder. It leaves a `studio-settings.json` of an older package there, and `FirstSettings` still reads that file one time. See The Studio settings files.
 
 ## Values, defaults and reset
 
@@ -1067,12 +1069,12 @@ The Studio keeps its settings in `%AppData%\CMiX`, next to the shortcuts. Each f
 
 A missing file takes its first settings from `FirstSettings`. The next save writes them, also with no change. The values of `studio-settings.json` move one time: only when `preferences.json` and `state.json` are both missing at the start. `connection.json` does not count:
 
-- `connection.json` takes the `Redis` object of `studio-settings.json` in `%AppData%\CMiX`. When that file is missing, it takes the one of the shipped `studio-settings.json`, in the directory of the executable. Without old settings, it takes the `connection.json` in the directory of the executable, when there is one.
+- `connection.json` takes the `Redis` object of `studio-settings.json` in `%AppData%\CMiX`. When that file is missing, it takes the one of the `studio-settings.json` that an older package left in the directory of the executable. Without old settings, it takes the shipped `connection.json`, in the directory of the executable.
 - `preferences.json` takes the language, the key hints, the start page, the render list log and the autosave of the same file.
 - `state.json` takes the areas, the last added types and the engine count of the same file.
 
-So the shipped file gives the first settings of a new user, for example the Redis address. After that, a change of the shipped file changes nothing for this user.
-`studio-settings.json` is the file from before these three files (`StudioSettings`). Only `FirstSettings` reads it, and only until `preferences.json` or `state.json` exists. The Studio never writes it. When you remove only `state.json`, you get the default areas, not the old ones. When the old file of the user is damaged, its values do not move, and the shipped `studio-settings.json` is not used. The Log says so, with the way back: repair the file, delete the three new files, and start the Studio again.
+So the shipped `connection.json` gives the first Redis connection of a new user without old settings. After that, a change of the shipped file changes nothing for this user.
+`studio-settings.json` is the file from before these three files (`StudioSettings`). Only `FirstSettings` reads it, and only until `preferences.json` or `state.json` exists. The Studio never writes it. When you remove only `state.json`, you get the default areas, not the old ones. When the old file of the user is damaged, its values do not move, and the `studio-settings.json` in the directory of the executable is not used. The Log says so, with the way back: repair the file, delete the three new files, and start the Studio again.
 
 `connection.json` holds a `Redis` object with nine fields:
 

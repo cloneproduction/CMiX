@@ -914,6 +914,19 @@ public sealed class FirstSettingsTests : IDisposable
         }
     }
 
+    [AvaloniaFact]
+    public void Attach_AnOldFileAndTheConnectionOfThePackageInTheProgramFolder_MovesTheOldFile()
+    {
+        Ship(OldFile);
+        ShipConnection(PackageConnection);
+
+        for (var start = 1; start <= 2; start++)
+        {
+            Assert.Equal(OldValues, Start());
+            AssertTheFilesHaveTheValuesOfTheOldFile();
+        }
+    }
+
     // Case 17 of the three files: another program writes them after the load.
     [AvaloniaFact]
     public void SaveAll_TheFilesAppearAfterTheLoad_KeepsThemAndCopiesEachOneBeforeAChange()

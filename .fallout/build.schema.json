@@ -120,7 +120,7 @@
         },
         "SettingsFile": {
           "type": "string",
-          "description": "Path of the studio-settings.json to ship. Default: the file in CMiX.Studio.Avalonia"
+          "description": "Path of the connection.json to ship. Default: the file in CMiX.Studio.Avalonia"
         }
       }
     },
