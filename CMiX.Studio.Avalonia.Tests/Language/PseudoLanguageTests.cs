@@ -276,8 +276,9 @@ public class PseudoLanguageTests : IDisposable
         page.Projects.Refresh();
         Show(new PanelStartPage(), page);
         Show(new NotificationNewerCopy(), page);
+        Show(new NotificationRunningShow(), page);
 
-        AssertTranslated("⟦Welcome⟧", "⟦Make your first project⟧", "⟦Recent⟧", "⟦Recover Last Session⟧", "⟦Newer copy⟧");
+        AssertTranslated("⟦Welcome⟧", "⟦Make your first project⟧", "⟦Recent⟧", "⟦Recover Last Session⟧", "⟦Newer copy⟧", "⟦A show is running⟧");
     }
 
     private void ShowThePopups(IServiceProvider provider)

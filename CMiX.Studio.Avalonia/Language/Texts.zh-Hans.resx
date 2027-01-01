@@ -46,6 +46,9 @@
   <data name="a scene" xml:space="preserve">
     <value>一个场景</value>
   </data>
+  <data name="A show is running" xml:space="preserve">
+    <value>演出正在运行</value>
+  </data>
   <data name="a text" xml:space="preserve">
     <value>一个文本</value>
   </data>
@@ -2153,6 +2156,9 @@
   </data>
   <data name="Older data in Redis" xml:space="preserve">
     <value>Redis 中的数据较旧</value>
+  </data>
+  <data name="on {0}" xml:space="preserve">
+    <value>在 {0} 上</value>
   </data>
   <data name="Once" xml:space="preserve">
     <value>单次</value>

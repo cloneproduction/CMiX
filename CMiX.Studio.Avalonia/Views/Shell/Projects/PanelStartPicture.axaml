@@ -48,9 +48,10 @@
                 <!-- The boxes take their room first, so they never cover the button Back. -->
                 <DockPanel Grid.ColumnSpan="2" VerticalAlignment="Top">
                     <Border DockPanel.Dock="Right" Padding="{DynamicResource PaddingSection}">
-                        <StackPanel x:Name="notifications" Spacing="{DynamicResource SpacingSM}">
+                        <ui:StackPanelSections x:Name="notifications">
+                            <ViewsProjects:NotificationRunningShow x:Name="runningShow" IsVisible="{Binding RunningShow.IsShown, FallbackValue=False}" />
                             <ViewsProjects:NotificationNewerCopy x:Name="newerCopy" IsVisible="{Binding NewerCopy.IsShown}" />
-                        </StackPanel>
+                        </ui:StackPanelSections>
                     </Border>
 
                     <ui:StackPanelSections>

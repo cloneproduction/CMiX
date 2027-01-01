@@ -1,0 +1,36 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Projects.NotificationRunningShow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Projects="clr-namespace:CMiX.Studio.Avalonia.Shell.Projects"
+    x:DataType="Projects:StartPage">
+
+    <Panel MaxWidth="{DynamicResource NotificationWidth}">
+        <!-- It asks for the full width. The box fills the panel, so it is narrower when there is less room. -->
+        <Border Width="{DynamicResource NotificationWidth}" />
+        <ui:BorderPositioned
+            x:Name="box"
+            Padding="{DynamicResource PaddingSection}"
+            Background="{DynamicResource SurfacePopupBrush}"
+            BorderBrush="{DynamicResource OutlinePopupBrush}">
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
+                <ui:AppIcon DockPanel.Dock="Left" IconKey="Play" />
+                <ui:TextBlockShadowed DockPanel.Dock="Left" Text="{ui:Text 'A show is running'}" />
+                <Button
+                    x:Name="pullButton"
+                    MinWidth="{DynamicResource TextButtonWidth}"
+                    Classes="main"
+                    Command="{Binding RunningShow.PullCommand}"
+                    Content="{ui:Text 'Load from engine'}"
+                    DockPanel.Dock="Right" />
+                <ui:TextBlockTrimmed
+                    x:Name="hostText"
+                    Foreground="{DynamicResource TextMutedBrush}"
+                    IsVisible="{Binding RunningShow.HostName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Text="{ui:Text 'on {0}', Value={Binding RunningShow.HostName}}" />
+            </DockPanel>
+        </ui:BorderPositioned>
+    </Panel>
+
+</UserControl>

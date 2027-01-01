@@ -46,6 +46,9 @@
   <data name="a scene" xml:space="preserve">
     <value>bir sahne</value>
   </data>
+  <data name="A show is running" xml:space="preserve">
+    <value>Bir gösteri çalışıyor</value>
+  </data>
   <data name="a text" xml:space="preserve">
     <value>bir metin</value>
   </data>
@@ -2153,6 +2156,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Older data in Redis" xml:space="preserve">
     <value>Redis'teki veriler eski</value>
+  </data>
+  <data name="on {0}" xml:space="preserve">
+    <value>bilgisayar: {0}</value>
   </data>
   <data name="Once" xml:space="preserve">
     <value>Bir Kez</value>
