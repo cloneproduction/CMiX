@@ -90,7 +90,7 @@ public class PanelAreas : Panel
     // The leaf whose host the pointer entered last.
     public AreaLeaf? AreaUnderPointer { get; private set; }
 
-    // Restores the tree when an area is maximized. Else maximizes the area under the pointer.
+    // Restores the tree when an area is maximized. Else maximizes the area under the pointer. Does nothing while the panel is hidden.
     public ICommand ToggleMaximizeCommand { get; }
 
     // The host of the leaf, or null when the leaf is not in the tree.
@@ -353,6 +353,9 @@ public class PanelAreas : Panel
 
     private void ToggleMaximize()
     {
+        if (!IsEffectivelyVisible)
+            return;
+
         if (Tree is not null && (Tree.Maximized ?? AreaUnderPointer) is { } area)
             Tree.ToggleMaximizeArea(area);
     }

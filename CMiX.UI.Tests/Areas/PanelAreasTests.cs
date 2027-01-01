@@ -762,6 +762,31 @@ public class PanelAreasTests
         Assert.All([areas.Tree, areas.Inspector, areas.Tabs], leaf => Assert.True(areas.HostOf(leaf).IsVisible));
     }
 
+    // The parent hides the panel, so the panel itself stays IsVisible.
+    [AvaloniaFact]
+    public void ToggleMaximizeCommand_WhileThePanelIsHidden_KeepsTheTree()
+    {
+        using var areas = ShowWithPointer();
+        areas.Window.Content = null;
+        var parent = new Panel { Children = { areas.Panel } };
+        areas.Window.Content = parent;
+        Dispatcher.UIThread.RunJobs();
+        areas.MoveOver(areas.Tabs);
+
+        foreach (var expected in new[] { areas.Tabs, null, areas.Tabs, null })
+        {
+            var before = areas.Areas.Maximized;
+            parent.IsVisible = false;
+            areas.Panel.ToggleMaximizeCommand.Execute(null);
+            Assert.Same(areas.Tabs, areas.Panel.AreaUnderPointer);
+            Assert.Same(before, areas.Areas.Maximized);
+
+            parent.IsVisible = true;
+            areas.Panel.ToggleMaximizeCommand.Execute(null);
+            Assert.Same(expected, areas.Areas.Maximized);
+        }
+    }
+
     [AvaloniaFact]
     public void JoinArea_TheMaximizedLeafLeaves_ShowsTheTreeAgain()
     {

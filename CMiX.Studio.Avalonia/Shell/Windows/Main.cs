@@ -57,13 +57,10 @@ public class Main : ObservableObject
         Interface = interfaceState;
         interfaceState.PropertyChanged += OnInterfacePropertyChanged;
         RecentAdds = recentAdds;
-        UndoCommand = new RelayCommand(transactions.Undo, () => undoManager.CanUndo);
-        RedoCommand = new RelayCommand(transactions.Redo, () => undoManager.CanRedo);
-        undoManager.Changed += () =>
-        {
-            UndoCommand.NotifyCanExecuteChanged();
-            RedoCommand.NotifyCanExecuteChanged();
-        };
+        UndoCommand = new RelayCommand(transactions.Undo, () => undoManager.CanUndo && !startPage.IsOpen);
+        RedoCommand = new RelayCommand(transactions.Redo, () => undoManager.CanRedo && !startPage.IsOpen);
+        undoManager.Changed += UpdateUndoAndRedo;
+        startPage.PropertyChanged += OnStartPagePropertyChanged;
         ProjectTree = projectTree;
         AssetManager = assetManager;
         MainMenu = mainMenu;
@@ -129,6 +126,18 @@ public class Main : ObservableObject
     {
         if (e.PropertyName == nameof(InterfaceState.Areas))
             OnPropertyChanged(nameof(Areas));
+    }
+
+    private void OnStartPagePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(StartPage.IsOpen))
+            UpdateUndoAndRedo();
+    }
+
+    private void UpdateUndoAndRedo()
+    {
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
     }
 
     public AssetManager AssetManager { get; }

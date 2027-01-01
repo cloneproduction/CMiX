@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
+using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -11,7 +12,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Windows;
 
-// The main view model: the panels of the areas and the shortcut table.
+// The main view model: the panels of the areas, and Undo and Redo with the start page.
 public class MainTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -43,5 +44,29 @@ public class MainTests : IDisposable
 
         Assert.Contains(nameof(Main.Areas), raised);
         Assert.Same(areas, viewModel.Areas);
+    }
+
+    [AvaloniaFact]
+    public void UndoAndRedo_WhileTheStartPageIsOpen_AreOffAndKeepTheirSteps()
+    {
+        var (_, _, viewModel) = windows.ShowMainWindow();
+        var compositions = viewModel.Project.CompositionManager;
+        compositions.Edits.AddItem(typeof(Composition));
+        compositions.Edits.AddItem(typeof(Composition));
+        viewModel.UndoCommand.Execute(null);
+        var commands = new[] { viewModel.UndoCommand, viewModel.RedoCommand };
+        var raised = new List<object?>();
+        foreach (var command in commands)
+            command.CanExecuteChanged += (sender, _) => raised.Add(sender);
+
+        foreach (var isOpen in new[] { true, false, true, false })
+        {
+            raised.Clear();
+            viewModel.StartPage.ToggleCommand.Execute(null);
+
+            Assert.Equal(isOpen, viewModel.StartPage.IsOpen);
+            Assert.Equal(commands, raised);
+            Assert.All(commands, command => Assert.Equal(!isOpen, command.CanExecute(null)));
+        }
     }
 }

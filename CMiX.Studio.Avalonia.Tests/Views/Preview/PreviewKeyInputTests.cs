@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Preview;
@@ -15,6 +16,7 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
+using CMiX.UI.Areas;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.KeyHints;
 using Xunit;
@@ -550,6 +552,72 @@ public sealed class PreviewKeyInputTests : IDisposable
             Assert.False(popup.IsOpen);
             Assert.False(right.PreviewArea!.IsViewOpen);
             Assert.False(KeyHintPointer.Of(screen.Window)!.IsHeld);
+        }
+    }
+
+    // Hides or shows all the areas. The hidden panel stays the active one.
+    private void SetAreasVisible(bool isVisible)
+    {
+        screen.Window.FindControl<PanelAreas>("panelAreas")!.IsVisible = isVisible;
+        screen.Window.Settle();
+        Assert.Same(right, screen.Window.PanelFocus!.Active);
+        Assert.Equal(isVisible, right.IsEffectivelyVisible);
+    }
+
+    private List<bool> RecordHandled()
+    {
+        var handled = new List<bool>();
+        screen.Window.AddHandler(InputElement.KeyDownEvent, (_, e) => handled.Add(e.Handled), RoutingStrategies.Bubble, handledEventsToo: true);
+        return handled;
+    }
+
+    [AvaloniaFact]
+    public void Press_WhileThePanelIsHidden_ChangesNothingAndLeavesTheKey()
+    {
+        Show(PanelChoice.Tree);
+        var handled = RecordHandled();
+
+        for (var round = 0; round < 2; round++)
+        {
+            Zoom.SetScale(3);
+            SetAreasVisible(false);
+            Press(PhysicalKey.NumPad1);
+            Assert.Equal(3, Zoom.Scale);
+
+            SetAreasVisible(true);
+            Press(PhysicalKey.NumPad1);
+            Assert.Equal(1, Zoom.Scale);
+        }
+
+        Assert.Equal([false, true, false, true], handled);
+    }
+
+    [AvaloniaFact]
+    public void Press_WhileThePanelIsHiddenWithTheViewOpen_ChangesNothingAndLeavesTheKey()
+    {
+        Show(PanelChoice.Tree);
+        var handled = RecordHandled();
+
+        for (var round = 0; round < 2; round++)
+        {
+            right.PreviewArea!.Channel = PreviewChannel.All;
+            PressZ();
+            SetAreasVisible(false);
+            right.PreviewArea!.IsViewOpen = true;
+            handled.Clear();
+            Press(PhysicalKey.R);
+            Press(PhysicalKey.Escape);
+            Press(PhysicalKey.Z, ShiftAlt);
+            Assert.Equal([false, false, false], handled);
+            Assert.Equal(PreviewChannel.All, right.PreviewArea!.Channel);
+            Assert.False(right.PreviewArea!.Guides.IsHidden);
+
+            SetAreasVisible(true);
+            right.PreviewArea!.IsViewOpen = true;
+            screen.Window.Settle();
+            Press(PhysicalKey.R);
+            Assert.Equal(PreviewChannel.Red, right.PreviewArea!.Channel);
+            Assert.False(ViewPopupOf(right).IsOpen);
         }
     }
 

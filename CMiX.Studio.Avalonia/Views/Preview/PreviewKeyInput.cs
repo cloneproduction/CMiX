@@ -18,7 +18,7 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
-// The keys of the Preview. They act on the active panel, and only while it shows the Preview.
+// The keys of the Preview. They act on the active panel, and only while it is visible and shows the Preview.
 internal sealed class PreviewKeyInput
 {
     private static readonly (string Name, Action<PreviewArea> Run)[] actions =
@@ -60,6 +60,9 @@ internal sealed class PreviewKeyInput
     public void Run(KeyEventArgs e)
     {
         if (e.Handled || panelFocus.Active is not { Choice: PreviewPanelChoice, PreviewArea: { } area } panel)
+            return;
+
+        if (!panel.IsEffectivelyVisible)
             return;
 
         if (area.IsViewOpen)
