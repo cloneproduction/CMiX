@@ -3681,6 +3681,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="{0} cannot be read. CMiX uses the default settings. The next save keeps a copy of the file." xml:space="preserve">
     <value>{0} okunamıyor. CMiX varsayılan ayarları kullanıyor. Sonraki kayıt, dosyanın bir kopyasını saklar.</value>
   </data>
+  <data name="{0} cannot be read. CMiX uses the default settings. To get the old settings back: close CMiX, repair the file, delete {1}, {2} and {3}, and start CMiX again." xml:space="preserve">
+    <value>{0} okunamıyor. CMiX varsayılan ayarları kullanıyor. Eski ayarları geri almak için: CMiX'i kapatın, dosyayı onarın, {1}, {2} ve {3} dosyalarını silin ve CMiX'i yeniden başlatın.</value>
+  </data>
   <data name="{0} devices linked" xml:space="preserve">
     <value>{0} cihaz bağlı</value>
   </data>

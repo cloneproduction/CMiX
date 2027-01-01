@@ -10,6 +10,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Projects;
@@ -31,11 +32,13 @@ public class StudioStartupTests : IAsyncLifetime
 
     public StudioStartupTests()
     {
-        provider = TestServiceProviderFactory.Create(services =>
-        {
-            services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => new InMemorySyncStore());
-            services.AddSingleton<TimeProvider>(time);
-        });
+        provider = TestServiceProviderFactory.Create(AddFakes);
+    }
+
+    private void AddFakes(IServiceCollection services)
+    {
+        services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => new InMemorySyncStore());
+        services.AddSingleton<TimeProvider>(time);
     }
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -43,13 +46,18 @@ public class StudioStartupTests : IAsyncLifetime
     // A peer that still posts after its test can break the dispatcher of the next test.
     public async Task DisposeAsync()
     {
-        provider.GetRequiredService<AutoSave>().Detach();
-        provider.GetRequiredService<NetworkStatus>().Detach();
-        var peer = provider.GetRequiredService<SyncPeer>();
+        await StopAsync(provider);
+        TestServiceProviderFactory.RemoveSettingsFolderOf(SettingsFile);
+    }
+
+    private static async Task StopAsync(IServiceProvider started)
+    {
+        started.GetRequiredService<AutoSave>().Detach();
+        started.GetRequiredService<NetworkStatus>().Detach();
+        var peer = started.GetRequiredService<SyncPeer>();
         peer.Stop();
         await peer.Stopped;
-        provider.GetRequiredService<TempFolder>().Dispose();
-        TestServiceProviderFactory.RemoveSettingsFolderOf(SettingsFile);
+        started.GetRequiredService<TempFolder>().Dispose();
     }
 
     private SettingsFile<ConnectionSettings> SettingsFile => provider.GetRequiredService<SettingsFile<ConnectionSettings>>();
@@ -215,6 +223,87 @@ public class StudioStartupTests : IAsyncLifetime
 
         Assert.True(isClosed);
         Assert.False(File.Exists(SettingsFile.FilePath));
+    }
+
+    private const string Damaged = "{ not json";
+
+    private const string UnreadOldFileWarning = "studio-settings.json cannot be read. CMiX uses the default settings. To get the old settings back: " +
+        "close CMiX, repair the file, delete connection.json, preferences.json and state.json, and start CMiX again.";
+
+    private string UserPathOf(string name) => Path.Combine(Path.GetDirectoryName(SettingsFile.FilePath)!, name);
+
+    private void WriteUserFile(string name, string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile.FilePath)!);
+        File.WriteAllText(UserPathOf(name), text);
+    }
+
+    // One start with a provider of its own, on the user folder of the test.
+    private async Task<List<string>> WarningsOfAStartAsync()
+    {
+        var next = TestServiceProviderFactory.Create(services =>
+        {
+            AddFakes(services);
+            services.AddSingleton(_ => new FirstSettings(UserPathOf(""), UserPathOf("program")));
+            services.AddSingleton(own => new SettingsFile<ConnectionSettings>(SettingsFile.FilePath, own.GetRequiredService<FirstSettings>().Connection));
+            services.AddSingleton(own => new SettingsFile<PreferencesSettings>(UserPathOf(PreferencesSettings.FileName), own.GetRequiredService<FirstSettings>().Preferences));
+            services.AddSingleton(own => new SettingsFile<StateSettings>(UserPathOf(StateSettings.FileName), own.GetRequiredService<FirstSettings>().State));
+        });
+        next.GetRequiredService<StudioStartup>().Start(new ResourceDictionary());
+        var warnings = next.GetRequiredService<Log>().All.Where(entry => entry.Level == LogLevel.Warning).Select(entry => entry.Text).ToList();
+        next.GetRequiredService<SettingsSave>().Detach();
+        await StopAsync(next);
+        return warnings;
+    }
+
+    [AvaloniaFact]
+    public async Task Start_ADamagedOldSettingsFile_WarnsAtEachStartUntilThePreferencesAreSaved()
+    {
+        WriteUserFile(StudioSettings.FileName, Damaged);
+
+        for (var start = 1; start <= 2; start++)
+        {
+            Assert.Equal([UnreadOldFileWarning], await WarningsOfAStartAsync());
+            Assert.False(File.Exists(UserPathOf(PreferencesSettings.FileName)));
+            Assert.False(File.Exists(UserPathOf(StateSettings.FileName)));
+        }
+
+        new SettingsFile<PreferencesSettings>(UserPathOf(PreferencesSettings.FileName)).Save(new PreferencesSettings());
+
+        Assert.Empty(await WarningsOfAStartAsync());
+        Assert.Empty(await WarningsOfAStartAsync());
+    }
+
+    [AvaloniaFact]
+    public async Task Start_ALockedOldSettingsFile_Warns()
+    {
+        WriteUserFile(StudioSettings.FileName, "{ }");
+
+        using (File.Open(UserPathOf(StudioSettings.FileName), FileMode.Open, FileAccess.Read, FileShare.None))
+            Assert.Equal([UnreadOldFileWarning], await WarningsOfAStartAsync());
+    }
+
+    [AvaloniaFact]
+    public async Task Start_ADamagedOldSettingsFileAndAState_GivesNoWarning()
+    {
+        WriteUserFile(StudioSettings.FileName, Damaged);
+        WriteUserFile(StateSettings.FileName, "{ }");
+
+        Assert.Empty(await WarningsOfAStartAsync());
+    }
+
+    [AvaloniaFact]
+    public async Task Start_AGoodOldSettingsFile_GivesNoWarning()
+    {
+        WriteUserFile(StudioSettings.FileName, "{ }");
+
+        Assert.Empty(await WarningsOfAStartAsync());
+    }
+
+    [AvaloniaFact]
+    public async Task Start_NoOldSettingsFile_GivesNoWarning()
+    {
+        Assert.Empty(await WarningsOfAStartAsync());
     }
 
     [AvaloniaFact]

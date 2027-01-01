@@ -12,14 +12,17 @@ public sealed class FirstSettings
 {
     private readonly string userFolder;
     private readonly string programFolder;
-    private readonly Lazy<string?> oldText;
+    private readonly Lazy<OldFile> oldFile;
 
     public FirstSettings(string userFolder, string programFolder)
     {
         this.userFolder = userFolder;
         this.programFolder = programFolder;
-        oldText = new Lazy<string?>(ReadOldText);
+        oldFile = new Lazy<OldFile>(ReadOldFile);
     }
+
+    // True when the move is not done, the old file exists, and it cannot be read.
+    public bool IsOldFileUnread => oldFile.Value.IsUnread;
 
     // Without old settings, the connection.json next to the program. Null when it cannot be read.
     public ConnectionSettings? Connection()
@@ -84,23 +87,24 @@ public sealed class FirstSettings
     // A new object at each call, so two callers never share a value. The first call decides for all of them.
     private StudioSettings? OldSettings()
     {
-        if (oldText.Value is null)
+        if (oldFile.Value.Text is not { } text)
             return null;
 
-        return JsonSerializer.Deserialize<StudioSettings>(oldText.Value);
+        return JsonSerializer.Deserialize<StudioSettings>(text);
     }
 
-    // Null when the move is done, or when the old file is missing or cannot be read.
-    private string? ReadOldText()
+    // The text is null when the move is done, or when the old file is missing or cannot be read.
+    private OldFile ReadOldFile()
     {
         if (IsMoved())
-            return null;
+            return new OldFile(null, IsUnread: false);
 
-        var old = JsonSettingsFile.Read<StudioSettings>(OldPath());
+        var path = OldPath();
+        var old = JsonSettingsFile.Read<StudioSettings>(path);
         if (old is null)
-            return null;
+            return new OldFile(null, IsUnread: File.Exists(path));
 
-        return JsonSettingsFile.Serialize(old);
+        return new OldFile(JsonSettingsFile.Serialize(old), IsUnread: false);
     }
 
     // connection.json does not count: an earlier build wrote it before the other two files existed.
@@ -117,4 +121,6 @@ public sealed class FirstSettings
 
         return Path.Combine(programFolder, StudioSettings.FileName);
     }
+
+    private sealed record OldFile(string? Text, bool IsUnread);
 }

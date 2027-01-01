@@ -3681,6 +3681,9 @@
   <data name="{0} cannot be read. CMiX uses the default settings. The next save keeps a copy of the file." xml:space="preserve">
     <value>{0} 无法读取。CMiX 使用默认设置。下次保存时会保留该文件的副本。</value>
   </data>
+  <data name="{0} cannot be read. CMiX uses the default settings. To get the old settings back: close CMiX, repair the file, delete {1}, {2} and {3}, and start CMiX again." xml:space="preserve">
+    <value>{0} 无法读取。CMiX 使用默认设置。要恢复旧设置：请关闭 CMiX，修复该文件，删除 {1}、{2} 和 {3}，然后重新启动 CMiX。</value>
+  </data>
   <data name="{0} devices linked" xml:space="preserve">
     <value>已连接 {0} 台设备</value>
   </data>

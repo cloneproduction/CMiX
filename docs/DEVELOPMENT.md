@@ -1056,14 +1056,14 @@ The Studio keeps its settings in `%AppData%\CMiX`, next to the shortcuts. Each f
 | `preferences.json` | the preferences of the interface and the autosave | `PreferencesSettings` |
 | `state.json` | the areas, the last added types and the engine count of the Network panel | `StateSettings` |
 
-A missing file takes its first settings from `FirstSettings`. The next save writes them, also with no change:
+A missing file takes its first settings from `FirstSettings`. The next save writes them, also with no change. The values of `studio-settings.json` move one time: only when `preferences.json` and `state.json` are both missing at the start. `connection.json` does not count:
 
-- `connection.json` takes the `Redis` object of `studio-settings.json` in `%AppData%\CMiX`. When that file is missing, it takes the one of the shipped `studio-settings.json`, in the directory of the executable.
+- `connection.json` takes the `Redis` object of `studio-settings.json` in `%AppData%\CMiX`. When that file is missing, it takes the one of the shipped `studio-settings.json`, in the directory of the executable. Without old settings, it takes the `connection.json` in the directory of the executable, when there is one.
 - `preferences.json` takes the language, the key hints, the start page, the render list log and the autosave of the same file.
 - `state.json` takes the areas, the last added types and the engine count of the same file.
 
 So the shipped file gives the first settings of a new user, for example the Redis address. After that, a change of the shipped file changes nothing for this user.
-`studio-settings.json` is the file from before these three files (`StudioSettings`). Only `FirstSettings` reads it. The Studio never writes it.
+`studio-settings.json` is the file from before these three files (`StudioSettings`). Only `FirstSettings` reads it, and only until `preferences.json` or `state.json` exists. The Studio never writes it. When you remove only `state.json`, you get the default areas, not the old ones. When the old file of the user is damaged, its values do not move, and the shipped `studio-settings.json` is not used. The Log says so, with the way back: repair the file, delete the three new files, and start the Studio again.
 
 `connection.json` holds a `Redis` object with nine fields:
 

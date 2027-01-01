@@ -1051,6 +1051,140 @@ public sealed class FirstSettingsTests : IDisposable
         AssertNothingShared(first.State()!, first.State()!);
     }
 
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    public void IsOldFileUnread_ADamagedOldFileOfTheUser_IsTrue(string text)
+    {
+        Ship(OtherOldFile);
+        WriteUserFile(text);
+
+        AssertIsOldFileUnread(true, Create());
+    }
+
+    [Fact]
+    public void IsOldFileUnread_OnlyADamagedShippedFile_IsTrue()
+    {
+        Ship(Damaged);
+
+        AssertIsOldFileUnread(true, Create());
+    }
+
+    [Fact]
+    public void IsOldFileUnread_AGoodOldFileOfTheUser_IsFalse()
+    {
+        Ship(Damaged);
+        WriteUserFile(OldFile);
+
+        AssertIsOldFileUnread(false, Create());
+    }
+
+    [Fact]
+    public void IsOldFileUnread_NoOldFile_StaysFalseWhenADamagedOneAppears()
+    {
+        var first = Create();
+        AssertIsOldFileUnread(false, first);
+
+        WriteUserFile(Damaged);
+
+        AssertIsOldFileUnread(false, first);
+    }
+
+    [Theory]
+    [InlineData(PreferencesSettings.FileName)]
+    [InlineData(StateSettings.FileName)]
+    public void IsOldFileUnread_ADamagedOldFileAfterTheMove_IsFalse(string name)
+    {
+        WriteUserFile(Damaged);
+        WriteNewFile(name, "{ }");
+
+        AssertIsOldFileUnread(false, Create());
+    }
+
+    [Fact]
+    public void IsOldFileUnread_ALockedOldFile_StaysTrueAfterTheLock()
+    {
+        WriteUserFile(OldFile);
+        var first = Create();
+
+        using (Lock(OldPath))
+            AssertIsOldFileUnread(true, first);
+
+        AssertIsOldFileUnread(true, first);
+        Assert.Null(first.Preferences());
+    }
+
+    [Theory]
+    [InlineData("Connection Preferences State")]
+    [InlineData("Connection State Preferences")]
+    [InlineData("Preferences Connection State")]
+    [InlineData("Preferences State Connection")]
+    [InlineData("State Connection Preferences")]
+    [InlineData("State Preferences Connection")]
+    public void IsOldFileUnread_EachOrderOfTheCalls_GivesTheAnswerOfTheFirstCall(string order)
+    {
+        WriteUserFile(Damaged);
+        var first = Create();
+
+        foreach (var name in order.Split(' '))
+        {
+            Assert.Null(Call(first, name));
+            WriteUserFile(OldFile);
+            WriteNewFile(PreferencesSettings.FileName, NewPreferences);
+            AssertIsOldFileUnread(true, first);
+        }
+    }
+
+    private static object? Call(FirstSettings first, string name) => name switch
+    {
+        "Connection" => first.Connection(),
+        "Preferences" => first.Preferences(),
+        "State" => first.State(),
+        _ => throw new ArgumentOutOfRangeException(nameof(name), name, null)
+    };
+
+    private static void AssertIsOldFileUnread(bool expected, FirstSettings first)
+    {
+        Assert.Equal(expected, first.IsOldFileUnread);
+        Assert.Equal(expected, first.IsOldFileUnread);
+    }
+
+    // The way back that the warning names, also when connection.json comes from the package (case 18).
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Attach_TheOldFileIsRepairedAndTheThreeFilesAreRemoved_MovesAllTheValues(bool hasPackageConnection)
+    {
+        WriteUserFile(Damaged);
+        if (hasPackageConnection)
+            ShipConnection(PackageConnection);
+        SaveAChangeOfEachFile();
+
+        WriteUserFile(OldFile);
+        foreach (var path in new[] { ConnectionPath, PreferencesPath, StatePath })
+        {
+            Assert.True(File.Exists(path));
+            File.Delete(path);
+        }
+
+        for (var start = 2; start <= 3; start++)
+        {
+            Assert.Equal(OldValues, Start());
+            AssertTheFilesHaveTheValuesOfTheOldFile();
+        }
+    }
+
+    private void SaveAChangeOfEachFile()
+    {
+        using var provider = CreateProvider();
+        provider.GetRequiredService<SettingsFile<ConnectionSettings>>().Change(settings => settings.Redis.Port = 6400);
+        provider.GetRequiredService<AutoSaveState>().Minutes = 9;
+        provider.GetRequiredService<InterfaceState>().EngineListCount = 13;
+        provider.GetRequiredService<SettingsSave>().SaveAll();
+    }
+
     // A text cannot change, so two objects can share it.
     private static void AssertNothingShared<T>(T one, T two) where T : class
     {
