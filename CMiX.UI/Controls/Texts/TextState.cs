@@ -6,7 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Controls.Texts;
 
-// A part that dims itself while it is disabled sets IsDimmed. A text inside it does not dim again.
+// A part that dims itself while it is disabled sets IsDimmed. A text or an icon inside it does not dim again.
 public static class TextState
 {
     public static readonly AttachedProperty<bool> IsDimmedProperty =

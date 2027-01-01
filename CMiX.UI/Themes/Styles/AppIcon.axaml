@@ -15,4 +15,9 @@
         <Setter Property="Foreground" Value="{DynamicResource IconMutedBrush}" />
     </Style>
 
+    <!-- A disabled icon dims itself, with the same rule as a text (TextBlock.axaml). -->
+    <Style Selector="ui|AppIcon:disabled:not(ui|AppIcon[(ui|TextState.IsDimmed)=True])">
+        <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+    </Style>
+
 </Styles>

@@ -106,6 +106,41 @@ public class AppIconTests
         Assert.Same(brush, icon.Foreground);
     }
 
+    // The icon of the choice and the chevron: the box does not dim its content.
+    [AvaloniaFact]
+    public void IsEnabled_OfAComboBoxWithIcons_DimsEachIconAndBringsItBack()
+    {
+        var combo = new ComboBox
+        {
+            ItemsSource = new[] { "Add" },
+            SelectedIndex = 0,
+            ItemTemplate = new FuncDataTemplate<string>((key, _) => new ContentIconName { IconKey = key, Text = key }),
+            IsEnabled = false,
+        };
+        TestWindow.Show(combo, 200, 100);
+        Dispatcher.UIThread.RunJobs();
+        var icons = combo.GetVisualDescendants().OfType<AppIcon>().ToList();
+
+        Assert.Equal(2, icons.Count);
+        Assert.All(icons, icon => Assert.Equal(Tokens.Get<double>("OpacityDisabled"), icon.Opacity));
+
+        combo.IsEnabled = true;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.All(icons, icon => Assert.Equal(1, icon.Opacity));
+    }
+
+    [AvaloniaFact]
+    public void IsEnabled_FalseInAnEntryThatDimsItself_KeepsTheOpacityOfTheIcon()
+    {
+        var icon = new AppIcon { IconKey = "Add" };
+        var entry = new ContentControl { Content = icon, Theme = Tokens.Theme("ContentControlEntry"), IsEnabled = false };
+        TestWindow.Show(entry, 200, 100);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(1, icon.Opacity);
+    }
+
     // The same path as a kind and as a path, in the same entry.
     [AvaloniaFact]
     public void IconKey_OfAPath_HasTheBoxAndTheColorOfAKind()
