@@ -259,6 +259,74 @@ public class PanelSectionBodyTests
         Assert.Equal(new CornerRadius(0, 0, radius, radius), ContentOf(last).CornerRadius);
     }
 
+    private static Control ViewWith(string kind, StackPanelSections parts)
+    {
+        if (kind == "Card")
+            return new Card { Title = "Card", IsExpanded = true, Content = parts };
+
+        return new ExpanderIndented { Header = "Section", Content = parts };
+    }
+
+    private static CornerRadius BottomCorners()
+    {
+        var radius = Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft;
+        return new CornerRadius(0, 0, radius, radius);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Card")]
+    [InlineData("indented")]
+    public void Corners_TheBodyLeavesTheWindowAndComesBack_AreRightBeforeTheLayout(string kind)
+    {
+        var first = SectionWith(new Border { Height = 20 });
+        var last = SectionWith(new Border { Height = 20 });
+        var view = ViewWith(kind, new StackPanelSections { Children = { first, last } });
+        var host = new StackPanel { Children = { view } };
+        TestWindow.Show(host, 300, 600);
+
+        for (var time = 0; time < 2; time++)
+        {
+            host.Children.Remove(view);
+            Dispatcher.UIThread.RunJobs();
+            host.Children.Add(view);
+
+            Assert.Equal(default, ContentOf(first).CornerRadius);
+            Assert.Equal(BottomCorners(), ContentOf(last).CornerRadius);
+
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(default, ContentOf(first).CornerRadius);
+            Assert.Equal(BottomCorners(), ContentOf(last).CornerRadius);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Card")]
+    [InlineData("indented")]
+    public void Corners_TheLastPartChangesWhileTheBodyIsOut_AreSquareOnTheSectionBefore(string kind)
+    {
+        var last = SectionWith(new Border { Height = 20 });
+        var parts = new StackPanelSections { Children = { last } };
+        var view = ViewWith(kind, parts);
+        var host = new StackPanel { Children = { view } };
+        TestWindow.Show(host, 300, 600);
+
+        for (var time = 0; time < 2; time++)
+        {
+            Assert.Equal(BottomCorners(), ContentOf(last).CornerRadius);
+            var before = last;
+            last = SectionWith(new Border { Height = 20 });
+
+            host.Children.Remove(view);
+            Dispatcher.UIThread.RunJobs();
+            parts.Children.Add(last);
+            host.Children.Add(view);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(default, ContentOf(before).CornerRadius);
+            Assert.Equal(BottomCorners(), ContentOf(last).CornerRadius);
+        }
+    }
+
     private static ToggleButton? HeaderAt(Window window, Point point) =>
         (window.InputHitTest(point) as Visual)?.FindAncestorOfType<ToggleButton>(includeSelf: true);
 

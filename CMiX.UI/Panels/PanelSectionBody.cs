@@ -46,7 +46,8 @@ public class PanelSectionBody : ContentPresenter
         set => SetValue(StartsSurfaceProperty, value);
     }
 
-    private ExpanderIndented? _lastSection;
+    // A weak reference: a hidden body is not measured, and it must not keep the section of the content before in the memory.
+    private readonly WeakReference<ExpanderIndented?> _lastSection = new(null);
     private double _spaceOfLastSection;
 
     protected override Size MeasureOverride(Size availableSize)
@@ -69,10 +70,11 @@ public class PanelSectionBody : ContentPresenter
         if (Child is not null)
             last = StackPanelSections.LastPartOf(Child) as ExpanderIndented;
 
-        if (last != _lastSection)
+        _lastSection.TryGetTarget(out var before);
+        if (last != before)
         {
-            _lastSection?.SetEndsRound(false);
-            _lastSection = last;
+            before?.SetEndsRound(false);
+            _lastSection.SetTarget(last);
             UpdateLastSectionCorners();
         }
 
@@ -81,7 +83,11 @@ public class PanelSectionBody : ContentPresenter
             _spaceOfLastSection = Math.Min(Padding.Bottom, last.SpaceBelow);
     }
 
-    internal void UpdateLastSectionCorners() => _lastSection?.SetEndsRound(HasRoundBottom);
+    internal void UpdateLastSectionCorners()
+    {
+        if (_lastSection.TryGetTarget(out var last))
+            last.SetEndsRound(HasRoundBottom);
+    }
 
     private bool HasRoundBottom
     {

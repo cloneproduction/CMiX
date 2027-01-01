@@ -652,7 +652,6 @@ public class KeptBodyTests : IDisposable
         }
     }
 
-    // The body of the inspector keeps the last section of the item before until its next layout (PanelSectionBody), and some cards with it.
     [AvaloniaFact]
     public void Inspect_NothingThenAnotherItemAfterAScroll_LetsTheCardsLeaveTheMemory()
     {
@@ -667,7 +666,7 @@ public class KeptBodyTests : IDisposable
         TestServiceProviderFactory.Pump();
 
         Assert.True(cards.Made > MostCardsOut);
-        Assert.InRange(cards.Alive(), 0, MostCardsOut);
+        Assert.Equal(0, cards.Alive());
 
         screen.Select(screen.Rows<CamerasGroup>()[0]);
         Assert.Equal(0, cards.Alive());
