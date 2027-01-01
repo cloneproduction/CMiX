@@ -240,6 +240,26 @@ public class ResetTests
             Assert.Equal(Convert.ChangeType(9, valueType), (object)part.Value);
     }
 
+    [Theory]
+    [MemberData(nameof(Composites))]
+    public void ResetAllCommand_WhenEveryPartHasItsDefault_MakesNoStepAndNoMessage(Type compositeType, Type valueType)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        dynamic composite = provider.GetRequiredService(compositeType);
+        foreach (var part in ChangeEveryPart((object)composite, valueType))
+            part.Reset();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        var undo = provider.GetRequiredService<UndoManager>();
+        undo.Clear();
+        var sender = new RecordingMessageSender();
+        provider.GetRequiredService<ControlMessenger>().Register(sender);
+
+        ((System.Windows.Input.ICommand)composite.ResetAllCommand).Execute(null);
+
+        Assert.Equal(0, undo.StepCount);
+        Assert.Empty(sender.Outgoing);
+    }
+
     // Gives each part the default 1, 2, 3 and the value 9.
     private static List<dynamic> ChangeEveryPart(object composite, Type valueType)
     {

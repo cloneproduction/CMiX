@@ -32,12 +32,5 @@ public partial class Integer2 : ControlBase
     }
 
     [RelayCommand]
-    private void ResetAll()
-    {
-        using (_transactions.Begin())
-        {
-            X.Reset();
-            Y.Reset();
-        }
-    }
+    private void ResetAll() => _transactions.ResetAll(X, Y);
 }

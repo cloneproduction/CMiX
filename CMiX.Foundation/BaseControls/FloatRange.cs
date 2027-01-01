@@ -23,12 +23,5 @@ public partial class FloatRange : ControlBase
     public GenericValue<float> Maximum { get; set; }
 
     [RelayCommand]
-    private void ResetAll()
-    {
-        using (_transactions.Begin())
-        {
-            Minimum.Reset();
-            Maximum.Reset();
-        }
-    }
+    private void ResetAll() => _transactions.ResetAll(Minimum, Maximum);
 }
