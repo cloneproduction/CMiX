@@ -6,8 +6,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.KeyHints;
@@ -16,7 +14,7 @@ using CMiX.UI.Popups.Input;
 
 namespace CMiX.UI.Popups.Placement;
 
-// One open popup at a place. It keeps the anchor, the bounds and the side of the open. PopupCloseRules closes the popup.
+// One open popup at a place. It keeps the anchor, the bounds and the side of the open. PopupParts shows the place, and PopupCloseRules closes the popup.
 // Dispose takes back all that it set.
 internal sealed class PopupSession : IDisposable
 {
@@ -29,16 +27,12 @@ internal sealed class PopupSession : IDisposable
     private readonly double gap;
     private readonly double margin;
     private readonly Thickness shadow;
+    private readonly PopupParts parts;
+    private readonly PopupOpenWatcher opening;
 
     private PopupSide? lockedSide;
     private PlacementRequest? used;
     private double? settledOffset;
-    private Popup? followed;
-    private Control? followedChild;
-    private Control? joinedButton;
-
-    // The side that the popup, its child, its card and its button show. A new child shows the side again.
-    private PopupSide? shownSide;
 
     // The position that the card keeps until the close: set when a popup UnderCursor settles, changed by a move of its title.
     private Point? keptAt;
@@ -58,6 +52,8 @@ internal sealed class PopupSession : IDisposable
         this.gap = gap;
         this.margin = margin;
         this.shadow = shadow;
+        parts = new PopupParts(source, strategy, target, anchorRect, shadow);
+        opening = new PopupOpenWatcher(SettleTheEntryOffset, SettleAsShown);
         CloseRules = new PopupCloseRules(source);
     }
 
@@ -65,7 +61,7 @@ internal sealed class PopupSession : IDisposable
     public PlacementResult? Last { get; private set; }
 
     // The popup that shows the card. It is null until the popup has its content.
-    public Popup? Popup => followed;
+    public Popup? Popup => parts.Popup;
 
     public PopupCloseRules CloseRules { get; }
 
@@ -151,8 +147,7 @@ internal sealed class PopupSession : IDisposable
 
         SettleAsShown();
         keptAt = KeepInside(last.Position + distance, request.Card, last);
-        if (followed is not null)
-            PlaceAgain(followed);
+        parts.PlaceAgain();
     }
 
     public void Dispose()
@@ -188,35 +183,8 @@ internal sealed class PopupSession : IDisposable
 
     private void ClearPlacement()
     {
-        if (followed is not null)
-        {
-            followed.ClearValue(PopupAnchoring.SideProperty);
-            followed.ClearValue(PopupAnchoring.JoinedSideProperty);
-        }
-
-        if (followedChild is not null)
-        {
-            followedChild.ClearValue(PopupAnchoring.SideProperty);
-            followedChild.ClearValue(PopupAnchoring.JoinedSideProperty);
-            followedChild.ClearValue(Layoutable.MaxHeightProperty);
-            followedChild.ClearValue(Layoutable.MinWidthProperty);
-            followedChild.ClearValue(Layoutable.MaxWidthProperty);
-            if (PopupDecorations.CardOf(followedChild) is { } card)
-            {
-                card.ClearValue(PopupAnchoring.SideProperty);
-                card.ClearValue(PopupAnchoring.JoinedSideProperty);
-            }
-        }
-
-        if (joinedButton is not null)
-        {
-            joinedButton.ClearValue(PopupAnchoring.JoinedSideProperty);
-            joinedButton.Classes.Remove(TogglePopup.DropdownUpClass);
-            joinedButton = null;
-        }
-
-        Unfollow();
-        shownSide = null;
+        opening.Stop();
+        parts.Clear();
         lockedSide = null;
         used = null;
         settledOffset = null;
@@ -224,99 +192,15 @@ internal sealed class PopupSession : IDisposable
         Last = null;
     }
 
-    // The width and the title are set once on each child. The side is shown when it is new. The height and the tip follow each place.
     private void Show(PlacementResult result)
     {
-        var popup = source.Popup;
-        if (popup?.Child is Control child && child != followedChild)
-            Follow(popup, child);
-
-        if (shownSide != result.Side)
-            ShowSide(result.Side);
-
-        if (followedChild is null)
-            return;
-
-        // The most height goes to the child, so a ScrollViewer inside can scroll.
-        var maxHeight = result.MaxHeight + shadow.Top + shadow.Bottom;
-        if (!followedChild.MaxHeight.Equals(maxHeight))
-            followedChild.MaxHeight = maxHeight;
-
-        PopupDecorations.GiveTip(followedChild, result, source.Options);
-    }
-
-    private void Follow(Popup popup, Control child)
-    {
-        Unfollow();
-        followed = popup;
-        followedChild = child;
-        child.AddHandler(InputElement.PointerWheelChangedEvent, StopWheel, RoutingStrategies.Bubble);
-        StartFollowing(child);
-        PopupDecorations.ApplyWidth(child, strategy, anchorRect, source.Options, shadow);
-        PopupDecorations.GiveTitle(child, source.Options);
-        shownSide = null;
-    }
-
-    // Gives the side to the button, the popup, its child and its card. The button shows the join: the class DropdownUpClass while
-    // the card is above it.
-    private void ShowSide(PopupSide side)
-    {
-        var joined = JoinedSideOf(side);
-        shownSide = side;
-        joinedButton = target;
-        PopupAnchoring.SetJoinedSide(target, joined);
-        if (joined == PopupSide.Top)
-            target.Classes.Add(TogglePopup.DropdownUpClass);
-        else
-            target.Classes.Remove(TogglePopup.DropdownUpClass);
-
-        if (followed is null || followedChild is null)
-            return;
-
-        PopupAnchoring.SetSide(followed, side);
-        PopupAnchoring.SetJoinedSide(followed, joined);
-        PopupAnchoring.SetSide(followedChild, side);
-        PopupAnchoring.SetJoinedSide(followedChild, joined);
-        if (PopupDecorations.CardOf(followedChild) is { } card)
+        if (parts.NewChild is { } child)
         {
-            PopupAnchoring.SetSide(card, side);
-            PopupAnchoring.SetJoinedSide(card, joined);
-        }
-    }
-
-    private void Unfollow()
-    {
-        if (followedChild is not null)
-        {
-            StopFollowing(followedChild);
-            followedChild.RemoveHandler(InputElement.PointerWheelChangedEvent, StopWheel);
+            parts.Follow(child);
+            opening.Start(child);
         }
 
-        followed = null;
-        followedChild = null;
-    }
-
-    // A wheel that the popup does not use stops at the popup, so the panel behind it does not scroll.
-    private static void StopWheel(object? sender, PointerWheelEventArgs e) => e.Handled = true;
-
-    private void OnLayoutUpdated(object? sender, EventArgs e) => SettleTheEntryOffset();
-
-    private void OnUserInput(object? sender, RoutedEventArgs e) => SettleAsShown();
-
-    private void StartFollowing(Control child)
-    {
-        child.LayoutUpdated += OnLayoutUpdated;
-        child.AddHandler(InputElement.PointerPressedEvent, OnUserInput, RoutingStrategies.Tunnel, handledEventsToo: true);
-        child.AddHandler(InputElement.PointerWheelChangedEvent, OnUserInput, RoutingStrategies.Tunnel, handledEventsToo: true);
-        child.AddHandler(InputElement.KeyDownEvent, OnUserInput, RoutingStrategies.Tunnel, handledEventsToo: true);
-    }
-
-    private void StopFollowing(Control child)
-    {
-        child.LayoutUpdated -= OnLayoutUpdated;
-        child.RemoveHandler(InputElement.PointerPressedEvent, OnUserInput);
-        child.RemoveHandler(InputElement.PointerWheelChangedEvent, OnUserInput);
-        child.RemoveHandler(InputElement.KeyDownEvent, OnUserInput);
+        parts.Show(result);
     }
 
     // The offset of the anchor entry is kept when the open is complete. Then a scroll or a filter moves the entries
@@ -324,21 +208,21 @@ internal sealed class PopupSession : IDisposable
     // A popup UnderCursor then keeps its position, so a card that gets shorter does not move to the pointer.
     private void SettleTheEntryOffset()
     {
-        if (settledOffset is not null || used is not { } request || followed is null || followedChild is not { } child)
+        if (settledOffset is not null || used is not { } request || parts.Child is not { } child)
             return;
 
         if (!IsOpenComplete(child, request))
         {
             if (!EntryOffset(child, request.Card).Equals(request.AnchorEntryOffset))
-                PlaceAgain(followed);
+                parts.PlaceAgain();
 
             return;
         }
 
         settledOffset = EntryOffset(child, request.Card);
-        StopFollowing(child);
+        opening.Stop();
         if (!settledOffset.Value.Equals(request.AnchorEntryOffset))
-            PlaceAgain(followed);
+            parts.PlaceAgain();
         else if (Last is { } last)
             keptAt ??= strategy.PositionToKeep(last.Position);
     }
@@ -350,8 +234,7 @@ internal sealed class PopupSession : IDisposable
             return;
 
         settledOffset = request.AnchorEntryOffset;
-        if (followedChild is not null)
-            StopFollowing(followedChild);
+        opening.Stop();
 
         if (Last is { } last)
             keptAt ??= strategy.PositionToKeep(last.Position);
@@ -360,7 +243,7 @@ internal sealed class PopupSession : IDisposable
     // The open is complete when the popup has the size of the last place, and the anchor entry and its parents have their layout.
     private bool IsOpenComplete(Control child, PlacementRequest request)
     {
-        if (request.Card.Height <= 0 || followed?.Host is not Visual host)
+        if (request.Card.Height <= 0 || parts.Popup?.Host is not Visual host)
             return false;
 
         var placedWidth = request.Card.Width + shadow.Left + shadow.Right;
@@ -387,15 +270,6 @@ internal sealed class PopupSession : IDisposable
 
     private Control? AnchorEntryOf(Control content) => strategy.AnchorEntryOf(content, anchor);
 
-    // A card with a tip is apart from its button, so it keeps all its corners.
-    private PopupSide? JoinedSideOf(PopupSide side)
-    {
-        if (strategy.JoinsItsButton && !PopupDecorations.ShowsTip(source.Options))
-            return side;
-
-        return null;
-    }
-
     // A card with a tip is the depth of the tip away from its anchor, so the tip touches the anchor. Else the strategy gives the gap.
     private static double GapOf(PopupSource source, PopupPlaceStrategy strategy, Control target)
     {
@@ -403,17 +277,5 @@ internal sealed class PopupSession : IDisposable
             return PopupTip.Depth;
 
         return strategy.GapOf(target);
-    }
-
-    // A change of the placement rectangle makes Avalonia call the placement callback. The custom placement does not read it.
-    private static void PlaceAgain(Popup popup)
-    {
-        var rect = popup.PlacementRect;
-        if (rect is null)
-            popup.PlacementRect = default(Rect);
-        else
-            popup.PlacementRect = null;
-
-        popup.PlacementRect = rect;
     }
 }
