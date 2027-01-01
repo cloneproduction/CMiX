@@ -59,7 +59,7 @@ public sealed class ProjectTree : IDisposable, ITreeNodeOwner
         var keyRules = new TreeKeyRules(Drag, Views);
         ItemCommands = new TreeItemCommands(Selection, Inspector, Drag, Views, keyRules, stackRules, log, GetRoot);
         OpenCommands = new TreeOpenCommands(Selection, openState, Drag, Views, keyRules, GetRoot, ShownEntries);
-        HideCommands = new TreeHideCommands(Selection, new TreeEdit(transactions), Drag, keyRules, GetRoot);
+        HideCommands = new TreeHideCommands(Selection, transactions, Drag, keyRules, GetRoot);
         SearchCommands = new TreeSearchCommands(Search, SearchCursor, Drag, Views, keyRules);
         ViewCommands = new TreeViewCommands(Selection, Inspector, openState, Drag, Views, keyRules);
         // The rows under the root are the items of the root stack: no Project row.

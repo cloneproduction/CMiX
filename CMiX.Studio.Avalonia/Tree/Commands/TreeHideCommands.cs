@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.Input;
@@ -12,16 +14,16 @@ namespace CMiX.Studio.Avalonia.Tree.Commands;
 public sealed partial class TreeHideCommands
 {
     private readonly TreeSelection selection;
-    private readonly TreeEdit edit;
+    private readonly TransactionManager transactions;
     private readonly TreeDragState drag;
     private readonly TreeKeyRules keyRules;
     private readonly Func<TreeNode> root;
 
     // The root is made after the parts, so it is read later.
-    public TreeHideCommands(TreeSelection selection, TreeEdit edit, TreeDragState drag, TreeKeyRules keyRules, Func<TreeNode> root)
+    public TreeHideCommands(TreeSelection selection, TransactionManager transactions,TreeDragState drag, TreeKeyRules keyRules, Func<TreeNode> root)
     {
         this.selection = selection;
-        this.edit = edit;
+        this.transactions = transactions;
         this.drag = drag;
         this.keyRules = keyRules;
         this.root = root;
@@ -31,10 +33,10 @@ public sealed partial class TreeHideCommands
     [RelayCommand(CanExecute = nameof(CanToggleHideTarget))]
     public void ToggleHideTarget()
     {
-        if (drag.IsDragging || selection.TargetNode is not { } node)
+        if (drag.IsDragging || selection.TargetNode?.Visibility.HiddenValue is not { } value)
             return;
 
-        edit.ToggleHide(node);
+        value.Value = !value.Value;
     }
 
     private bool CanToggleHideTarget() => CanRunTreeKey() && selection.TargetNode?.Visibility.HiddenValue is not null;
@@ -45,7 +47,15 @@ public sealed partial class TreeHideCommands
         if (drag.IsDragging)
             return;
 
-        edit.ShowAll(root().Children);
+        var hidden = TreeWalk.AllEntries(root().Children).Select(node => node.Visibility.HiddenValue).Where(value => value is { Value: true }).Distinct().ToList();
+        if (hidden.Count == 0)
+            return;
+
+        using (transactions.Begin())
+        {
+            foreach (var value in hidden)
+                value!.Value = false;
+        }
     }
 
     private bool CanRunTreeKey() => keyRules.CanRunTreeKey();

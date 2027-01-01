@@ -51,7 +51,7 @@
             <!-- The name of an item can be edited here, as in the tree. The toggles have the cells of the tree entry (ControlHeightXS). -->
             <ui:EntryContent
                 Name="headerContent"
-                IconKey="{Binding InspectedNode.EntryIconKey}"
+                IconKey="{Binding InspectedNode.IconKey}"
                 IconBrush="{Binding InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
                 IsReadOnly="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}"
                 ShownText="{StudioPrefabs:ItemName Name=InspectedNode.Header, Item=InspectedNode.Item}"

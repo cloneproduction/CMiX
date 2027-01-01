@@ -61,8 +61,6 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     public TreeNode? Parent { get; }
     public string IconKey { get; }
 
-    public string EntryIconKey => IconKey;
-
     public IControl? Item { get; }
 
     public TreeCategory? Category { get; }

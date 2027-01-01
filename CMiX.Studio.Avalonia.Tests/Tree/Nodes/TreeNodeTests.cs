@@ -123,14 +123,6 @@ public class TreeNodeTests
     }
 
     [Fact]
-    public void EntryIconKey_AnItemNode_IsItsIconKey()
-    {
-        var node = CreateScene().NodeA;
-
-        Assert.Equal(node.IconKey, node.EntryIconKey);
-    }
-
-    [Fact]
     public void IndexInOwner_AnItemEntry_GivesItsIndexInTheList()
     {
         var scene = CreateScene();

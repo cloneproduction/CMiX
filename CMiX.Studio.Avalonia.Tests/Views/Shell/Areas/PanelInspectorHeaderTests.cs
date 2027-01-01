@@ -71,7 +71,7 @@ public class PanelInspectorHeaderTests : IDisposable
             var colors = palette.ForListTree(node.Category!.Value);
 
             Assert.Equal(colors.Inspected, ((global::Avalonia.Media.ISolidColorBrush)screen.Header.Background!).Color);
-            Assert.Equal(node.EntryIconKey, screen.HeaderIcon.IconKey);
+            Assert.Equal(node.IconKey, screen.HeaderIcon.IconKey);
             if (tree.Entries.EntryOf(node) is { } entry)
                 Assert.Equal(entry.IconKey, screen.HeaderIcon.IconKey);
         }

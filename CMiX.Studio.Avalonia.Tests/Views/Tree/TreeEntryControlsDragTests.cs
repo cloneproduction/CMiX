@@ -81,7 +81,7 @@ public class TreeEntryControlsDragTests : IDisposable
         Assert.Equal(entity.Header, Assert.IsType<EntryContent>(marker.IndentedContent).Text);
         Assert.Equal(IconColorOf(realScene), IconColorOf(marker));
         Assert.DoesNotContain(EntryTree.DraggedClass, marker.Classes);
-        Assert.Equal(entity.EntryIconKey, dragged.IconKey);
+        Assert.Equal(entity.IconKey, dragged.IconKey);
         Assert.Contains(EntryTree.DraggedClass, dragged.Classes);
     }
 }

@@ -10,7 +10,7 @@ public static class TreeEntryIcons
     public const string GroupKey = "Folder";
 
     // A marker with no node shows the icon of the item that the drop makes.
-    public static string KeyOf(TreeEntry entry) => entry.Node?.EntryIconKey ?? IconOfNewItem(entry) ?? GroupKey;
+    public static string KeyOf(TreeEntry entry) => entry.Node?.IconKey ?? IconOfNewItem(entry) ?? GroupKey;
 
     private static string? IconOfNewItem(TreeEntry entry) => entry.NewItemType is { } type ? TreeIcons.OfType(type) : null;
 }

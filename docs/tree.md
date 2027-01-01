@@ -91,7 +91,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
  +------------------------------+                             +-------------------------------+
             |  owns                                                       |  owns
             v                                                             v
-   TreeSearch, TreeEdit, TreeOpenState, ...                 TreeKeyInput, TreeEntryClick, TreeMenus, ...
+   TreeSearch, TreeOpenState, ...                           TreeKeyInput, TreeEntryClick, TreeMenus, ...
             |  read and write                                             |  read
             v                                                             v
    Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelTreeEntries, EntryTree entries
@@ -133,9 +133,8 @@ The parts of the hub, by what the user does:
 | Navigate | `TreeSearchCommands` | The commands of the search: focus the field (`FocusSearch`, `SearchFocusRequested`), clear or leave the search, next and previous match, and `FocusTree`. The hub holds it as `SearchCommands`. |
 | Navigate | `TreeViewCommands` | The commands that act in the active view: add, open the menu, grab, reveal the selected entry, inspect the cursor entry, and select the cursor entry (`OpenSelected`). The hub holds it as `ViewCommands`. |
 | Edit | `TreeItemCommands` | The commands of the items: duplicate, group, rename, remove and move. It finds the place of the target entry (`TargetPlace`). The hub holds it as `ItemCommands`. |
-| Edit | `TreeHideCommands` | The commands of the hide: hide or show the target entry (`ToggleHideTarget`), show all. The hub holds it as `HideCommands`. |
-| Edit | `TreeEdit` | Hide, show all. `ListEdit` duplicates, removes and moves one item. |
-| Edit | `ListEdit` | Move up, move down, move to the top, move to the bottom. The entry menu uses the same moves. |
+| Edit | `TreeHideCommands` | The commands of the hide: hide or show the target entry (`ToggleHideTarget`), show all hidden entries as one undo step (`ShowAll`). The hub holds it as `HideCommands`. |
+| Edit | `ListEdit` | Duplicates, removes and moves one item: move up, move down, move to the top, move to the bottom. The entry menu uses the same edits. |
 | Edit | `TreeAddCatalogue` | What the Add panel offers for a target (`GroupsFor`), and the add itself (`AddAt`). |
 | Edit | `TreeAddEdit` | One add from the Add panel (`AddItemAndSelect`): the new item and the selection of its row are one undo step. `TakeBackAdd` undoes the add only while it is the last step. It also gives the panel its adds and their places (`GetAddGroups`, `PlacesOf`). The hub holds it as `Adds`. |
 | Edit | `TreeAddPlaces` | Where a new item goes from a target: the default place and the place with Shift. |
