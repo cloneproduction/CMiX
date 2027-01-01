@@ -56,7 +56,7 @@ public class StackCasesFileTests
     // Reads only the output mappings, so a base file that holds a type that no longer exists still gives them.
     private static OutputMappingManagerModel ReadOutputMappings(string path)
     {
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(ProjectArchive.ReadProject(path));
         return document.RootElement
             .GetProperty(nameof(ProjectModel.OutputMappingManager))
             .Deserialize<OutputMappingManagerModel>(ProjectSerializer.Options);

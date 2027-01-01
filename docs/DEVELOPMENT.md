@@ -487,7 +487,9 @@ visible list of the group holds it (`RenderListProcessor.GetTextureSourceIds`). 
 
 ## Project files
 
-The Studio saves a project as a `.cmix` file. The file stores the path of every asset relative to its own folder. A project and its assets move together to another machine when the folders between them stay the same. This example has a project and an asset:
+The Studio saves a project as a `.cmix` file. The file is a ZIP that holds `project.json`, the project as JSON. `ProjectArchive` reads and writes it. A file of the old form, the JSON alone, still opens, and the next save writes the ZIP. An older CMiX cannot open a ZIP file.
+
+The file stores the path of every asset relative to its own folder. A project and its assets move together to another machine when the folders between them stay the same. This example has a project and an asset:
 
     VJ\compositions\bar.cmix
     VJ\textures\foo.jpg

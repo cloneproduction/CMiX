@@ -24,7 +24,7 @@ public static class ProjectSerializer
 
     public static void Save(ProjectModel model, string path)
     {
-        WriteFile(path, JsonSerializer.Serialize(model, FileOptions(path)));
+        ProjectArchive.Write(path, JsonSerializer.Serialize(model, FileOptions(path)));
     }
 
     // A write that stops in the middle leaves the file as it was.

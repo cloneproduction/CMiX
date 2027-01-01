@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
@@ -47,7 +48,7 @@ public class ProjectFileTests : IDisposable
         blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
         var path = Path.Combine(_directory, "old-modulator.cmix");
         ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
-        var json = File.ReadAllText(path);
+        var json = ProjectArchive.ReadProject(path);
         Assert.Contains("CMiX.Core.Modulation.Modulators.RedisFloatModulatorModel", json);
         File.WriteAllText(path, json.Replace(
             "CMiX.Core.Modulation.Modulators.RedisFloatModulatorModel",
@@ -116,7 +117,7 @@ public class ProjectFileTests : IDisposable
         Assert.True(File.Exists(path));
         Assert.False(File.Exists(path + ".tmp"));
 
-        var json = File.ReadAllText(path);
+        var json = ProjectArchive.ReadProject(path);
         var parsed = JsonSerializer.Deserialize<JsonDocument>(json);
         Assert.NotNull(parsed);
     }
@@ -160,6 +161,20 @@ public class ProjectFileTests : IDisposable
         AssertLoadsTheSameProject(model, path);
     }
 
+    [Fact]
+    public void Save_OverAnOldJsonFile_WritesAZipWithTheSameProject()
+    {
+        var model = BuildMinimalProjectModel(TestServiceProviderFactory.Create());
+        var path = Path.Combine(_directory, "old-json-saved.cmix");
+        File.WriteAllText(path, JsonSerializer.Serialize(model, ProjectSerializer.Options));
+
+        ProjectSerializer.Save(ProjectSerializer.Load(path), path);
+
+        using (var archive = ZipFile.OpenRead(path))
+            Assert.NotNull(archive.GetEntry("project.json"));
+        AssertLoadsTheSameProject(model, path);
+    }
+
     // A project whose one asset is an image texture on an entity of a layer.
     private static ProjectModel BuildModelWithAssetPath(string assetPath)
     {
@@ -178,7 +193,7 @@ public class ProjectFileTests : IDisposable
 
     private static string ReadSavedAssetPath(string projectPath)
     {
-        var node = FindFilePath(JsonNode.Parse(File.ReadAllText(projectPath)));
+        var node = FindFilePath(JsonNode.Parse(ProjectArchive.ReadProject(projectPath)));
         return node["Value"].GetValue<string>();
     }
 
@@ -249,6 +264,17 @@ public class ProjectFileTests : IDisposable
         var path = SaveProjectWithSiblingAsset();
 
         Assert.Equal(@"..\textures\foo.jpg", ReadSavedAssetPath(path));
+    }
+
+    [Fact]
+    public void Save_IntoAnotherFolder_WritesAPathRelativeToTheNewFolder()
+    {
+        var opened = ProjectSerializer.Load(SaveProjectWithSiblingAsset());
+        var path = Path.Combine(_directory, "moved.cmix");
+
+        ProjectSerializer.Save(opened, path);
+
+        Assert.Equal(@"VJ\textures\foo.jpg", ReadSavedAssetPath(path));
     }
 
     [Fact]

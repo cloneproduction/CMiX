@@ -186,7 +186,7 @@ public class ModulatableValueUpgradeJsonConverterTests
         using var directory = TempFolder.Create("upgrade");
         var path = Path.Combine(directory.Path, "flat-gamma.cmix");
         ProjectSerializer.Save(BuildProjectWithAGradient(), path);
-        var root = JsonNode.Parse(File.ReadAllText(path));
+        var root = JsonNode.Parse(ProjectArchive.ReadProject(path));
         var gradient = FindObjectWithKey(root, "Gamma");
         gradient["Gamma"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":1.8}");
         File.WriteAllText(path, root.ToJsonString());
@@ -194,7 +194,7 @@ public class ModulatableValueUpgradeJsonConverterTests
         var loaded = ProjectSerializer.Load(path);
         ProjectSerializer.Save(loaded, path);
 
-        var saved = File.ReadAllText(path);
+        var saved = ProjectArchive.ReadProject(path);
         var gamma = FindObjectWithKey(JsonNode.Parse(saved), "Gamma")["Gamma"];
         Assert.Equal(1.8f, gamma["Value"]["Value"].GetValue<float>());
         Assert.Matches(@"""Gamma"": \{[^}]*""Value"": \{", saved);

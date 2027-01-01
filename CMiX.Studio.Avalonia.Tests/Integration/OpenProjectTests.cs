@@ -349,7 +349,7 @@ public class OpenProjectTests : IDisposable
         ProjectFixtures.WriteProjectWithImage(projectPathA, imagePathA);
 
         // In the JSON text each backslash of the path is escaped.
-        var json = File.ReadAllText(projectPathA);
+        var json = ProjectArchive.ReadProject(projectPathA);
         Assert.Contains(@"..\\textures\\foo.png", json);
 
         foreach (var file in Directory.GetFiles(Path.Combine(rootA, "VJ"), "*", SearchOption.AllDirectories))

@@ -1,6 +1,7 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
+using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
@@ -75,7 +76,7 @@ public class MainWindowClosingTests : IDisposable
         var closed = await ClosesWithin(window, TimeSpan.FromSeconds(2));
 
         Assert.True(closed);
-        Assert.Contains("The last session", File.ReadAllText(temp.PathOf("quit.cmix")));
+        Assert.Contains("The last session", ProjectArchive.ReadProject(temp.PathOf("quit.cmix")));
     }
 
     // A folder in the place of quit.cmix makes the write fail.
@@ -168,7 +169,7 @@ public class MainWindowClosingTests : IDisposable
         var closed = await ClosesWithin(window, TimeSpan.FromSeconds(5));
 
         Assert.True(closed);
-        Assert.Contains("Saved on close", File.ReadAllText(path));
+        Assert.Contains("Saved on close", ProjectArchive.ReadProject(path));
     }
 
     [AvaloniaFact]
