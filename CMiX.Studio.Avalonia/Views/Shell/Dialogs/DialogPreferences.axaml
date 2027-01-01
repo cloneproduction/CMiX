@@ -30,10 +30,13 @@
                         IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
                 </ui:ExpanderIndented>
                 <ui:ExpanderIndented x:Name="startPageCard" Header="{ui:Text 'Start Page'}" Background="{DynamicResource SurfaceCardBrush}">
-                    <ui:ToggleButtonCaptioned
-                        x:Name="showStartPageToggle"
-                        Caption="Start Page at the start"
-                        IsChecked="{Binding Interface.ShowStartPage, Mode=TwoWay}" />
+                    <ui:StackPanelSections>
+                        <ui:ToggleButtonCaptioned
+                            x:Name="showStartPageToggle"
+                            Caption="Start Page at the start"
+                            IsChecked="{Binding Interface.ShowStartPage, Mode=TwoWay}" />
+                        <Settings:SettingsStartPage DataContext="{Binding StartPage}" />
+                    </ui:StackPanelSections>
                 </ui:ExpanderIndented>
                 <ui:ExpanderIndented x:Name="logCard" Header="{ui:Text Log}" Background="{DynamicResource SurfaceCardBrush}">
                     <ui:ToggleButtonCaptioned

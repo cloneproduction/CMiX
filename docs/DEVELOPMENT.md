@@ -537,6 +537,7 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 The start page shows in the place of the areas. The title bar and the footer stay. It shows a large picture of one project, and a card for each recent project with its name, its picture and the time of its last save. The home button of the title bar opens and closes it. `StudioStartup.Start` opens it when `Interface.ShowStartPage` in `preferences.json` is on. The code is in `Shell/Projects` (`StartPage` holds the state) and the views are in `Views/Shell/Projects` (`PanelStartPage`).
 
 - `%AppData%\CMiX\start-page.json` holds the recent projects of this PC, the newest first, 20 at most. `RecentProjects` adds a project when it opens or gets a new path. `SettingsSave` saves the file with the other settings. A project with no path, as a recovered one, is not in the list.
+- The key `ProjectsFolder` of `start-page.json` is the projects folder that the user chooses in the Preferences, on the page Interface. It is empty when the user chose none. `StartPageState` reads and writes it.
 - `ProjectFile.Replaced` closes the page. It comes when the session holds another project, also after a load that fails, and before the push to the engines. A file that cannot be read keeps the page and the project.
 - Only `ProjectCardReader` reads a file for the cards, never on the UI thread, 4 files at a time for each drive. So a drive that does not answer holds only its own cards. A card of a file that is gone is grey and says File not found.
 - A click on the card of the open project closes the page and loads nothing. Another card opens through `ProjectOpener`, one at a time.
@@ -586,7 +587,7 @@ The folders of `Views` are:
   - `Views/Shell/Dialogs`: the dialog window, its owner and its view locator.
   - `Views/Shell/Windows`: the main window, the toolbar window and the window dock.
   - `Views/Shell/Projects`: the start page (`PanelStartPage`), its large picture and its cards.
-  - `Views/Shell/Settings`: the settings of the shortcuts (`SettingsShortcut`) and of Auto Save (`SettingsAutoSave`).
+  - `Views/Shell/Settings`: the settings of the shortcuts (`SettingsShortcut`) , of Auto Save (`SettingsAutoSave`) and of the start page (`SettingsStartPage`).
   - `Views/Shell/Logs`: the log of the session.
 
 The generic controls are in CMiX.UI.
@@ -1153,8 +1154,8 @@ It is a window and not a popup, so the user can copy a value from another applic
 - What goes in Preferences: a setting of the user or of the machine. It is saved in `preferences.json` or in its own
   file, never in the `.cmix` project.
 - What stays on the main UI: the data of the project, and the live state of a show (the sync status, Send to engine and Load from engine).
-- The pages and the state that each binds: Interface (`InterfaceState`), Save & Load (`AutoSaveState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).
-  `Preferences` holds these four and the selected `PreferencesPage`. A change applies at once. There is no OK.
+- The pages and the state that each binds: Interface (`InterfaceState` and `StartPageState`), Save & Load (`AutoSaveState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).
+  `Preferences` holds these five and the selected `PreferencesPage`. A change applies at once. There is no OK.
 - The rules of the window: `MainWindow` shows one `WindowPreferences` on `Preferences.OpenRequested`, or activates the
   open one. A button in a page never closes it. The close button of its title bar and Escape close it. A drag of the
   title bar moves it. `WindowOwned` gives the title bar, the moves and the first size of the content: `FirstWidth` and `FirstHeight`.

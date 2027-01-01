@@ -184,6 +184,102 @@ public class DialogPreferencesTests : IDisposable
         Assert.True(preferences.Interface.ShowStartPage);
     }
 
+    // The dialog in the Preferences window, on the Interface page, and the list of the projects folder.
+    private (StartPageState StartPage, DialogPreferences Dialog, ComboBox List) ShowProjectsFolderInWindow()
+    {
+        var (_, dialog) = ShowInWindow();
+        return (((Preferences)dialog.DataContext!).StartPage, dialog, Named<ComboBox>(dialog, "pathComboBox"));
+    }
+
+    private static void ChooseProjectsFolder(DialogPreferences dialog, string folder)
+    {
+        Named<ComboBoxPath>(dialog, "projectsFolderPath").ChoosePath(folder);
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static string NameOfThePick(ComboBox list) => ((ProjectsFolderChoice)list.SelectedItem!).Name;
+
+    [AvaloniaFact]
+    public void Show_TheInterfacePage_HoldsTheProjectsFolderUnderTheStartPageToggle()
+    {
+        var (startPage, dialog, list) = ShowProjectsFolderInWindow();
+
+        var view = dialog.GetVisualDescendants().OfType<SettingsStartPage>().Single();
+        var toggle = Named<ToggleButtonCaptioned>(dialog, "showStartPageToggle");
+
+        Assert.Same(startPage, view.DataContext);
+        Assert.Equal("startPageCard", view.FindAncestorOfType<ExpanderIndented>()!.Name);
+        Assert.True(view.TranslatePoint(new Point(0, 0), dialog)!.Value.Y > toggle.TranslatePoint(new Point(0, 0), dialog)!.Value.Y);
+        Assert.Equal("None", NameOfThePick(list));
+    }
+
+    [AvaloniaFact]
+    public void ChoosePath_TwoProjectsFolders_SetsAndSelectsEachFolder()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (startPage, dialog, list) = ShowProjectsFolderInWindow();
+
+        foreach (var folder in new[] { temp.Folder("first"), temp.Folder("second") })
+        {
+            ChooseProjectsFolder(dialog, folder);
+
+            Assert.Equal(folder, startPage.ProjectsFolder);
+            Assert.Equal(2, list.ItemCount);
+            Assert.Equal(folder, NameOfThePick(list));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Pick_NoneThenTheProjectsFolder_ChangesTheFolderEachTime()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (startPage, dialog, list) = ShowProjectsFolderInWindow();
+        ChooseProjectsFolder(dialog, temp.Path);
+
+        list.SelectedIndex = 0;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal("", startPage.ProjectsFolder);
+        Assert.Equal("None", NameOfThePick(list));
+
+        list.SelectedIndex = 1;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(temp.Path, startPage.ProjectsFolder);
+        Assert.Equal(temp.Path, NameOfThePick(list));
+    }
+
+    [AvaloniaFact]
+    public void Reset_TheProjectsFolder_EmptiesIt()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (startPage, dialog, list) = ShowProjectsFolderInWindow();
+        var selector = Named<ComboBoxPath>(dialog, "projectsFolderPath");
+        ChooseProjectsFolder(dialog, temp.Path);
+        Assert.Equal(temp.Path, selector.SelectedPath);
+
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(selector)!.Items, "value.reset"));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal("", startPage.ProjectsFolder);
+        Assert.Equal("None", NameOfThePick(list));
+    }
+
+    [AvaloniaFact]
+    public void Drop_AFolderOnTheProjectsFolder_SetsAndSelectsTheFolder()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (startPage, dialog, list) = ShowProjectsFolderInWindow();
+        var window = (Window)TopLevel.GetTopLevel(dialog)!;
+        var data = FakeStorageItem.Drag(window, temp.Path);
+        var point = PopupMouse.PointOf(window, list);
+
+        window.DragDrop(point, RawDragEventType.DragEnter, data, DragDropEffects.Copy);
+        window.DragDrop(point, RawDragEventType.Drop, data, DragDropEffects.Copy);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(temp.Path, startPage.ProjectsFolder);
+        Assert.Equal(temp.Path, NameOfThePick(list));
+    }
+
     private static ToggleButtonCaptioned RenderListToggle(DialogPreferences dialog) =>
         dialog.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Name == "logRenderListToggle");
 

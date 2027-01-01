@@ -2439,6 +2439,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Projection Scale" xml:space="preserve">
     <value>Yansıtma Ölçeği</value>
   </data>
+  <data name="Projects Folder" xml:space="preserve">
+    <value>Projeler Klasörü</value>
+  </data>
   <data name="Pulse" xml:space="preserve">
     <value>Darbe</value>
   </data>

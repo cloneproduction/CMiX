@@ -2439,6 +2439,9 @@
   <data name="Projection Scale" xml:space="preserve">
     <value>投影缩放</value>
   </data>
+  <data name="Projects Folder" xml:space="preserve">
+    <value>项目文件夹</value>
+  </data>
   <data name="Pulse" xml:space="preserve">
     <value>脉冲</value>
   </data>
