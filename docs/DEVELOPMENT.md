@@ -538,6 +538,7 @@ The start page shows in the place of the areas. The title bar and the footer sta
 
 - `%AppData%\CMiX\start-page.json` holds the recent projects of this PC, the newest first, 20 at most. `RecentProjects` adds a project when it opens or gets a new path. `SettingsSave` saves the file with the other settings. A project with no path, as a recovered one, is not in the list.
 - The key `ProjectsFolder` of `start-page.json` is the projects folder that the user chooses in the Preferences, on the page Interface. It is empty when the user chose none. `StartPageState` reads and writes it.
+- `ProjectsFolder` finds the `.cmix` files of this folder and its subfolders, the newest first, without the copies of Auto Save. The search has its own thread and opens no file, so a drive that does not answer never holds the page.
 - `ProjectFile.Replaced` closes the page. It comes when the session holds another project, also after a load that fails, and before the push to the engines. A file that cannot be read keeps the page and the project.
 - Only `ProjectCardReader` reads a file for the cards, never on the UI thread, 4 files at a time for each drive. So a drive that does not answer holds only its own cards. A card of a file that is gone is grey and says File not found.
 - A click on the card of the open project closes the page and loads nothing. Another card opens through `ProjectOpener`, one at a time.
@@ -587,7 +588,7 @@ The folders of `Views` are:
   - `Views/Shell/Dialogs`: the dialog window, its owner and its view locator.
   - `Views/Shell/Windows`: the main window, the toolbar window and the window dock.
   - `Views/Shell/Projects`: the start page (`PanelStartPage`), its large picture and its cards.
-  - `Views/Shell/Settings`: the settings of the shortcuts (`SettingsShortcut`) , of Auto Save (`SettingsAutoSave`) and of the start page (`SettingsStartPage`).
+  - `Views/Shell/Settings`: the settings of the shortcuts (`SettingsShortcut`), of Auto Save (`SettingsAutoSave`) and of the start page (`SettingsStartPage`).
   - `Views/Shell/Logs`: the log of the session.
 
 The generic controls are in CMiX.UI.

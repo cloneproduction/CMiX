@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.IO;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
@@ -50,4 +51,13 @@ public static class AutoSaveFolder
     }
 
     public static string QuitFile(string folder) => Path.Combine(folder, QuitFileName);
+
+    // Says if the name of the file is the name of a copy, not of a project that the user saved.
+    public static bool IsCopy(string path)
+    {
+        var name = Path.GetFileName(path);
+        return name.EndsWith(CopySuffix + ProjectExtension, StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(CrashSuffix + ProjectExtension, StringComparison.OrdinalIgnoreCase)
+            || name.Equals(QuitFileName, StringComparison.OrdinalIgnoreCase);
+    }
 }

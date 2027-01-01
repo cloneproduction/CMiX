@@ -90,4 +90,24 @@ public class AutoSaveFolderTests : IDisposable
     {
         Assert.Equal(temp.PathOf("quit.cmix"), AutoSaveFolder.QuitFile(temp.Path));
     }
+
+    [Theory]
+    [InlineData(@"C:\shows\Show_autosave.cmix")]
+    [InlineData(@"C:\shows\1234_Crash.CMIX")]
+    [InlineData(@"C:\shows\Quit.cmix")]
+    [InlineData("quit.cmix")]
+    public void IsCopy_TheNameOfACopy_GivesTrue(string path)
+    {
+        Assert.True(AutoSaveFolder.IsCopy(path));
+    }
+
+    [Theory]
+    [InlineData(@"C:\shows\Show.cmix")]
+    [InlineData(@"C:\shows_autosave\Show.cmix")]
+    [InlineData(@"C:\shows\Show_autosave 2.cmix")]
+    [InlineData(@"C:\shows\Do not quit.cmix")]
+    public void IsCopy_TheNameOfAProject_GivesFalse(string path)
+    {
+        Assert.False(AutoSaveFolder.IsCopy(path));
+    }
 }

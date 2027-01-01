@@ -7,10 +7,10 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Projects;
 
-// The start page without its views: no control, no brush, and one class that reads the files.
+// The start page without its views: no control, no brush, and two classes that read the files.
 public class StartPageLayerTests
 {
-    private const string Reader = "ProjectCardReader.cs";
+    private static readonly string[] Readers = ["ProjectCardReader.cs", "ProjectsFolder.cs"];
 
     private static readonly string Folder = Path.Combine("CMiX.Studio.Avalonia", "Shell", "Projects") + Path.DirectorySeparatorChar;
     private static readonly Regex ViewType = new(@"\bAvalonia\.(Controls|Media|Views)\b|\bViews\.");
@@ -23,9 +23,9 @@ public class StartPageLayerTests
     }
 
     [Fact]
-    public void SourceFiles_OfTheStartPage_ReadAFileOnlyInProjectCardReader()
+    public void SourceFiles_OfTheStartPage_ReadAFileOnlyInTheTwoReaders()
     {
-        Assert.Equal([Reader], FilesWith(FileRead));
+        Assert.Equal(Readers, FilesWith(FileRead).Order(StringComparer.Ordinal));
     }
 
     private static List<string> FilesWith(Regex pattern) =>
