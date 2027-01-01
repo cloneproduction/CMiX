@@ -84,7 +84,7 @@ public static class TestServiceProviderFactory
     }
 
     // Removes the user folder of the test and all that it holds.
-    public static void RemoveSettingsFolderOf(SettingsFile<StudioSettings> file)
+    public static void RemoveSettingsFolderOf(ISettingsFile file)
     {
         var folder = Path.GetDirectoryName(file.FilePath)!;
         if (Directory.Exists(folder))

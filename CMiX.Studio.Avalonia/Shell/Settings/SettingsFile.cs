@@ -11,12 +11,18 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
 {
     public const string UnreadSuffix = ".unread";
 
-    private readonly string shippedPath = string.Empty;
+    private readonly Func<T?> firstSettings;
 
-    public SettingsFile(string filePath) => FilePath = filePath;
+    public SettingsFile(string filePath) : this(filePath, () => null)
+    {
+    }
 
-    // The shipped file gives the first settings of a user who has no file.
-    public SettingsFile(string filePath, string shippedPath) : this(filePath) => this.shippedPath = shippedPath;
+    // firstSettings gives a new object at each call, for a user who has no file. Null gives the defaults.
+    public SettingsFile(string filePath, Func<T?> firstSettings)
+    {
+        FilePath = filePath;
+        this.firstSettings = firstSettings;
+    }
 
     public string FilePath { get; }
 
@@ -35,32 +41,26 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
     // The last settings read or saved. The first call reads the disk.
     public T Current => current ??= Load();
 
-    // A missing, empty, broken or locked file falls back to defaults. The Studio must start in every case.
+    // An empty, broken or locked file gives the defaults. The Studio must start in every case.
     public T Load()
     {
-        var read = JsonSettingsFile.Read<T>(PathToLoad());
+        var read = JsonSettingsFile.Read<T>(FilePath);
         IsUnread = read is null && File.Exists(FilePath);
+        if (read is null && !IsUnread)
+            return LoadFirstSettings();
+
         current = read ?? new T();
         lastText = JsonSettingsFile.Serialize(current);
         return current;
     }
 
-    // Copies the shipped file when the user has no file. A copy that fails gives the path of the shipped file.
-    private string PathToLoad()
+    // The next SaveCurrent writes the first settings, also with no change. It does not write the defaults.
+    private T LoadFirstSettings()
     {
-        if (File.Exists(FilePath) || !File.Exists(shippedPath))
-            return FilePath;
-
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.Copy(shippedPath, FilePath);
-            return FilePath;
-        }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
-        {
-            return shippedPath;
-        }
+        var first = firstSettings();
+        current = first ?? new T();
+        lastText = first is null ? JsonSettingsFile.Serialize(current) : null;
+        return current;
     }
 
     public void Change(Action<T> change)

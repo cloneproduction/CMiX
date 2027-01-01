@@ -183,41 +183,116 @@ public class SettingsFileTests
     }
 
     [Fact]
-    public void Load_NoFileOfTheUser_CopiesTheShippedFile()
+    public void SaveCurrent_FirstSettingsWithNoChange_WritesThem()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" }, \"Interface\": { \"Language\": \"tr\" } }");
-        var file = new SettingsFile<StudioSettings>(Path.Combine(temp.Path, "CMiX", StudioSettings.FileName), shipped);
+        var file = new SettingsFile<StudioSettings>(Path.Combine(temp.Path, "CMiX", StudioSettings.FileName), () => SettingsWith("10.0.0.5"));
+        var saves = 0;
+        file.Saved += (_, _) => saves++;
 
-        var loaded = file.Load();
+        Assert.Equal("10.0.0.5", file.Load().Redis.Ip);
+        Assert.False(file.IsUnread);
+        Assert.False(File.Exists(file.FilePath));
 
-        Assert.Equal("10.0.0.5", loaded.Redis.Ip);
-        Assert.Equal("tr", loaded.Interface.Language);
-        Assert.Equal(File.ReadAllText(shipped), File.ReadAllText(file.FilePath));
+        file.SaveCurrent();
+        file.SaveCurrent();
+
+        Assert.Equal(1, saves);
+        Assert.Equal("10.0.0.5", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
     }
 
     [Fact]
-    public void Load_ShippedFileReplacedAfterTheCopy_KeepsTheSettingsOfTheUser()
+    public void Load_FirstSettingsChangedAfterTheSave_KeepsTheSettingsOfTheUser()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
         var path = temp.PathOf(StudioSettings.FileName);
-        new SettingsFile<StudioSettings>(path, shipped).Load();
-        File.WriteAllText(shipped, "{ \"Redis\": { \"Ip\": \"127.0.0.1\" } }");
+        new SettingsFile<StudioSettings>(path, () => SettingsWith("10.0.0.5")).SaveCurrent();
 
-        var loaded = new SettingsFile<StudioSettings>(path, shipped).Load();
+        var loaded = new SettingsFile<StudioSettings>(path, () => SettingsWith("10.0.0.6")).Load();
 
         Assert.Equal("10.0.0.5", loaded.Redis.Ip);
     }
 
-    // A file with the name of the folder stands for a folder that refuses the copy.
+    // A file with the name of the folder stands for a folder that refuses the write.
     [Fact]
-    public void Load_TheCopyFails_GivesTheShippedSettings()
+    public void SaveCurrent_TheWriteOfTheFirstSettingsFails_KeepsThemAndTriesAgain()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
         var blocker = temp.File("CMiX");
-        var file = new SettingsFile<StudioSettings>(Path.Combine(blocker, StudioSettings.FileName), shipped);
+        var file = new SettingsFile<StudioSettings>(Path.Combine(blocker, StudioSettings.FileName), () => SettingsWith("10.0.0.5"));
+        file.Load();
+
+        Assert.ThrowsAny<IOException>(file.SaveCurrent);
+        Assert.ThrowsAny<IOException>(file.SaveCurrent);
+        Assert.Equal("10.0.0.5", file.Current.Redis.Ip);
+
+        File.Delete(blocker);
+        file.SaveCurrent();
+
+        Assert.Equal("10.0.0.5", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+    }
+
+    [Fact]
+    public void SaveCurrent_NullFirstSettings_WritesNothing()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => null);
+
+        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+        file.SaveCurrent();
+        file.SaveCurrent();
+
+        Assert.False(File.Exists(file.FilePath));
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("")]
+    [InlineData("null")]
+    public void Load_AFileThatCannotBeRead_NeverAsksForTheFirstSettings(string text)
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var asked = 0;
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, text), () =>
+        {
+            asked++;
+            return SettingsWith("10.0.0.5");
+        });
+
+        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+        Assert.Equal("127.0.0.1", file.Load().ToSyncOptions().Ip);
+
+        Assert.True(file.IsUnread);
+        Assert.Equal(0, asked);
+    }
+
+    [Fact]
+    public void Load_LockedFile_NeverAsksForTheFirstSettings()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var asked = 0;
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}"), () =>
+        {
+            asked++;
+            return SettingsWith("10.0.0.5");
+        });
+
+        using (File.Open(file.FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            file.Load();
+            file.Load();
+        }
+
+        Assert.True(file.IsUnread);
+        Assert.Equal(0, asked);
+    }
+
+    [Fact]
+    public void Load_MissingFileTwice_GivesAnObjectOfItsOwnToEachCall()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName), () => SettingsWith("10.0.0.5"));
+        file.Load().Redis.Ip = "10.0.0.6";
 
         Assert.Equal("10.0.0.5", file.Load().Redis.Ip);
     }
@@ -495,4 +570,6 @@ public class SettingsFileTests
 
         Assert.IsType<FakeCredentialStore>(store);
     }
+
+    private static StudioSettings SettingsWith(string ip) => new() { Redis = new RedisSettings { Ip = ip } };
 }
