@@ -82,7 +82,7 @@ public class RecentProjectsTests : IDisposable
         Assert.Equal(0, raised);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ProjectPath_MoreProjectsThanKept_KeepsTheNewest()
     {
         var provider = CreateAttached("{}");
@@ -94,7 +94,7 @@ public class RecentProjectsTests : IDisposable
         Assert.Equal(expected, PathsOf(RecentOf(provider)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ProjectPath_APathWithDots_KeepsTheFullPath()
     {
         var provider = CreateAttached("{}");
@@ -104,7 +104,7 @@ public class RecentProjectsTests : IDisposable
         Assert.Equal([temp.PathOf("first.cmix")], PathsOf(RecentOf(provider)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ProjectPath_ANewProject_RaisesChangedAfterTheListHasIt()
     {
         var provider = CreateAttached("{}");
@@ -118,7 +118,7 @@ public class RecentProjectsTests : IDisposable
         Assert.Equal([1, 2], counts);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ProjectPath_ANullListInTheFile_MakesTheList()
     {
         var provider = CreateAttached("{ \"RecentProjects\": null }");
@@ -129,7 +129,7 @@ public class RecentProjectsTests : IDisposable
         Assert.Equal([temp.PathOf("first.cmix")], PathsOf(RecentOf(provider)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ProjectPath_EntriesEditedByHand_DoesNotThrow()
     {
         var provider = CreateAttached("{ \"RecentProjects\": [ null, { \"Path\": null }, { \"Path\": \"\" }, { \"Path\": \"a\\u0000b\" } ] }");

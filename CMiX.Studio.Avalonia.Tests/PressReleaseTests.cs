@@ -95,7 +95,7 @@ public class PressReleaseTests : IDisposable
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Known_EveryKey_NamesAnOpenerAndACase()
     {
         var keys = OpenerNames.SelectMany(opener => new[] { $"{opener}: {PressDragRelease}", $"{opener}: {ClickThenClickEntry}" }).ToList();

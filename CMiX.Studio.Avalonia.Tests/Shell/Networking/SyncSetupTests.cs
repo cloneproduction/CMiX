@@ -30,7 +30,7 @@ public class SyncSetupTests
         viewModel.PeerName = "Studio";
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Connect_APortOfZero_ShowsThePortMessageAndSavesNothing()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -45,7 +45,7 @@ public class SyncSetupTests
         Assert.False(File.Exists(file.FilePath));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Connect_ANegativeDatabase_ShowsTheDatabaseMessage()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -79,7 +79,7 @@ public class SyncSetupTests
         Assert.False(applied);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Connect_GoodValues_SavesTheFileAndKeepsTheInterfacePart()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -109,7 +109,7 @@ public class SyncSetupTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Connect_AfterAChangeOfTheInterface_KeepsTheChange()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -132,7 +132,7 @@ public class SyncSetupTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void LoadConnection_AFile_FillsTheBoxesAndClearsTheError()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -162,7 +162,7 @@ public class SyncSetupTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void LoadConnectionOnce_ASecondCall_KeepsTheTypedValues()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -177,7 +177,7 @@ public class SyncSetupTests
         Assert.Equal("7002", viewModel.Port);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsUserEditable_ACredentialNameAndTheToggle_IsFalse()
     {
         var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
@@ -188,7 +188,7 @@ public class SyncSetupTests
         Assert.False(viewModel.IsUserEditable);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Pull_WithUnsavedChanges_AsksBeforeEachPull()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -202,7 +202,7 @@ public class SyncSetupTests
         Assert.Equal(2, prompt.TimesAsked);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Pull_OfASavedProject_AsksNothing()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -215,7 +215,7 @@ public class SyncSetupTests
         Assert.Equal(0, prompt.TimesAsked);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Connect_WithChangedAutoSaveSettings_KeepsThemInTheFileAfterEachConnect()
     {
         var provider = TestServiceProviderFactory.Create();
@@ -244,7 +244,7 @@ public class SyncSetupTests
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Pull_ThatDoesNotJoin_KeepsThePathOfTheProject()
     {
         var provider = TestServiceProviderFactory.Create();

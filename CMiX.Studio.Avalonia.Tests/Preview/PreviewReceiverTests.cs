@@ -21,16 +21,13 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Preview;
 
-public class PreviewReceiverTests : IDisposable
+public class PreviewReceiverTests
 {
     private const uint Unorm = 28;
     private const uint Red = 0xFF0000FF;
 
-    private readonly TestWindows windows = new();
     private readonly FakeTimeProvider time = new();
     private readonly string senderName = Guid.NewGuid().ToString();
-
-    public void Dispose() => windows.Dispose();
 
     private void AdvanceTwoSeconds()
     {
@@ -315,6 +312,7 @@ public class PreviewReceiverTests : IDisposable
         var log = new Log(time);
         var image = new FakePreviewImage();
         using var receiver = new PreviewReceiver(log, time, image, senderName);
+        using var windows = new TestWindows();
         var window = windows.Add(new Window());
         window.Show();
         receiver.Attach(ElementComposition.GetElementVisual(window)!.Compositor);
@@ -354,13 +352,12 @@ public class PreviewReceiverTests : IDisposable
             receiver.Detach();
             throw new InvalidOperationException("test");
         };
-        // The window closes on the UI thread: the Dispose of the class runs on another thread for a GpuFact.
-        var window = new Window();
+        using var windows = new TestWindows();
+        var window = windows.Add(new Window());
         window.Show();
         receiver.Attach(ElementComposition.GetElementVisual(window)!.Compositor);
 
         await receiver.Tick();
-        TestWindows.Close(window);
 
         Assert.Equal(1, image.UpdateCount);
         Assert.Empty(log.All);

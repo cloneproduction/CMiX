@@ -631,7 +631,7 @@ public class TreeMenusTests : IDisposable
         Assert.Equal("move", Words(screen)[0]);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void MenuKindOf_ALayerAndAComposition_IsComposable()
     {
         var scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -640,7 +640,7 @@ public class TreeMenusTests : IDisposable
         Assert.Equal(EntryMenuKind.Composable, TreeMenuKind.Of(scene.NodeA));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void MenuKindOf_AnItemOfALayer_IsSlot()
     {
         var scene = CreateScene([2], s => AddKinds(s.Layer));

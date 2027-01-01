@@ -101,7 +101,7 @@ public class SelectorTextureTests : IDisposable
         Assert.True(scanned >= 11, $"The scan found only {scanned} filters with a selector. The scan is broken.");
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Scan_EverySelectorTextureInTheAxaml_SetsItsRoleAndHasNoCaption()
     {
         var count = 0;

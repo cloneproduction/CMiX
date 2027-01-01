@@ -352,7 +352,7 @@ public class PanelAddTypesTests : IDisposable
         Assert.Contains(typeof(RandomModulator), offered);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(typeof(RenderRandomEntityModifier))]
     [InlineData(typeof(RenderSequenceEntityModifier))]
     [InlineData(typeof(BillboardModifier))]
