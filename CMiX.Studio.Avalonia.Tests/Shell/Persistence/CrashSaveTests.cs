@@ -61,7 +61,8 @@ public class CrashSaveTests : IDisposable
 
     private CrashSave Create() => Create(temp.Path);
 
-    private CrashSave Create(string tempFolder) => new(project, settingsFile, projectFile, state, log, time, tempFolder, ProcessId);
+    private CrashSave Create(string tempFolder) =>
+        new(project, settingsFile, projectFile, new ProjectCopies(state, tempFolder), log, time, ProcessId);
 
     private CrashSave Install() => Install(temp.Path);
 

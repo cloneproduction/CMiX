@@ -26,25 +26,23 @@ public sealed class CrashSave : IDisposable
     private readonly Project _project;
     private readonly StudioSettingsFile _settingsFile;
     private readonly ProjectFile _projectFile;
-    private readonly AutoSaveState _autoSaveState;
+    private readonly ProjectCopies _copies;
     private readonly Log _log;
     private readonly TimeProvider _time;
-    private readonly string _tempFolder;
     private readonly int _processId;
     // Does not keep an exception in memory. The finalizer thread reads it.
     private readonly ConditionalWeakTable<Exception, object> _uiThreadExceptions = new();
     private long? _lastSave;
 
-    public CrashSave(Project project, StudioSettingsFile settingsFile, ProjectFile projectFile, AutoSaveState autoSaveState,
-                     Log log, TimeProvider time, string tempFolder, int processId)
+    public CrashSave(Project project, StudioSettingsFile settingsFile, ProjectFile projectFile, ProjectCopies copies,
+                     Log log, TimeProvider time, int processId)
     {
         _project = project;
         _settingsFile = settingsFile;
         _projectFile = projectFile;
-        _autoSaveState = autoSaveState;
+        _copies = copies;
         _log = log;
         _time = time;
-        _tempFolder = tempFolder;
         _processId = processId;
     }
 
@@ -132,7 +130,7 @@ public sealed class CrashSave : IDisposable
     {
         try
         {
-            File.AppendAllText(Path.Combine(CreateFolder(), LogFileName), $"{DateTime.Now}: {exception}\n");
+            File.AppendAllText(Path.Combine(_copies.CreateFolder(), LogFileName), $"{DateTime.Now}: {exception}\n");
         }
         catch
         {
@@ -145,20 +143,12 @@ public sealed class CrashSave : IDisposable
         try
         {
             var projectModel = (ProjectModel)_project.ToModel();
-            ProjectSerializer.Save(projectModel, AutoSaveFolder.CrashCopyOf(CreateFolder(), _projectFile.ProjectPath, _processId));
+            ProjectSerializer.Save(projectModel, AutoSaveFolder.CrashCopyOf(_copies.CreateFolder(), _projectFile.ProjectPath, _processId));
             _settingsFile.SaveCurrent();
         }
         catch
         {
             // The save must never throw during crash handling.
         }
-    }
-
-    // Gives the autosave folder. It creates the folder when it is missing.
-    private string CreateFolder()
-    {
-        var folder = AutoSaveFolder.Resolve(_autoSaveState.Folder, _tempFolder);
-        Directory.CreateDirectory(folder);
-        return folder;
     }
 }

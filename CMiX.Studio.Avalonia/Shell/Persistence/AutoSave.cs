@@ -23,7 +23,7 @@ public sealed class AutoSave
     private readonly AutoSaveState state;
     private readonly Log log;
     private readonly TimeProvider time;
-    private readonly string tempFolder;
+    private readonly ProjectCopies copies;
     private readonly int processId;
     private readonly Func<ProjectModel, string, Task> write;
 
@@ -34,21 +34,21 @@ public sealed class AutoSave
     private bool hasFailed;
 
     public AutoSave(ProjectSession session, ProjectFile projectFile, AutoSaveState state, Log log, TimeProvider time,
-                    string tempFolder, int processId)
-        : this(session, projectFile, state, log, time, tempFolder, processId, session.WriteAsync)
+                    ProjectCopies copies, int processId)
+        : this(session, projectFile, state, log, time, copies, processId, session.WriteAsync)
     {
     }
 
     // A test replaces the write.
     public AutoSave(ProjectSession session, ProjectFile projectFile, AutoSaveState state, Log log, TimeProvider time,
-                    string tempFolder, int processId, Func<ProjectModel, string, Task> write)
+                    ProjectCopies copies, int processId, Func<ProjectModel, string, Task> write)
     {
         this.session = session;
         this.projectFile = projectFile;
         this.state = state;
         this.log = log;
         this.time = time;
-        this.tempFolder = tempFolder;
+        this.copies = copies;
         this.processId = processId;
         this.write = write;
     }
@@ -79,9 +79,8 @@ public sealed class AutoSave
         {
             var model = session.CaptureProject();
             var projectPath = projectFile.ProjectPath;
-            var chosenFolder = state.Folder;
             var savedHash = projectFile.SavedFingerprint;
-            await Task.Run(() => WriteWhenChangedAsync(model, projectPath, chosenFolder, savedHash));
+            await Task.Run(() => WriteWhenChangedAsync(model, projectPath, savedHash));
         }
         catch (Exception ex)
         {
@@ -93,14 +92,14 @@ public sealed class AutoSave
         }
     }
 
-    private async Task WriteWhenChangedAsync(ProjectModel model, string? projectPath, string chosenFolder, string? savedHash)
+    private async Task WriteWhenChangedAsync(ProjectModel model, string? projectPath, string? savedHash)
     {
         var hash = ProjectStateHash.ComputeWithoutSelection(model);
         // A project with no unsaved change gets no copy, so the copy of a crash stays after Open.
         if (hash == savedHash)
             return;
 
-        var folder = AutoSaveFolder.Resolve(chosenFolder, tempFolder);
+        var folder = copies.Folder;
         var path = AutoSaveFolder.CopyOf(folder, projectPath, processId);
         if (hash == lastWrittenHash && path == lastWrittenPath)
             return;

@@ -55,19 +55,21 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<Preferences>();
         services.AddSingleton(ProjectSession.Create);
         services.AddSingleton<UnsavedChanges>();
+        services.AddSingleton(provider => new ProjectCopies(provider.GetRequiredService<AutoSaveState>(), tempFolder));
         services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
                                                         provider.GetRequiredService<StudioSettingsFile>(),
                                                         provider.GetRequiredService<ProjectFile>(),
-                                                        provider.GetRequiredService<AutoSaveState>(),
+                                                        provider.GetRequiredService<ProjectCopies>(),
                                                         provider.GetRequiredService<Log>(),
                                                         provider.GetRequiredService<TimeProvider>(),
-                                                        tempFolder, Environment.ProcessId));
+                                                        Environment.ProcessId));
         services.AddSingleton(provider => new AutoSave(provider.GetRequiredService<ProjectSession>(),
                                                        provider.GetRequiredService<ProjectFile>(),
                                                        provider.GetRequiredService<AutoSaveState>(),
                                                        provider.GetRequiredService<Log>(),
                                                        provider.GetRequiredService<TimeProvider>(),
-                                                       tempFolder, Environment.ProcessId));
+                                                       provider.GetRequiredService<ProjectCopies>(),
+                                                       Environment.ProcessId));
         services.AddSingleton<StudioStartup>();
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
         services.AddSingleton<Log>();
