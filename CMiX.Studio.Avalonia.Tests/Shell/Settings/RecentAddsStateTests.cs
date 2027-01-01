@@ -98,5 +98,5 @@ public class RecentAddsStateTests : IDisposable
 
     private RecentAddsState StateOf(string json) => new(FileOf(json));
 
-    private StudioSettingsFile FileOf(string json) => new(temp.File(StudioSettings.FileName, json));
+    private SettingsFile<StudioSettings> FileOf(string json) => new(temp.File(StudioSettings.FileName, json));
 }

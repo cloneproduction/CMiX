@@ -60,7 +60,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
         windows.Dispose();
         peer.Stop();
         await peer.Stopped;
-        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
+        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<SettingsFile<StudioSettings>>());
         provider.GetRequiredService<TempFolder>().Dispose();
     }
 

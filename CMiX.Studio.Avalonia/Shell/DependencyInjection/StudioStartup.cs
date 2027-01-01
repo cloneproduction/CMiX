@@ -35,7 +35,7 @@ public sealed class StudioStartup
     // Starts the sync and the messages of the engine, applies the theme roles to the resources, starts the beat animations and the autosave timer, creates the main window, and starts the network status.
     public MainWindow Start(IResourceDictionary resources)
     {
-        var settingsFile = Get<StudioSettingsFile>();
+        var settingsFile = Get<SettingsFile<StudioSettings>>();
         var credentialStore = Get<ICredentialStore>();
         Get<EngineMessages>().Attach(Get<SyncPeer>());
         // Post, not Invoke, so the Redis reader thread never waits for the UI thread.

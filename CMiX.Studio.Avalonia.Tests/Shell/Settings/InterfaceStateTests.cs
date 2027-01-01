@@ -26,7 +26,7 @@ public class InterfaceStateTests : IDisposable
             "{ \"Redis\": { \"Ip\": \"10.0.0.7\", \"Port\": 6391, \"Database\": 3, \"User\": \"u\", \"Password\": \"p\", " +
             "\"KeyPrefix\": \"cmix:test\", \"PeerName\": \"Desk\", \"UseCredentialManager\": true, \"CredentialName\": \"cred\" }, " +
             "\"Interface\": { \"ShowKeyHints\": true } }");
-        var file = new StudioSettingsFile(path);
+        var file = new SettingsFile<StudioSettings>(path);
         var state = new InterfaceState(file);
         state.Load();
 
@@ -51,7 +51,7 @@ public class InterfaceStateTests : IDisposable
     {
         var path = temp.File(StudioSettings.FileName,
             "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"ShowKeyHints\": true, \"Zoom\": 2.5 } }");
-        var file = new StudioSettingsFile(path);
+        var file = new SettingsFile<StudioSettings>(path);
         var state = new InterfaceState(file);
         state.Load();
 
@@ -68,7 +68,7 @@ public class InterfaceStateTests : IDisposable
     {
         var path = temp.File(StudioSettings.FileName,
             "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"Zoom\": 2.5 } }");
-        var file = new StudioSettingsFile(path);
+        var file = new SettingsFile<StudioSettings>(path);
         var state = new InterfaceState(file);
         state.Load();
 
@@ -85,7 +85,7 @@ public class InterfaceStateTests : IDisposable
     public void ShowKeyHints_ChangedWithNoInterfacePart_WritesTheInterfacePart()
     {
         var path = temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": null }");
-        var file = new StudioSettingsFile(path);
+        var file = new SettingsFile<StudioSettings>(path);
         var state = new InterfaceState(file);
         state.Load();
 
@@ -110,7 +110,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void EngineListCount_Change_IsSaved()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
 
@@ -151,7 +151,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void LogRenderList_Change_IsSaved()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
 
@@ -166,7 +166,7 @@ public class InterfaceStateTests : IDisposable
     private InterfaceState LoadFrom(string json)
     {
         var path = temp.File(StudioSettings.FileName, json);
-        var state = new InterfaceState(new StudioSettingsFile(path));
+        var state = new InterfaceState(new SettingsFile<StudioSettings>(path));
         state.Load();
         return state;
     }
@@ -241,7 +241,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void SplitArea_ThroughTheTree_WritesTheNewShape()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
         var right = (AreaLeaf)SidePanelsOf(state).Second;
@@ -260,7 +260,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void SplitArea_OfTheRoot_WritesTheNewShape()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Save(new StudioSettings { Interface = new InterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
         var state = new InterfaceState(file);
         state.Load();
@@ -276,7 +276,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Key_Changed_WritesTheTree()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
         var split = SidePanelsOf(state);
@@ -291,7 +291,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Source_Changed_WritesTheTree()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
 
@@ -303,7 +303,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void PanelSettings_Changed_WritesTheTree()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
 
@@ -315,7 +315,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Ratio_Changed_WritesTheTree()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
 
@@ -327,7 +327,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Ratio_ChangedBeforeLoad_WritesNothingAndAfterLoadWritesTheTree()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
 
         ((AreaSplit)state.Areas.Root).Ratio = 0.7;
@@ -343,7 +343,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void MaximizeArea_ALeaf_DoesNotWrite()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
 
@@ -355,7 +355,7 @@ public class InterfaceStateTests : IDisposable
     [Fact]
     public void Key_OfALeafThatLeftTheTree_DoesNotWrite()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var state = new InterfaceState(file);
         state.Load();
         var split = SidePanelsOf(state);
@@ -368,9 +368,9 @@ public class InterfaceStateTests : IDisposable
         Assert.Null(file.Current.Interface.Areas);
     }
 
-    private (InterfaceState State, StudioSettingsFile File) LoadLanguage(string interfaceJson)
+    private (InterfaceState State, SettingsFile<StudioSettings> File) LoadLanguage(string interfaceJson)
     {
-        var file = new StudioSettingsFile(temp.File(StudioSettings.FileName, $"{{ \"Interface\": {interfaceJson} }}"));
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, $"{{ \"Interface\": {interfaceJson} }}"));
         var state = new InterfaceState(file);
         state.Load();
         return (state, file);
@@ -406,11 +406,11 @@ public class InterfaceStateTests : IDisposable
 
         state.Language = LanguageChoice.Chinese;
         file.SaveCurrent();
-        Assert.Equal("zh-Hans", new StudioSettingsFile(file.FilePath).Load().Interface.Language);
+        Assert.Equal("zh-Hans", new SettingsFile<StudioSettings>(file.FilePath).Load().Interface.Language);
 
         state.Language = LanguageChoice.English;
         file.SaveCurrent();
-        Assert.Equal("en", new StudioSettingsFile(file.FilePath).Load().Interface.Language);
+        Assert.Equal("en", new SettingsFile<StudioSettings>(file.FilePath).Load().Interface.Language);
     }
 
     [Fact]

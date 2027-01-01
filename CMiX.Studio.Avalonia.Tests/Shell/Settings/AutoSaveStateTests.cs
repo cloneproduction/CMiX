@@ -13,7 +13,7 @@ public class AutoSaveStateTests : IDisposable
 
     public void Dispose() => temp.Dispose();
 
-    private StudioSettingsFile FileWith(string autoSave) =>
+    private SettingsFile<StudioSettings> FileWith(string autoSave) =>
         new(temp.File(StudioSettings.FileName, $"{{ \"AutoSave\": {autoSave} }}"));
 
     [Fact]

@@ -57,7 +57,7 @@ public partial class MainWindow : Window
 
     private readonly PreviewKeyInput? previewKeys;
 
-    public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules,
+    public MainWindow(PanelFocusCycle panelFocus, SettingsFile<StudioSettings> settingsFile, WindowContext context, WindowCloseRules closeRules,
                       ProjectCopies copies, AutoSave autoSave, NetworkStatus networkStatus, ClipboardErrorWatcher clipboardErrors)
     {
         PanelFocus = panelFocus;

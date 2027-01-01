@@ -189,7 +189,7 @@ public class TreeKeyHintsTests : IDisposable
     [Fact]
     public void ShowKeyHints_Changed_IsSavedAndKeepsTheRedisSettings()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.2", Port = 6390 } });
         var options = new InterfaceState(file);
         options.Load();
@@ -212,7 +212,7 @@ public class TreeKeyHintsTests : IDisposable
     {
         var path = temp.File(StudioSettings.FileName, JsonSerializer.Serialize(new { Redis = new { Ip = "127.0.0.1" } }));
 
-        var options = new InterfaceState(new StudioSettingsFile(path));
+        var options = new InterfaceState(new SettingsFile<StudioSettings>(path));
         options.Load();
 
         Assert.True(options.ShowKeyHints);

@@ -6,29 +6,29 @@ using System.IO;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The settings file of the Studio at one path. A test gives a temp path.
-public sealed class StudioSettingsFile
+// One settings file at one path. A test gives a temp path.
+public sealed class SettingsFile<T> where T : class, new()
 {
     private readonly string shippedPath = string.Empty;
 
-    public StudioSettingsFile(string filePath) => FilePath = filePath;
+    public SettingsFile(string filePath) => FilePath = filePath;
 
     // The shipped file gives the first settings of a user who has no file.
-    public StudioSettingsFile(string filePath, string shippedPath) : this(filePath) => this.shippedPath = shippedPath;
+    public SettingsFile(string filePath, string shippedPath) : this(filePath) => this.shippedPath = shippedPath;
 
     public string FilePath { get; }
 
-    private StudioSettings? current;
+    private T? current;
 
     private string? lastText;
 
     // The last settings read or saved. The first call reads the disk.
-    public StudioSettings Current => current ??= Load();
+    public T Current => current ??= Load();
 
     // A missing, empty, broken or locked file falls back to defaults. The Studio must start in every case.
-    public StudioSettings Load()
+    public T Load()
     {
-        current = JsonSettingsFile.Load<StudioSettings>(PathToLoad());
+        current = JsonSettingsFile.Load<T>(PathToLoad());
         lastText = JsonSettingsFile.Serialize(current);
         return current;
     }
@@ -52,7 +52,7 @@ public sealed class StudioSettingsFile
     }
 
     // After a write that fails, the next SaveCurrent tries again.
-    public void Save(StudioSettings settings)
+    public void Save(T settings)
     {
         current = settings;
         JsonSettingsFile.Save(FilePath, settings);

@@ -54,7 +54,7 @@ public static class StudioServiceCollectionExtensions
                                                             provider.GetRequiredService<AutoSaveState>(),
                                                             tempFolder));
         services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
-                                                        provider.GetRequiredService<StudioSettingsFile>(),
+                                                        provider.GetRequiredService<SettingsFile<StudioSettings>>(),
                                                         provider.GetRequiredService<ProjectFile>(),
                                                         provider.GetRequiredService<ProjectCopies>(),
                                                         provider.GetRequiredService<Log>(),
@@ -84,20 +84,20 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();
-        services.AddSingleton(_ => new StudioSettingsFile(settingsPath, shippedSettingsPath));
+        services.AddSingleton(_ => new SettingsFile<StudioSettings>(settingsPath, shippedSettingsPath));
         // The theme file is in the folder of the shipped settings file.
         var themePath = Path.Combine(Path.GetDirectoryName(shippedSettingsPath) ??string.Empty, ThemeSettings.FileName);
         services.AddSingleton(_ => new ThemeSettingsFile(themePath));
         services.AddSingleton<ICredentialStore, WindowsCredentialStore>();
         services.AddSingleton(provider =>
         {
-            var state = new InterfaceState(provider.GetRequiredService<StudioSettingsFile>());
+            var state = new InterfaceState(provider.GetRequiredService<SettingsFile<StudioSettings>>());
             state.Load();
             return state;
         });
         services.AddSingleton(provider =>
         {
-            var state = new AutoSaveState(provider.GetRequiredService<StudioSettingsFile>());
+            var state = new AutoSaveState(provider.GetRequiredService<SettingsFile<StudioSettings>>());
             state.Load();
             return state;
         });

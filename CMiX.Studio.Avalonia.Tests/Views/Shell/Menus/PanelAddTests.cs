@@ -73,7 +73,7 @@ public class PanelAddTests : IDisposable
     // A history of the last adds on a temp file, on the window, as MainWindow has one.
     private RecentAddsState HistoryOn(Shown setup)
     {
-        var recentAdds = new RecentAddsState(new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}")));
+        var recentAdds = new RecentAddsState(new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}")));
         setup.Window.SetValue(PanelAdd.RecentAddsProperty, recentAdds);
         return recentAdds;
     }
@@ -940,7 +940,7 @@ public class PanelAddTests : IDisposable
     public void Pick_AnEntry_IsStillRemembered()
     {
         var setup = Show();
-        var file = new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}"));
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}"));
         setup.Window.SetValue(PanelAdd.RecentAddsProperty, new RecentAddsState(file));
         OpenUnderCursor(setup);
 
@@ -954,7 +954,7 @@ public class PanelAddTests : IDisposable
     public void Pick_AnExistingItem_RemembersTheEntryThatOpenedItsList()
     {
         var setup = ShowWithEntitiesOnMoon();
-        var file = new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}"));
+        var file = new SettingsFile<StudioSettings>(temp.File(StudioSettings.FileName, "{}"));
         setup.Window.SetValue(PanelAdd.RecentAddsProperty, new RecentAddsState(file));
         OpenUnderCursor(setup);
         Click(setup, "Existing Entity");

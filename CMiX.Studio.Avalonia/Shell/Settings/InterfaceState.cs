@@ -12,17 +12,17 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
 // The interface settings of the Studio (StudioSettings.Interface), live, for the views and the Settings panel.
-// A change is kept in StudioSettingsFile.Current and saved when the window closes.
+// A change is kept in SettingsFile<StudioSettings>.Current and saved when the window closes.
 public sealed partial class InterfaceState : ObservableObject
 {
-    private readonly StudioSettingsFile? file;
+    private readonly SettingsFile<StudioSettings>? file;
 
     // With no file, nothing is read or saved.
     public InterfaceState()
     {
     }
 
-    public InterfaceState(StudioSettingsFile file) => this.file = file;
+    public InterfaceState(SettingsFile<StudioSettings> file) => this.file = file;
 
     // The default values come from InterfaceSettings.
     private static readonly InterfaceSettings Defaults = new();

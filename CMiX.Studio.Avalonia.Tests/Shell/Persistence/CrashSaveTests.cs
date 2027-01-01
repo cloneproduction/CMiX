@@ -34,7 +34,7 @@ public class CrashSaveTests : IDisposable
     private readonly Project project;
     private readonly ProjectSession session;
     private readonly ProjectFile projectFile;
-    private readonly StudioSettingsFile settingsFile;
+    private readonly SettingsFile<StudioSettings> settingsFile;
 
     public CrashSaveTests()
     {
@@ -48,7 +48,7 @@ public class CrashSaveTests : IDisposable
         project = provider.GetRequiredService<Project>();
         session = provider.GetRequiredService<ProjectSession>();
         projectFile = provider.GetRequiredService<ProjectFile>();
-        settingsFile = provider.GetRequiredService<StudioSettingsFile>();
+        settingsFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
     }
 
     public void Dispose()
@@ -377,7 +377,7 @@ public class CrashSaveTests : IDisposable
     {
         var chosen = temp.Folder("Chosen");
         var provider = TestServiceProviderFactory.Create();
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         file.Save(new StudioSettings { AutoSave = new AutoSaveSettings { Folder = chosen } });
 
         Assert.NotNull(provider.GetRequiredService<CrashSave>());

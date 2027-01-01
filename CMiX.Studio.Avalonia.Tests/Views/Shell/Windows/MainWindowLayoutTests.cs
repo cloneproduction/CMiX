@@ -294,9 +294,9 @@ public class MainWindowLayoutTests : IDisposable
     }
 
     // The interface settings read from and saved to a file in the temp folder.
-    private (CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, SidePanels Sides, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
+    private (CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, SidePanels Sides, SettingsFile<StudioSettings> File) ShowWithSettingsFile(StudioSettings settings)
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Save(settings);
         var (_, shown, _) = windows.ShowMainWindow(services => services.AddSingleton(_ =>
         {
@@ -318,7 +318,7 @@ public class MainWindowLayoutTests : IDisposable
         shown.MouseDown(start, MouseButton.Left);
         shown.MouseMove(start + new Vector(60, 0), RawInputModifiers.LeftMouseButton);
         Assert.True(file.Current.Interface.Areas!.Second!.Ratio > 0.5, "The settings do not follow the drag.");
-        Assert.Null(new StudioSettingsFile(temp.PathOf(StudioSettings.FileName)).Load().Interface.Areas);
+        Assert.Null(new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName)).Load().Interface.Areas);
         shown.MouseUp(start + new Vector(60, 0), MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
         shown.UpdateLayout();
@@ -332,7 +332,7 @@ public class MainWindowLayoutTests : IDisposable
     [AvaloniaFact]
     public void Close_TheWindow_WritesTheInterfaceSettings()
     {
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         // Not through ShowMainWindow: its close removes the folder of the file.
         var provider = TestServiceProviderFactory.Create(services =>
         {

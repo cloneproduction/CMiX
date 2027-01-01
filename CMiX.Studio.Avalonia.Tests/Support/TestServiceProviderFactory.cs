@@ -75,7 +75,7 @@ public static class TestServiceProviderFactory
     {
         var provider = Create(replace);
         var window = CreateMainWindow(provider);
-        var settingsFile = provider.GetRequiredService<StudioSettingsFile>();
+        var settingsFile = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         window.Closed += (_, _) => RemoveSettingsFolderOf(settingsFile);
         window.Show();
         Dispatcher.UIThread.RunJobs();
@@ -83,7 +83,7 @@ public static class TestServiceProviderFactory
     }
 
     // Removes the folder of the settings file and all that it holds.
-    public static void RemoveSettingsFolderOf(StudioSettingsFile file)
+    public static void RemoveSettingsFolderOf(SettingsFile<StudioSettings> file)
     {
         var folder = Path.GetDirectoryName(file.FilePath)!;
         if (Directory.Exists(folder))

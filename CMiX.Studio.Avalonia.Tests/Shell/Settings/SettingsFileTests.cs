@@ -12,13 +12,13 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Settings;
 
-public class StudioSettingsFileTests
+public class SettingsFileTests
 {
     [Fact]
     public void Save_ThenLoad_KeepsTheRedisAndTheInterfaceParts()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var settings = new StudioSettings
         {
             Redis = new RedisSettings { Ip = "10.0.0.5", Port = 6390, CredentialName = "cmix-redis" },
@@ -38,7 +38,7 @@ public class StudioSettingsFileTests
     public void Load_FileWithoutAutoSave_GivesTheDefaults()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
 
         var loaded = file.Load();
@@ -53,7 +53,7 @@ public class StudioSettingsFileTests
     public void Save_ThenLoad_KeepsTheAutoSavePart()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var settings = new StudioSettings
         {
             AutoSave = new AutoSaveSettings { IsEnabled = false, Minutes = 5, Folder = @"D:\CMiX Recovery" }
@@ -71,7 +71,7 @@ public class StudioSettingsFileTests
     public void Load_MissingFile_ToSyncOptionsGivesAllFallbacks()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
 
         var options = file.Load().ToSyncOptions();
 
@@ -89,7 +89,7 @@ public class StudioSettingsFileTests
     public void Load_FileWithEmptyFieldsAndZeroPort_ToSyncOptionsGivesAllFallbacks()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"\", \"Port\": 0, \"Database\": 0, \"User\": \"\", \"Password\": \"\", \"KeyPrefix\": \"\", \"PeerName\": \"\" } }");
 
         var options = file.Load().ToSyncOptions();
@@ -108,7 +108,7 @@ public class StudioSettingsFileTests
     public void SaveThenLoad_FullFile_RoundTrips()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var settings = new StudioSettings
         {
             Redis = new RedisSettings
@@ -143,7 +143,7 @@ public class StudioSettingsFileTests
     public void Load_BrokenFile_GivesDefaults()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         File.WriteAllText(file.FilePath, "{ not json");
 
         var options = file.Load().ToSyncOptions();
@@ -160,7 +160,7 @@ public class StudioSettingsFileTests
     public void Load_FileWithoutCredentialFields_GivesFalseAndEmptyName()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"10.0.0.5\", \"Port\": 6400, \"Database\": 2, \"User\": \"u\", \"Password\": \"p\", \"KeyPrefix\": \"k\", \"PeerName\": \"n\" } }");
 
         var loaded = file.Load();
@@ -173,7 +173,7 @@ public class StudioSettingsFileTests
     public void Current_BeforeAnyLoad_ReadsTheDisk()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"10.0.0.5\" }, \"Interface\": { \"ShowKeyHints\": false } }");
 
         var current = file.Current;
@@ -187,7 +187,7 @@ public class StudioSettingsFileTests
     {
         using var temp = TempFolder.Create("studiosettingsfile");
         var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" }, \"Interface\": { \"Language\": \"tr\" } }");
-        var file = new StudioSettingsFile(Path.Combine(temp.Path, "CMiX", StudioSettings.FileName), shipped);
+        var file = new SettingsFile<StudioSettings>(Path.Combine(temp.Path, "CMiX", StudioSettings.FileName), shipped);
 
         var loaded = file.Load();
 
@@ -202,10 +202,10 @@ public class StudioSettingsFileTests
         using var temp = TempFolder.Create("studiosettingsfile");
         var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
         var path = temp.PathOf(StudioSettings.FileName);
-        new StudioSettingsFile(path, shipped).Load();
+        new SettingsFile<StudioSettings>(path, shipped).Load();
         File.WriteAllText(shipped, "{ \"Redis\": { \"Ip\": \"127.0.0.1\" } }");
 
-        var loaded = new StudioSettingsFile(path, shipped).Load();
+        var loaded = new SettingsFile<StudioSettings>(path, shipped).Load();
 
         Assert.Equal("10.0.0.5", loaded.Redis.Ip);
     }
@@ -217,7 +217,7 @@ public class StudioSettingsFileTests
         using var temp = TempFolder.Create("studiosettingsfile");
         var shipped = temp.File("shipped.json", "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
         var blocker = temp.File("CMiX");
-        var file = new StudioSettingsFile(Path.Combine(blocker, StudioSettings.FileName), shipped);
+        var file = new SettingsFile<StudioSettings>(Path.Combine(blocker, StudioSettings.FileName), shipped);
 
         Assert.Equal("10.0.0.5", file.Load().Redis.Ip);
     }
@@ -226,7 +226,7 @@ public class StudioSettingsFileTests
     public void Save_Called_MakesTheSettingsCurrent()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         var settings = new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.5" } };
 
         file.Save(settings);
@@ -238,12 +238,12 @@ public class StudioSettingsFileTests
     public void SaveCurrent_AfterAChangeOfCurrent_WritesTheDisk()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Current.Interface.ShowKeyHints = false;
 
         file.SaveCurrent();
 
-        Assert.False(new StudioSettingsFile(file.FilePath).Load().Interface.ShowKeyHints);
+        Assert.False(new SettingsFile<StudioSettings>(file.FilePath).Load().Interface.ShowKeyHints);
     }
 
     // A lock on the temporary file stands for a write that fails.
@@ -251,7 +251,7 @@ public class StudioSettingsFileTests
     public void Save_WriteFails_KeepsTheOldFileAndTheNextSaveCurrentWrites()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         file.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.5" } });
 
         using (File.Open(file.FilePath + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
@@ -259,12 +259,12 @@ public class StudioSettingsFileTests
             var changed = new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.6" } };
             Assert.Throws<IOException>(() => file.Save(changed));
             file.SaveCurrent();
-            Assert.Equal("10.0.0.5", new StudioSettingsFile(file.FilePath).Load().Redis.Ip);
+            Assert.Equal("10.0.0.5", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
         }
 
         file.SaveCurrent();
 
-        Assert.Equal("10.0.0.6", new StudioSettingsFile(file.FilePath).Load().Redis.Ip);
+        Assert.Equal("10.0.0.6", new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
         Assert.False(File.Exists(file.FilePath + ".tmp"));
     }
 
@@ -272,7 +272,7 @@ public class StudioSettingsFileTests
     public void SaveCurrent_WithoutAChange_WritesNoFile()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
-        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
         _ = file.Current;
 
         file.SaveCurrent();
@@ -285,7 +285,7 @@ public class StudioSettingsFileTests
     {
         var provider = TestServiceProviderFactory.Create();
 
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
 
         Assert.NotEqual(StudioSettings.DefaultPath, file.FilePath);
         Assert.StartsWith(Path.GetTempPath(), file.FilePath);

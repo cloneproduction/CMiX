@@ -86,7 +86,7 @@ public class ProjectCopiesTests : IDisposable
         var log = provider.GetRequiredService<Log>();
         var time = new FakeTimeProvider();
         var autoSave = new AutoSave(session, projectFile, state, log, time, copies, 1);
-        using var crashSave = new CrashSave(provider.GetRequiredService<Project>(), provider.GetRequiredService<StudioSettingsFile>(),
+        using var crashSave = new CrashSave(provider.GetRequiredService<Project>(), provider.GetRequiredService<SettingsFile<StudioSettings>>(),
                                             projectFile, copies, log, time, 1);
         provider.GetRequiredService<FakeOutputPicture>().Picture = [1, 2, 3];
         projectFile.ProjectPath = temp.PathOf("Show.cmix");

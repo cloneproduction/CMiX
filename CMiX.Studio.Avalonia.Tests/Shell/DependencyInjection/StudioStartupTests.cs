@@ -48,7 +48,7 @@ public class StudioStartupTests : IAsyncLifetime
         peer.Stop();
         await peer.Stopped;
         provider.GetRequiredService<TempFolder>().Dispose();
-        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
+        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<SettingsFile<StudioSettings>>());
     }
 
     private MainWindow Start() => provider.GetRequiredService<StudioStartup>().Start(new ResourceDictionary());
@@ -138,7 +138,7 @@ public class StudioStartupTests : IAsyncLifetime
     [AvaloniaFact]
     public void CreateMainWindow_ChineseInTheSettingsFile_HasTheChineseWordsBeforeTheWindowExists()
     {
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         file.Save(new StudioSettings { Interface = new InterfaceSettings { Language = "zh-Hans" } });
         var wordAtTheWindow = "";
         var chinese = TestServiceProviderFactory.Create(services =>

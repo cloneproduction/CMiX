@@ -46,7 +46,7 @@ public class PanelNetworkTests : IDisposable
     {
         UiText.SetTable(Application.Current!, TextTable.English);
         windows.Dispose();
-        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
+        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<SettingsFile<StudioSettings>>());
         provider.GetRequiredService<TempFolder>().Dispose();
     }
 
@@ -1087,7 +1087,7 @@ public class PanelNetworkTests : IDisposable
             screen.Status.Detach();
             peer.Stop();
             await peer.Stopped;
-            TestServiceProviderFactory.RemoveSettingsFolderOf(ownProvider.GetRequiredService<StudioSettingsFile>());
+            TestServiceProviderFactory.RemoveSettingsFolderOf(ownProvider.GetRequiredService<SettingsFile<StudioSettings>>());
             ownProvider.GetRequiredService<TempFolder>().Dispose();
         }
     }

@@ -34,7 +34,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         FillGoodValues(viewModel);
         viewModel.Port = "0";
 
@@ -49,7 +49,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         FillGoodValues(viewModel);
         viewModel.Database = "-1";
 
@@ -66,7 +66,7 @@ public class SyncSetupTests
         using var blocker = TempFolder.PathOnly("settingssync-blocker");
         File.WriteAllText(blocker.Path, string.Empty);
         var provider = TestServiceProviderFactory.Create(services =>
-            services.AddSingleton(_ => new StudioSettingsFile(blocker.PathOf(StudioSettings.FileName))));
+            services.AddSingleton(_ => new SettingsFile<StudioSettings>(blocker.PathOf(StudioSettings.FileName))));
         var viewModel = provider.GetRequiredService<SyncSetup>();
         var applied = false;
         viewModel.ConnectionApplied += (_, _) => applied = true;
@@ -83,7 +83,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
         file.Save(new StudioSettings { Interface = new InterfaceSettings { ShowKeyHints = false } });
         var applied = false;
@@ -113,7 +113,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
         file.Current.Interface.ShowKeyHints = false;
         FillGoodValues(viewModel);
@@ -136,7 +136,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         file.Save(new StudioSettings
         {
             Redis = new RedisSettings { Ip = "10.0.0.5", Port = 6390, Database = 2, KeyPrefix = "cmix:test-load", UseCredentialManager = true, CredentialName = "MyRedis" }
@@ -166,7 +166,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 6390;
+        provider.GetRequiredService<SettingsFile<StudioSettings>>().Current.Redis.Port = 6390;
 
         viewModel.LoadConnectionOnce();
         Assert.Equal("6390", viewModel.Port);
@@ -219,7 +219,7 @@ public class SyncSetupTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
-        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var file = provider.GetRequiredService<SettingsFile<StudioSettings>>();
         var peer = provider.GetRequiredService<SyncPeer>();
         var autoSave = provider.GetRequiredService<AutoSaveState>();
         autoSave.Minutes = 10;
@@ -231,7 +231,7 @@ public class SyncSetupTests
             viewModel.ConnectCommand.Execute(null);
             viewModel.ConnectCommand.Execute(null);
 
-            var saved = new StudioSettingsFile(file.FilePath).Load().AutoSave;
+            var saved = new SettingsFile<StudioSettings>(file.FilePath).Load().AutoSave;
             Assert.Equal(10, saved.Minutes);
             Assert.Equal(@"D:\Backups", saved.Folder);
             Assert.Equal(10, file.Current.AutoSave.Minutes);

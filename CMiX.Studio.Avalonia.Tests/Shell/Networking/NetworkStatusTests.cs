@@ -55,7 +55,7 @@ public class NetworkStatusTests : IAsyncLifetime
         status.Detach();
         peer.Stop();
         await peer.Stopped;
-        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
+        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<SettingsFile<StudioSettings>>());
         provider.GetRequiredService<TempFolder>().Dispose();
     }
 

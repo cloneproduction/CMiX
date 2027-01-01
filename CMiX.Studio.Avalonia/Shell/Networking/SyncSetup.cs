@@ -23,7 +23,7 @@ public sealed partial class SyncSetup : ObservableObject
     public const string PortErrorText = "The port must be a whole number above zero.";
     public const string DatabaseErrorText = "The database must be a whole number of zero or more.";
 
-    public SyncSetup(SyncPeer peer, ICredentialStore store, StudioSettingsFile file, ProjectFile projectFile)
+    public SyncSetup(SyncPeer peer, ICredentialStore store, SettingsFile<StudioSettings> file, ProjectFile projectFile)
     {
         Peer = peer;
         _store = store;
@@ -32,7 +32,7 @@ public sealed partial class SyncSetup : ObservableObject
     }
 
     private readonly ICredentialStore _store;
-    private readonly StudioSettingsFile _file;
+    private readonly SettingsFile<StudioSettings> _file;
     private readonly ProjectFile _projectFile;
 
     public SyncPeer Peer { get; }
