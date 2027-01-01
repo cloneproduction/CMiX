@@ -13,6 +13,9 @@
             Minimum="1"
             ResetCommand="{Binding ResetQuantumCommand}"
             Value="{Binding Quantum, Mode=TwoWay}" />
-        <ui:ToggleButtonCaptioned Caption="Sync start and stop" IsChecked="{Binding SyncStartStop, Mode=TwoWay}" />
+        <ui:ToggleButtonCaptioned
+            Caption="Sync start and stop"
+            IsChecked="{Binding SyncStartStop, Mode=TwoWay}"
+            ResetCommand="{Binding ResetSyncStartStopCommand}" />
     </ui:StackPanelSections>
 </UserControl>

@@ -20,4 +20,7 @@ public sealed partial class LinkClockState : ClockSourceState
     // True when start and stop go to the other peers and come from them.
     [ObservableProperty]
     private bool syncStartStop;
+
+    [RelayCommand]
+    private void ResetSyncStartStop() => SyncStartStop = false;
 }

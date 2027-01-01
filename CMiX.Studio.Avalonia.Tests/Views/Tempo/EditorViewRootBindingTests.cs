@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -74,6 +75,20 @@ public class EditorViewRootBindingTests : IDisposable
         MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(editor)!.Items, "value.reset"));
 
         Assert.Equal(4, state.Quantum);
+    }
+
+    [AvaloniaFact]
+    public void LinkClockState_ResetOfTheSyncOfStartAndStop_TurnsItOff()
+    {
+        var state = new CMiX.Studio.Avalonia.Tempo.LinkClockState { SyncStartStop = true };
+        var view = new CMiX.Studio.Avalonia.Views.LinkClockState { DataContext = state };
+        Show(view);
+        var toggle = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single();
+
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(toggle)!.Items, "value.reset"));
+
+        Assert.False(state.SyncStartStop);
+        Assert.False(toggle.IsChecked);
     }
 
     [AvaloniaFact]
