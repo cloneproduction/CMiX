@@ -398,6 +398,45 @@ public class SettingsFileTests
         Assert.False(File.Exists(file.FilePath));
     }
 
+    [Fact]
+    public void Saved_AfterAWriteThatWorks_IsRaisedWithTheNewFileOnTheDisk()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var seen = new List<string>();
+        file.Saved += (_, _) => seen.Add(new SettingsFile<StudioSettings>(file.FilePath).Load().Redis.Ip);
+
+        file.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.6" } });
+        file.Current.Redis.Ip = "10.0.0.7";
+        file.SaveCurrent();
+
+        Assert.Equal(["10.0.0.6", "10.0.0.7"], seen);
+    }
+
+    [Fact]
+    public void Saved_AWriteThatFailsOrNothingToWrite_IsNotRaised()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new SettingsFile<StudioSettings>(temp.PathOf(StudioSettings.FileName));
+        var raised = 0;
+        file.Saved += (_, _) => raised++;
+
+        file.SaveCurrent();
+        Assert.Equal(0, raised);
+
+        using (File.Open(file.FilePath + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            Assert.Throws<IOException>(() => file.Save(new StudioSettings()));
+            Assert.Throws<IOException>(file.SaveCurrent);
+        }
+
+        Assert.Equal(0, raised);
+
+        file.SaveCurrent();
+        file.SaveCurrent();
+        Assert.Equal(1, raised);
+    }
+
     // The settings are the defaults, so only the failed write tells SaveCurrent to write again.
     [Fact]
     public void Save_TheCopyFails_WritesNothingAndTheNextSaveCurrentTriesAgain()

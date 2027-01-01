@@ -51,6 +51,12 @@ public sealed class ShortcutMap : ObservableObject
             gestures[name] = ShortcutDefaults.Of(name);
     }
 
+    public event EventHandler? Saved
+    {
+        add => file.Saved += value;
+        remove => file.Saved -= value;
+    }
+
     public string FilePath => file.FilePath;
 
     public IReadOnlyList<string> Names { get; }

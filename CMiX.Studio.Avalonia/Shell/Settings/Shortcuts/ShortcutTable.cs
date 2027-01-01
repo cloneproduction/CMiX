@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using Avalonia.Input;
+using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -33,6 +34,7 @@ public sealed class ShortcutTable : ObservableObject
 
         ResetAllCommand = new RelayCommand(ResetAll);
         map.PropertyChanged += OnMapChanged;
+        map.Saved += OnMapSaved;
         languageWatcher.Changed += (_, _) => RefreshEntries();
     }
 
@@ -93,13 +95,23 @@ public sealed class ShortcutTable : ObservableObject
         try
         {
             map.Save();
-            SaveError = null;
         }
         catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
         {
             SaveError = UiText.Format("The shortcuts are not saved: {0}", ex.Message);
         }
     }
+
+    // After a crash, the save can run on another thread.
+    private void OnMapSaved(object? sender, EventArgs e)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            ClearSaveError();
+        else
+            Dispatcher.UIThread.Post(ClearSaveError);
+    }
+
+    private void ClearSaveError() => SaveError = null;
 
     private void OnMapChanged(object? sender, PropertyChangedEventArgs e)
     {

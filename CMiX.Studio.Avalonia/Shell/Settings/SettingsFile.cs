@@ -25,6 +25,9 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
 
     public event EventHandler? Changed;
 
+    // Raised after a write that works, on the thread of the write.
+    public event EventHandler? Saved;
+
     private T? current;
 
     private string? lastText;
@@ -90,6 +93,7 @@ public sealed class SettingsFile<T> : ISettingsFile where T : class, new()
         KeepUnreadFile();
         JsonSettingsFile.Save(FilePath, settings);
         lastText = JsonSettingsFile.Serialize(settings);
+        Saved?.Invoke(this, EventArgs.Empty);
     }
 
     // A copy that fails throws, so the write does not replace the only copy of the file.

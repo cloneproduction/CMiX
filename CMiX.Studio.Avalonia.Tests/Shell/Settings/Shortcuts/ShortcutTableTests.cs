@@ -1,6 +1,9 @@
 using System.IO;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Threading;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -155,7 +158,7 @@ public class ShortcutTableTests : IDisposable
     }
 
     [WindowsFact("Only Windows refuses to write a file that another stream holds with FileShare.None.")]
-    public void SaveError_WhenTheFolderIsReadOnlyOrTheFileIsLocked_KeepsTheChangeAndSetsTheError()
+    public Task SaveError_WhenTheFolderIsReadOnlyOrTheFileIsLocked_KeepsTheChangeAndSetsTheError() => UiThread.Run(() =>
     {
         var (map, settings) = Create();
         map.Load();
@@ -170,6 +173,73 @@ public class ShortcutTableTests : IDisposable
         Entry(settings, "Tree.Open").Gesture = new KeyGesture(Key.O);
 
         Assert.Null(settings.SaveError);
+    });
+
+    // A lock on the temporary file stands for a write that fails.
+    private FileStream RefuseWrites() => File.Open(FilePath + ".tmp", FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+
+    private (ShortcutTable Settings, SettingsSave Save) CreateWithSave()
+    {
+        var file = new SettingsFile<ShortcutFile>(FilePath);
+        var map = new ShortcutMap(file);
+        map.Load();
+        var time = new FakeTimeProvider();
+        var settings = new ShortcutTable(map, LanguageScope.WatcherOf(new InterfaceState()), new FakeKeyboardLanguage());
+        return (settings, new SettingsSave([file], new Log(time), time));
+    }
+
+    private KeyGesture? SavedGesture(string name)
+    {
+        var map = new ShortcutMap(FilePath);
+        map.Load();
+        return map[name];
+    }
+
+    [AvaloniaFact]
+    public void SaveError_ALaterSaveAllWorks_IsClearedUntilTheNextFailure()
+    {
+        var (settings, save) = CreateWithSave();
+        var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Alt);
+
+        using (RefuseWrites())
+        {
+            Entry(settings, "List.Rename").Gesture = gesture;
+            save.SaveAll();
+            Assert.False(string.IsNullOrEmpty(settings.SaveError));
+        }
+
+        save.SaveAll();
+
+        Assert.Null(settings.SaveError);
+        Assert.Equal(gesture, SavedGesture("List.Rename"));
+
+        using (RefuseWrites())
+            Entry(settings, "Tree.Open").Gesture = new KeyGesture(Key.O);
+
+        Assert.False(string.IsNullOrEmpty(settings.SaveError));
+    }
+
+    [AvaloniaFact]
+    public void SaveError_ASaveAllOnAWorkerThreadWorks_IsClearedOnTheUiThread()
+    {
+        var (settings, save) = CreateWithSave();
+        using (RefuseWrites())
+            Entry(settings, "Tree.Open").Gesture = new KeyGesture(Key.O);
+
+        var clearedOnUiThread = new List<bool>();
+        settings.PropertyChanged += (_, _) => clearedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+        // A thread of its own: Task.Wait can run the task inline on the UI thread.
+        var worker = new Thread(save.SaveAll);
+        worker.Start();
+        worker.Join();
+        Assert.Equal(new KeyGesture(Key.O), SavedGesture("Tree.Open"));
+        Assert.NotNull(settings.SaveError);
+
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(settings.SaveError);
+        Assert.Equal([true], clearedOnUiThread);
     }
 
     [Fact]
