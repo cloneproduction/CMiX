@@ -312,3 +312,6 @@ __pycache__/
 *.ini
 .fallout/temp/
 TestResults/
+
+# The plans of the agents stay on this computer
+.alta/plans/
