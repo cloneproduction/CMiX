@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start page</title>
+<!-- Mockup: what the Studio shows at its start. The start page takes the place of the areas. A setting of Preferences starts with the Studio instead.
+     The home button of the title bar shows the start page again and goes back to the project. No key closes the page.
+     The list shows the projects opened on this PC, or every .cmix file of the projects folder, also the ones that another person put there.
+     The projects, the dates and the pictures are examples. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 16px; height: 100vh; box-sizing: border-box; background: #0b0b0b; }
+    main.cmix { display: flex; flex-direction: column; gap: 12px; height: 100%; background: transparent; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; color: var(--TextMutedBrush); }
+    .tools > div, .tools > label { display: flex; align-items: center; gap: 8px; }
+    .tools .ListBoxInline { flex: none; }
+    .tools .ListBoxItemInline { width: auto; padding: 0 10px; }
+    .tools .Button { width: auto; padding: 0 10px; }
+
+    .window { flex: 1; min-height: 0; width: var(--width, 100%); max-width: 100%; display: flex; flex-direction: column; background: var(--SurfaceWindowBrush); outline: 1px solid var(--OutlinePanelBrush); user-select: none; }
+    .titleBar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 32px; padding: 0 var(--SpacingMD); }
+    .titleBar .menus { display: flex; align-items: center; gap: var(--SpacingLG); }
+    .titleBar .home { width: var(--ControlHeightMD); }
+    .titleBar .home.on { background: var(--SurfaceOnBrush); }
+    .titleBar .sync { justify-self: end; display: flex; align-items: center; gap: var(--SpacingSM); }
+    .dot { width: var(--IndicatorSize); height: var(--IndicatorSize); border-radius: 50%; background: var(--IconMutedBrush); }
+    .dot.connected { background: var(--StatusSuccessBrush); }
+    .dot.differs { background: var(--StatusWarningBrush); }
+    .footer { flex: none; display: flex; align-items: center; justify-content: center; height: 28px; color: var(--TextMutedBrush); }
+    .content { position: relative; flex: 1; min-height: 0; }
+
+    /* The Studio behind the start page. */
+    .areas { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: var(--SpacingMD); padding: 0 var(--PaddingPanels); }
+    .area { min-width: 0; display: flex; flex-direction: column; gap: var(--SpacingItem); padding: var(--PaddingPanel); background: var(--SurfacePanelBrush); border: 1px solid var(--OutlinePanelBrush); border-radius: var(--CornerRadiusAll); overflow: hidden; }
+    .area .entry { display: flex; align-items: center; height: var(--ControlHeightMD); padding: var(--PaddingControl); background: var(--EntryRestBandBrush); border-radius: var(--CornerRadiusAll); }
+    .area .empty { margin: auto; color: var(--TextMutedBrush); }
+    .area canvas { width: 100%; margin: auto 0; }
+
+    /* The start page. */
+    .page { position: absolute; inset: 0; overflow: auto; background: var(--SurfaceWindowBrush); scrollbar-width: thin; scrollbar-color: var(--SurfaceOnBrush) transparent; }
+    .hero { position: relative; height: 56%; min-height: 260px; overflow: hidden; }
+    .hero > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms; }
+    .hero > canvas.shown { opacity: 1; }
+    .hero > .fade { position: absolute; inset: 0; background: linear-gradient(to top, var(--SurfaceWindow), transparent 60%), linear-gradient(to right, rgb(22 22 22 / 0.75), transparent 55%); }
+    .hero > .text { position: absolute; left: var(--SpacingLG); bottom: 24px; display: flex; flex-direction: column; gap: var(--SpacingMD); max-width: 60%; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+    .bigName { font-size: 28px; font-weight: 600; color: var(--ActiveForegroundBrush); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .muted { color: var(--TextMutedBrush); }
+    .hero .muted { color: var(--TextQuietBrush); }
+    .buttons { display: flex; flex-wrap: wrap; gap: var(--SpacingSM); }
+    .buttons > .Button { width: auto; padding: 0 16px; }
+    .main, .main:hover { background: var(--AccentBrush) !important; color: var(--ActiveForegroundBrush); }
+    .main:hover { background: var(--AccentHoverBrush) !important; }
+    .recent { position: relative; display: flex; flex-direction: column; gap: var(--SpacingMD); padding: 0 var(--SpacingLG) var(--SpacingLG); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--SpacingMD); }
+
+    .cmix .projectCard { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; background: var(--SurfaceCardBrush); border-radius: var(--CornerRadiusAll); }
+    .projectCard:hover, .projectCard:focus-visible { background: var(--SurfaceRaisedHoverBrush); box-shadow: 0 0 0 1px var(--OutlineActiveBrush); }
+    .projectCard .picture { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--SurfaceInputBrush); overflow: hidden; }
+    .projectCard canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .projectCard .lines { display: flex; flex-direction: column; gap: var(--SpacingXS); padding: var(--PaddingSection); }
+    .projectCard .lines > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .projectCard.missing > * { opacity: var(--OpacityDisabled); }
+
+    .projectCard .pin { position: absolute; right: 8px; top: 8px; width: var(--ControlHeightMD); background: rgb(0 0 0 / 0.65); visibility: hidden; }
+    .projectCard:hover .pin, .projectCard .pin.on { visibility: visible; }
+    .projectCard .pin:not(.on) > .AppIcon { opacity: var(--OpacityIconLow); }
+    .projectCard .pin:hover > .AppIcon { opacity: 1; }
+    /* A running show and a crash copy are not projects of the list. Each has a box over the large picture, so the page never moves. */
+    .notices { position: absolute; right: var(--SpacingLG); top: var(--SpacingLG); width: 360px; max-width: 60%; display: flex; flex-direction: column; gap: var(--SpacingSM); }
+    .notice { display: flex; align-items: center; gap: var(--SpacingMD); padding: var(--PaddingSection); background: color-mix(in srgb, var(--SurfacePopup) 85%, transparent); border-radius: var(--CornerRadiusAll); }
+    .notice > .words { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .notice > .Button { flex: none; width: 120px; }
+    .listHead { display: flex; align-items: center; justify-content: space-between; gap: var(--SpacingMD); }
+    .listHead > .TextBoxSearch { flex: 0 1 240px; }
+    .listHead > .ListBoxInline { flex: none; }
+    .listHead .ListBoxItemInline { width: auto; padding: 0 12px; gap: var(--SpacingSM); }
+    .projectCard .picture > .AppIcon { opacity: var(--OpacityIconLow); }
+    .noMatch { color: var(--TextMutedBrush); }
+    /* The name of the software. A logo can take its place later. */
+    .hero > .brand { position: absolute; left: var(--SpacingLG); top: var(--SpacingMD); display: flex; align-items: baseline; gap: var(--SpacingMD); text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+    .hero > .back { position: absolute; left: var(--SpacingLG); top: 56px; width: auto; padding: 0 12px 0 8px; gap: var(--SpacingSM); }
+    #menu { position: fixed; z-index: 30; min-width: 180px; }
+
+    [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="cmix">
+    <div class="tools">
+        <div>Preferences: start with <span class="ListBoxInline" id="first"><button class="ListBoxItemInline selected" data-value="page">Start page</button><button class="ListBoxItemInline" data-value="studio">Studio</button></span></div>
+        <div>Engine <span class="ListBoxInline" id="engine"><button class="ListBoxItemInline selected" data-value="none">No show</button><button class="ListBoxItemInline" data-value="show">A show is running</button></span></div>
+        <div>Projects <span class="ListBoxInline" id="amount"><button class="ListBoxItemInline selected" data-value="many">Many</button><button class="ListBoxItemInline" data-value="new">New PC at Dataland</button><button class="ListBoxItemInline" data-value="none">First start</button></span></div>
+        <div>Last close <span class="ListBoxInline" id="ending"><button class="ListBoxItemInline selected" data-value="normal">Normal</button><button class="ListBoxItemInline" data-value="crash">Crash</button></span></div>
+        <label>Width <input id="width" type="range" min="560" max="1920" value="1920"></label>
+        <button class="Button" id="again">Start the Studio again</button>
+    </div>
+
+    <div class="window" id="window">
+        <div class="titleBar">
+            <div class="menus"><button class="Button home" id="home"><svg class="AppIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg></button><span>File</span><span>Edit</span></div>
+            <div id="projectName"></div>
+            <div class="sync"><i class="dot" id="syncDot"></i><span id="syncText"></span></div>
+        </div>
+        <div class="content">
+            <div class="areas" id="areas"></div>
+            <div id="start"></div>
+        </div>
+        <div class="footer" id="log"></div>
+    </div>
+    <div class="PopupCard rows" id="menu" hidden></div>
+</main>
+
+<script>
+(function () {
+    var byId = function (id) { return document.getElementById(id); };
+
+    var projects = [
+        { name: 'Dataland_Night', date: 'Today, 14:20', folder: 'D:\\Shows\\Dataland', look: 'silk', colors: ['#050314', '#3b1d8f', '#e0457b', '#ffd9a0'], seed: 3 },
+        { name: 'Opening_Show', date: 'Yesterday, 23:05', folder: 'D:\\Shows\\Dataland', look: 'silk', colors: ['#01090f', '#06506b', '#21c5b5', '#f3fff0'], seed: 11 },
+        { name: 'Coral_Room', date: '28 December', folder: 'D:\\Shows\\Dataland', look: 'cells', colors: ['#12020a', '#7a1f3d', '#ff7a59', '#ffe6c7'], seed: 5 },
+        { name: 'LED_Test', date: '24 December', folder: 'D:\\Shows\\Tests', look: 'dots', colors: ['#020204', '#1a2a6c', '#4f8cff', '#ffffff'], seed: 8 },
+        { name: 'Ribbons', date: '19 December', folder: 'D:\\Sketches', look: 'lines', colors: ['#050505', '#2c2c34', '#c9a56a', '#fff4dc'], seed: 2 },
+        { name: 'Forest_Loop', date: '11 December', folder: 'D:\\Sketches', look: 'silk', colors: ['#030b05', '#14532d', '#8fcf4a', '#fbffd6'], seed: 21 },
+        { name: 'Festival_2025', date: '2 November', folder: 'E:\\Archive', isMissing: true }
+    ];
+    /* Projects that another person put in the projects folder. The second was never saved with an engine, so it has no picture. */
+    var shared = [
+        { name: 'Arrival_Hall', date: 'Today, 15:10', folder: 'D:\\Shows\\Dataland', look: 'lines', colors: ['#04040c', '#241a4d', '#b07cff', '#ffffff'], seed: 17 },
+        { name: 'Wave_Tunnel', date: '29 December', folder: 'D:\\Shows\\Dataland' }
+    ];
+    var projectsFolder = 'D:\\Shows';
+    var show = { name: 'Running show', date: 'From DL-WALL-01', look: 'cells', colors: ['#02060f', '#0f3d91', '#7ad0ff', '#ffffff'], seed: 14 };
+
+    /* The copy that the Studio writes at a crash. It is newer than the file of the project. */
+    var crash = { name: 'Dataland_Night', date: 'Today, 14:32, newer than your last save', look: 'silk', colors: ['#050314', '#3b1d8f', '#e0457b', '#ffd9a0'], seed: 3 };
+
+    /* loaded is the project behind the page. Null: the empty project of a new start. */
+    var first = 'page', engine = 'none', amount = 'many', ending = 'normal', pictures = {}, loaded = null, search = '', isRecovered = false, view = 'recent';
+
+    /* The example pictures: smooth noise that moves the points where it is read. */
+    function noiseOf(seed) {
+        function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return n - Math.floor(n); }
+        function smooth(t) { return t * t * (3 - 2 * t); }
+        function noise(x, y) {
+            var i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j);
+            var top = hash(i, j) * (1 - u) + hash(i + 1, j) * u, bottom = hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u;
+            return top * (1 - v) + bottom * v;
+        }
+        return function (x, y) { return noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3) * 0.15; };
+    }
+
+    function brightnessOf(look, noise, x, y) {
+        var a = noise(x * 2, y * 2), b = noise(x * 2 + 5.2, y * 2 + 1.3);
+        if (look === 'lines') return Math.pow(Math.abs(Math.sin((y * 5 + a * 7) * Math.PI)), 14) * (0.25 + b * 1.2);
+        if (look === 'cells') return Math.pow(1 - Math.abs(noise(x * 3 + a * 2, y * 3 + b * 2) * 2 - 1), 4);
+        var value = noise(x * 1.5 + a * 4, y * 1.5 + b * 4);
+        return Math.min(1, Math.max(0, (value - 0.25) * 1.9)) * (0.75 + 0.25 * Math.sin(value * 40));
+    }
+
+    function drawPicture(project) {
+        var width = 640, height = 360, canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        if (!project.look) return canvas;
+        var context = canvas.getContext('2d'), noise = noiseOf(project.seed);
+        var colors = project.colors.map(function (c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); });
+        function colorAt(value) {
+            var place = Math.min(0.9999, Math.max(0, value)) * 3, i = Math.floor(place), t = place - i;
+            return colors[i].map(function (c, k) { return c + (colors[i + 1][k] - c) * t; });
+        }
+        if (project.look === 'dots') {
+            context.fillStyle = project.colors[0];
+            context.fillRect(0, 0, width, height);
+            for (var row = 5; row < height; row += 10) for (var column = 5; column < width; column += 10) {
+                var level = brightnessOf('silk', noise, column / height, row / height);
+                context.fillStyle = 'rgb(' + colorAt(level).map(Math.round).join(',') + ')';
+                context.beginPath();
+                context.arc(column, row, 0.6 + level * 4, 0, 2 * Math.PI);
+                context.fill();
+            }
+            return canvas;
+        }
+        var image = context.createImageData(width, height);
+        for (var y = 0; y < height; y++) for (var x = 0; x < width; x++) {
+            var color = colorAt(brightnessOf(project.look, noise, x / height, y / height)), at = (y * width + x) * 4;
+            image.data[at] = color[0]; image.data[at + 1] = color[1]; image.data[at + 2] = color[2]; image.data[at + 3] = 255;
+        }
+        context.putImageData(image, 0, 0);
+        return canvas;
+    }
+
+    /* Each use gets its own canvas. */
+    function pictureOf(project) {
+        var source = pictures[project.name] = pictures[project.name] || drawPicture(project);
+        var copy = document.createElement('canvas');
+        copy.width = source.width; copy.height = source.height;
+        copy.getContext('2d').drawImage(source, 0, 0);
+        return copy;
+    }
+
+    function element(html) {
+        var holder = document.createElement('div');
+        holder.innerHTML = html;
+        return holder.firstElementChild;
+    }
+
+    function showStudio(project) {
+        byId('areas').innerHTML = project
+            ? '<div class="area"><div class="entry">Composition A</div><div class="entry">Composition B</div><div class="entry">Text</div></div><div class="area"></div><div class="area"><span class="empty">Nothing selected</span></div>'
+            : '<div class="area"><span class="empty">Empty project</span></div><div class="area"><span class="empty">Preview</span></div><div class="area"><span class="empty">Nothing selected</span></div>';
+        if (project) byId('areas').children[1].append(pictureOf(project));
+        byId('projectName').textContent = project && project.folder ? project.name + '.cmix' : '(Unsaved)';
+    }
+
+    function showSync(isInSync) {
+        var isRunning = engine === 'show';
+        byId('syncDot').className = 'dot' + (isRunning ? (isInSync ? ' connected' : ' differs') : '');
+        byId('syncText').textContent = isRunning ? (isInSync ? 'In sync' : 'Not in sync') : 'No engine';
+    }
+
+    function showHome(isOpen) {
+        byId('home').classList.toggle('on', isOpen);
+        byId('home').title = isOpen ? 'Back to ' + nameOfLoaded() : 'Start Page';
+    }
+
+    function nameOfLoaded() { return loaded ? loaded.name : 'the empty project'; }
+
+    function goBack() { close('Back to ' + nameOfLoaded() + '. Nothing changed.'); }
+
+    function close(text) {
+        byId('start').innerHTML = '';
+        byId('menu').hidden = true;
+        showHome(false);
+        byId('areas').style.visibility = '';
+        byId('log').textContent = text || '';
+    }
+
+    function open(project) {
+        if (project === loaded) { goBack(); return; }
+        var hadProject = !!loaded;
+        loaded = project;
+        project.isOpened = true;
+        if (project === crash) isRecovered = true;
+        showStudio(project);
+        showSync(true);
+        if (project === show) close('Loaded the show from the engine. The engine did not change.');
+        else if (project === crash) close('Recovered the crash copy of ' + project.name + '. Save asks for a place.');
+        else close('Opened ' + project.name + '.cmix' + (engine === 'show' ? ' and sent it to the engine.' : '.') + (hadProject ? ' CMiX asks about unsaved changes first.' : ''));
+    }
+
+    var pinPath = 'M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z';
+
+    function openMenu(e, project) {
+        e.preventDefault();
+        var menu = byId('menu');
+        menu.innerHTML = (project.isMissing ? '' : '<button class="ButtonItem" data-do="open">Open</button>') +
+            '<button class="ButtonItem" data-do="pin">' + (project.isPinned ? 'Unpin' : 'Pin') + '</button>' +
+            (project.isMissing ? '' : '<button class="ButtonItem" data-do="folder">Show in Folder</button>') +
+            (view === 'recent' ? '<button class="ButtonItem" data-do="remove">Remove from List</button>' : '');
+        menu.onclick = function (press) {
+            var action = press.target.dataset.do;
+            menu.hidden = true;
+            if (action === 'open') open(project);
+            if (action === 'pin') pin(project);
+            if (action === 'folder') byId('log').textContent = 'The Explorer of Windows opens ' + project.folder;
+            if (action === 'remove') { project.isRemoved = true; fillCards(); byId('log').textContent = 'Removed ' + project.name + ' from the list. The file stays on the disk.'; }
+        };
+        menu.hidden = false;
+        menu.style.left = Math.min(e.clientX, innerWidth - menu.offsetWidth - 8) + 'px';
+        menu.style.top = Math.min(e.clientY, innerHeight - menu.offsetHeight - 8) + 'px';
+    }
+
+    function pin(project) {
+        project.isPinned = !project.isPinned;
+        fillCards();
+    }
+
+    function cardOf(project, onPoint) {
+        var card = element('<div class="projectCard" role="button" tabindex="0"><span class="picture"></span><span class="lines"><span></span><span class="muted"></span></span></div>');
+        card.classList.toggle('missing', !!project.isMissing);
+        card.querySelector('.lines').children[0].textContent = project.name;
+        card.querySelector('.lines').children[1].textContent = project.isMissing ? 'File not found' : project.date;
+        card.title = project.folder + '\\' + project.name + '.cmix';
+        var picture = card.querySelector('.picture');
+        if (project.isMissing) picture.innerHTML = '<i class="AppIcon" data-icon-key="Warning"></i>';
+        else if (!project.look) picture.innerHTML = '<i class="AppIcon" data-icon-key="Composition"></i>';
+        else picture.append(pictureOf(project));
+        if (project.folder) {
+            var pinButton = element('<button class="Button pin"><svg class="AppIcon" viewBox="0 0 24 24" fill="currentColor"><path d="' + pinPath + '"/></svg></button>');
+            pinButton.classList.toggle('on', !!project.isPinned);
+            pinButton.title = project.isPinned ? 'Unpin' : 'Pin: keep this card first';
+            pinButton.addEventListener('click', function (e) { e.stopPropagation(); pin(project); });
+            picture.append(pinButton);
+            card.addEventListener('contextmenu', function (e) { openMenu(e, project); });
+        }
+        if (project.isMissing) return card;
+        card.addEventListener('click', function () { open(project); });
+        card.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === card) open(project); });
+        if (onPoint) ['pointerenter', 'focus'].forEach(function (name) { card.addEventListener(name, function () { onPoint(project); }); });
+        return card;
+    }
+
+    function buttons(hasMain) {
+        var row = element('<div class="buttons">' + (hasMain ? '<button class="Button main" data-do="main"></button>' : '') +
+            '<button class="Button" data-do="new">New</button><button class="Button" data-do="open">Open File...</button><button class="Button" data-do="recover">Recover Last Session</button></div>');
+        row.addEventListener('click', function (e) {
+            var action = e.target.dataset.do;
+            if (action === 'new') { loaded = null; showStudio(null); close('New project'); }
+            if (action === 'open') byId('log').textContent = 'The file dialog of Windows opens here';
+            if (action === 'recover') close('Recovered the project of the last close');
+        });
+        return row;
+    }
+
+    function setHero(hero, project) {
+        if (hero.project === project) return;
+        hero.project = project;
+        var old = hero.querySelectorAll('canvas'), canvas = pictureOf(project);
+        hero.prepend(canvas);
+        old.forEach(function (other) { hero.prepend(other); });
+        requestAnimationFrame(function () { canvas.classList.add('shown'); });
+        setTimeout(function () { old.forEach(function (other) { other.remove(); }); }, 450);
+        hero.querySelector('.text > .bigName').textContent = project.name;
+        hero.querySelector('.detail').textContent = project.folder ? project.date + ', ' + project.folder : project.date;
+        var main = hero.querySelector('.main');
+        if (main) {
+            main.hidden = project === loaded;
+            main.textContent = 'Open';
+            main.onclick = function () { open(project); };
+        }
+    }
+
+    function heroOf() {
+        var hero = element('<div class="hero"><div class="fade"></div><div class="brand"><span class="bigName">CMiX</span><span class="muted">1.0.0</span></div><div class="text"><div class="bigName"></div><div class="detail muted"></div></div></div>');
+        if (loaded) {
+            var back = element('<button class="Button back"><i class="AppIcon" data-icon-key="ArrowLeft"></i><span></span></button>');
+            back.lastElementChild.textContent = 'Back to ' + loaded.name;
+            back.addEventListener('click', goBack);
+            hero.append(back);
+        }
+        hero.append(noticesOf());
+        return hero;
+    }
+
+    function recentProjects() {
+        return shared.concat(projects).filter(function (project) {
+            return !project.isRemoved && amount !== 'none' && (project.isOpened || (amount === 'many' && shared.indexOf(project) < 0));
+        });
+    }
+
+    function folderProjects() {
+        if (amount === 'none') return [];
+        /* By date, as the examples. */
+        return [shared[0], projects[0], projects[1], shared[1], projects[2], projects[3]];
+    }
+
+    /* The pinned projects are first, then the others by date. */
+    function shownProjects() {
+        var kept = view === 'recent' ? recentProjects() : folderProjects();
+        return kept.filter(function (project) { return project.isPinned; })
+            .concat(kept.filter(function (project) { return !project.isPinned; }));
+    }
+
+    function emptyText() {
+        if (search) return 'No match';
+        if (view === 'recent') return 'No project was opened on this PC yet';
+        return amount === 'none' ? 'No projects folder. Choose one in Preferences.' : 'No project in this folder';
+    }
+
+    function showView() {
+        var head = byId('start').querySelector('.listHead');
+        if (!head) return;
+        head.querySelectorAll('[data-view]').forEach(function (tab) { tab.classList.toggle('selected', tab.dataset.view === view); });
+        head.querySelector('[data-view="folder"]').title = amount === 'none' ? '' : projectsFolder;
+    }
+
+    function noticeOf(icon, title, detail, action, project) {
+        var notice = element('<div class="notice"><i class="AppIcon" data-icon-key="' + icon + '"></i><span class="words">' + title + ' <span class="muted">' + detail + '</span></span><button class="Button main">' + action + '</button></div>');
+        notice.lastElementChild.addEventListener('click', function () { open(project); });
+        return notice;
+    }
+
+    function noticesOf() {
+        var notices = element('<div class="notices"></div>');
+        if (engine === 'show' && !loaded) notices.append(noticeOf('Play', 'A show is running', 'on DL-WALL-01', 'Load from Engine', show));
+        if (ending === 'crash' && !isRecovered) notices.append(noticeOf('Warning', 'Newer copy', 'Dataland_Night, 14:32', 'Recover', crash));
+        return notices;
+    }
+
+    function fillCards() {
+        var cards = byId('start').querySelector('.cards');
+        if (!cards) return;
+        var hero = byId('start').querySelector('.hero');
+        var list = shownProjects().filter(function (project) { return (project.name + ' ' + (project.folder || '')).toLowerCase().indexOf(search) >= 0; });
+        cards.innerHTML = '';
+        list.forEach(function (project) {
+            cards.append(cardOf(project, project.isMissing ? null : function (pointed) { setHero(hero, pointed); }));
+        });
+        if (!list.length) cards.append(element('<span class="noMatch">' + emptyText() + '</span>'));
+        showView();
+        window.CMiX.apply(cards);
+    }
+
+    /* The picture of the first start, when there is no project. */
+    var welcome = { name: 'Welcome', date: 'Make your first project', look: 'lines', colors: ['#050505', '#26262c', '#5680c2', '#ffffff'], seed: 6 };
+
+    function showPage() {
+        var list = shownProjects(), page = element('<div class="page"></div>'), hero = heroOf();
+        hero.querySelector('.text').append(buttons(list.length > 0));
+        setHero(hero, loaded || list[0] || welcome);
+        page.append(hero);
+        if (list.length) {
+            var recent = element('<div class="recent"><div class="listHead"><span class="ListBoxInline"><button class="ListBoxItemInline" data-view="recent">Recent</button><button class="ListBoxItemInline" data-view="folder">Projects Folder</button></span><div class="TextBoxSearch showsclear" data-watermark="Search"></div></div><div class="cards"></div></div>');
+            recent.addEventListener('input', function (e) { search = e.target.value.trim().toLowerCase(); fillCards(); });
+            recent.addEventListener('click', function (e) {
+                var tab = e.target.closest('[data-view]');
+                if (tab) { view = tab.dataset.view; fillCards(); }
+            });
+            page.append(recent);
+        }
+        byId('areas').style.visibility = 'hidden';
+        byId('start').append(page);
+    }
+
+    function showStart() {
+        close('Click a card to open it. A right click shows more. The home button goes back.');
+        search = '';
+        showPage();
+        window.CMiX.apply(byId('start'));
+        fillCards();
+        showHome(true);
+    }
+
+    function start() {
+        loaded = null;
+        isRecovered = false;
+        view = amount === 'new' ? 'folder' : 'recent';
+        shared.concat(projects).forEach(function (project) { project.isOpened = false; });
+        showStudio(null);
+        showSync(false);
+        if (first === 'page') showStart(); else close('The home button shows the start page.');
+    }
+
+    function choose(id, onChoice) {
+        byId(id).addEventListener('click', function (e) {
+            var button = e.target.closest('button');
+            if (!button) return;
+            byId(id).querySelectorAll('button').forEach(function (other) { other.classList.toggle('selected', other === button); });
+            onChoice(button.dataset.value);
+            start();
+        });
+    }
+
+    choose('first', function (value) { first = value; });
+    choose('engine', function (value) { engine = value; });
+    choose('amount', function (value) { amount = value; });
+    choose('ending', function (value) { ending = value; });
+    byId('home').addEventListener('click', function () { if (byId('start').firstChild) goBack(); else showStart(); });
+    document.addEventListener('pointerdown', function (e) { if (!e.target.closest('#menu')) byId('menu').hidden = true; });
+    byId('again').addEventListener('click', start);
+    byId('width').addEventListener('input', function () { byId('window').style.setProperty('--width', this.value + 'px'); });
+
+    /* The kit builds its controls first. */
+    document.addEventListener('DOMContentLoaded', function () {
+        var asked = new URLSearchParams(location.search);
+        ['first', 'engine', 'amount', 'ending'].forEach(function (id) {
+            var button = byId(id).querySelector('[data-value="' + asked.get(id) + '"]');
+            if (button) button.click();
+        });
+        start();
+    });
+})();
+</script>
+</body>
+</html>
