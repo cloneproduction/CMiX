@@ -71,6 +71,17 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
+        <!-- The one main action of a page. -->
+        <Style Selector="^.main">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="^.main:pointerover /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+        </Style>
+        <Style Selector="^.main:pressed /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+        </Style>
+
         <Style Selector="^ /template/ Border#lead.icon">
             <Setter Property="Padding" Value="{DynamicResource PaddingContent}" />
         </Style>

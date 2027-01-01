@@ -229,6 +229,9 @@
   <data name="Average Luminance" xml:space="preserve">
     <value>平均亮度</value>
   </data>
+  <data name="Back to {0}" xml:space="preserve">
+    <value>返回 {0}</value>
+  </data>
   <data name="Background" xml:space="preserve">
     <value>背景</value>
   </data>
@@ -1023,6 +1026,9 @@
   <data name="File" xml:space="preserve">
     <value>文件</value>
   </data>
+  <data name="File not found" xml:space="preserve">
+    <value>找不到文件</value>
+  </data>
   <data name="Filename" xml:space="preserve">
     <value>文件名</value>
   </data>
@@ -1746,6 +1752,9 @@
   <data name="Magnify" xml:space="preserve">
     <value>放大</value>
   </data>
+  <data name="Make your first project" xml:space="preserve">
+    <value>创建你的第一个项目</value>
+  </data>
   <data name="Mandala" xml:space="preserve">
     <value>曼陀罗</value>
   </data>
@@ -2154,6 +2163,9 @@
   <data name="Open File" xml:space="preserve">
     <value>打开文件</value>
   </data>
+  <data name="Open File..." xml:space="preserve">
+    <value>打开文件...</value>
+  </data>
   <data name="Open Level" xml:space="preserve">
     <value>展开一级</value>
   </data>
@@ -2168,6 +2180,9 @@
   </data>
   <data name="Opened {0}" xml:space="preserve">
     <value>已打开 {0}</value>
+  </data>
+  <data name="Opening..." xml:space="preserve">
+    <value>正在打开...</value>
   </data>
   <data name="Optical Center" xml:space="preserve">
     <value>光学中心</value>
@@ -2498,6 +2513,9 @@
   </data>
   <data name="Recover" xml:space="preserve">
     <value>恢复</value>
+  </data>
+  <data name="Recover Last Session" xml:space="preserve">
+    <value>恢复上次会话</value>
   </data>
   <data name="Recovered {0}" xml:space="preserve">
     <value>已恢复 {0}</value>
@@ -3276,6 +3294,9 @@
   <data name="To tree" xml:space="preserve">
     <value>转到树</value>
   </data>
+  <data name="Today, {0:HH:mm}" xml:space="preserve">
+    <value>今天 {0:HH:mm}</value>
+  </data>
   <data name="Toe Denominator" xml:space="preserve">
     <value>趾部分母</value>
   </data>
@@ -3549,6 +3570,9 @@
   <data name="Weight" xml:space="preserve">
     <value>权重</value>
   </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>欢迎</value>
+  </data>
   <data name="Wheel" xml:space="preserve">
     <value>滚轮</value>
   </data>
@@ -3591,6 +3615,9 @@
   <data name="Yellow" xml:space="preserve">
     <value>黄色</value>
   </data>
+  <data name="Yesterday, {0:HH:mm}" xml:space="preserve">
+    <value>昨天 {0:HH:mm}</value>
+  </data>
   <data name="Zoom" xml:space="preserve">
     <value>变焦</value>
   </data>
@@ -3623,6 +3650,12 @@
   </data>
   <data name="^ needs whole numbers." xml:space="preserve">
     <value>^ 需要整数。</value>
+  </data>
+  <data name="{0:d MMMM yyyy}" xml:space="preserve">
+    <value>{0:yyyy年M月d日}</value>
+  </data>
+  <data name="{0:d MMMM}" xml:space="preserve">
+    <value>{0:M月d日}</value>
   </data>
   <data name="{0} / s" xml:space="preserve">
     <value>{0} 条/秒</value>

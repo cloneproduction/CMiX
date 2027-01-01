@@ -11,4 +11,7 @@
     <!-- The size of the count on the icon of a badge or a group, and of the text on a key of the drawn keyboard. -->
     <x:Double x:Key="FontSizeXS">9</x:Double>
 
+    <!-- The size of the name over the large picture of the start page. -->
+    <x:Double x:Key="FontSizeXL">28</x:Double>
+
 </ResourceDictionary>

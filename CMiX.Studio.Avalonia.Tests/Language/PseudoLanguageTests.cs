@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Preview.Guides;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
+using CMiX.Studio.Avalonia.Shell.Projects;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Shell.Windows;
@@ -29,6 +30,7 @@ using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Projects;
 using CMiX.Studio.Avalonia.Views.Shell.Settings;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Tempo;
@@ -262,6 +264,21 @@ public class PseudoLanguageTests : IDisposable
         AssertTranslated("⟦Engines⟧", "⟦Sent⟧", "⟦Received⟧", "⟦0 / s⟧", "⟦Primary⟧", "⟦Others⟧", "⟦Frame⟧", "⟦Not started⟧");
     }
 
+    // The path of the project has no letter.
+    private void ShowTheStartPage(IServiceProvider provider)
+    {
+        var page = provider.GetRequiredService<StartPage>();
+        var settingsFile = provider.GetRequiredService<SettingsFile<StartPageSettings>>();
+        settingsFile.Change(settings => settings.RecentProjects = []);
+        page.Projects.Refresh();
+        Show(new PanelStartPage(), page);
+        settingsFile.Change(settings => settings.RecentProjects = [new RecentProjectSettings { Path = "1" }]);
+        page.Projects.Refresh();
+        Show(new PanelStartPage(), page);
+
+        AssertTranslated("⟦Welcome⟧", "⟦Make your first project⟧", "⟦Recent⟧", "⟦Recover Last Session⟧");
+    }
+
     private void ShowThePopups(IServiceProvider provider)
     {
         var factory = provider.GetRequiredService<ControlFactory>();
@@ -419,6 +436,7 @@ public class PseudoLanguageTests : IDisposable
         ShowTheSyncWithAnError(provider);
         ShowAnEngineInEachState();
         ShowTheNetwork(provider);
+        ShowTheStartPage(provider);
         ShowThePopups(provider);
         ShowTheMainWindow(window, viewModel);
         ShowTheOwnedWindows(window, provider);

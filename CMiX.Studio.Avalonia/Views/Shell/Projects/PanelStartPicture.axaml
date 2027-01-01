@@ -1,0 +1,131 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Projects.PanelStartPicture"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Projects="clr-namespace:CMiX.Studio.Avalonia.Shell.Projects"
+    xmlns:ViewsProjects="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Projects"
+    x:Name="panelStartPicture"
+    x:DataType="Projects:StartPage">
+
+    <UserControl.Resources>
+        <ViewsProjects:ProjectCardToTextConverter x:Key="ProjectCardToText" />
+    </UserControl.Resources>
+
+    <Panel ClipToBounds="True">
+        <ViewsProjects:ImagePng
+            x:Name="picture"
+            x:DataType="Projects:ProjectCard"
+            Bytes="{Binding Picture}"
+            DataContext="{Binding Card, DataType=Projects:StartPage}" />
+        <Border x:Name="fade" Background="{DynamicResource StartPictureFadeBrush}" />
+
+        <!-- No space at the bottom: the list below gives it. The line of the large text has its own space at the top. -->
+        <Border Padding="{DynamicResource GapStartMD}">
+            <Grid ColumnDefinitions="3*,2*">
+
+                <ui:StackPanelSections VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
+                        <ui:TextBlockShadowed
+                            x:Name="brandText"
+                            FontSize="{DynamicResource FontSizeXL}"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource ActiveForegroundBrush}"
+                            Text="{ui:Text CMiX}" />
+                        <!-- The fade is weak here. The outline keeps this small text readable on a white picture. -->
+                        <ui:TextOutlined
+                            x:Name="versionText"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource TextQuietBrush}"
+                            OutlineBrush="{DynamicResource SurfaceWindowBrush}"
+                            OutlineThickness="{DynamicResource BadgeCountOutline}" />
+                    </StackPanel>
+                    <Button
+                        x:Name="backButton"
+                        HorizontalAlignment="Left"
+                        ui:ContentIconLead.IconKey="ArrowLeft"
+                        ui:StackPanelSections.IsGroup="True"
+                        Command="{Binding ToggleCommand}"
+                        Content="{ui:Text 'Back to {0}', Value={Binding OpenProjectName}}"
+                        IsVisible="{Binding OpenProjectName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </ui:StackPanelSections>
+
+                <ui:StackPanelSections VerticalAlignment="Bottom">
+
+                    <ui:StackPanelSections x:Name="welcome" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNull}}">
+                        <ui:TextBlockShadowed
+                            FontSize="{DynamicResource FontSizeXL}"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource ActiveForegroundBrush}"
+                            Text="{ui:Text Welcome}" />
+                        <ui:TextBlockShadowed
+                            ui:StackPanelSections.IsGroup="True"
+                            Foreground="{DynamicResource TextQuietBrush}"
+                            Text="{ui:Text 'Make your first project'}" />
+                    </ui:StackPanelSections>
+
+                    <Panel IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+                        <ui:StackPanelSections x:DataType="Projects:ProjectCard" DataContext="{Binding Card, DataType=Projects:StartPage}">
+                            <ui:TextBlockTrimmed
+                                x:Name="nameText"
+                                FontSize="{DynamicResource FontSizeXL}"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource ActiveForegroundBrush}"
+                                Text="{Binding Name}" />
+                            <DockPanel ui:StackPanelSections.IsGroup="True" HorizontalSpacing="{DynamicResource SpacingMD}">
+                                <ui:TextBlockShadowed
+                                    x:Name="detailText"
+                                    DockPanel.Dock="Left"
+                                    Foreground="{DynamicResource TextQuietBrush}"
+                                    IsVisible="{Binding #detailText.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <ui:TextBlockShadowed.Text>
+                                        <MultiBinding Converter="{StaticResource ProjectCardToText}">
+                                            <Binding />
+                                            <Binding Path="#panelStartPicture.((Projects:StartPage)DataContext).Opener.OpeningCard" />
+                                            <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
+                                            <Binding Path="SavedAt" />
+                                            <Binding Path="IsMissing" />
+                                        </MultiBinding>
+                                    </ui:TextBlockShadowed.Text>
+                                </ui:TextBlockShadowed>
+                                <ui:TextBlockTrimmed
+                                    x:Name="folderText"
+                                    Foreground="{DynamicResource TextQuietBrush}"
+                                    Text="{Binding Folder}" />
+                            </DockPanel>
+                        </ui:StackPanelSections>
+                    </Panel>
+
+                    <WrapPanel
+                        ui:StackPanelSections.IsGroup="True"
+                        ItemSpacing="{DynamicResource SpacingSM}"
+                        LineSpacing="{DynamicResource SpacingSM}">
+                        <Button
+                            x:Name="openButton"
+                            MinWidth="{DynamicResource TextButtonWidth}"
+                            Classes="main"
+                            Command="{Binding OpenCardCommand}"
+                            CommandParameter="{Binding Card}"
+                            Content="{ui:Text Open}">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="Card" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                                    <Binding Path="!IsCardOpenProject" />
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
+                        <Button
+                            x:Name="newButton"
+                            MinWidth="{DynamicResource TextButtonWidth}"
+                            Command="{Binding Opener.NewProjectCommand}"
+                            Content="{ui:Text New}" />
+                        <Button x:Name="openFileButton" Command="{Binding Opener.OpenProjectCommand}" Content="{ui:Text 'Open File...'}" />
+                        <Button x:Name="recoverButton" Command="{Binding Opener.RecoverLastSessionCommand}" Content="{ui:Text 'Recover Last Session'}" />
+                    </WrapPanel>
+
+                </ui:StackPanelSections>
+            </Grid>
+        </Border>
+    </Panel>
+
+</UserControl>

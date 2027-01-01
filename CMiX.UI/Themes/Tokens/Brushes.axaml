@@ -111,4 +111,30 @@
     <SolidColorBrush x:Key="SoloOnBrush" Color="{DynamicResource SoloOn}" />
     <SolidColorBrush x:Key="SliderFillBrush" Color="{DynamicResource SliderFill}" />
 
+    <!-- The fade over the large picture of the start page: SurfaceWindow from the bottom and, less strong, from the left, so the text stays readable. -->
+    <DrawingBrush x:Key="StartPictureFadeBrush" Stretch="Fill">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <DrawingGroup>
+                    <DrawingGroup.OpacityMask>
+                        <LinearGradientBrush StartPoint="0%,100%" EndPoint="0%,0%">
+                            <GradientStop Offset="0" Color="#FF000000" />
+                            <GradientStop Offset="0.6" Color="#00000000" />
+                        </LinearGradientBrush>
+                    </DrawingGroup.OpacityMask>
+                    <GeometryDrawing Brush="{DynamicResource SurfaceWindowBrush}" Geometry="M0,0H1V1H0Z" />
+                </DrawingGroup>
+                <DrawingGroup>
+                    <DrawingGroup.OpacityMask>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                            <GradientStop Offset="0" Color="#BF000000" />
+                            <GradientStop Offset="0.55" Color="#00000000" />
+                        </LinearGradientBrush>
+                    </DrawingGroup.OpacityMask>
+                    <GeometryDrawing Brush="{DynamicResource SurfaceWindowBrush}" Geometry="M0,0H1V1H0Z" />
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
 </ResourceDictionary>

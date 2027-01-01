@@ -30,6 +30,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | I need | The part |
 |---|---|
 | A button with a text, with an icon, or held down | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary` |
+| The one main action of a page | a `Button` with the class `main` |
 | The name of a column that sorts | `ButtonSort` |
 | A button that opens a dropdown | `ToggleButtonPopup` |
 | An icon, the triangle that opens a thing | `AppIcon`, `Chevron` |

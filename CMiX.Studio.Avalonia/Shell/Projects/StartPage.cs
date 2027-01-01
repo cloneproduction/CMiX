@@ -54,6 +54,9 @@ public sealed partial class StartPage : ObservableObject
 
     public bool IsCardOpenProject => Card is { } card && IsOpenProject(card);
 
+    // Null: the open project has no file.
+    public string? OpenProjectName => System.IO.Path.GetFileNameWithoutExtension(projectFile.ProjectPath);
+
     public void Open()
     {
         IsOpen = true;
@@ -70,7 +73,7 @@ public sealed partial class StartPage : ObservableObject
     }
 
     // The open project loads nothing. The command stays enabled while a card opens, and ProjectOpener drops the click.
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanOpenCard))]
     private async Task OpenCard(ProjectCard card)
     {
         if (IsOpenProject(card) && Opener.OpeningCard is null)
@@ -78,6 +81,8 @@ public sealed partial class StartPage : ObservableObject
         else
             await Opener.OpenCardAsync(card);
     }
+
+    private bool CanOpenCard(ProjectCard? card) => card is not null && (!card.IsMissing || IsOpenProject(card));
 
     private void Close() => IsOpen = false;
 
@@ -89,5 +94,7 @@ public sealed partial class StartPage : ObservableObject
     {
         OnPropertyChanged(nameof(Card));
         OnPropertyChanged(nameof(IsCardOpenProject));
+        OnPropertyChanged(nameof(OpenProjectName));
+        OpenCardCommand.NotifyCanExecuteChanged();
     }
 }

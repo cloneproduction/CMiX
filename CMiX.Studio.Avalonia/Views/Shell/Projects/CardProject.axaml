@@ -1,0 +1,85 @@
+<Button
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Projects.CardProject"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Projects="clr-namespace:CMiX.Studio.Avalonia.Shell.Projects"
+    xmlns:ViewsProjects="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Projects"
+    x:DataType="Projects:ProjectCard"
+    Classes.missing="{Binding IsMissing}"
+    ToolTip.ShowOnDisabled="True"
+    ToolTip.Tip="{Binding Path}">
+
+    <Button.Resources>
+        <ViewsProjects:ProjectCardToTextConverter x:Key="ProjectCardToText" />
+    </Button.Resources>
+
+    <Button.Styles>
+        <Style Selector="ViewsProjects|CardProject:pointerover /template/ ui|BorderPositioned#border, ViewsProjects|CardProject:focus /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineActiveBrush}" />
+        </Style>
+        <Style Selector="ui|AppIcon#icon">
+            <Setter Property="IconKey" Value="Composition" />
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
+        </Style>
+        <Style Selector="ViewsProjects|CardProject.missing ui|AppIcon#icon">
+            <Setter Property="IconKey" Value="Warning" />
+        </Style>
+        <!-- The content is all dim, so a disabled text in it does not dim again. -->
+        <Style Selector="ViewsProjects|CardProject.missing DockPanel#content">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+            <Setter Property="ui:TextState.IsDimmed" Value="True" />
+        </Style>
+    </Button.Styles>
+
+    <Button.Template>
+        <ControlTemplate>
+            <ui:BorderPositioned
+                Name="border"
+                Background="{DynamicResource SurfaceCardBrush}"
+                BorderBrush="Transparent"
+                ClipsContent="True">
+                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+            </ui:BorderPositioned>
+        </ControlTemplate>
+    </Button.Template>
+
+    <DockPanel x:Name="content">
+        <Panel DockPanel.Dock="Top">
+            <!-- This shape keeps the picture at 16:9 for every width of the card. -->
+            <Path
+                x:Name="pictureFrame"
+                Data="M0,0H16V9H0Z"
+                Fill="{DynamicResource SurfaceInputBrush}"
+                Stretch="Uniform" />
+            <ui:AppIcon
+                x:Name="icon"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNull}}" />
+            <ViewsProjects:ImagePng
+                x:Name="picture"
+                Height="{Binding #pictureFrame.Bounds.Height}"
+                Bytes="{Binding Picture}"
+                DecodeWidth="{x:Static ViewsProjects:CardProject.PictureWidth}" />
+        </Panel>
+        <Border Padding="{DynamicResource PaddingSection}">
+            <ui:StackPanelSections>
+                <ui:TextBlockTrimmed x:Name="nameText" Text="{Binding Name}" ToolTipText="{Binding Path}" />
+                <ui:TextBlockShadowed x:Name="detailText" Foreground="{DynamicResource TextMutedBrush}">
+                    <ui:TextBlockShadowed.Text>
+                        <MultiBinding Converter="{StaticResource ProjectCardToText}">
+                            <Binding />
+                            <Binding Path="$parent[ViewsProjects:PanelStartPage].((Projects:StartPage)DataContext).Opener.OpeningCard" />
+                            <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
+                            <Binding Path="SavedAt" />
+                            <Binding Path="IsMissing" />
+                        </MultiBinding>
+                    </ui:TextBlockShadowed.Text>
+                </ui:TextBlockShadowed>
+            </ui:StackPanelSections>
+        </Border>
+    </DockPanel>
+
+</Button>

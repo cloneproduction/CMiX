@@ -70,6 +70,8 @@ public class GeometryScaleTests
         ["SettingsSyncErrorMinHeight"] = "owner question: 40, a height of the room of an error",
         ["TextButtonWidth"] = "owner question: 64, a width of a button with a short text",
         ["TreeSearchWidth"] = "owner question: 160, a width of the search field of the tree",
+        ["StartPictureMinHeight"] = "owner decision: 260, the least height of the large picture in the mockup of the start page",
+        ["CardProjectMinWidth"] = "owner decision: 190, the least width of a card in the mockup of the start page",
     };
 
     private static double Size(string key) => Tokens.Get<double>(key);

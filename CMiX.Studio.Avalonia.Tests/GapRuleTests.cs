@@ -50,6 +50,8 @@ public class GapRuleTests : IDisposable
     private static readonly Dictionary<string, string> AllowedInViews = new()
     {
         ["SettingsSyncConnection: TextBox, then Button: 48"] = "The place of the error text, so the buttons do not move when it appears.",
+        ["PanelStartPage: ContentIconLead, then \"Welcome\": 3168"] = "The free picture between the text at its top and the text at its bottom, as in the mockup of the start page.",
+        ["PanelStartPicture: ContentIconLead, then \"Welcome\": 5808"] = "The same picture, measured alone.",
     };
 
     private static readonly Dictionary<string, string> AllowedInPreferences = new()

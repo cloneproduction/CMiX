@@ -1,0 +1,54 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Projects.PanelStartPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Projects="clr-namespace:CMiX.Studio.Avalonia.Shell.Projects"
+    xmlns:ViewsProjects="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Projects"
+    x:Name="panelStartPage"
+    x:DataType="Projects:StartPage"
+    Background="{DynamicResource SurfaceWindowBrush}">
+
+    <Panel>
+        <!-- The large picture is 56% of the page. A part in a scroll viewer does not know the height of the page, so it reads this one. -->
+        <Grid RowDefinitions="56*,44*">
+            <Border x:Name="pictureHeight" />
+        </Grid>
+
+        <ScrollViewer x:Name="scrollPage" Padding="0" Theme="{DynamicResource ScrollViewerOverlayVertical}">
+            <DockPanel>
+                <ViewsProjects:PanelStartPicture
+                    x:Name="startPicture"
+                    Height="{Binding #pictureHeight.Bounds.Height}"
+                    MinHeight="{DynamicResource StartPictureMinHeight}"
+                    DockPanel.Dock="Top" />
+
+                <Border
+                    x:Name="recent"
+                    Padding="{DynamicResource PaddingPanel}"
+                    IsVisible="{Binding !!Projects.Cards.Count}">
+                    <ui:StackPanelSections>
+                        <ui:TextBlockShadowed Text="{ui:Text Recent}" />
+                        <ItemsControl x:Name="cardList" ui:StackPanelSections.IsGroup="True" ItemsSource="{Binding Projects.Cards}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ViewsProjects:PanelProjectCards MinColumnWidth="{DynamicResource CardProjectMinWidth}" Spacing="{DynamicResource SpacingMD}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="Projects:ProjectCard">
+                                    <ViewsProjects:CardProject
+                                        Command="{Binding #panelStartPage.((Projects:StartPage)DataContext).OpenCardCommand}"
+                                        CommandParameter="{Binding}"
+                                        GotFocus="OnCardPointed"
+                                        PointerEntered="OnCardPointed" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ui:StackPanelSections>
+                </Border>
+            </DockPanel>
+        </ScrollViewer>
+    </Panel>
+
+</UserControl>
