@@ -733,4 +733,18 @@ public class EditorRampTests
 
         Assert.Equal(before, RampText.Format(shown.Editor.Ramp!));
     }
+
+    [AvaloniaTheory]
+    [InlineData("PART_Index")]
+    [InlineData("PART_Position")]
+    public void RightClick_OnAFieldOfTheStop_OpensTheMenuOfTheRamp(string part)
+    {
+        var shown = Show();
+        var field = Part<DragValue>(shown.Editor, part);
+
+        PointerInput.Click(shown.Window, field, MouseButton.Right);
+
+        Assert.Null(field.ContextMenu);
+        Assert.True(shown.Editor.ContextMenu!.IsOpen);
+    }
 }

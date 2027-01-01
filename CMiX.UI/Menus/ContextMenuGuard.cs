@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
@@ -13,7 +14,7 @@ namespace CMiX.UI.Menus;
 
 // Blocks the context requests that must not open the menu of a control:
 // the ones that come from a popup below the control, the ones that come from its leading or trailing content,
-// and the ones of a right-click that ends the edit mode.
+// and the ones of a right-click that ends the edit mode. It also keeps a right press from picking an item.
 internal sealed class ContextMenuGuard
 {
     private readonly Control owner;
@@ -52,6 +53,16 @@ internal sealed class ContextMenuGuard
         var guard = new ContextMenuGuard(owner, isEditing, sideContent);
         owner.AddHandler(Control.ContextRequestedEvent, guard.OnContextRequested, RoutingStrategies.Tunnel);
         return guard;
+    }
+
+    // Only a left press picks an item of the picker. A right press opens the menu.
+    public static void BlockOtherThanLeftPress(Control picker) =>
+        picker.AddHandler(InputElement.PointerPressedEvent, OnPickerPressed, RoutingStrategies.Tunnel);
+
+    private static void OnPickerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(sender as Visual).Properties.IsLeftButtonPressed)
+            e.Handled = true;
     }
 
     // A popup below a control sends its right-clicks up to that control. The menu of the control must not open for them.

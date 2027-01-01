@@ -11,6 +11,8 @@ using CMiX.UI.Controls.Paths;
 using CMiX.UI.FileDrop;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
+using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Paths;
@@ -180,5 +182,78 @@ public class ComboBoxPathTests : IDisposable
         var browse = selector.GetVisualDescendants().OfType<Button>().First();
 
         Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(browse));
+    }
+
+    private static object?[] EntriesOf(ComboBoxPath selector) => selector.ContextMenu!.Items.OfType<MenuItem>().Select(entry => entry.Header).ToArray();
+
+    [AvaloniaFact]
+    public void RightClick_OnTheList_OpensTheMenuAndNotTheList()
+    {
+        var (window, selector) = Show();
+        var list = selector.GetVisualDescendants().OfType<ComboBox>().Single();
+
+        PointerInput.Click(window, list, MouseButton.Right);
+
+        Assert.True(selector.ContextMenu!.IsOpen);
+        Assert.False(list.IsDropDownOpen);
+        Assert.Equal(["Copy", "Paste"], EntriesOf(selector));
+    }
+
+    [AvaloniaFact]
+    public void Reset_WithAResetCommand_RunsIt()
+    {
+        var (_, selector) = Show();
+        var runs = 0;
+        selector.ResetCommand = new RelayCommand(() => runs++);
+
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(selector)!.Items, "value.reset"));
+
+        Assert.Equal(["Reset", "-", "Copy", "Paste"], EntriesOf(selector));
+        Assert.Equal(1, runs);
+    }
+
+    [AvaloniaFact]
+    public void Copy_TheSelectedPath_GivesItAndNothingWithNoPath()
+    {
+        var (_, selector) = Show();
+        IValueText text = selector;
+        Assert.False(text.CanCopyValueText());
+
+        selector.SelectedPath = _file;
+
+        Assert.True(text.CanCopyValueText());
+        Assert.Equal(_file, text.CopyValueText());
+    }
+
+    [AvaloniaFact]
+    public void Paste_APathBetweenQuotes_ChoosesThePath()
+    {
+        var (_, selector) = Show();
+        string? chosen = null;
+        selector.PathChosen += (s, e) => chosen = e.Path;
+
+        ((IValueText)selector).PasteValueText($"\"{_file}\"");
+
+        Assert.Equal(_file, chosen);
+    }
+
+    [AvaloniaFact]
+    public void CanPaste_EachKindOfPath_FollowsAcceptsAndExtensions()
+    {
+        var (_, selector) = Show();
+        IValueText text = selector;
+        Assert.True(text.CanPasteValueText(_file));
+        Assert.False(text.CanPasteValueText(_subFolder));
+        Assert.False(text.CanPasteValueText(_file + ".missing"));
+        Assert.False(text.CanPasteValueText("picture.png"));
+        Assert.False(text.CanPasteValueText(null));
+
+        selector.Extensions = ["MP4"];
+        Assert.False(text.CanPasteValueText(_file));
+        selector.Extensions = ["PNG"];
+        Assert.True(text.CanPasteValueText(_file));
+
+        selector.Accepts = FileDropMode.FilesAndFolders;
+        Assert.True(text.CanPasteValueText(_subFolder));
     }
 }

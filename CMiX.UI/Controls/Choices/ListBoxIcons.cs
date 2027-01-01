@@ -5,8 +5,6 @@ using System;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
 
@@ -20,7 +18,7 @@ public class ListBoxIcons : ListBox, IValueText
     {
         ContextMenuGuard.Install(this);
         ValueMenu.FollowWithOptionalReset(this, ResetCommandProperty);
-        AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
+        ContextMenuGuard.BlockOtherThanLeftPress(this);
     }
 
     public static readonly StyledProperty<ICommand?> ResetCommandProperty =
@@ -32,13 +30,6 @@ public class ListBoxIcons : ListBox, IValueText
     }
 
     protected override Type StyleKeyOverride => typeof(ListBox);
-
-    // Only a left press picks an icon. A right press opens the menu.
-    private void BlockOtherThanLeftPress(object? sender, PointerPressedEventArgs e)
-    {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            e.Handled = true;
-    }
 
     bool IValueText.CanCopyValueText() => ItemText.IsNamed(SelectedItem);
 

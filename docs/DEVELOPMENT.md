@@ -229,10 +229,11 @@ To add a value to a control:
 `ModelNamesTests` fails when a property of the model is not on its control. `ResetMenuTests` (Studio tests) fails when an editor in a view has no
 working Reset menu. `ValueResetMenuTests` (CMiX.UI.Tests) checks the editors alone.
 
-A value editor shows a Reset menu only when it has a `ResetCommand`. `ListBoxIcons` always has a menu: with no
-`ResetCommand` it holds Copy and Paste (`ValueMenu.FollowWithOptionalReset`). The menu
+A value editor shows a Reset menu only when it has a `ResetCommand`. `ListBoxIcons` and `ComboBoxPath` always have a
+menu: with no `ResetCommand` it holds Copy and Paste (`ValueMenu.FollowWithOptionalReset`). The menu
 does not open in edit mode. It does not open for a right-click in a popup below
-the editor.
+the editor. A right-click on a disabled editor opens the menu of its parent. The index and the position of an
+`EditorRamp` open the menu of the whole ramp.
 
 The editors with a Reset menu call `ValueMenu.Follow`, or their base class does: `SliderCMiX`, `DragValue`,
 `ToggleButtonCMiX`, `ToggleButtonCaptioned`, `ButtonMomentary`, `ComboBoxCaptioned` and `ListBoxCaptioned` (both on

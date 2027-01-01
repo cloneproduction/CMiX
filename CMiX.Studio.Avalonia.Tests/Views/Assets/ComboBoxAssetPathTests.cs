@@ -10,6 +10,8 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Assets;
 using CMiX.UI.FileDrop;
+using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -253,5 +255,32 @@ public class ComboBoxAssetPathTests : IDisposable
         selector.Drop([text]);
 
         Assert.Null(image.AssetSelector.AssetRepository.FindByPath(text));
+    }
+
+    [AvaloniaFact]
+    public void Menu_OfTheBoxOfAnImage_CopiesPastesAndResetsTheFile()
+    {
+        var image = NewImage();
+        var first = temp.File("first.png");
+        var second = temp.File("second.png");
+        var view = new CMiX.Studio.Avalonia.Views.Image { DataContext = image };
+        windows.Add(new Window { Content = view, Width = 400, Height = 200 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var selector = view.GetVisualDescendants().OfType<ComboBoxAssetPath>().Single();
+        IValueText text = selector;
+        Assert.False(text.CanCopyValueText());
+
+        text.PasteValueText(first);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(first, text.CopyValueText());
+        text.PasteValueText(second);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(second, text.CopyValueText());
+
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(selector)!.Items, "value.reset"));
+
+        Assert.Equal(string.Empty, image.AssetSelector.FilePath.Value);
+        Assert.Null(image.AssetSelector.Asset);
+        Assert.False(text.CanCopyValueText());
     }
 }

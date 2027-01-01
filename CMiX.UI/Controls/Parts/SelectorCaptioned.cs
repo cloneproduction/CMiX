@@ -10,8 +10,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Menus;
@@ -33,17 +31,10 @@ public abstract class SelectorCaptioned : UserControlCaptioned, IValueText
 
         if (_inner is not null)
         {
-            _inner.AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
+            ContextMenuGuard.BlockOtherThanLeftPress(_inner);
             _inner.PropertyChanged += OnInnerPropertyChanged;
             _inner.SelectionChanged += OnInnerSelectionChanged;
         }
-    }
-
-    // A press that is not a left press opens the Reset menu and does not select or press the inner control.
-    private void BlockOtherThanLeftPress(object? sender, PointerPressedEventArgs e)
-    {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            e.Handled = true;
     }
 
     bool IValueText.CanCopyValueText() => ItemText.IsNamed(SelectedItem);

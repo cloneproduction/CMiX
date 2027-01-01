@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia;
 using CMiX.Core.Assets;
 using CMiX.UI.Controls.Paths;
 
@@ -22,8 +23,19 @@ public class ComboBoxAssetPath : ComboBoxPath
     {
         base.OnDataContextChanged(e);
 
-        if (DataContext is AssetSelector assetSelector)
-            Extensions = assetSelector.AcceptedExtensions;
+        if (DataContext is not AssetSelector assetSelector)
+            return;
+
+        Extensions = assetSelector.AcceptedExtensions;
+        ResetCommand = assetSelector.FilePath.ResetCommand;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == SelectedItemProperty)
+            SelectedPath = (change.NewValue as IAsset)?.FilePath;
     }
 
     protected override void OnPathChosen(string path)

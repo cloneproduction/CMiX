@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
@@ -49,6 +50,12 @@ public sealed partial class AutoSaveState : ObservableObject
         Minutes = settings.Minutes;
         Folder = settings.Folder ?? Defaults.Folder;
     }
+
+    [RelayCommand]
+    private void ResetMinutes() => Minutes = Defaults.Minutes;
+
+    [RelayCommand]
+    private void ResetFolder() => Folder = Defaults.Folder;
 
     partial void OnIsEnabledChanged(bool value) => Change(settings => settings.IsEnabled = value);
 

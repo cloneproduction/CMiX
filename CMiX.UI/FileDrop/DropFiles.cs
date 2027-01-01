@@ -32,7 +32,8 @@ public sealed record DropFiles(IDataObject Data, IReadOnlyList<string> Paths, IR
             .Select(path => path!)
             .ToList();
 
-    private static bool FitsMode(FileDropMode mode, string path) => mode switch
+    // True when the path is on the disk and is of the kind that the mode takes.
+    public static bool FitsMode(FileDropMode mode, string path) => mode switch
     {
         FileDropMode.Folders => Directory.Exists(path),
         FileDropMode.FilesAndFolders => File.Exists(path) || Directory.Exists(path),

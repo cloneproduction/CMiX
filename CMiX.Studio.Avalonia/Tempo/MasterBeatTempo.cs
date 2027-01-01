@@ -124,6 +124,7 @@ public sealed class MasterBeatTempo : ObservableObject
         set => masterBeat.Pause.Value = value;
     }
 
+    public IRelayCommand ResetBpmCommand => masterBeat.ResetBpmCommand;
     public IRelayCommand TapCommand => masterBeat.TapCommand;
     public IRelayCommand ResyncCommand { get; }
     public IRelayCommand NudgeEarlierCommand { get; }

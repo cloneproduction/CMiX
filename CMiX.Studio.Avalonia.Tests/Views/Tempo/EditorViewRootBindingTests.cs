@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -43,6 +44,36 @@ public class EditorViewRootBindingTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(bpm, masterBeat.BPM, 0.01);
+    }
+
+    [AvaloniaFact]
+    public void PanelTempo_ResetOfTheBpm_BringsBackTheDefaultTempo()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var masterBeat = provider.GetRequiredService<MasterBeat>();
+        var view = new PanelTempo { DataContext = provider.GetRequiredService<CMiX.Studio.Avalonia.Tempo.MasterBeatTempo>() };
+        Show(view);
+        var editor = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "BPM");
+        var bpm = masterBeat.BPM;
+        masterBeat.BPM = bpm + 20;
+
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(editor)!.Items, "value.reset"));
+
+        Assert.Equal(bpm, masterBeat.BPM);
+        Assert.Equal(bpm, editor.Value, 0.01);
+    }
+
+    [AvaloniaFact]
+    public void LinkClockState_ResetOfTheBeatsPerBar_BringsBackFour()
+    {
+        var state = new CMiX.Studio.Avalonia.Tempo.LinkClockState { Quantum = 7 };
+        var view = new CMiX.Studio.Avalonia.Views.LinkClockState { DataContext = state };
+        Show(view);
+        var editor = view.GetVisualDescendants().OfType<DragValueInteger>().Single();
+
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(editor)!.Items, "value.reset"));
+
+        Assert.Equal(4, state.Quantum);
     }
 
     [AvaloniaFact]

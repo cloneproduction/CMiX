@@ -13,6 +13,7 @@ using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Paths;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
@@ -136,7 +137,7 @@ public class ResetMenuTests
 
         var viewsChecked = ForEachView((viewName, view) =>
         {
-            foreach (var editor in view.GetVisualDescendants().OfType<Control>().Where(c => c is SliderCMiX || c is DragValue || c is ToggleButtonCaptioned || c is ToggleButtonCMiX || c is ButtonMomentary || c is ComboBoxCaptioned || c is ListBoxCaptioned || c is ListBoxIcons || c is EditorRamp).Where(IsAnEditorOfTheView))
+            foreach (var editor in view.GetVisualDescendants().OfType<Control>().Where(c => c is SliderCMiX || c is DragValue || c is ToggleButtonCaptioned || c is ToggleButtonCMiX || c is ButtonMomentary || c is ComboBoxCaptioned || c is ListBoxCaptioned || c is ListBoxIcons || c is EditorRamp || c is ComboBoxPath).Where(IsAnEditorOfTheView))
             {
                 editor.ApplyTemplate();     // a hidden editor builds its menu only when its template applies
                 if (!HasResetItem(editor) && !NoReset.Contains((viewName, Caption(editor))))

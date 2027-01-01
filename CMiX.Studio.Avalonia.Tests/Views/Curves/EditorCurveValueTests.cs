@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Foundation;
@@ -21,6 +22,7 @@ using CMiX.Studio.Avalonia.Views.Curves;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -192,6 +194,23 @@ public class EditorCurveValueTests : IDisposable
 
         Assert.Equal(WithMiddlePoint(), value.Value);
         Assert.True(shown.View.FindControl<ListBox>("listBoxShape")!.ContextMenu!.IsOpen);
+    }
+
+    // The real mouse: a disabled control takes no pointer event, so the click goes to the part around it.
+    [AvaloniaFact]
+    public void RightClick_OnTheXOfNoPoint_OpensTheMenuOfTheCard()
+    {
+        var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint()));
+        var card = (Panel)shown.View.Parent!;
+        card.Background = Brushes.Black;
+        ContextMenuOpener.Attach(card, () => new ContextMenu { Items = { new MenuItem { Header = "Card" } } });
+        var field = shown.View.FindControl<DragValue>("dragValueX")!;
+        Assert.False(field.IsEffectivelyEnabled);
+
+        PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, field), MouseButton.Right);
+
+        Assert.Null(field.ContextMenu);
+        Assert.True(card.ContextMenu!.IsOpen);
     }
 
     [AvaloniaFact]

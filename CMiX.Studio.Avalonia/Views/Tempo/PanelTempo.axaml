@@ -210,6 +210,7 @@
                         IsVisible="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).IsBpmEditable}"
                         LargeChange="1.0"
                         Minimum="1"
+                        ResetCommand="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).ResetBpmCommand}"
                         SmallChange="0.01"
                         Theme="{StaticResource DragValueInlineCaption}"
                         Value="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).BPM, Mode=TwoWay}" />

@@ -292,6 +292,26 @@ public class DialogPreferencesTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Reset_TheMinutesAndTheFolder_BringsBackTheDefaults()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (autoSave, dialog) = ShowSaveLoadInWindow();
+        var defaults = new AutoSaveSettings();
+        var selector = Named<ComboBoxPath>(dialog, "folderPath");
+        autoSave.Minutes = defaults.Minutes + 3;
+        selector.ChoosePath(temp.Path);
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(temp.Path, selector.SelectedPath);
+
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(Named<DragValueInteger>(dialog, "minutesValue"))!.Items, "value.reset"));
+        MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(selector)!.Items, "value.reset"));
+
+        Assert.Equal(defaults.Minutes, autoSave.Minutes);
+        Assert.Equal(defaults.Folder, autoSave.Folder);
+        Assert.Equal("Windows Temp", ((AutoSaveFolderChoice)Named<ComboBox>(dialog, "pathComboBox").SelectedItem!).Name);
+    }
+
+    [AvaloniaFact]
     public void Drop_AFolderOnTheFolderSelector_SetsAndSelectsTheFolder()
     {
         using var temp = TempFolder.Create("preferences");

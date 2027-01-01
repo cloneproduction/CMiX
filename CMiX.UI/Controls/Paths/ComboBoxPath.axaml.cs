@@ -4,8 +4,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -16,14 +18,16 @@ using Avalonia.Platform.Storage;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.FileDrop;
 using CMiX.UI.Language;
+using CMiX.UI.Menus;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Paths;
 
 // Chooses a file or a folder: a list of known items, a Browse button, and a drop of files from
 // the file explorer. The control only finds the path. What the path becomes is up to the one
 // who handles PathChosen and PathsDropped, or who overrides OnPathChosen and OnPathsDropped.
-// The items of the list need a Name.
-public partial class ComboBoxPath : UserControlCaptioned
+// The items of the list need a Name. The menu copies SelectedPath, and a pasted path is a chosen path.
+public partial class ComboBoxPath : UserControlCaptioned, IValueText
 {
     private readonly FileDropBehavior _drop;
 
@@ -41,6 +45,10 @@ public partial class ComboBoxPath : UserControlCaptioned
         _drop.PathsDropped += (s, e) => OnPathsDropped(e.Paths);
         Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(pathComboBox).Add(_drop);
         UpdateDropMode();
+
+        ContextMenuGuard.Install(this);
+        ContextMenuGuard.BlockOtherThanLeftPress(pathComboBox);
+        ValueMenu.FollowWithOptionalReset(this, ResetCommandProperty);
     }
 
     public event EventHandler<PathEventArgs>? PathChosen;
@@ -58,6 +66,34 @@ public partial class ComboBoxPath : UserControlCaptioned
     protected virtual void OnPathsDropped(IReadOnlyList<string> paths)
     {
         PathsDropped?.Invoke(this, new PathsDroppedEventArgs(paths));
+    }
+
+    bool IValueText.CanCopyValueText() => !string.IsNullOrWhiteSpace(SelectedPath);
+
+    string IValueText.CopyValueText() => SelectedPath ?? string.Empty;
+
+    bool IValueText.CanPasteValueText(string? text) => Takes(PathIn(text));
+
+    void IValueText.PasteValueText(string? text)
+    {
+        var path = PathIn(text);
+        if (Takes(path))
+            OnPathChosen(path);
+    }
+
+    // The file explorer copies a path between quotes.
+    private static string PathIn(string? text) => text?.Trim().Trim('"') ?? string.Empty;
+
+    // True for a full path on the disk that Accepts takes. A file also needs one of the Extensions.
+    private bool Takes(string path)
+    {
+        if (!Path.IsPathFullyQualified(path) || !DropFiles.FitsMode(Accepts, path))
+            return false;
+        if (Extensions is not { Count: > 0 } extensions || Directory.Exists(path))
+            return true;
+
+        var extension = Path.GetExtension(path).TrimStart('.');
+        return extensions.Any(taken => string.Equals(taken.TrimStart('.'), extension, StringComparison.OrdinalIgnoreCase));
     }
 
     // The path the user picks in the dialog of the window, or null. Folders opens the folder dialog, else the file dialog.
@@ -144,6 +180,26 @@ public partial class ComboBoxPath : UserControlCaptioned
     {
         get => GetValue(SelectedItemProperty);
         set => SetValue(SelectedItemProperty, value);
+    }
+
+    public static readonly StyledProperty<string?> SelectedPathProperty =
+        AvaloniaProperty.Register<ComboBoxPath, string?>(nameof(SelectedPath));
+
+    // The path of the selected item, for Copy. Empty when the item has no path to copy.
+    public string? SelectedPath
+    {
+        get => GetValue(SelectedPathProperty);
+        set => SetValue(SelectedPathProperty, value);
+    }
+
+    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+        AvaloniaProperty.Register<ComboBoxPath, ICommand?>(nameof(ResetCommand));
+
+    // With no command, the menu has only Copy and Paste.
+    public ICommand? ResetCommand
+    {
+        get => GetValue(ResetCommandProperty);
+        set => SetValue(ResetCommandProperty, value);
     }
 
     public static readonly StyledProperty<IReadOnlyList<string>?> ExtensionsProperty =

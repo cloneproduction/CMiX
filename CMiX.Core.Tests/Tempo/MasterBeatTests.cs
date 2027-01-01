@@ -287,6 +287,26 @@ public class MasterBeatTests
         sender.Outgoing.Clear();
     }
 
+    [Fact]
+    public void ResetBpm_AfterANewTempoAndADivide_BringsBackTheDefaultAsOneStep()
+    {
+        var bpm = masterBeat.BPM;
+        masterBeat.BPM = bpm + 20;
+        LeaveTheMergeWindow();
+        masterBeat.Divide();
+        LeaveTheMergeWindow();
+        var changed = masterBeat.BPM;
+        var steps = undoManager.StepCount;
+
+        masterBeat.ResetBpmCommand.Execute(null);
+
+        Assert.Equal(bpm, masterBeat.BPM);
+        Assert.Equal(0, masterBeat.Index.Value);
+        Assert.Equal(steps + 1, undoManager.StepCount);
+        undoManager.Undo();
+        Assert.Equal(changed, masterBeat.BPM);
+    }
+
     private void LeaveTheMergeWindow() => time.Now += time.TimestampFrequency;
 
     // The tempo of a modulator in Beats at its own index 0.

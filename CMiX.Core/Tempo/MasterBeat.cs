@@ -108,6 +108,10 @@ public partial class MasterBeat : ReceivableControl, IControl
         }
     }
 
+    // Brings back the default tempo at the normal rate, as one undo step.
+    [RelayCommand]
+    private void ResetBpm() => _transactions.RecordAsOneStep(this, () => UpdatePeriods(Period.OriginalValue));
+
     // The beats per minute of a period in milliseconds, rounded to two decimals.
     public static float BpmOf(float period)
     {

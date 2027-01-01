@@ -18,6 +18,7 @@
             Caption="Timer (Minutes)"
             Maximum="{Binding Source={x:Static StudioSettings:AutoSaveState.MaxMinutes}}"
             Minimum="{Binding Source={x:Static StudioSettings:AutoSaveState.MinMinutes}}"
+            ResetCommand="{Binding ResetMinutesCommand}"
             Value="{Binding Minutes, Mode=TwoWay}" />
 
         <ui:ComboBoxPath
@@ -27,7 +28,9 @@
             ItemsSource="{Binding FolderChoices}"
             PathChosen="FolderPath_PathChosen"
             PathsDropped="FolderPath_PathsDropped"
-            SelectedItem="{Binding SelectedFolderChoice, Mode=TwoWay}">
+            ResetCommand="{Binding ResetFolderCommand}"
+            SelectedItem="{Binding SelectedFolderChoice, Mode=TwoWay}"
+            SelectedPath="{Binding Folder}">
             <ui:ComboBoxPath.ItemTemplate>
                 <DataTemplate x:DataType="StudioSettings:AutoSaveFolderChoice">
                     <ui:TextBlockTrimmed Text="{ui:Text {Binding Name}}" />

@@ -11,6 +11,7 @@
             Caption="Beats per bar"
             Maximum="16"
             Minimum="1"
+            ResetCommand="{Binding ResetQuantumCommand}"
             Value="{Binding Quantum, Mode=TwoWay}" />
         <ui:ToggleButtonCaptioned Caption="Sync start and stop" IsChecked="{Binding SyncStartStop, Mode=TwoWay}" />
     </ui:StackPanelSections>
