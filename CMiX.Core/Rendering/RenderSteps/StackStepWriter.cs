@@ -203,7 +203,7 @@ public class StackStepWriter
 
         var context = list.Contexts.Start($"worn/{worn.ID}");
         var target = AddStackItem(worn, context, list);
-        list.Contexts.End(new RenderContext(context, RenderContextKind.Worn, worn, 0, target));
+        list.Contexts.End(new RenderContext(context, RenderContextKind.Worn, worn, worn.TextureResolution.Resolution, 0, target));
     }
 
     // The items of a stack above the last split, and the filter rows that touch above them.

@@ -3,6 +3,7 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Rendering.RenderSteps;
 
@@ -63,6 +64,10 @@ public class RenderStepProcessor
     // The group or the scene that a worn context or the preview context renders, or null for an output and for a number that is
     // no context. A texture and a root filter in the preview context, and a final context, give the hidden group.
     public ComposableBase GetComposable(int output) => Current.Contexts.ComposableOf(output);
+
+    // The resolution of a worn context, of the preview context or of a final context, or null for an output and for a number that
+    // is no context. It is live: a change of its value does not make the list again.
+    public Integer2 GetResolution(int output) => Current.Contexts.ResolutionOf(output);
 
     // The context of the preview item: not tiled, in Outputs after the worn contexts. 0 when this engine does not draw the
     // preview, and when the preview item gives no step. Only the tests read it.

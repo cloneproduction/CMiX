@@ -7,6 +7,7 @@ using CMiX.Core.Entities;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Visibility;
+using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.RenderSteps;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
@@ -1384,6 +1385,75 @@ public class RenderStepProcessorTests
     private int FinalContextOf(int output) =>
         Assert.Single(processor.Outputs, context =>
             context < 0 && processor.GetSteps(context).Count > 0 && processor.GetSteps(context)[^1].Target == processor.GetFinalOutputTarget(output));
+
+    [Fact]
+    public void GetResolution_TwoFinalContexts_IsTheResolutionOfEachOutput()
+    {
+        AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 2);
+        processor.DrawsPreview = true;
+
+        Assert.Same(project.OutputMappingManager.Items[0].Resolution, processor.GetResolution(FinalContextOf(1)));
+        Assert.Same(project.OutputMappingManager.Items[1].Resolution, processor.GetResolution(FinalContextOf(2)));
+        Assert.Null(processor.GetResolution(1));
+    }
+
+    [Fact]
+    public void GetResolution_AnOutputThatDoesNotExist_IsTheResolutionOfTheHiddenGroup()
+    {
+        AddToRoot(typeof(Layer), OutputMappingManager.SlotCount + 1);
+        processor.DrawsPreview = true;
+
+        var resolution = processor.GetResolution(FinalContextOf(OutputMappingManager.SlotCount + 1));
+
+        Assert.Same(processor.HiddenGroup.TextureResolution.Resolution, resolution);
+    }
+
+    [Fact]
+    public void GetResolution_APreviewItemUnderARootGroup_IsTheResolutionOfTheOutputOfThatGroup()
+    {
+        var wall = (Composition)AddToRoot(typeof(Composition), 2);
+        var nested = (Composition)AddToStack(wall, typeof(Composition));
+        var checker = AddToStack(nested, typeof(CheckerBoard));
+        var blur = AddToTop(nested, typeof(Blur));
+        processor.DrawsPreview = true;
+
+        foreach (var item in new IPrefab[] { wall, nested, checker, blur })
+        {
+            project.PreviewItem.Value = item.ID;
+            Assert.Same(project.OutputMappingManager.Items[1].Resolution, processor.GetResolution(processor.PreviewContext));
+        }
+
+        wall.SelectedOutput.Value = 3;
+
+        Assert.Same(project.OutputMappingManager.Items[2].Resolution, processor.GetResolution(processor.PreviewContext));
+    }
+
+    [Fact]
+    public void GetResolution_APreviewRootFilter_IsTheResolutionOfTheOutputBelowIt()
+    {
+        var blur = AddToRoot(typeof(Blur));
+        AddToRoot(typeof(Layer), 2);
+        processor.DrawsPreview = true;
+
+        project.PreviewItem.Value = blur.ID;
+
+        Assert.Same(project.OutputMappingManager.Items[1].Resolution, processor.GetResolution(processor.PreviewContext));
+    }
+
+    [Fact]
+    public void GetResolution_AGroupThatIsOnlyWorn_IsItsOwnInTheWornContextAndInThePreview()
+    {
+        var wall = AddComposition(1);
+        var worn = AddWornGroup();
+        Wear((Layer)Layers(wall)[0], worn);
+        processor.DrawsPreview = true;
+
+        project.PreviewItem.Value = worn.ID;
+
+        Assert.Same(worn.TextureResolution.Resolution, processor.GetResolution(-1));
+        Assert.Same(worn.TextureResolution.Resolution, processor.GetResolution(processor.PreviewContext));
+    }
 
     [Fact]
     public void FinalOutputs_TwoRootItemsOnTwoOutputs_GiveTwoFinalContextsAfterThePreviewContext()

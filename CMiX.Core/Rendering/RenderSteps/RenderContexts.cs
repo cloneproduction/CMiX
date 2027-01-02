@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Rendering.RenderSteps;
 
@@ -47,6 +48,15 @@ internal sealed class RenderContexts
         foreach (var context in ended)
             if (context.Number == number)
                 return context.Composable;
+
+        return null;
+    }
+
+    public Integer2 ResolutionOf(int number)
+    {
+        foreach (var context in ended)
+            if (context.Number == number)
+                return context.Resolution;
 
         return null;
     }

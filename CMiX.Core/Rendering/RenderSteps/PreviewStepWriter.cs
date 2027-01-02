@@ -8,6 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Rendering.RenderSteps;
 
@@ -49,7 +50,7 @@ public class PreviewStepWriter
         {
             var context = list.Contexts.Start("final");
             var target = WriteWholeOutput(list, output, context, list);
-            list.Contexts.End(new RenderContext(context, RenderContextKind.Final, HiddenGroup, output, target));
+            list.Contexts.End(new RenderContext(context, RenderContextKind.Final, HiddenGroup, ResolutionOfOutput(output), output, target));
         }
     }
 
@@ -69,7 +70,8 @@ public class PreviewStepWriter
 
         var context = list.Contexts.Start("preview");
         var target = stacks.AddStackItem(shown, context, list);
-        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, shown as ComposableBase ?? HiddenGroup, 0, target));
+        var composable = shown as ComposableBase ?? HiddenGroup;
+        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, composable, ResolutionOf(shown), 0, target));
     }
 
     // A filter of the stack of a group shows the steps of that group up to the place of the filter. A hidden filter gives no step,
@@ -85,7 +87,7 @@ public class PreviewStepWriter
 
         var context = list.Contexts.Start("preview");
         var target = stacks.AddStack(group, BackFirstUpTo(((IStack)group).Stack, filter), context, list);
-        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, group, 0, target));
+        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, group, ResolutionOf(group), 0, target));
     }
 
     // A root filter shows its result on the output of the nearest item below it: the wall of that output, made from the root
@@ -106,7 +108,36 @@ public class PreviewStepWriter
 
         var context = list.Contexts.Start("preview");
         var target = WriteWholeOutput(cutWall, output, context, list);
-        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, HiddenGroup, 0, target));
+        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, HiddenGroup, ResolutionOfOutput(output), 0, target));
+    }
+
+    // A file can hold the number of an output that does not exist: it gives the resolution of the hidden group.
+    private Integer2 ResolutionOfOutput(int output)
+    {
+        var mapping = project.OutputMappingManager.Items.ElementAtOrDefault(output - 1);
+        return mapping?.Resolution ?? HiddenGroup.TextureResolution.Resolution;
+    }
+
+    // The resolution of the output that the item shows on, through the groups and the scene above it. An item under a composable
+    // that is only worn takes the resolution of that composable. An item that shows nowhere takes the one of the hidden group.
+    private Integer2 ResolutionOf(IControl item)
+    {
+        var visited = new HashSet<Guid>();
+        var current = item;
+        while (current is not null && visited.Add(current.ID))
+        {
+            var output = outputRules.OutputOf(current, RootStack);
+            if (output != 0 && StackOwnersOf(current).OfType<Project>().Any())
+                return ResolutionOfOutput(output);
+
+            var group = StackOwnersOf(current).OfType<Composition>().FirstOrDefault();
+            if (group is null && current is ComposableBase worn)
+                return worn.TextureResolution.Resolution;
+
+            current = group ?? OwnerOf(current);
+        }
+
+        return HiddenGroup.TextureResolution.Resolution;
     }
 
     // The item that the Preview renders: a group, a scene, a texture, a filter of the stack of a group, or a root filter. Any
@@ -125,9 +156,9 @@ public class PreviewStepWriter
         return null;
     }
 
-    // The project or the groups whose stack holds the filter. Empty for an own filter.
-    private IEnumerable<IStack> StackOwnersOf(IControl filter) =>
-        repository.ListsOf(filter)
+    // The project or the groups whose stack holds the item. Empty for an own filter and for an item that is only worn.
+    private IEnumerable<IStack> StackOwnersOf(IControl item) =>
+        repository.ListsOf(item)
             .Where(list => list.Owner is IStack owner && ReferenceEquals(owner.Stack.Collection, list))
             .Select(list => (IStack)list.Owner);
 
