@@ -3,8 +3,9 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Entries;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries;
+namespace CMiX.Studio.Avalonia.Tree.Move;
 
 // An entry of the live snapshot with the counts of its visible entries, as TreeLayout gives them.
 public sealed class TreeCountedEntry

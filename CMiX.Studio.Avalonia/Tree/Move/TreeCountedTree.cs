@@ -5,10 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Move;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries;
+namespace CMiX.Studio.Avalonia.Tree.Move;
 
 // The live entries of one drag, counted once. A slot then gets the place of the pressed entry of the block without a moved tree.
 public sealed class TreeCountedTree

@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries;
+namespace CMiX.Studio.Avalonia.Tree.Drag;
 
 // The entries of one live snapshot by key, by node and the first node of each model, made once for a drag.
 public sealed class TreeLiveEntries
