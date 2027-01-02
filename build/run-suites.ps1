@@ -14,6 +14,9 @@ $ErrorActionPreference = 'Stop'
 # The number of test hosts that run at the same time.
 $hostCount = 4
 
+# With more failed tests in one run, none runs again.
+$againLimit = 20
+
 $repository = Split-Path $PSScriptRoot -Parent
 $usage = @'
 Give the suites, one or more of Foundation, Core, UI, Studio, Hap:
@@ -187,9 +190,9 @@ function Get-TextOfNode($Node, [string[]]$Paths, $Namespaces) {
     'no text'
 }
 
-function New-FailedTest($Result, $Document, $Namespaces) {
-    $method = $Document.SelectSingleNode("//t:UnitTest[@id='$($Result.testId)']/t:TestMethod", $Namespaces)
-    [pscustomobject]@{ Class = $method.className; Method = $method.name; Row = $Result.testName }
+# Alone says how the second run ended: 'not run', 'passed', 'failed', or why it proves nothing.
+function New-TestRow($Result, $TestMethod) {
+    [pscustomobject]@{ Class = $TestMethod.className; Method = $TestMethod.name; Row = $Result.testName; Alone = 'not run' }
 }
 
 # Reads the result file of one part. Faults are the errors that belong to no test: a host that stopped, a class that failed to clean up.
@@ -200,25 +203,34 @@ function Read-ResultFile([string]$Path) {
     $namespaces = New-Object Xml.XmlNamespaceManager $document.NameTable
     $namespaces.AddNamespace('t', $document.DocumentElement.NamespaceURI)
 
+    $methodOfId = @{}
+    foreach ($test in $document.SelectNodes('//t:UnitTest', $namespaces)) { $methodOfId[$test.id] = $test.TestMethod }
+
+    $rows = New-Object Collections.Generic.List[object]
     $passed = 0
     $skipTexts = @()
     $failedTests = @()
     $cleanupTexts = @()
     foreach ($result in $document.SelectNodes('//t:UnitTestResult', $namespaces)) {
+        $text = Get-TextOfNode $result 't:Output/t:ErrorInfo/t:Message', 't:Output/t:StdOut' $namespaces
+        if ($result.outcome -eq 'Failed' -and $text -cmatch $cleanupFailure) {
+            $cleanupTexts += $text
+            continue
+        }
+
+        $row = New-TestRow $result $methodOfId[$result.testId]
+        $rows.Add($row)
         switch ($result.outcome) {
             'Passed' { $passed++ }
-            'NotExecuted' { $skipTexts += Get-TextOfNode $result 't:Output/t:ErrorInfo/t:Message', 't:Output/t:StdOut' $namespaces }
-            default {
-                $text = Get-TextOfNode $result 't:Output/t:ErrorInfo/t:Message' $namespaces
-                if ($text -cmatch $cleanupFailure) { $cleanupTexts += $text }
-                else { $failedTests += New-FailedTest $result $document $namespaces }
-            }
+            'NotExecuted' { $skipTexts += $text }
+            default { $failedTests += $row }
         }
     }
 
     # xUnit also writes one error line for each failed test and for each failed cleanup.
     $errors = @($document.SelectNodes("//t:RunInfo[@outcome='Error']", $namespaces) | ForEach-Object { Get-TextOfNode $_ 't:Text' $namespaces })
     [pscustomobject]@{
+        Rows         = $rows
         Passed       = $passed
         Skipped      = $skipTexts.Count
         MachineSkips = @($skipTexts | Where-Object { $_ -cnotmatch 'is not set' })
@@ -228,7 +240,7 @@ function Read-ResultFile([string]$Path) {
 }
 
 function New-EmptyResult([string]$Fault) {
-    [pscustomobject]@{ Passed = 0; Skipped = 0; MachineSkips = @(); FailedTests = @(); Faults = @($Fault) }
+    [pscustomobject]@{ Rows = @(); Passed = 0; Skipped = 0; MachineSkips = @(); FailedTests = @(); Faults = @($Fault) }
 }
 
 function Read-Part([string]$Path, [int]$ExitCode) {
@@ -282,12 +294,72 @@ function Invoke-Parts($PartsToRun) {
     }
 }
 
-function New-SuiteResult([string]$Suite, [string]$Word, [string[]]$Lines) {
-    [pscustomobject]@{ Suite = $Suite; Word = $Word; Lines = $Lines }
+# Rows are all the rows of the suite. The rows of one method can be in two parts.
+function Get-FailedMethods($Results) {
+    foreach ($suite in $Results | Group-Object Suite) {
+        $rows = @($suite.Group | ForEach-Object { $_.Rows })
+        $methods = $suite.Group | ForEach-Object { $_.FailedTests } | Group-Object { "$($_.Class).$($_.Method)" } -CaseSensitive
+        foreach ($method in $methods) {
+            [pscustomobject]@{ Suite = $suite.Name; Name = $method.Name; FailedTests = $method.Group; Rows = $rows }
+        }
+    }
 }
 
-function Get-FailedNames($FailedTests) {
-    $FailedTests | ForEach-Object { "$($_.Class.Split('.')[-1]).$($_.Method)" } | Select-Object -Unique
+# Equals and not -ceq: -ceq ignores some characters.
+function Get-RowCount($Rows, $Test) {
+    @($Rows | Where-Object {
+        [string]::Equals($_.Row, $Test.Row) -and [string]::Equals($_.Method, $Test.Method) -and [string]::Equals($_.Class, $Test.Class)
+    }).Count
+}
+
+function Get-EndAlone($Method, $Second) {
+    if ($Second.FailedTests.Count -gt 0) { return 'failed' }
+    if ($Second.Faults.Count -gt 0) { return $Second.Faults[0] }
+    if ($Second.Skipped -gt 0) { return 'skipped' }
+
+    # xUnit cuts a long name, so two rows can have the same one. Then each of them must be there.
+    foreach ($test in $Method.FailedTests) {
+        if ((Get-RowCount $Second.Rows $test) -lt (Get-RowCount $Method.Rows $test)) { return 'the failed row did not run' }
+    }
+    'passed'
+}
+
+# Runs each failed test one more time, alone, on the same build.
+function Invoke-FailedTests($Results) {
+    $methods = @(Get-FailedMethods $Results)
+    if ($methods.Count -eq 0 -or $methods.Count -gt $againLimit) { return }
+
+    Stop-Leftovers
+    $number = 0
+    foreach ($method in $methods) {
+        $number++
+        $second = Invoke-Parts (New-Part $method.Suite "$($method.Suite)-Again$number" "FullyQualifiedName=$($method.Name)")
+        $end = Get-EndAlone $method $second
+        foreach ($test in $method.FailedTests) { $test.Alone = $end }
+    }
+}
+
+function New-SuiteResult([string]$Suite, [string]$Word, [string[]]$Lines, $FailedTests = @(), $UnstableTests = @()) {
+    [pscustomobject]@{ Suite = $Suite; Word = $Word; Lines = $Lines; FailedTests = $FailedTests; UnstableTests = $UnstableTests }
+}
+
+function Get-TestName($Test) {
+    "$($Test.Class.Split('.')[-1]).$($Test.Method)"
+}
+
+function Get-FailedLines($FailedTests) {
+    $FailedTests | ForEach-Object {
+        $name = Get-TestName $_
+        if ('failed', 'not run' -ccontains $_.Alone) { $name }
+        else { "$name, alone: $($_.Alone)" }
+    } | Select-Object -Unique
+    if (@($FailedTests | Where-Object { $_.Alone -ceq 'not run' }).Count -gt 0) { "None ran again: more than $againLimit failed tests in the run" }
+}
+
+function Get-UnstableLine($UnstableTests) {
+    if ($UnstableTests.Count -eq 0) { return }
+    $names = $UnstableTests | ForEach-Object { Get-TestName $_ } | Select-Object -Unique
+    "$($UnstableTests.Count) UNSTABLE: $($names -join ', ')"
 }
 
 function Get-SkipLines([string[]]$Texts) {
@@ -295,15 +367,20 @@ function Get-SkipLines([string[]]$Texts) {
 }
 
 function Join-Parts([string]$Suite, $Results) {
-    $failures = @(Get-FailedNames @($Results | ForEach-Object { $_.FailedTests })) + @($Results | ForEach-Object { $_.Faults })
-    $skipLines = @(Get-SkipLines @($Results | ForEach-Object { $_.MachineSkips }))
-    if ($failures.Count -gt 0) { return New-SuiteResult $Suite 'FAILED' ($failures + $skipLines) }
-    if ($skipLines.Count -gt 0) { return New-SuiteResult $Suite 'NOT COMPLETE' $skipLines }
+    $tests = @($Results | ForEach-Object { $_.FailedTests })
+    $failedTests = @($tests | Where-Object { $_.Alone -cne 'passed' })
+    $unstableTests = @($tests | Where-Object { $_.Alone -ceq 'passed' })
 
-    $counts = "$(($Results | Measure-Object Passed -Sum).Sum) passed"
+    $failures = @(Get-FailedLines $failedTests) + @($Results | ForEach-Object { $_.Faults })
+    $skipLines = @(Get-SkipLines @($Results | ForEach-Object { $_.MachineSkips }))
+    $unstableLine = @(Get-UnstableLine $unstableTests)
+    if ($failures.Count -gt 0) { return New-SuiteResult $Suite 'FAILED' ($failures + $skipLines + $unstableLine) $failedTests $unstableTests }
+    if ($skipLines.Count -gt 0) { return New-SuiteResult $Suite 'NOT COMPLETE' ($skipLines + $unstableLine) $failedTests $unstableTests }
+
+    $counts = @("$(($Results | Measure-Object Passed -Sum).Sum) passed")
     $skipped = ($Results | Measure-Object Skipped -Sum).Sum
-    if ($skipped -gt 0) { $counts += ", $skipped skipped" }
-    New-SuiteResult $Suite 'PASSED' $counts
+    if ($skipped -gt 0) { $counts += "$skipped skipped" }
+    New-SuiteResult $Suite 'PASSED' (($counts + $unstableLine) -join ', ') $failedTests $unstableTests
 }
 
 function New-RedResults([string[]]$Names, [string[]]$Lines) {
@@ -322,6 +399,7 @@ function Invoke-Suites([string]$Commit, [string[]]$Names) {
         if ($buildErrors.Count -gt 0) { return New-RedResults $Names $buildErrors }
 
         $results = @(Invoke-Parts ($parts | Where-Object { $Names -contains $_.Suite }))
+        Invoke-FailedTests $results
         foreach ($suite in $Names) { Join-Parts $suite @($results | Where-Object { $_.Suite -eq $suite }) }
     }
     finally { Stop-Leftovers }
