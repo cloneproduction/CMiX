@@ -45,10 +45,17 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 - Do not open the files of a step, and do not edit them while its agent runs. A subagent that finds a problem outside its step stops and asks.
 - Check every commit before the next step: the message, no trailer, only the files of the step, no em or en dash, comments in STE.
 - The first word of the report of a step is DONE or STOPPED. After STOPPED, correct the plan or split the step, and start a new agent. Do not send the same brief again.
-- End of a plan: once, only the suites that the changed files can break, on the last commit.
-  When `git status` shows an edit of another session, run them in a scratch copy, with those files from the last commit.
-  Before a push: the same, for all the files since the last push. Twice only when a test was flaky in this plan.
-  This rule wins over an older plan.
+- End of a plan: commit, then `build/run-suites.ps1 -Suites <suites>` with only the suites that the changed files can break.
+  Before a push: the same, for all the files since the last push. This rule wins over an older plan.
+  - Start it as a CodeAlta job, else as a background command, with a limit of two hours. Then end your turn: the result brings you back.
+  - Sessions share one run. The script waits, and gives the result of a run that holds your commit. It tests no open change.
+  - A red test is yours when the result names your commit. When it names another commit, report it to the owner.
+    When it names a range or no commit, read the failure first.
+  - `UNSTABLE` is a test that failed, then passed alone. The suite is green. Report the test, and propose a task if none exists.
+  - `NOT COMPLETE`: report the reason.
+  - A test that needs a `CMIX_` variable is not in the shared run: run its class alone.
+
+  The suites that the changed files can break:
   - Only documents: the tests that read them, if the script names one.
   - Shader files: the three shader test classes (ShaderRuleTests, ShaderSwitchTests, PresetCoverageTests), no suite.
   - CMiX.UI or the Studio: UI and Studio.

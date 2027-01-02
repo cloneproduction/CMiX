@@ -94,11 +94,9 @@ server, so composing and rendering can run on separate machines.
 
 ## Test
 
-    dotnet test CMiX.Core.Tests\CMiX.Core.Tests.csproj
-    dotnet test CMiX.Foundation.Tests\CMiX.Foundation.Tests.csproj
-    dotnet test CMiX.UI.Tests\CMiX.UI.Tests.csproj
-    dotnet test CMiX.Studio.Avalonia.Tests\CMiX.Studio.Avalonia.Tests.csproj
-    dotnet test CMiX.Hap\CMiX.Hap.Tests\CMiX.Hap.Tests.csproj
+    build\run-suites.ps1 -Suites Foundation,Core,UI,Studio,Hap
+
+It tests the last commit, not the open changes. To run some tests on the open changes, use `dotnet test` with a filter.
 
 ## The checks in `build`
 
@@ -107,6 +105,11 @@ server, so composing and rendering can run on separate machines.
 - `build/select-tier1-tests.ps1 -Files <files of the step>` prints the `dotnet test` lines for these files.
   `NO TEST` names a file or a type that no test covers. `MANY` names a type that more than five test classes name.
   `-Commit <commit>` does the same for one commit.
+- `build/run-suites.ps1 -Suites <suites>` runs full suites on the last commit, in `D:\scratch\CMiX\suites`.
+  Calls at the same time share one run. A green result answers each later call for a commit that it holds.
+  For a test that fails two times, it names the commit that broke it.
+- `build/check-run-suites.ps1` checks `run-suites.ps1` with a small repository and a false test run.
+  Run it after each change of `run-suites.ps1`.
 - `build/structure-signs.ps1` prints a warning for each folder or file that no longer fits the structure.
   Run it one time at the end of a plan. A warning stops nothing.
 - `python build/measure-agent-work.py --from <day> --to <day>` prints eight numbers about the work of the agents in these days.

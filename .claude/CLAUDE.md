@@ -181,7 +181,8 @@ Before a rename, a move, or the third use of the same code, read the skill `cmix
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Each step: run the lines that `build/select-tier1-tests.ps1 -Files <files of the step>` prints, and the tests that the
      brief names. For each line `NO TEST` or `MANY`, the brief names a test, or the report says why none is needed.
-  2. End of a plan, and before a push: once, only the suites that the changed files can break (the table in the skill `cmix-plan`).
+  2. End of a plan, and before a push: commit, then run only the suites that the changed files can break, with
+     `build/run-suites.ps1` and never in another way (skill `cmix-plan`).
 - Report the counts, not the log.
 - The Redis tests skip when no Redis answers (`CMiX.Core.Tests/README-redis.md`). Never touch the
   `cmix:default` keys from a test. Leave no memurai.exe or CMiX.Console.exe of a test run behind.
