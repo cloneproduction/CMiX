@@ -59,7 +59,7 @@ public class CrashSaveTests : IDisposable
         temp.Dispose();
     }
 
-    private string DefaultFolder => temp.PathOf(AutoSaveFolder.TempFolderName);
+    private string DefaultFolder => temp.PathOf(ProjectCopies.TempFolderName);
 
     private string ProcessCopy => Path.Combine(DefaultFolder, "4321_crash.cmix");
 

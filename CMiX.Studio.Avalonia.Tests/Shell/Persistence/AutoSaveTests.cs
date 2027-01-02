@@ -40,7 +40,7 @@ public class AutoSaveTests : IDisposable
 
     public void Dispose() => temp.Dispose();
 
-    private string DefaultFolder => temp.PathOf(AutoSaveFolder.TempFolderName);
+    private string DefaultFolder => temp.PathOf(ProjectCopies.TempFolderName);
 
     private string ProcessCopy => AutoSaveFolder.CopyOfProcess(DefaultFolder, ProcessId);
 

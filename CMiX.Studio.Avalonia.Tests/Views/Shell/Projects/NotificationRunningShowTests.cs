@@ -54,7 +54,7 @@ public class NotificationRunningShowTests : IDisposable
 
     private static async Task ShowTheNewerCopy(StartPageScreen shown)
     {
-        shown.Provider.GetRequiredService<TempFolder>().File(Path.Combine(AutoSaveFolder.TempFolderName, "Dataland_Night_autosave.cmix"));
+        shown.Provider.GetRequiredService<TempFolder>().File(Path.Combine(ProjectCopies.TempFolderName, "Dataland_Night_autosave.cmix"));
         await shown.Provider.GetRequiredService<NewerCopy>().ReadAsync();
         shown.Window.Settle();
     }

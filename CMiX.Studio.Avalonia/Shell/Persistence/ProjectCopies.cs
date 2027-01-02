@@ -14,6 +14,8 @@ namespace CMiX.Studio.Avalonia.Shell.Persistence;
 // The folder of the project copies, and the write of the last session. AutoSaveFolder names the files in it.
 public sealed class ProjectCopies
 {
+    public const string TempFolderName = "CMiX";
+
     private readonly ProjectSession _session;
     private readonly AutoSaveState _state;
     private readonly string _tempFolder;
@@ -25,7 +27,17 @@ public sealed class ProjectCopies
         _tempFolder = tempFolder;
     }
 
-    public string Folder => AutoSaveFolder.Resolve(_state.Folder, _tempFolder);
+    // The chosen folder when it exists, else the folder CMiX in the temp folder. It makes no folder.
+    public string Folder
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(_state.Folder) && Directory.Exists(_state.Folder))
+                return _state.Folder;
+
+            return Path.Combine(_tempFolder, TempFolderName);
+        }
+    }
 
     // Gives the folder. It makes the folder when it is missing.
     public string CreateFolder()

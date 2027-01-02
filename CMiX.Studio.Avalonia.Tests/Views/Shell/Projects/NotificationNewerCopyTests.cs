@@ -41,7 +41,7 @@ public class NotificationNewerCopyTests : IDisposable
 
     private static async Task ShowTheBox(StartPageScreen shown, string name = "Dataland_Night", DateTime? savedAt = null)
     {
-        var path = shown.Provider.GetRequiredService<TempFolder>().File(Path.Combine(AutoSaveFolder.TempFolderName, name + "_autosave.cmix"));
+        var path = shown.Provider.GetRequiredService<TempFolder>().File(Path.Combine(ProjectCopies.TempFolderName, name + "_autosave.cmix"));
         File.SetLastWriteTime(path, savedAt ?? DateTime.Today.AddHours(14).AddMinutes(32));
         await shown.Provider.GetRequiredService<NewerCopy>().ReadAsync();
         shown.Window.Settle();

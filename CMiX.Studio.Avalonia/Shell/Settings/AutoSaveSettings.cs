@@ -14,7 +14,7 @@ public class AutoSaveSettings
 
     public int Minutes { get; set; } = 2;
 
-    // The folder that the user chose for the copies. When it is empty, AutoSaveFolder gives the temp folder.
+    // The folder that the user chose for the copies. When it is empty, ProjectCopies gives the temp folder.
     public string Folder { get; set; } = "";
 
     // The keys that this build does not know. A save writes them back.

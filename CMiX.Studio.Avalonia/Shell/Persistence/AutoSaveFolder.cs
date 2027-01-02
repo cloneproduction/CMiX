@@ -7,24 +7,14 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
-// Gives the folder of the project copies and the names of the files in it.
+// The names of the project copies: of Auto Save, of a crash and of the last session.
 public static class AutoSaveFolder
 {
     public const string CopySuffix = "_autosave";
     public const string CrashSuffix = "_crash";
     public const string QuitFileName = "quit.cmix";
-    public const string TempFolderName = "CMiX";
 
     private const string ProjectExtension = ".cmix";
-
-    // Gives the chosen folder when it exists, else the folder CMiX in the temp folder. It creates no folder.
-    public static string Resolve(string? chosenFolder, string tempFolder)
-    {
-        if (!string.IsNullOrWhiteSpace(chosenFolder) && Directory.Exists(chosenFolder))
-            return chosenFolder;
-
-        return Path.Combine(tempFolder, TempFolderName);
-    }
 
     // The copy has the name of the project file, else the id of the process.
     public static string CopyOf(string folder, string? projectPath, int processId)

@@ -525,7 +525,7 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 - One tick captures the project on the UI thread (`ProjectSession.CaptureProject`). The hash and the write run on a background task.
 - A tick writes when the project has unsaved changes, and the project or the path of the copy changed since the last copy. It does nothing when Auto Save is off, or while the write of the tick before still runs.
 - A failed write adds one error to the Log with `Log.Error`, so no popup opens. The next tick tries again. A second failure in a row adds no entry.
-- The folder: `AutoSaveFolder.Resolve` gives the folder that the user chose in Preferences (`AutoSave.Folder` in `preferences.json`), when it exists. Else it gives the folder `CMiX` in the temp folder of Windows.
+- The folder: `ProjectCopies.Folder` gives the folder that the user chose in Preferences (`AutoSave.Folder` in `preferences.json`), when it exists. Else it gives the folder `CMiX` in the temp folder of Windows.
 - At the start, `AutoSave` adds one warning to the Log when the chosen folder does not exist, also when Auto Save is off. It looks at the folder on its own thread, so a network folder never holds the start.
 - The names: the copy of `Show.cmix` is `Show_autosave.cmix`. The copy of a project that was never saved is `<process id>_autosave.cmix`. Two projects with the same file name share one copy.
 - `CrashSave` writes its copy into the same folder as `Show_crash.cmix`, else `<process id>_crash.cmix`, with the crash log `cmix-crash.txt`. It does this also when Auto Save is off.

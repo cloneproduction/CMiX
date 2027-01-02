@@ -30,7 +30,7 @@ public class ProjectCopiesTests : IDisposable
 
     public void Dispose() => temp.Dispose();
 
-    private string DefaultFolder => temp.PathOf(AutoSaveFolder.TempFolderName);
+    private string DefaultFolder => temp.PathOf(ProjectCopies.TempFolderName);
 
     [AvaloniaFact]
     public void Folder_AChosenFolderThatExists_IsTheChosenFolder()
@@ -41,8 +41,20 @@ public class ProjectCopiesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Folder_NoChosenFolder_IsTheDefaultFolderAndMakesNoFolder()
+    public void Folder_AChosenFolderThatDoesNotExist_IsTheDefaultFolder()
     {
+        state.Folder = temp.PathOf("Missing");
+
+        Assert.Equal(DefaultFolder, copies.Folder);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Folder_NoChosenFolder_IsTheDefaultFolderAndMakesNoFolder(string chosen)
+    {
+        state.Folder = chosen;
+
         Assert.Equal(DefaultFolder, copies.Folder);
         Assert.False(Directory.Exists(DefaultFolder));
     }
@@ -108,7 +120,7 @@ public class ProjectCopiesTests : IDisposable
 
     private FoundProject Copy(string name, int minutesAfterQuit)
     {
-        var path = temp.File(Path.Combine(AutoSaveFolder.TempFolderName, name));
+        var path = temp.File(Path.Combine(ProjectCopies.TempFolderName, name));
         var savedAt = QuitAt.AddMinutes(minutesAfterQuit);
         File.SetLastWriteTime(path, savedAt);
         return new FoundProject(path, savedAt);

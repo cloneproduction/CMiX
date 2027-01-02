@@ -257,7 +257,7 @@ public class NewerCopyTests : IDisposable
 
     private FoundProject Copy(string name, int minutes)
     {
-        var path = provider!.GetRequiredService<TempFolder>().PathOf(Path.Combine(AutoSaveFolder.TempFolderName, name));
+        var path = provider!.GetRequiredService<TempFolder>().PathOf(Path.Combine(ProjectCopies.TempFolderName, name));
         Write(path, minutes);
         return new FoundProject(path, QuitAt.AddMinutes(minutes));
     }
