@@ -29,3 +29,8 @@ summary: "ProjectsFolderTests.IsReading_ANewFolder and CardProjectPinTests.Click
 - `ProjectsFolderTests.IsReading_ANewFolder...` is corrected in `484a68d20`: a read that had already ended gave its result before the caller returned.
 - `CardProjectPinTests.Click_ThePinTwoTimes_LogsNoBindingError` is open. It did not fail in about 2,270 rounds, so the cause is not known. Its message names the view since `8081ce024`: read it at the next failure.
 - `ContextMenuProjectTests.RightClick_AnotherCardThanTheFocusedOne_KeepsItInTheLargePicture` failed one time on two processor cores: the menu was still there after Escape. The cause is not known.
+
+## State on 2027-01-02
+
+- A third test of the same form failed one time: `PanelStartPageTests.Show_WithAndWithoutCards_LogsNoBindingError`, in a full run of the Studio suite (6907 tests) on `66bc2d33d`, at the end of the plan of the Engine folder. The run was quiet, so the message was not kept. The test then passed three times, alone with the tests of `Views.Shell.Projects`.
+- The test replaces `Logger.Sink` as the pin test does. A second run of the suite, on a clean copy of the same commit, had no failed test.
