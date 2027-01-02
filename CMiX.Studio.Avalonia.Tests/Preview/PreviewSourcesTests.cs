@@ -76,6 +76,33 @@ public class PreviewSourcesTests
     }
 
     [AvaloniaFact]
+    public void Outputs_ARootItemHiddenAndShown_FollowsTheVisibility()
+    {
+        var group = AddRootGroup(2);
+        Assert.Equal([2], UsedOutputs());
+
+        group.Hidden.Value = true;
+        TestServiceProviderFactory.Pump();
+        Assert.Empty(UsedOutputs());
+
+        group.Hidden.Value = false;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal([2], UsedOutputs());
+    }
+
+    [AvaloniaFact]
+    public void Outputs_ARootItemRemoved_LeavesItsOutputUnused()
+    {
+        var group = AddRootGroup(2);
+        Assert.Equal([2], UsedOutputs());
+
+        project.CompositionManager.Edits.RemoveItem(group);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Empty(UsedOutputs());
+    }
+
+    [AvaloniaFact]
     public void SourceOf_AnUnusedOutput_GivesPreview()
     {
         AddRootGroup(1);
