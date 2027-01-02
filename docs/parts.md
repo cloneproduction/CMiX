@@ -91,6 +91,8 @@ Read this before you build something new. Each row says what you need, in the wo
 | Work that can hang on a drive that does not answer | `OwnThread` |
 | A message to the user | `Log` |
 | A question before a change reaches a running show | `RunningShowQuestion` |
+| One object for each window or scroller, made on the first use | `AttachedObject.GetOrMake` |
+| The errors of a file that cannot be read or written | `FileErrors.IsFileError` |
 
 ## Candidates
 
@@ -104,6 +106,12 @@ The same code in two places. The third use makes the part shared (skill `cmix-re
 | 2027-01-01 | The list of folder choices: an empty one, then the chosen folder | `AutoSaveState`, `StartPageState` | 2 |
 | 2027-01-01 | The names and the load of the presets of a menu | `EditorCurve`, `EditorSteps` | 2 |
 | 2027-01-01 | Multiply and Divide: a rate that moves one step in a range | `MasterBeat`, `TimedModulatorBase` | 2 |
+| 2027-01-02 | The box of the start page: an icon, a text, a muted text and one main button | `NotificationNewerCopy`, `NotificationRunningShow` | 2 |
+| 2027-01-02 | The text of a project card, with its five bindings | `CardProject`, `PanelStartPicture` | 2 |
+| 2027-01-02 | Put an item first in a list that keeps the last 20 | `RecentAddsState`, `RecentProjects` | 2 |
+| 2027-01-02 | The window that opened a popup, through each popup of the chain | `PopupSessions`, `PanelAdd` | 2 |
+| 2027-01-02 | A hardware D3D11 device with its context, else null | `SpoutPicture`, `SpoutTextureCopy` | 2 |
+| 2027-01-02 | Write a .tmp file, then put it in the place of the file | `ProjectSerializer`, `ProjectArchive` | 2 |
 
 ## Refused
 
