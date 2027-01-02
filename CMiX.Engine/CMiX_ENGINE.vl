@@ -1051,7 +1051,7 @@
             <Pin Id="NksgpqbfN7ZOw3oAquXMpG" Name="Input" Kind="StateInputPin" />
             <Pin Id="KVKfPx4dBCQNQZOIginZ8w" Name="Result" Kind="OutputPin" />
           </Node>
-          <Node Bounds="573,1040,92,26" Id="HMeQIX0b1D0MOfoQooCG80">
+          <Node Bounds="573,1040,92,19" Id="HMeQIX0b1D0MOfoQooCG80">
             <p:NodeReference LastCategoryFullName="CMiX.Core.Engine.RenderStepProcessor" LastDependency="CMiX.Core.csproj">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="OperationCallFlag" Name="SetDrawsPreview" />
