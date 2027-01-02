@@ -13,6 +13,12 @@ public class FolderTests
     // CMiX.Foundation is the base of CMiX.Core, and its files follow the same rule.
     private const string Foundation = "CMiX.Foundation";
 
+    private const string Studio = "CMiX.Studio.Avalonia";
+
+    private const string ConsoleHost = "CMiX.Console";
+
+    private const string Registration = "CMiX.Core/DependencyInjection/CMiXServiceCollectionExtensions.cs";
+
     // A file of CMiX.Core, or a folder that ends with a slash, and the namespace that its files keep.
     private static readonly (string Path, string Namespace, string Reason)[] Exceptions =
     [
@@ -84,6 +90,23 @@ public class FolderTests
         Assert.True(wrong.Count == 0,
             $"{wrong.Count} files have a namespace that is not their folder:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
     }
+
+    // The folder Engine holds what only the engine uses. Outside it, only the registration of the services names it.
+    [Fact]
+    public void Engine_OutsideItsFolder_IsNamedOnlyByTheRegistration()
+    {
+        var wrong = FilesOf(Project).Concat(FilesOf(Foundation)).Concat(FilesOf(Studio)).Concat(FilesOf(ConsoleHost))
+            .Where(file => !file.StartsWith($"{Project}/Engine/", StringComparison.Ordinal))
+            .Where(file => file != Registration)
+            .Where(UsesEngine)
+            .ToList();
+
+        Assert.True(wrong.Count == 0,
+            $"{wrong.Count} files use CMiX.Core.Engine. Move what they use to the folder of its subject:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
+    }
+
+    private static bool UsesEngine(string file) =>
+        File.ReadLines(Path.Combine(RepositoryRoot.Find(), file)).Any(line => line.Contains("CMiX.Core.Engine", StringComparison.Ordinal));
 
     [Fact]
     public void Exceptions_EveryEntry_IsStillNeeded()
