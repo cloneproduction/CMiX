@@ -80,6 +80,20 @@ public class SyncSetupTests
     }
 
     [AvaloniaFact]
+    public void Connect_ABadPathOfTheSettingsTwoTimes_ShowsTheMessage()
+    {
+        var provider = TestServiceProviderFactory.Create(services =>
+            services.AddSingleton(_ => new SettingsFile<ConnectionSettings>("a\0folder\\connection.json")));
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        FillGoodValues(viewModel);
+
+        viewModel.ConnectCommand.Execute(null);
+        viewModel.ConnectCommand.Execute(null);
+
+        Assert.StartsWith("The sync settings are not saved: ", viewModel.ErrorText);
+    }
+
+    [AvaloniaFact]
     public void Connect_GoodValues_SavesTheFile()
     {
         var provider = TestServiceProviderFactory.Create();

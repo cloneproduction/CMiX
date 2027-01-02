@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Globalization;
+using CMiX.Foundation.Persistence;
 using VL.Lib.Collections;
 
 namespace CMiX.Core.Texturing.Luts;
@@ -20,7 +21,7 @@ public static class CubeLutReader
         {
             return Parse(File.ReadLines(path));
         }
-        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException)
+        catch (Exception e) when (FileErrors.IsFileError(e))
         {
             return CubeLutFile.Unreadable($"the file cannot be read: {e.Message}");
         }

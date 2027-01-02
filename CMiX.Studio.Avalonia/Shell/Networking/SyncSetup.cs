@@ -3,10 +3,10 @@
 
 using System;
 using System.Globalization;
-using System.IO;
 using System.Threading.Tasks;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Persistence;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.UI.Language;
@@ -154,7 +154,7 @@ public sealed partial class SyncSetup : ObservableObject
         {
             _file.Save(settings);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             ErrorText = UiText.Format("The sync settings are not saved: {0}", ex.Message);
             return;
