@@ -25,6 +25,7 @@ using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Search;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
@@ -72,12 +73,7 @@ public sealed class PanelAdd
         if (WindowOf(control) is not { } window)
             return null;
 
-        if (window.GetValue(PanelProperty) is { } panel)
-            return panel;
-
-        panel = new PanelAdd();
-        window.SetValue(PanelProperty, panel);
-        return panel;
+        return window.GetOrMake(PanelProperty, _ => new PanelAdd());
     }
 
     // The history of the window of a control, as Of finds the panel. Null when the window has none.

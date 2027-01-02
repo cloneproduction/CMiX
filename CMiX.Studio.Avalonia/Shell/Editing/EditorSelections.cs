@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Foundation.BaseControls;
+using CMiX.UI.VisualTree;
 using IEditorData = CMiX.UI.Values.IEditorData;
 
 namespace CMiX.Studio.Avalonia.Shell.Editing;
@@ -28,12 +29,7 @@ internal sealed class EditorSelections
         if (TopLevel.GetTopLevel(view) is not { } window)
             return new EditorSelections();
 
-        if (window.GetValue(InstanceProperty) is { } known)
-            return known;
-
-        var made = new EditorSelections();
-        window.SetValue(InstanceProperty, made);
-        return made;
+        return window.GetOrMake(InstanceProperty, _ => new EditorSelections());
     }
 
     public void Keep<TValue, TEdit>(GenericValue<TValue> value, EditSync<TValue, TEdit> sync)

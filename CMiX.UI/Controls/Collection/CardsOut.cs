@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
 
@@ -31,12 +32,7 @@ internal sealed class CardsOut
         if (place.FindLogicalAncestorOfType<ScrollViewer>() is not { } scroller)
             return new CardsOut();
 
-        if (scroller.GetValue(InstanceProperty) is { } known)
-            return known;
-
-        var made = new CardsOut();
-        scroller.SetValue(InstanceProperty, made);
-        return made;
+        return scroller.GetOrMake(InstanceProperty, _ => new CardsOut());
     }
 
     // Until the place leaves the logical tree, also while its card is in the window.

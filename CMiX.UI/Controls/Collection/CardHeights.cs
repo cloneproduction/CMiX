@@ -7,6 +7,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
 
@@ -34,12 +35,7 @@ internal sealed class CardHeights
         if (control.FindAncestorOfType<ScrollViewer>() is not { } scroller)
             return new CardHeights();
 
-        if (scroller.GetValue(InstanceProperty) is { } known)
-            return known;
-
-        var made = new CardHeights();
-        scroller.SetValue(InstanceProperty, made);
-        return made;
+        return scroller.GetOrMake(InstanceProperty, _ => new CardHeights());
     }
 
     // The place has content.
