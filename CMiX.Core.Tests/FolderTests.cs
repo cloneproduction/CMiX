@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.RegularExpressions;
 using CMiX.Core.Tests.Support;
 using Xunit;
 
@@ -39,6 +40,31 @@ public class FolderTests
         ("Modulation/Modulators/Redis/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
         ("Modulation/Modulators/Tracking/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
         ("Shaders/", "CMiX.Shaders", "the VL patches and the shader files name it"),
+    ];
+
+    private const string Networking = "CMiX.Foundation/Networking";
+
+    // A folder of Networking, and the other folders of Networking that its files name.
+    private static readonly (string Folder, string[] Names)[] NetworkingFolders =
+    [
+        ("Connection", []),
+        ("Messages", []),
+        ("LiveValues", ["Connection"]),
+        ("Sync", ["Connection", "Messages"]),
+    ];
+
+    // A file that names a folder outside its row.
+    private static readonly (string File, string Folder)[] NetworkingExceptions =
+    [
+        // The envelope carries the version of the protocol.
+        ($"{Networking}/Messages/MessageEnvelope.cs", "Sync"),
+    ];
+
+    private static readonly string[] RedisFolders =
+    [
+        $"{Networking}/Connection/",
+        $"{Networking}/LiveValues/",
+        $"{Networking}/Sync/Store/",
     ];
 
     // The C# files of CMiX.Core and of CMiX.Foundation, as paths from the folder of the repository.
@@ -105,8 +131,65 @@ public class FolderTests
             $"{wrong.Count} files use CMiX.Core.Engine. Move what they use to the folder of its subject:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
     }
 
-    private static bool UsesEngine(string file) =>
-        File.ReadLines(Path.Combine(RepositoryRoot.Find(), file)).Any(line => line.Contains("CMiX.Core.Engine", StringComparison.Ordinal));
+    private static bool UsesEngine(string file) => Names(file, @"CMiX\.Core\.Engine");
+
+    // Each folder of Networking names only the folders of its row. The files of the root name each folder.
+    [Fact]
+    public void Networking_EachFolder_NamesOnlyTheFoldersOfItsRow()
+    {
+        var wrong = new List<string>();
+        var files = FilesOf(Foundation).ToList();
+
+        foreach (var row in NetworkingFolders)
+        {
+            var others = NetworkingFolders.Select(other => other.Folder)
+                .Where(other => other != row.Folder && !row.Names.Contains(other))
+                .ToList();
+            var ofTheRow = files.Where(file => file.StartsWith($"{Networking}/{row.Folder}/", StringComparison.Ordinal));
+
+            foreach (var file in ofTheRow)
+            {
+                wrong.AddRange(others
+                    .Where(other => NamesFolder(file, other) && !NetworkingExceptions.Contains((file, other)))
+                    .Select(other => $"{file} names {other}"));
+            }
+        }
+
+        var stale = NetworkingExceptions.Where(exception => !NamesFolder(exception.File, exception.Folder))
+            .Select(exception => exception.File)
+            .ToList();
+
+        var unknown = Directory.GetDirectories(Path.Combine(RepositoryRoot.Find(), Networking))
+            .Select(Path.GetFileName)
+            .Except(NetworkingFolders.Select(row => row.Folder))
+            .ToList();
+
+        Assert.True(unknown.Count == 0, $"Give these folders of Networking a row: {string.Join(", ", unknown)}");
+
+        Assert.True(wrong.Count == 0,
+            $"{wrong.Count} files name a folder of Networking that is not in their row:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
+        Assert.True(stale.Count == 0,
+            $"Take these out of the exceptions, they are not needed:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}");
+    }
+
+    // Only three folders talk to Redis. The other code uses a store, a connection or the live values.
+    [Fact]
+    public void Redis_InTheCode_IsNamedOnlyByTheFoldersThatTalkToIt()
+    {
+        var wrong = FilesOf(Project).Concat(FilesOf(Foundation)).Concat(FilesOf(Studio)).Concat(FilesOf(ConsoleHost))
+            .Where(file => !RedisFolders.Any(folder => file.StartsWith(folder, StringComparison.Ordinal)))
+            .Where(file => Names(file, @"StackExchange\.Redis|\bRedisConnection\b"))
+            .ToList();
+
+        Assert.True(wrong.Count == 0,
+            $"{wrong.Count} files name StackExchange.Redis. Use the store, the connection or the live values:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
+    }
+
+    // A file of Networking can name another folder with no using: the start of the namespace is its own.
+    private static bool NamesFolder(string file, string folder) => Names(file, $@"(?<![\w.]){folder}\.|Networking\.{folder}\b");
+
+    private static bool Names(string file, string pattern) =>
+        File.ReadLines(Path.Combine(RepositoryRoot.Find(), file)).Any(line => Regex.IsMatch(line, pattern));
 
     [Fact]
     public void Exceptions_EveryEntry_IsStillNeeded()
