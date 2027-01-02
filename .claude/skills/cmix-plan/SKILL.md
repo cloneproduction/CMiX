@@ -34,9 +34,10 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 ## 3. Execute
 - One main session per plan: the owner talks only there. Each phase is one subsession of it, on the tier Standard. The main session reads no code of a phase.
 - After a yes of the owner, the main session starts the phase: `alta session create --tier standard`, then the phase and the answers of the owner in its brief. Two phases never run at the same time.
+- One "go, do all phases" of the owner counts for every phase that is left, also in a large plan. The main session starts the next phase by itself. It stops only for a question (the one of the review gate too), a failure, or a check in the Studio that the next phase depends on.
 - The subsession of the phase starts the agents of the steps. It never asks the owner: with a question, it stops and reports the question to the main session, which asks the owner and sends the answer back.
 - At the end of a phase, its subsession ticks the steps in the plan, writes the commit of each, sets the status, and reports in ten lines at most: what changed, the test counts, what the owner checks in the Studio, the questions of the next phase.
-- When the plan is done, ask the owner, then archive the main session with its subsessions.
+- When the plan is done, follow `cmix-close-session`.
 - The state is in the plan file, never only in the context.
 - One step, one `cmix-step-executor`, one commit. The brief names: the plan and the step, the branch, the complexity, the files, the lines before and after from the plan, the tests that the script cannot know.
 - Start each agent with its tier: complexity 1 is Quick, 2 to 4 is Standard. `cmix-plan-reviewer` runs on Complex, `cmix-researcher` on Quick.

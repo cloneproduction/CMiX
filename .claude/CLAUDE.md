@@ -77,6 +77,9 @@ A schema in the chat follows these rules:
 - Before a plan, an audit or a proposal, and at the start of a phase: read the skill `cmix-plan`.
 - A plan answers its research gate and its review gate in writing.
 - One main session per plan, one subsession per phase. The brief of a step names its complexity.
+- When all the work of a session is finished, not after each step: say what the owner checks in the Studio and what closing does
+  (files to commit, push, removals, what is left). Offer to close, with the next prompt "looks good, close it".
+  After a yes, follow `cmix-close-session`. A subsession never offers this: it reports to its parent.
 
 ## Approval
 
@@ -184,6 +187,6 @@ Before a rename, a move, or the third use of the same code, read the skill `cmix
   `cmix:default` keys from a test. Leave no memurai.exe or CMiX.Console.exe of a test run behind.
 - Build and test in the repo. Only while the Studio runs (`Get-Process CMiX.Studio.Avalonia`), use a scratch
   copy at `D:\scratch\CMiX\<session id>`: `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in
-  the repo, and touch the changed files before the build. Never delete the copy of another session. At the end, ask the owner to remove yours.
+  the repo, and touch the changed files before the build. Never delete the copy of another session. Remove yours when you close.
 - Old `.cmix` files can break. Say in one line what breaks (`ProjectFileCompatibilityTests`). No user file is
   stored in the repository.
