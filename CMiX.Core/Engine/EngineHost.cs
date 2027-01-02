@@ -5,7 +5,7 @@ using CMiX.Core.DependencyInjection;
 using CMiX.Core.Engine.Machine;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Peers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Core.Engine;

@@ -5,8 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync;
+using CMiX.Foundation.Networking.Sync.Peers;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.UI.Controls.Buttons;
 using CommunityToolkit.Mvvm.ComponentModel;
 

@@ -3,7 +3,7 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Tests.Support;
-using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Sync;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

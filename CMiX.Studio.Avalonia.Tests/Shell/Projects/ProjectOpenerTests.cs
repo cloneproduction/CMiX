@@ -9,7 +9,7 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Projects;

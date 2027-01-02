@@ -5,8 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Avalonia.Data.Converters;
-using CMiX.Foundation.Networking.Status;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Status;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Networking;

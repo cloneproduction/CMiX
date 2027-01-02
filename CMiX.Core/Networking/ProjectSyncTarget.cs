@@ -6,8 +6,8 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Visibility;
 using CMiX.Foundation;
-using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Sync;
 using CMiX.Foundation.Undo;
 
 namespace CMiX.Core.Networking;

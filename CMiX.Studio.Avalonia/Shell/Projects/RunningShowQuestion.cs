@@ -3,7 +3,7 @@
 
 using System.Threading.Tasks;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Sync.Status;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 

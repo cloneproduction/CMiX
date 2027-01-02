@@ -5,7 +5,7 @@ using System;
 using System.IO;
 using CMiX.Core.Presets;
 using CMiX.Core.Tempo;
-using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Networking.Connection;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Presets;

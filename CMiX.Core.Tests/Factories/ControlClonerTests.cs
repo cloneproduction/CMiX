@@ -10,7 +10,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
-using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Sync;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

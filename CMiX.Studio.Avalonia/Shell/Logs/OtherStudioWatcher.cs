@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Peers;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Shell.Logs;

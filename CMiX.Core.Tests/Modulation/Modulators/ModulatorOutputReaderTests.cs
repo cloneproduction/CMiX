@@ -4,7 +4,7 @@
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.LiveValues;
 using VL.Lib.Collections;
 using VL.Serialization.MessagePack;
 using Xunit;

@@ -4,7 +4,7 @@
 using System.IO;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
-using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Networking.Connection;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,5 +1,6 @@
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Sync.Peers;
 using Xunit;
 
 namespace CMiX.Foundation.Tests.Networking;

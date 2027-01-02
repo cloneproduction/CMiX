@@ -4,7 +4,7 @@
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.LiveValues;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;

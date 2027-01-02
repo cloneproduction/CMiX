@@ -1,4 +1,5 @@
-using CMiX.Foundation.Networking.Credentials;
+
+using CMiX.Foundation.Networking.Connection;
 
 namespace CMiX.Core.Tests.Support;
 

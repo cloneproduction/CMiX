@@ -3,8 +3,9 @@
 
 using Avalonia.Headless.XUnit;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Status;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Peers;
+using CMiX.Foundation.Networking.Sync.Status;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Projects;
 using CMiX.Studio.Avalonia.Tests.Support;

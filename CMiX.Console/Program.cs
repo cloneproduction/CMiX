@@ -5,7 +5,7 @@ using System.ComponentModel;
 using CMiX.Core.DependencyInjection;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Networking.Connection;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Console;

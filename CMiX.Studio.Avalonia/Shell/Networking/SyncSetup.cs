@@ -5,7 +5,7 @@ using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Networking.Connection;
 using CMiX.Foundation.Persistence;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;

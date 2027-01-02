@@ -3,8 +3,9 @@
 
 using System;
 using System.Globalization;
-using CMiX.Foundation.Networking.Store;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CMiX.Foundation.Networking.Sync.Peers;
+using CMiX.Foundation.Networking.Sync.Store;
 
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Networking.Connection;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 

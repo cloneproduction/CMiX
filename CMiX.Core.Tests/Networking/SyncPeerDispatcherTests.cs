@@ -6,8 +6,8 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
-using CMiX.Foundation.Networking.Status;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Status;
+using CMiX.Foundation.Networking.Sync.Store;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;
 

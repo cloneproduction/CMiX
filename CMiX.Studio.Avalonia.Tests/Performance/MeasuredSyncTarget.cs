@@ -3,8 +3,8 @@
 
 using CMiX.Core.Networking;
 using CMiX.Foundation;
-using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Sync;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Studio.Avalonia.Tests.Performance;

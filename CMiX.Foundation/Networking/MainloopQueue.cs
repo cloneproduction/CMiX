@@ -3,6 +3,7 @@
 
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using CMiX.Foundation.Networking.Sync.Peers;
 
 namespace CMiX.Foundation.Networking;
 

@@ -5,7 +5,8 @@ using CMiX.Core.Networking;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync;
+using CMiX.Foundation.Networking.Sync.Store;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

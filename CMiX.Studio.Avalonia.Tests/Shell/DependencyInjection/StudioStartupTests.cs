@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;

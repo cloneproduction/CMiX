@@ -6,7 +6,8 @@ using System.Linq;
 using System.Windows.Input;
 using Avalonia.Threading;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Sync.Peers;
+using CMiX.Foundation.Networking.Sync.Status;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CommunityToolkit.Mvvm.ComponentModel;
 

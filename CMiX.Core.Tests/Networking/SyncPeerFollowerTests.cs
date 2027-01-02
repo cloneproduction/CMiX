@@ -10,6 +10,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Sync;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;

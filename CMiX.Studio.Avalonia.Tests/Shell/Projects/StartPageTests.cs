@@ -7,6 +7,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Sync;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;

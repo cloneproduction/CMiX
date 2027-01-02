@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Peers;
+using CMiX.Foundation.Networking.Sync.Store;
 
 namespace CMiX.Core.Tests.Support;
 

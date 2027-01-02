@@ -3,8 +3,9 @@
 
 using System.Collections.Specialized;
 using CMiX.Core.Tests.Support;
-using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync;
+using CMiX.Foundation.Networking.Sync.Peers;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.UI.Controls.Buttons;
 using Xunit;

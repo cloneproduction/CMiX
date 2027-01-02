@@ -10,6 +10,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Prefabs.Visibility;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Sync;
 using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 

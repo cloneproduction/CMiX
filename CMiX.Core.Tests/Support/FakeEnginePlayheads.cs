@@ -4,7 +4,7 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.LiveValues;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Lib.Collections;
 using VL.Serialization.MessagePack;

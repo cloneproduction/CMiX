@@ -6,7 +6,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Windows;

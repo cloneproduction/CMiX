@@ -9,7 +9,7 @@ using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
-using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Sync.Status;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Projects;
 using CMiX.Studio.Avalonia.Shell.Prompts;

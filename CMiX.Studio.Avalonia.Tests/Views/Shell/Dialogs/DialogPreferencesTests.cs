@@ -11,7 +11,7 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Sync.Status;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;

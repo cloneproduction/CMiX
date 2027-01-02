@@ -22,7 +22,7 @@ public class ClassSizeTests
     [
         ("CMiX.UI/Controls/Curves/EditorCurve", 375),
         ("CMiX.UI/Controls/Pickers/ListGroupedSearch", 375),
-        ("CMiX.Foundation/Networking/PushPull", 500),
+        ("CMiX.Foundation/Networking/Sync/PushPull", 500),
         ("CMiX.Foundation/Networking/SyncPeer", 400),
         ("CMiX.UI/Drag/ListBoxReorder", 375),
         ("CMiX.UI/Areas/PanelAreas", 375),

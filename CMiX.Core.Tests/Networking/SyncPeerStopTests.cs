@@ -9,7 +9,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Networking.Messages;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Store;
 using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

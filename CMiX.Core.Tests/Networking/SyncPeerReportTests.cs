@@ -3,7 +3,8 @@
 
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync;
+using CMiX.Foundation.Networking.Sync.Peers;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;
 

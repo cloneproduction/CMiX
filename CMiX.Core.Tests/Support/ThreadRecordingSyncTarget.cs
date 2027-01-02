@@ -3,8 +3,8 @@
 
 using System.Collections.Concurrent;
 using CMiX.Foundation;
-using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Sync;
 
 namespace CMiX.Core.Tests.Support;
 

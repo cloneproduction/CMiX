@@ -6,7 +6,6 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation;
-using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;

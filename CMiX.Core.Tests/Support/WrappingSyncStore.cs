@@ -3,7 +3,8 @@
 
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync.Peers;
+using CMiX.Foundation.Networking.Sync.Store;
 
 namespace CMiX.Core.Tests.Support;
 

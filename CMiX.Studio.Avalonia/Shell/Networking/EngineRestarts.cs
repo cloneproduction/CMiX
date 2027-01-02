@@ -3,8 +3,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Networking.Sync;
+using CMiX.Foundation.Networking.Sync.Peers;
 
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 

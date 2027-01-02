@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.LiveValues;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;

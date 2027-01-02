@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Sync.Status;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.UI.Language;
 
