@@ -182,7 +182,7 @@ public class FolderTests
             .ToList();
 
         Assert.True(wrong.Count == 0,
-            $"{wrong.Count} files name StackExchange.Redis. Use the store, the connection or the live values:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
+            $"{wrong.Count} files name StackExchange.Redis or RedisConnection. Use the store or the live values:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
     }
 
     // A file of Networking can name another folder with no using: the start of the namespace is its own.
