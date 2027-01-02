@@ -6,8 +6,11 @@
 
 $ErrorActionPreference = 'Stop'
 
-$caseCount = 6
-$secondsToWait = 30
+$caseCount = 10
+
+# These start first, so the check does not wait for them at its end.
+$slowCases = 18, 27, 20, 26
+$secondsToWait = 60
 $secondsOfCase = 120
 
 $falseDotnet = @'
@@ -70,6 +73,7 @@ static class FalseDotnet
         string part = Path.GetFileNameWithoutExtension(file);
         string filter = ValueOf(args, "--filter");
         bool isAgain = part.Contains("-Again");
+        bool isSearch = part.Contains("-Search");
         Wait(caseFolder, part);
 
         var definitions = new StringBuilder();
@@ -80,10 +84,13 @@ static class FalseDotnet
         {
             string[] words = line.Split('|');
             if (words.Length < 4) continue;
-            if (isAgain && (words[0] == "Gone" || filter != "FullyQualifiedName=" + ClassName + "." + words[1])) continue;
+            if (filter != null && !filter.Split('|').Contains("FullyQualifiedName=" + ClassName + "." + words[1])) continue;
+            if (isAgain && words[0] == "Gone") continue;
 
             string outcome = words[0];
             if (outcome == "FailsOnce") outcome = isAgain ? "Passed" : "Failed";
+            if (outcome == "PassesInSearch") outcome = isSearch ? "Passed" : "Failed";
+            if (outcome == "FailsInSearch") outcome = isSearch ? "Failed" : "Passed";
             if (outcome == "Gone") outcome = "Failed";
             isRed |= outcome == "Failed";
             id++;
@@ -115,6 +122,7 @@ $projectOfSuite = @{
 
 $passes = 'Passed|Passes|Fake.FakeTests.Passes|'
 $fails = 'Failed|Fails|Fake.FakeTests.Fails|no'
+$failsNotYet = $fails.Replace('Failed|', 'Passed|')
 
 # Gives the lines of git. The text of its error stream is in the message when it fails.
 function Invoke-CheckGit([string]$Repository, [string[]]$Arguments) {
@@ -236,6 +244,20 @@ function Assert-Answer($Answer, [int]$ExitCode, [string[]]$Texts) {
 
 function Assert-True([bool]$Value, [string]$Fault) {
     if (-not $Value) { throw $Fault }
+}
+
+# The line of the cause is directly under its test, in the column of the word FAILED.
+function Assert-Cause($Answer, [string]$Test, [string]$Cause) {
+    $pattern = "(?m)^(Core   FAILED  | {7})FakeTests\.$Test\r?\n {7}$([regex]::Escape($Cause))\r?$"
+    Assert-True ($Answer.Text -cmatch $pattern) "no '$Cause' under $Test in: $($Answer.Text) $($Answer.Errors)"
+    Assert-True ($Answer.ExitCode -eq 1) "exit code $($Answer.ExitCode), expected 1"
+}
+
+function Assert-TreeIsBack {
+    $head = Invoke-CheckGit $case.Repository 'rev-parse', 'HEAD'
+    $commitOfTree = Invoke-CheckGit "$($case.Suites)\tree" 'rev-parse', 'HEAD'
+    Assert-True ($commitOfTree -eq $head) "the tree is on $commitOfTree, expected $head"
+    Assert-True (-not (Invoke-CheckGit "$($case.Suites)\tree" 'status', '--porcelain')) 'the tree has changes'
 }
 
 function Get-FalseDotnets {
@@ -430,6 +452,40 @@ Add-Case 17 'The session has open changes: their paths' {
     Assert-Answer (Invoke-Session 'Core') 0 'Core   PASSED', 'Not tested: readme.txt, new.txt'
 }
 
+Add-Case 18 'A test fails two times, and an earlier green result exists: the commit that broke it, for each test' {
+    $also = $fails.Replace('Fails', 'Also')
+    $other = $fails.Replace('Fails', 'Other')
+    $null = Add-TestCommit 'Core' $failsNotYet, $failsNotYet.Replace('Fails', 'Also'), $failsNotYet.Replace('Fails', 'Other')
+    Assert-Answer (Invoke-Session 'Core') 0 'Core   PASSED  3 passed'
+    $null = Add-Commit 'commit 3'
+    $first = Add-TestCommit 'Core' $fails, $also, $failsNotYet.Replace('Fails', 'Other')
+    $null = Add-Commit 'commit 5'
+    $null = Add-Commit 'commit 6'
+    $second = Add-TestCommit 'Core' $fails, $also, $other
+    $null = Add-Commit 'commit 8'
+
+    $answer = Invoke-Session 'Core'
+    Assert-Cause $answer 'Fails' "broken by $first `"changes Core`""
+    Assert-Cause $answer 'Also' "broken by $first `"changes Core`""
+    Assert-Cause $answer 'Other' "broken by $second `"changes Core`""
+    Assert-TreeIsBack
+    Assert-Runs 'Core', 'Core'
+}
+
+Add-Case 19 'A test fails two times, with no earlier green result: the text says so' {
+    $null = Add-TestCommit 'Core' $passes, $fails
+    Assert-Cause (Invoke-Session 'Core') 'Fails' 'No green result before this one'
+}
+
+Add-Case 20 'The commit in the middle of the search does not build: the two commits between which the fault is' {
+    $good = Add-TestCommit 'Core' $failsNotYet
+    $null = Invoke-Session 'Core'
+    $middle = Add-TestCommit 'Core' 'BuildError|CS1002: ; expected'
+    $bad = Add-TestCommit 'Core' $fails
+    Assert-Cause (Invoke-Session 'Core') 'Fails' "broken between $good and ${bad}: $middle does not build"
+    Assert-TreeIsBack
+}
+
 Add-Case 21 'A tracked file in tree is changed: the run tests the commit' {
     $null = Invoke-Session 'Core'
     [IO.File]::WriteAllText("$($case.Suites)\tree\$($projectOfSuite.Core)\fake.txt", $fails)
@@ -473,6 +529,30 @@ Add-Case 25 'A result of another format number: not read' {
     [IO.File]::WriteAllText($path, (ConvertTo-Json $result -Depth 5))
     Assert-Answer (Invoke-Session 'Core') 0 'Core   PASSED'
     Assert-Runs 'Core', 'Core'
+}
+
+Add-Case 26 'A test passes alone at the red end of the search, or fails alone at the green end: not searched' {
+    $good = Add-TestCommit 'Core' $failsNotYet, 'FailsInSearch|Green|Fake.FakeTests.Green|no'
+    $null = Invoke-Session 'Core'
+    $bad = Add-TestCommit 'Core' $fails.Replace('Failed|', 'PassesInSearch|'), 'Failed|Green|Fake.FakeTests.Green|no'
+    $answer = Invoke-Session 'Core'
+    Assert-Cause $answer 'Fails' "Not searched: not stable alone, it does not fail at the red end $bad"
+    Assert-Cause $answer 'Green' "Not searched: not stable alone, it fails at the green end $good"
+}
+
+Add-Case 27 'The test does not exist before the found commit: red since its first commit. Who waits sees the search, and a green suite does not wait' {
+    $null = Invoke-Session 'Core'
+    $null = Add-TestCommit 'UI' $passes, 'FailsOnce|Once|Fake.FakeTests.Once|no'
+    $first = Add-TestCommit 'Core' $passes, $fails
+    $null = Add-Commit 'commit 4'
+    Add-Hold 'Core-Search'
+    $session = Start-Session 'Core,UI'
+    Wait-Call 'Core-Search'
+    Assert-Answer (Invoke-Session 'UI') 0 'UI   PASSED  1 passed, 1 UNSTABLE'
+    $waiting = Start-Session 'Core'
+    Wait-Until 'the search in the line of the wait' { (Read-SharedText $waiting.Output).Contains('It searches the commit that broke a test, until about ') }
+    Remove-Hold 'Core-Search'
+    foreach ($one in $session, $waiting) { Assert-Cause (Wait-Session $one) 'Fails' "Red since its first commit $first `"changes Core`"" }
 }
 
 Add-Case 28 'HEAD does not hold the commit of the request any more: a run of the commit of the request' {
@@ -536,12 +616,26 @@ Add-Case 31 'A run ends between the look and the lock: no run, and no red text f
     Assert-Runs 'Core'
 }
 
+Add-Case 32 'The limit of the search ends: the red result with the limit' {
+    $script = "$($case.Repository)\build\run-suites.ps1"
+    $text = [IO.File]::ReadAllText($script)
+    $changed = $text -replace '(?m)^\$searchMinutes = \d+', '$searchMinutes = 0'
+    Assert-True ($changed -cne $text) 'the limit of the search is not in run-suites.ps1'
+    [IO.File]::WriteAllText($script, $changed)
+
+    $null = Add-TestCommit 'Core' $failsNotYet
+    $null = Invoke-Session 'Core'
+    $null = Add-TestCommit 'Core' $fails
+    Assert-Cause (Invoke-Session 'Core') 'Fails' 'Not searched: the limit of 0 minutes ended the search'
+    Assert-TreeIsBack
+}
+
 function New-Pool {
     $state = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
     foreach ($function in Get-ChildItem Function: | Where-Object { $_.ScriptBlock.File -eq $PSCommandPath }) {
         $state.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $function.Name, $function.Definition))
     }
-    foreach ($name in 'ErrorActionPreference', 'root', 'template', 'projectOfSuite', 'passes', 'fails', 'secondsToWait') {
+    foreach ($name in 'ErrorActionPreference', 'root', 'template', 'projectOfSuite', 'passes', 'fails', 'failsNotYet', 'secondsToWait') {
         $state.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $name, (Get-Variable $name -ValueOnly), ''))
     }
     $pool = [RunspaceFactory]::CreateRunspacePool(1, $caseCount, $state, $Host)
@@ -596,8 +690,9 @@ try {
     New-Template $template
 
     $pool = New-Pool
-    $started = @($cases.Values | ForEach-Object { Start-Case $_ $pool })
-    foreach ($one in $started) {
+    $slowFirst = @($cases.Values | Where-Object { $slowCases -contains $_.Number }) + @($cases.Values | Where-Object { $slowCases -notcontains $_.Number })
+    $started = @($slowFirst | ForEach-Object { Start-Case $_ $pool })
+    foreach ($one in $started | Sort-Object { $_.Case.Number }) {
         $fault = Get-Fault $one
         if ($fault) { "case $($one.Case.Number)  FAILED  $fault"; $exitCode = 1 }
         else { "case $($one.Case.Number)  OK  $($one.Case.Text)" }
