@@ -2,6 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.Texture"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Texturing="clr-namespace:CMiX.Core.Texturing;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
@@ -9,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    x:CompileBindings="False"
+    x:DataType="Texturing:ITextureModifiable"
     d:DesignWidth="400"
     d:DesignHeight="600">
 
@@ -23,20 +24,20 @@
 
         <ui:ExpanderIndented
             Header="{ui:Text Filter}"
-            ViewsBadges:SectionBadges.Items="{Binding TextureModifierManager.ManagerData.Items, FallbackValue={x:Null}}"
+            ViewsBadges:SectionBadges.Items="{Binding TextureModifierManager.ManagerData.Items}"
             ViewsBadges:SectionBadges.Category="Filter"
             Background="Transparent"
-            IsExpanded="{Binding TextureModifierManager.IsExpanded, FallbackValue=False}">
+            IsExpanded="{Binding TextureModifierManager.IsExpanded}">
 
             <ui:ExpanderIndented.Toggles>
-                <ViewsPrefabs:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
+                <ViewsPrefabs:ToggleButtonListHide Manager="{Binding TextureModifierManager}" />
             </ui:ExpanderIndented.Toggles>
 
             <Modulation:ListCardModifier
                 Caption="Add Filter"
                 Category="Filter"
                 AddPanelInterface="{x:Type Filters:ITextureFilter}"
-                DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
+                DataContext="{Binding TextureModifierManager}" />
 
         </ui:ExpanderIndented>
 
