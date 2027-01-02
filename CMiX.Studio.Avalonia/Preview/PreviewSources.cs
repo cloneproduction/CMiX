@@ -3,17 +3,12 @@
 
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.ComponentModel;
 using System.Linq;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Prefabs.Visibility;
 using CMiX.Core.Rendering;
-using CMiX.Foundation;
-using CMiX.Foundation.BaseControls;
+using CMiX.Core.Rendering.RenderSteps;
 
 namespace CMiX.Studio.Avalonia.Preview;
 
@@ -24,10 +19,9 @@ public sealed class PreviewSources
 {
     private readonly OutputRules outputRules;
     private readonly PrefabManager stack;
-    private readonly CollectionTracker<IControl> tracker;
     private bool refreshPosted;
 
-    public PreviewSources(Project project, ControlRepository repository, OutputRules outputRules, VisibilityProcessor visibility)
+    public PreviewSources(Project project, OutputRules outputRules, RenderStepWatcher watcher)
     {
         this.outputRules = outputRules;
         stack = ((IStack)project).Stack;
@@ -35,12 +29,7 @@ public sealed class PreviewSources
         Outputs = project.OutputMappingManager.Items.Select((slot, index) => new PreviewSource(index + 1, slot)).ToArray();
         Refresh();
 
-        tracker = new CollectionTracker<IControl>(repository.Controls, Listen, StopListening, PostRefresh);
-        tracker.Start();
-        visibility.Changed += PostRefresh;
-        repository.ListsChanged += PostRefresh;
-        stack.ManagerData.Items.CollectionChanged += OnListChanged;
-        stack.Hidden.PropertyChanged += OnValueChanged;
+        watcher.Changed += PostRefresh;
     }
 
     public PreviewSource Preview { get; }
@@ -73,26 +62,6 @@ public sealed class PreviewSources
 
         if (changed)
             Changed?.Invoke();
-    }
-
-    private void Listen(IControl control)
-    {
-        if (control is IComposable composable)
-            composable.SelectedOutput.PropertyChanged += OnValueChanged;
-    }
-
-    private void StopListening(IControl control)
-    {
-        if (control is IComposable composable)
-            composable.SelectedOutput.PropertyChanged -= OnValueChanged;
-    }
-
-    private void OnListChanged(object? sender, NotifyCollectionChangedEventArgs e) => PostRefresh();
-
-    private void OnValueChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(GenericValue<int>.Value))
-            PostRefresh();
     }
 
     // One refresh after many changes. It runs after the other handlers of the change, so the visible items are up to date.

@@ -28,7 +28,7 @@ public class RenderStepWatcher
     }
 
     // One change of the project can raise it more than one time.
-    internal event Action Changed;
+    public event Action Changed;
 
     private void Listen(IControl control)
     {
