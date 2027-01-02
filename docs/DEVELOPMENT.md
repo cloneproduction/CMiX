@@ -29,6 +29,12 @@ server, so composing and rendering can run on separate machines.
     The root of `Modulation` holds what joins them: `ModulatorHost`, `IModulatable` and the Redis addresses.
   - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
     the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
+  - `Prefabs/Visibility` holds hidden and solo: which item is visible (`VisibilityProcessor`), and the visible items of one
+    list (`VisibleItemsProcessor`). The tree, the Preview, the sync and the render list read it.
+  - `Rendering/RenderSteps` holds the render list: its steps, its contexts, the classes that write it, and the class that
+    gives it to the patch (`RenderStepProcessor`).
+  - `Engine` holds what only the engine uses: `EngineHost`, the lists of ids for the patch (`Engine/Lists`), and the load of
+    the GPU and the CPU (`Engine/Machine`). No other folder, and no class of the Studio or of `CMiX.Console`, reads `Engine` (`FolderTests`).
   - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Five places keep another namespace:
     - `CMiX.Core/Assets/Mesh`: `Mesh`, `MeshModel` and `MeshType` have the namespace `CMiX.Core`.
       The engine patch names `CMiX.Core.Mesh`, and a move makes 24 errors in it.
@@ -894,7 +900,7 @@ The tests are in `CMiX.Studio.Avalonia.Tests/Preview`, with the same subfolders,
 
 The engine has two paths. The old path is `ComposableProcessor`. The new path is `StackProcessor`: it runs the render list of `RenderStepProcessor`, one flat list of steps for each render context.
 
-Six classes of `CMiX.Core/Engine` make the render list:
+Six classes of `CMiX.Core/Rendering/RenderSteps` make the render list:
 
 - `RenderStepProcessor` keeps the list, makes it again after a change, and gives it to the patch.
 - `RenderStepWatcher` says that something the list reads has changed.
