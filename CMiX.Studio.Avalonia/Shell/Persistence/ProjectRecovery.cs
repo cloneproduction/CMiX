@@ -59,7 +59,7 @@ public sealed partial class ProjectRecovery : ObservableObject
     // The path of the last session, after the question about the unsaved changes. Null: no last session, or the user cancelled.
     public async Task<string?> AskForLastSessionAsync()
     {
-        var path = AutoSaveFolder.QuitFile(_copies.Folder);
+        var path = ProjectCopyNames.QuitFile(_copies.Folder);
         if (!File.Exists(path))
         {
             _log.Info(UiText.Of("No last session to recover"));

@@ -42,7 +42,7 @@ public class AutoSaveTests : IDisposable
 
     private string DefaultFolder => temp.PathOf(ProjectCopies.TempFolderName);
 
-    private string ProcessCopy => AutoSaveFolder.CopyOfProcess(DefaultFolder, ProcessId);
+    private string ProcessCopy => ProjectCopyNames.CopyOfProcess(DefaultFolder, ProcessId);
 
     private AutoSave Create() => Create(temp.Path);
 
@@ -140,7 +140,7 @@ public class AutoSaveTests : IDisposable
         await autoSave.TickAsync();
         await autoSave.TickAsync();
 
-        Assert.Equal([ProcessCopy, AutoSaveFolder.CopyOfProcess(state.Folder, ProcessId)], writtenPaths);
+        Assert.Equal([ProcessCopy, ProjectCopyNames.CopyOfProcess(state.Folder, ProcessId)], writtenPaths);
     }
 
     [AvaloniaFact]
@@ -160,7 +160,7 @@ public class AutoSaveTests : IDisposable
 
         await Create().TickAsync();
 
-        Assert.True(File.Exists(AutoSaveFolder.CopyOfProcess(state.Folder, ProcessId)));
+        Assert.True(File.Exists(ProjectCopyNames.CopyOfProcess(state.Folder, ProcessId)));
         Assert.False(Directory.Exists(DefaultFolder));
     }
 

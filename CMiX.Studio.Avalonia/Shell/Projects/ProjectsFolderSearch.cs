@@ -47,7 +47,7 @@ public static class ProjectsFolderSearch
     private static bool IsProject(ref FileSystemEntry entry) =>
         !entry.IsDirectory
         && FileSystemName.MatchesSimpleExpression("*.cmix", entry.FileName)
-        && !AutoSaveFolder.IsCopy(entry.FileName.ToString());
+        && !ProjectCopyNames.IsCopy(entry.FileName.ToString());
 
     // A link to a parent folder would give each project many times. A folder of a cloud drive can be a ReparsePoint and no link.
     private static bool IsLink(ref FileSystemEntry entry) =>

@@ -170,7 +170,7 @@ public class CrashSaveTests : IDisposable
 
         Create().Handle(new InvalidOperationException());
 
-        Assert.True(File.Exists(AutoSaveFolder.CrashCopyOf(state.Folder, null, ProcessId)));
+        Assert.True(File.Exists(ProjectCopyNames.CrashCopyOf(state.Folder, null, ProcessId)));
         Assert.True(File.Exists(Path.Combine(state.Folder, CrashSave.LogFileName)));
         Assert.False(Directory.Exists(DefaultFolder));
     }
@@ -242,7 +242,7 @@ public class CrashSaveTests : IDisposable
 
         state.Folder = temp.Folder("Good");
         crashSave.Handle(new InvalidOperationException());
-        Assert.True(File.Exists(AutoSaveFolder.CrashCopyOf(state.Folder, null, ProcessId)));
+        Assert.True(File.Exists(ProjectCopyNames.CrashCopyOf(state.Folder, null, ProcessId)));
     }
 
     [AvaloniaFact]

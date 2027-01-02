@@ -8,7 +8,7 @@ using System.Linq;
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
 // The names of the project copies: of Auto Save, of a crash and of the last session.
-public static class AutoSaveFolder
+public static class ProjectCopyNames
 {
     public const string CopySuffix = "_autosave";
     public const string CrashSuffix = "_crash";

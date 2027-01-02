@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
-// The folder of the project copies, and the write of the last session. AutoSaveFolder names the files in it.
+// The folder of the project copies, and the write of the last session. ProjectCopyNames names the files in it.
 public sealed class ProjectCopies
 {
     public const string TempFolderName = "CMiX";
@@ -53,7 +53,7 @@ public sealed class ProjectCopies
         try
         {
             var folder = CreateFolder();
-            ProjectSerializer.Save(_session.CaptureProject(), AutoSaveFolder.QuitFile(folder));
+            ProjectSerializer.Save(_session.CaptureProject(), ProjectCopyNames.QuitFile(folder));
         }
         catch
         {
@@ -90,14 +90,14 @@ public sealed class ProjectCopies
     private static FoundProject? NewestCopyIn(string folder)
     {
         var copies = CopiesIn(folder);
-        var lastSession = copies.Find(copy => AutoSaveFolder.IsQuitFile(copy.Path));
+        var lastSession = copies.Find(copy => ProjectCopyNames.IsQuitFile(copy.Path));
         return copies
             .Where(copy => lastSession is null || copy.SavedAt > lastSession.SavedAt)
             .MaxBy(copy => copy.SavedAt);
     }
 
     private static List<FoundProject> CopiesIn(string folder) =>
-        new DirectoryInfo(folder).EnumerateFiles().Where(file => AutoSaveFolder.IsCopy(file.Name))
+        new DirectoryInfo(folder).EnumerateFiles().Where(file => ProjectCopyNames.IsCopy(file.Name))
             .Select(file => new FoundProject(file.FullName, file.LastWriteTime))
             .ToList();
 }

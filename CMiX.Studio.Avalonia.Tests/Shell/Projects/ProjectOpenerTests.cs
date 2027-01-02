@@ -52,7 +52,7 @@ public class ProjectOpenerTests : IAsyncLifetime
         copy = WriteProject("shown_autosave.cmix", 4);
         broken = temp.File("broken.cmix", "not a project");
         gone = temp.PathOf("gone.cmix");
-        File.Move(WriteProject("last.cmix", 2), AutoSaveFolder.QuitFile(temp.Path));
+        File.Move(WriteProject("last.cmix", 2), ProjectCopyNames.QuitFile(temp.Path));
         dialogs = new FakeFileDialogManager(next);
 
         var recent = new[] { next, broken, gone }.Select(path => new { Path = path });
@@ -214,7 +214,7 @@ public class ProjectOpenerTests : IAsyncLifetime
         ShowPrompt.Answer = true;
         await ShowProjectOnTheWall();
         // The card of another project: the last session, with two compositions.
-        var slow = new ProjectCard(AutoSaveFolder.QuitFile(temp.Path));
+        var slow = new ProjectCard(ProjectCopyNames.QuitFile(temp.Path));
 
         var opening = Opener.OpenCardAsync(slow);
         Assert.Same(slow, Opener.OpeningCard);

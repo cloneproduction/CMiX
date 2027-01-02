@@ -39,10 +39,10 @@ public sealed class NewerCopy : ObservableObject
         {
             if (Copy is null)
                 return null;
-            if (AutoSaveFolder.IsCopyOfProcess(Copy.Path) && ProjectOf(Copy, recent.Paths) is null)
+            if (ProjectCopyNames.IsCopyOfProcess(Copy.Path) && ProjectOf(Copy, recent.Paths) is null)
                 return null;
 
-            return AutoSaveFolder.ProjectNameOf(Copy.Path);
+            return ProjectCopyNames.ProjectNameOf(Copy.Path);
         }
     }
 
@@ -82,5 +82,5 @@ public sealed class NewerCopy : ObservableObject
 
     // Two projects can have the name of the copy. The one that was opened last counts.
     private static string? ProjectOf(FoundProject copy, IReadOnlyList<string> projects) =>
-        projects.FirstOrDefault(path => StringComparer.OrdinalIgnoreCase.Equals(Path.GetFileNameWithoutExtension(path), AutoSaveFolder.ProjectNameOf(copy.Path)));
+        projects.FirstOrDefault(path => StringComparer.OrdinalIgnoreCase.Equals(Path.GetFileNameWithoutExtension(path), ProjectCopyNames.ProjectNameOf(copy.Path)));
 }

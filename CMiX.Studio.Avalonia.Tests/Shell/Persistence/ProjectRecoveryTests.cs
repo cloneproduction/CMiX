@@ -111,7 +111,7 @@ public class ProjectRecoveryTests : IDisposable
     public async Task RecoverLastSessionCommand_WithUnsavedChangesAndCancel_LoadsNothing()
     {
         using var temp = TempFolder.Create("project-recovery");
-        File.Move(WriteProject(temp), AutoSaveFolder.QuitFile(temp.Path));
+        File.Move(WriteProject(temp), ProjectCopyNames.QuitFile(temp.Path));
         var (provider, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
         AddFourCompositions(viewModel);
 

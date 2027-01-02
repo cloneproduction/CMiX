@@ -143,7 +143,7 @@ public sealed class CrashSave : IDisposable
         try
         {
             var projectModel = (ProjectModel)_project.ToModel();
-            ProjectSerializer.Save(projectModel, AutoSaveFolder.CrashCopyOf(_copies.CreateFolder(), _projectFile.ProjectPath, _processId));
+            ProjectSerializer.Save(projectModel, ProjectCopyNames.CrashCopyOf(_copies.CreateFolder(), _projectFile.ProjectPath, _processId));
             _settingsSave.SaveAll();
         }
         catch

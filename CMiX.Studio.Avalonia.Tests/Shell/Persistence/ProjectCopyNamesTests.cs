@@ -7,28 +7,28 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
 
-public class AutoSaveFolderTests : IDisposable
+public class ProjectCopyNamesTests : IDisposable
 {
-    private readonly TempFolder temp = TempFolder.Create("autosave-folder");
+    private readonly TempFolder temp = TempFolder.Create("project-copy-names");
 
     public void Dispose() => temp.Dispose();
 
     [Fact]
     public void CopyOfProject_AProjectPath_GivesTheProjectNameWithTheSuffix()
     {
-        Assert.Equal(temp.PathOf("Show_autosave.cmix"), AutoSaveFolder.CopyOfProject(temp.Path, @"C:\shows\Show.cmix"));
+        Assert.Equal(temp.PathOf("Show_autosave.cmix"), ProjectCopyNames.CopyOfProject(temp.Path, @"C:\shows\Show.cmix"));
     }
 
     [Fact]
     public void CopyOfProcess_AProcessId_GivesTheIdWithTheSuffix()
     {
-        Assert.Equal(temp.PathOf("1234_autosave.cmix"), AutoSaveFolder.CopyOfProcess(temp.Path, 1234));
+        Assert.Equal(temp.PathOf("1234_autosave.cmix"), ProjectCopyNames.CopyOfProcess(temp.Path, 1234));
     }
 
     [Fact]
     public void CopyOf_AProjectPath_GivesTheCopyOfTheProject()
     {
-        Assert.Equal(temp.PathOf("Show_autosave.cmix"), AutoSaveFolder.CopyOf(temp.Path, @"C:\shows\Show.cmix", 1234));
+        Assert.Equal(temp.PathOf("Show_autosave.cmix"), ProjectCopyNames.CopyOf(temp.Path, @"C:\shows\Show.cmix", 1234));
     }
 
     [Theory]
@@ -37,13 +37,13 @@ public class AutoSaveFolderTests : IDisposable
     [InlineData("  ")]
     public void CopyOf_NoProjectPath_GivesTheCopyOfTheProcess(string? projectPath)
     {
-        Assert.Equal(temp.PathOf("1234_autosave.cmix"), AutoSaveFolder.CopyOf(temp.Path, projectPath, 1234));
+        Assert.Equal(temp.PathOf("1234_autosave.cmix"), ProjectCopyNames.CopyOf(temp.Path, projectPath, 1234));
     }
 
     [Fact]
     public void CrashCopyOf_AProjectPath_GivesTheProjectNameWithTheCrashSuffix()
     {
-        Assert.Equal(temp.PathOf("Show_crash.cmix"), AutoSaveFolder.CrashCopyOf(temp.Path, @"C:\shows\Show.cmix", 1234));
+        Assert.Equal(temp.PathOf("Show_crash.cmix"), ProjectCopyNames.CrashCopyOf(temp.Path, @"C:\shows\Show.cmix", 1234));
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public class AutoSaveFolderTests : IDisposable
     [InlineData("")]
     public void CrashCopyOf_NoProjectPath_GivesTheIdWithTheCrashSuffix(string? projectPath)
     {
-        Assert.Equal(temp.PathOf("1234_crash.cmix"), AutoSaveFolder.CrashCopyOf(temp.Path, projectPath, 1234));
+        Assert.Equal(temp.PathOf("1234_crash.cmix"), ProjectCopyNames.CrashCopyOf(temp.Path, projectPath, 1234));
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class AutoSaveFolderTests : IDisposable
     [InlineData(@"C:\28624\Show_crash.cmix", false)]
     public void IsCopyOfProcess_ACopy_IsTrueWhenItsNameHasDigitsOnly(string path, bool isCopyOfProcess)
     {
-        Assert.Equal(isCopyOfProcess, AutoSaveFolder.IsCopyOfProcess(path));
+        Assert.Equal(isCopyOfProcess, ProjectCopyNames.IsCopyOfProcess(path));
     }
 
     [Theory]
@@ -71,13 +71,13 @@ public class AutoSaveFolderTests : IDisposable
     [InlineData(@"C:\temp\1234_autosave.cmix", "1234")]
     public void ProjectNameOf_ACopy_GivesItsNameWithoutTheSuffix(string path, string name)
     {
-        Assert.Equal(name, AutoSaveFolder.ProjectNameOf(path));
+        Assert.Equal(name, ProjectCopyNames.ProjectNameOf(path));
     }
 
     [Fact]
     public void QuitFile_AFolder_GivesTheQuitFileInTheFolder()
     {
-        Assert.Equal(temp.PathOf("quit.cmix"), AutoSaveFolder.QuitFile(temp.Path));
+        Assert.Equal(temp.PathOf("quit.cmix"), ProjectCopyNames.QuitFile(temp.Path));
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public class AutoSaveFolderTests : IDisposable
     [InlineData("quit.cmix")]
     public void IsCopy_TheNameOfACopy_GivesTrue(string path)
     {
-        Assert.True(AutoSaveFolder.IsCopy(path));
+        Assert.True(ProjectCopyNames.IsCopy(path));
     }
 
     [Theory]
@@ -97,7 +97,7 @@ public class AutoSaveFolderTests : IDisposable
     [InlineData(@"C:\shows\Do not quit.cmix")]
     public void IsCopy_TheNameOfAProject_GivesFalse(string path)
     {
-        Assert.False(AutoSaveFolder.IsCopy(path));
+        Assert.False(ProjectCopyNames.IsCopy(path));
     }
 
     [Theory]
@@ -107,6 +107,6 @@ public class AutoSaveFolderTests : IDisposable
     [InlineData(@"C:\quit.cmix\Show.cmix", false)]
     public void IsQuitFile_ANameOfAFile_IsTrueOnlyForTheLastSession(string path, bool isQuitFile)
     {
-        Assert.Equal(isQuitFile, AutoSaveFolder.IsQuitFile(path));
+        Assert.Equal(isQuitFile, ProjectCopyNames.IsQuitFile(path));
     }
 }

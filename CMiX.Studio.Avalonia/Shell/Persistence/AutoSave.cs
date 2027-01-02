@@ -119,7 +119,7 @@ public sealed class AutoSave
             return;
 
         var folder = copies.Folder;
-        var path = AutoSaveFolder.CopyOf(folder, projectPath, processId);
+        var path = ProjectCopyNames.CopyOf(folder, projectPath, processId);
         if (hash == lastWrittenHash && path == lastWrittenPath)
             return;
 
