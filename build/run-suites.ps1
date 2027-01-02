@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
 # Runs full test suites on the last commit, in a git worktree of their own. It changes nothing in the checkout.
+# Sessions that ask at the same time share one run and its results. The process that holds run.lock is the only one that runs.
 
 [CmdletBinding(PositionalBinding = $false)]
 param(
@@ -16,6 +17,14 @@ $hostCount = 4
 
 # With more failed tests in one run, none runs again.
 $againLimit = 20
+
+# Raise it when a result of an older script must not answer any more.
+$formatNumber = 1
+
+# Results and logs older than this go at the start of a run.
+$daysToKeep = 7
+
+$sharingViolation = 0x80070020
 
 $repository = Split-Path $PSScriptRoot -Parent
 $usage = @'
@@ -76,6 +85,170 @@ function Get-AskedSuites {
 
 function Get-OpenFiles {
     Invoke-Git $repository 'status', '--porcelain', '--no-renames' | ForEach-Object { $_.Substring(3).Trim('"') }
+}
+
+function Get-Sdk {
+    Push-Location -LiteralPath $repository
+    try { $version = & dotnet --version }
+    finally { Pop-Location }
+    if ($LASTEXITCODE -ne 0) { throw 'dotnet --version failed.' }
+    $version
+}
+
+# A commit holds itself and each commit before it. The answers of git stay in memory.
+function Test-Holds([string]$Commit, [string]$Earlier) {
+    if ($Commit -eq $Earlier) { return $true }
+    $key = "$Commit $Earlier"
+    if (-not $holdsOfCommits.ContainsKey($key)) {
+        # With Stop, PowerShell 5.1 makes an error of each hidden line of git.
+        $ErrorActionPreference = 'Continue'
+        & git -C $repository merge-base --is-ancestor $Earlier $Commit 2>$null
+
+        # 1 is no, and 128 is an unknown commit.
+        if (0, 1, 128 -notcontains $LASTEXITCODE) { throw "git merge-base ended with exit code $LASTEXITCODE." }
+        $holdsOfCommits[$key] = $LASTEXITCODE -eq 0
+    }
+    $holdsOfCommits[$key]
+}
+
+function Get-Stamp([DateTime]$Time) {
+    $Time.ToString('yyyy-MM-dd_HH-mm-ss-fff', [Globalization.CultureInfo]::InvariantCulture)
+}
+
+function Write-Json([string]$Path, $Value) {
+    [IO.File]::WriteAllText($Path, (ConvertTo-Json $Value -Depth 5))
+}
+
+# Gives nothing for a file that is empty, half written or gone.
+function Read-Json([string]$Path) {
+    try {
+        $stream = [IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite, Delete')
+        try { $text = (New-Object IO.StreamReader $stream).ReadToEnd() }
+        finally { $stream.Dispose() }
+        if ($text.Trim()) { ConvertFrom-Json $text }
+    }
+    catch { Write-Verbose "$Path is not read: $_" }
+}
+
+function New-Request([string]$Commit, [string[]]$Names) {
+    [pscustomobject]@{
+        Format       = $formatNumber
+        Sdk          = Get-Sdk
+        Commit       = $Commit
+        Suites       = $Names
+        AskedAtTicks = [DateTime]::UtcNow.Ticks
+    }
+}
+
+# The system removes the file when the stream closes, also when the process is killed.
+function Open-RequestFile($Request) {
+    $path = Join-Path $waitingFolder "$(Get-Stamp (Get-Date))-$PID.json"
+    # With texts for these values, PowerShell takes the constructor that has a bool at the end.
+    $stream = New-Object IO.FileStream $path, ([IO.FileMode]::CreateNew), ([IO.FileAccess]::Write), ([IO.FileShare]'Read, Delete'), 4096, ([IO.FileOptions]::DeleteOnClose)
+    $bytes = [Text.Encoding]::UTF8.GetBytes((ConvertTo-Json $Request))
+    $stream.Write($bytes, 0, $bytes.Length)
+    $stream.Flush()
+    $stream
+}
+
+function Test-IsSharingViolation($ErrorRecord) {
+    $ErrorRecord.Exception.GetBaseException().HResult -eq $sharingViolation
+}
+
+# A live request is open for writing. After a power cut a file can stay that nobody holds.
+function Test-IsLive([string]$Path) {
+    try { [IO.File]::Open($Path, 'Open', 'Read', 'Read, Delete').Dispose() }
+    catch { return Test-IsSharingViolation $_ }
+    $false
+}
+
+function Get-LiveRequests {
+    foreach ($file in [IO.Directory]::GetFiles($waitingFolder)) {
+        if ([IO.Path]::GetFileName($file) -notmatch "^$stampPattern-\d+\.json$") { continue }
+        if (Test-IsLive $file) { Read-Json $file }
+        else { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+# A result does not change after its move, so each file is read one time.
+function Read-NewResults {
+    foreach ($file in [IO.Directory]::GetFiles($resultsFolder, '*.json')) {
+        if ($resultOfFile.ContainsKey($file)) { continue }
+        $result = Read-Json $file
+        if ($result) { $resultOfFile[$file] = $result }
+    }
+}
+
+function Test-Answers($Result, $Request, [string]$Suite) {
+    if ($Result.Format -ne $Request.Format -or $Result.Suite -ne $Suite -or $Result.Sdk -ne $Request.Sdk) { return $false }
+    if (-not (Test-Holds $Result.Commit $Request.Commit)) { return $false }
+    if ($Result.Passed -and $Result.IsComplete) { return $true }
+    $Result.EndedAtTicks -gt $Request.AskedAtTicks
+}
+
+# Gives the newest result that answers, for each suite that has one.
+function Get-Answers($Request) {
+    Read-NewResults
+    $newestFirst = @($resultOfFile.Values | Sort-Object EndedAtTicks -Descending)
+    foreach ($suite in $Request.Suites) {
+        foreach ($result in $newestFirst) {
+            if (Test-Answers $result $Request $suite) { $result; break }
+        }
+    }
+}
+
+# Gives nothing when another process holds the lock. Each other error stops the script.
+function Open-RunLock {
+    try { [IO.File]::Open($lockFile, 'OpenOrCreate', 'ReadWrite', 'None') }
+    catch { if (-not (Test-IsSharingViolation $_)) { throw } }
+}
+
+# After a reset or a change of branch, the last commit does not hold the commit of the request.
+function Get-CommitToTest($Request) {
+    $head = Invoke-Git $repository 'rev-parse', 'HEAD'
+    if (Test-Holds $head $Request.Commit) { return $head }
+    $Request.Commit
+}
+
+# Gives the suites without an answer, of each request that a run on this commit can answer.
+function Get-SuitesToRun([string]$Commit, $OwnRequest) {
+    $names = foreach ($request in @($OwnRequest) + @(Get-LiveRequests)) {
+        if ($request.Format -ne $OwnRequest.Format -or $request.Sdk -ne $OwnRequest.Sdk) { continue }
+        if (-not (Test-Holds $Commit $request.Commit)) { continue }
+        $answered = @(Get-Answers $request | ForEach-Object { $_.Suite })
+        $request.Suites | Where-Object { $answered -notcontains $_ }
+    }
+    $projectOfSuite.Keys | Where-Object { $names -contains $_ }
+}
+
+function New-Run([string]$Commit, [string]$Sdk) {
+    $shortCommit = Invoke-Git $repository 'rev-parse', '--short', $Commit
+    [pscustomobject]@{
+        Name           = "$(Get-Stamp (Get-Date))-$shortCommit"
+        ProcessId      = $PID
+        Sdk            = $Sdk
+        Commit         = $Commit
+        ShortCommit    = $shortCommit
+        Subject        = [string](Invoke-Git $repository 'log', '-1', '--format=%s', $Commit)
+        StartedAtTicks = [DateTime]::UtcNow.Ticks
+    }
+}
+
+function Get-WaitLine {
+    $run = Read-Json $runFile
+    if (-not $run) { return }
+    $start = (New-Object DateTime $run.StartedAtTicks, 'Utc').ToLocalTime()
+    "Waits for the run on $($run.ShortCommit) `"$($run.Subject)`", since $($start.ToString('HH:mm'))"
+}
+
+# The name of a run, of its logs and of its results starts with its time.
+function Remove-OldFiles {
+    $limit = Get-Stamp (Get-Date).AddDays(-$daysToKeep)
+    $logs = Get-ChildItem -LiteralPath $logsFolder -Directory | Where-Object { $_.Name -match "^$stampPattern-[0-9a-f]{4,40}$" }
+    $results = Get-ChildItem -LiteralPath $resultsFolder -File |
+        Where-Object { $_.Name -match "^$stampPattern-[0-9a-f]{4,40}-($($projectOfSuite.Keys -join '|'))\.(json|tmp)$" }
+    @($logs) + @($results) | Where-Object { $_ -and [string]::CompareOrdinal($_.Name, $limit) -lt 0 } |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 function Test-IsInTree([string]$Text) {
@@ -339,8 +512,25 @@ function Invoke-FailedTests($Results) {
     }
 }
 
-function New-SuiteResult([string]$Suite, [string]$Word, [string[]]$Lines, $FailedTests = @(), $UnstableTests = @()) {
-    [pscustomobject]@{ Suite = $Suite; Word = $Word; Lines = $Lines; FailedTests = $FailedTests; UnstableTests = $UnstableTests }
+# Writes the result of one suite. The move shows the file to the readers when it is whole.
+function Write-Result($Run, [string]$Suite, [string]$Word, [string[]]$Lines, [object[]]$FailedTests = @(), [object[]]$UnstableTests = @()) {
+    $path = Join-Path $resultsFolder "$($Run.Name)-$Suite"
+    Write-Json "$path.tmp" ([pscustomobject]@{
+        Format         = $formatNumber
+        Suite          = $Suite
+        Sdk            = $Run.Sdk
+        Commit         = $Run.Commit
+        Subject        = $Run.Subject
+        StartedAtTicks = $Run.StartedAtTicks
+        EndedAtTicks   = [DateTime]::UtcNow.Ticks
+        Passed         = $Word -cne 'FAILED'
+        IsComplete     = $Word -ceq 'PASSED'
+        Word           = $Word
+        Lines          = $Lines
+        FailedTests    = $FailedTests
+        UnstableTests  = $UnstableTests
+    })
+    [IO.File]::Move("$path.tmp", "$path.json")
 }
 
 function Get-TestName($Test) {
@@ -366,7 +556,7 @@ function Get-SkipLines([string[]]$Texts) {
     $Texts | Group-Object | ForEach-Object { "$($_.Count) skipped: $($_.Name)" }
 }
 
-function Join-Parts([string]$Suite, $Results) {
+function Write-SuiteResult($Run, [string]$Suite, $Results) {
     $tests = @($Results | ForEach-Object { $_.FailedTests })
     $failedTests = @($tests | Where-Object { $_.Alone -cne 'passed' })
     $unstableTests = @($tests | Where-Object { $_.Alone -ceq 'passed' })
@@ -374,33 +564,49 @@ function Join-Parts([string]$Suite, $Results) {
     $failures = @(Get-FailedLines $failedTests) + @($Results | ForEach-Object { $_.Faults })
     $skipLines = @(Get-SkipLines @($Results | ForEach-Object { $_.MachineSkips }))
     $unstableLine = @(Get-UnstableLine $unstableTests)
-    if ($failures.Count -gt 0) { return New-SuiteResult $Suite 'FAILED' ($failures + $skipLines + $unstableLine) $failedTests $unstableTests }
-    if ($skipLines.Count -gt 0) { return New-SuiteResult $Suite 'NOT COMPLETE' ($skipLines + $unstableLine) $failedTests $unstableTests }
+    if ($failures.Count -gt 0) { return Write-Result $Run $Suite 'FAILED' ($failures + $skipLines + $unstableLine) $failedTests $unstableTests }
+    if ($skipLines.Count -gt 0) { return Write-Result $Run $Suite 'NOT COMPLETE' ($skipLines + $unstableLine) $failedTests $unstableTests }
 
     $counts = @("$(($Results | Measure-Object Passed -Sum).Sum) passed")
     $skipped = ($Results | Measure-Object Skipped -Sum).Sum
     if ($skipped -gt 0) { $counts += "$skipped skipped" }
-    New-SuiteResult $Suite 'PASSED' (($counts + $unstableLine) -join ', ') $failedTests $unstableTests
+    Write-Result $Run $Suite 'PASSED' (($counts + $unstableLine) -join ', ') $failedTests $unstableTests
 }
 
-function New-RedResults([string[]]$Names, [string[]]$Lines) {
-    foreach ($suite in $Names) { New-SuiteResult $suite 'FAILED' $Lines }
+function Write-RedResults($Run, [string[]]$Names, [string[]]$Lines) {
+    foreach ($suite in $Names) { Write-Result $Run $suite 'FAILED' $Lines }
 }
 
-function Invoke-Suites([string]$Commit, [string[]]$Names) {
+# Writes the result of each suite. A suite with no failed test does not wait for the other suites.
+function Invoke-Suites($Run, [string[]]$Names) {
     Stop-Leftovers
-    Add-Tree $Commit
+    Add-Tree $Run.Commit
     Assert-TreeOfRepository
-    Set-Tree $Commit
-    if (-not (Test-Tree $Commit)) { return New-RedResults $Names 'The copy is not the commit' }
+    Set-Tree $Run.Commit
+    if (-not (Test-Tree $Run.Commit)) { return Write-RedResults $Run $Names 'The copy is not the commit' }
 
     try {
         $buildErrors = @(Invoke-Build $Names)
-        if ($buildErrors.Count -gt 0) { return New-RedResults $Names $buildErrors }
+        if ($buildErrors.Count -gt 0) { return Write-RedResults $Run $Names $buildErrors }
 
-        $results = @(Invoke-Parts ($parts | Where-Object { $Names -contains $_.Suite }))
+        $partsToRun = @($parts | Where-Object { $Names -contains $_.Suite })
+        $results = New-Object Collections.Generic.List[object]
+        $written = New-Object Collections.Generic.List[string]
+        Invoke-Parts $partsToRun | ForEach-Object {
+            $results.Add($_)
+            $suite = $_.Suite
+            $ofSuite = @($results | Where-Object { $_.Suite -eq $suite })
+            $isEnded = $ofSuite.Count -eq @($partsToRun | Where-Object { $_.Suite -eq $suite }).Count
+            if ($isEnded -and @($ofSuite | ForEach-Object { $_.FailedTests }).Count -eq 0) {
+                Write-SuiteResult $Run $suite $ofSuite
+                $written.Add($suite)
+            }
+        }
+
         Invoke-FailedTests $results
-        foreach ($suite in $Names) { Join-Parts $suite @($results | Where-Object { $_.Suite -eq $suite }) }
+        foreach ($suite in $Names | Where-Object { $written -notcontains $_ }) {
+            Write-SuiteResult $Run $suite @($results | Where-Object { $_.Suite -eq $suite })
+        }
     }
     finally { Stop-Leftovers }
 }
@@ -411,6 +617,14 @@ function Format-Suite($Result, [int]$Width) {
     $Result.Lines | Select-Object -Skip 1 | ForEach-Object { "$indent$_" }
 }
 
+# Two suites can have their results from two commits.
+function Format-Answers($Answers, [int]$Width) {
+    foreach ($group in $Answers | Group-Object Commit) {
+        "Suites on $(Invoke-Git $repository 'rev-parse', '--short', $group.Name) `"$($group.Group[0].Subject)`""
+        foreach ($result in $group.Group) { Format-Suite $result $Width }
+    }
+}
+
 # A variable of the session must not change the result. Gives the removed variables.
 function Remove-CmixVariables {
     $variables = @(Get-ChildItem Env: | Where-Object { $_.Name -like 'CMIX_*' })
@@ -418,7 +632,11 @@ function Remove-CmixVariables {
     $variables
 }
 
+$stampPattern = '\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(-\d{3})?'
+$holdsOfCommits = @{}
+$resultOfFile = @{}
 $exitCode = 0
+$requestStream = $null
 $consoleEncoding = [Console]::OutputEncoding
 $cmixVariables = @(Remove-CmixVariables)
 try {
@@ -426,28 +644,70 @@ try {
     [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 
     $names = @(Get-AskedSuites)
-    $commit = Invoke-Git $repository 'rev-parse', 'HEAD'
-    $shortCommit = Invoke-Git $repository 'rev-parse', '--short', $commit
+    $request = New-Request (Invoke-Git $repository 'rev-parse', 'HEAD') $names
     $openFiles = @(Get-OpenFiles)
 
     $root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Folder).TrimEnd('\')
     $tree = Join-Path $root 'tree'
-    $logFolder = Join-Path $root "logs\$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')-$shortCommit"
-    $null = [IO.Directory]::CreateDirectory($logFolder)
+    $logsFolder = Join-Path $root 'logs'
+    $resultsFolder = Join-Path $root 'results'
+    $waitingFolder = Join-Path $root 'waiting'
+    $lockFile = Join-Path $root 'run.lock'
+    $runFile = Join-Path $root 'run.json'
+    foreach ($path in $logsFolder, $resultsFolder, $waitingFolder) { $null = [IO.Directory]::CreateDirectory($path) }
 
-    "Suites on $shortCommit `"$(Invoke-Git $repository 'log', '-1', '--format=%s', $commit)`""
-    $results = @(Invoke-Suites $commit $names)
+    $requestStream = Open-RequestFile $request
+    $nextLineAt = [DateTime]::UtcNow
+    while ($true) {
+        $answers = @(Get-Answers $request)
+        if ($answers.Count -eq $names.Count) { break }
 
-    $width = ($names | Measure-Object Length -Maximum).Maximum + 3
-    foreach ($result in $results) { Format-Suite $result $width }
+        $lock = Open-RunLock
+        if (-not $lock) {
+            if ([DateTime]::UtcNow -ge $nextLineAt) {
+                $line = Get-WaitLine
+                if ($line) { $line; $nextLineAt = [DateTime]::UtcNow.AddMinutes(1) }
+            }
+            Start-Sleep -Seconds 2
+            continue
+        }
+
+        try {
+            # The file still names the run before this one.
+            [IO.File]::WriteAllText($runFile, '')
+
+            # A run can end between the look and the lock.
+            $answers = @(Get-Answers $request)
+            if ($answers.Count -eq $names.Count) { break }
+
+            $run = New-Run (Get-CommitToTest $request) $request.Sdk
+            Write-Json $runFile $run
+            $suitesToRun = @(Get-SuitesToRun $run.Commit $request)
+            "Runs $($suitesToRun -join ', ') on $($run.ShortCommit) `"$($run.Subject)`""
+
+            Remove-OldFiles
+            $logFolder = Join-Path $logsFolder $run.Name
+            $null = [IO.Directory]::CreateDirectory($logFolder)
+            Invoke-Suites $run $suitesToRun
+
+            # Without this stop, a run that does not answer its own request repeats for ever.
+            $answers = @(Get-Answers $request)
+            if ($answers.Count -ne $names.Count) { throw "The run on $($run.ShortCommit) gave no result for each suite of its own request." }
+            break
+        }
+        finally { $lock.Dispose() }
+    }
+
+    Format-Answers $answers (($names | Measure-Object Length -Maximum).Maximum + 3)
     if ($openFiles.Count -gt 0) { "Not tested: $($openFiles -join ', ')" }
-    if (@($results | Where-Object { $_.Word -ne 'PASSED' }).Count -gt 0) { $exitCode = 1 }
+    if (@($answers | Where-Object { $_.Word -ne 'PASSED' }).Count -gt 0) { $exitCode = 1 }
 }
 catch {
     "STOPPED: $_"
     $exitCode = 1
 }
 finally {
+    if ($requestStream) { $requestStream.Dispose() }
     [Console]::OutputEncoding = $consoleEncoding
     foreach ($variable in $cmixVariables) { [Environment]::SetEnvironmentVariable($variable.Name, $variable.Value) }
 }
