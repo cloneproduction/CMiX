@@ -7,7 +7,7 @@ using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Transformation;
 
-public class Transform2D : ControlBase
+public class Transform2D : ControlBase, ITransform2D
 {
     public Transform2D(PartFactory parts)
     {

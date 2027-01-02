@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Modulation;
+using CMiX.Core.Transformation;
 using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Texturing.Filters;
 
 [FilterCategory(FilterCategory.Distortion)]
-public class TransformTexture : TextureFilterBase
+public class TransformTexture : TextureFilterBase, ITransform2D
 {
     public TransformTexture(PartFactory parts) : base(parts)
     {
