@@ -6,45 +6,50 @@ using CMiX.Core.Compositing;
 namespace CMiX.Core.Rendering.RenderSteps;
 
 // The render contexts of one render list that are no output of the wall: the worn composables, the preview item and the final outputs.
-// Each one has a number (-1, -2, ...), a name, a composable, and the target of its last step.
 internal sealed class RenderContexts
 {
     private readonly Dictionary<int, string> names = [];
-    private readonly Dictionary<int, ComposableBase> composables = [];
     private readonly HashSet<Guid> startedWorn = [];
-    private readonly Dictionary<Guid, int> wornTargets = [];
-    private readonly List<int> wornContexts = [];
+    private readonly List<RenderContext> ended = [];
     private readonly List<int> finalOutputs = [];
-    private readonly List<int> finalContexts = [];
-    private readonly Dictionary<int, int> finalTargets = [];
     private int count;
 
-    public int PreviewContext { get; private set; }
+    public int PreviewContext => Preview?.Number ?? 0;
 
-    public int PreviewTarget { get; private set; } = -1;
+    public int PreviewTarget => Preview?.Target ?? -1;
 
     public IReadOnlyList<int> FinalOutputs => finalOutputs;
 
-    // The worn contexts in the order that they end, so a context comes after the contexts that it reads. Then the preview
-    // context, which reads the worn contexts. Then the final contexts, which read the worn contexts.
-    public IEnumerable<int> InOrder
-    {
-        get
-        {
-            var contexts = new List<int>(wornContexts);
-            if (PreviewContext < 0)
-                contexts.Add(PreviewContext);
+    // The contexts in the order that they end, so a context comes after the contexts that it reads: the worn contexts, then the
+    // preview context, then the final contexts.
+    public IEnumerable<int> InOrder => ended.Select(context => context.Number);
 
-            contexts.AddRange(finalContexts);
-            return contexts;
-        }
+    public int FinalTargetOf(int output)
+    {
+        foreach (var context in ended)
+            if (context.Kind == RenderContextKind.Final && context.Output == output)
+                return context.Target;
+
+        return -1;
     }
 
-    public int FinalTargetOf(int output) => finalTargets.GetValueOrDefault(output, -1);
+    public int WornTargetOf(Guid itemId)
+    {
+        foreach (var context in ended)
+            if (context.Kind == RenderContextKind.Worn && context.Composable.ID == itemId)
+                return context.Target;
 
-    public int WornTargetOf(Guid itemId) => wornTargets.GetValueOrDefault(itemId, -1);
+        return -1;
+    }
 
-    public ComposableBase ComposableOf(int context) => composables.GetValueOrDefault(context);
+    public ComposableBase ComposableOf(int number)
+    {
+        foreach (var context in ended)
+            if (context.Number == number)
+                return context.Composable;
+
+        return null;
+    }
 
     // The first part of the filter keys of a context: its name, or the number of a wall output.
     public string NameOf(int context) => names.GetValueOrDefault(context) ?? context.ToString();
@@ -60,57 +65,33 @@ internal sealed class RenderContexts
         return -count;
     }
 
-    public void EndWorn(ComposableBase worn, int context, int target)
+    // A context with no step is no context of the list. Its number goes back when it is the last number.
+    public void End(RenderContext context)
     {
-        if (!End(worn, context, target))
-            return;
-
-        wornContexts.Add(context);
-        wornTargets.Add(worn.ID, target);
-    }
-
-    public void EndPreview(ComposableBase composable, int context, int target)
-    {
-        if (!End(composable, context, target))
-            return;
-
-        PreviewContext = context;
-        PreviewTarget = target;
-    }
-
-    public void EndFinalOutput(ComposableBase composable, int output, int context, int target)
-    {
-        if (!End(composable, context, target))
-            return;
-
-        finalOutputs.Add(output);
-        finalContexts.Add(context);
-        finalTargets.Add(output, target);
-    }
-
-    public bool SameAs(RenderContexts other) =>
-        PreviewContext == other.PreviewContext
-        && PreviewTarget == other.PreviewTarget
-        && InOrder.SequenceEqual(other.InOrder)
-        && wornTargets.Count == other.wornTargets.Count
-        && !wornTargets.Except(other.wornTargets).Any()
-        && finalOutputs.SequenceEqual(other.finalOutputs)
-        && !finalTargets.Except(other.finalTargets).Any()
-        && composables.Count == other.composables.Count
-        && !composables.Except(other.composables).Any();
-
-    // False for a context with no step: it is no context of the list. Its number goes back when it is the last number.
-    private bool End(ComposableBase composable, int context, int target)
-    {
-        if (target >= 0)
+        if (context.Target < 0)
         {
-            composables.Add(context, composable);
-            return true;
+            if (context.Number == -count)
+                count--;
+
+            return;
         }
 
-        if (context == -count)
-            count--;
+        ended.Add(context);
+        if (context.Kind == RenderContextKind.Final)
+            finalOutputs.Add(context.Output);
+    }
 
-        return false;
+    public bool SameAs(RenderContexts other) => ended.SequenceEqual(other.ended);
+
+    private RenderContext Preview
+    {
+        get
+        {
+            foreach (var context in ended)
+                if (context.Kind == RenderContextKind.Preview)
+                    return context;
+
+            return null;
+        }
     }
 }

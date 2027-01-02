@@ -49,7 +49,7 @@ public class PreviewStepWriter
         {
             var context = list.Contexts.Start("final");
             var target = WriteWholeOutput(list, output, context, list);
-            list.Contexts.EndFinalOutput(HiddenGroup, output, context, target);
+            list.Contexts.End(new RenderContext(context, RenderContextKind.Final, HiddenGroup, output, target));
         }
     }
 
@@ -68,7 +68,8 @@ public class PreviewStepWriter
         }
 
         var context = list.Contexts.Start("preview");
-        list.Contexts.EndPreview(shown as ComposableBase ?? HiddenGroup, context, stacks.AddStackItem(shown, context, list));
+        var target = stacks.AddStackItem(shown, context, list);
+        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, shown as ComposableBase ?? HiddenGroup, 0, target));
     }
 
     // A filter of the stack of a group shows the steps of that group up to the place of the filter. A hidden filter gives no step,
@@ -84,7 +85,7 @@ public class PreviewStepWriter
 
         var context = list.Contexts.Start("preview");
         var target = stacks.AddStack(group, BackFirstUpTo(((IStack)group).Stack, filter), context, list);
-        list.Contexts.EndPreview(group, context, target);
+        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, group, 0, target));
     }
 
     // A root filter shows its result on the output of the nearest item below it: the wall of that output, made from the root
@@ -104,7 +105,8 @@ public class PreviewStepWriter
         stacks.AddRootStack(below, cutWall);
 
         var context = list.Contexts.Start("preview");
-        list.Contexts.EndPreview(HiddenGroup, context, WriteWholeOutput(cutWall, output, context, list));
+        var target = WriteWholeOutput(cutWall, output, context, list);
+        list.Contexts.End(new RenderContext(context, RenderContextKind.Preview, HiddenGroup, 0, target));
     }
 
     // The item that the Preview renders: a group, a scene, a texture, a filter of the stack of a group, or a root filter. Any
