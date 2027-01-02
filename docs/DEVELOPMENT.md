@@ -11,10 +11,15 @@ server, so composing and rendering can run on separate machines.
   `DerivedId`, `ManagerIDs`, `ReceivableControl`), `BaseControls`, `Undo`, `Persistence` (`ModelMapper`), `Networking` (the
   sync core), `Prefabs` (`IItemList`, `IItemModel`) and `Factories` (`PartFactory`). Its namespaces are `CMiX.Foundation.X`.
   The rule: a type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core.
-  - `CMiX.Foundation/Networking` holds the peer (`SyncPeer`) and its options. `Messages` holds what a peer sends and its senders.
-    `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background work (`OutgoingQueue`,
-    `StreamFollower`, `StoreCheck`, `ConnectionWatcher`, `SnapshotCompactor`). `PushPull` in the root holds the push, the pull and the start
-    check. `MessageApplier` applies the messages. `SyncRules` holds the decisions, as pure functions. A part never names `SyncPeer`. `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
+  - `CMiX.Foundation/Networking` holds the peer (`SyncPeer`), its options and its start. Its parts are in four folders:
+    - `Messages`: what a peer sends, and its senders. Ten of its types are on the wire: a move or a new name changes the wire (`MessageNamesTests`).
+    - `Sync`: the project in Redis, stored and in order. `PushPull` holds the push, the pull and the start check. `MessageApplier` applies the
+      messages. `SyncRules` holds the decisions, as pure functions. `Sync/Store` holds the data in Redis (`RedisSyncStore`), `Sync/Workers` the
+      background work (`OutgoingQueue`, `StreamFollower`, `StoreCheck`, `ConnectionWatcher`, `SnapshotCompactor`), `Sync/Status` the states that
+      the sync panel shows, and `Sync/Peers` what a peer writes about itself (`PeerInfo`, `EngineReport`). A part of `Sync` never names `SyncPeer`.
+    - `LiveValues`: the values that an engine sends many times per second, as the output of a modulator. Only the newest one counts, and none is stored.
+    - `Connection`: the address, the password and the connection to Redis.
+    `Sync` and `LiveValues` do not name each other. Only `Connection`, `LiveValues` and `Sync/Store` name `StackExchange.Redis` (`FolderTests`).
     `SyncPeer`, `SyncOptions` and `MainloopQueue` stay in the root: the engine patches name them.
     `ProjectSyncTarget` is in `CMiX.Core/Networking`: it knows the project.
 - CMiX.Core: shared domain model and services (compositions, layers, prefabs, modulation) used by both the Studio

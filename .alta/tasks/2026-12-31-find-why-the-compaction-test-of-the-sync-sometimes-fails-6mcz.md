@@ -15,4 +15,4 @@ On 2026-12-31, at commit `d36cf4669`, a full run of the Core suite gave 5875 pas
 - When the order can be wrong in the sync, correct the sync, with a test. When only the test waits too short, correct the test.
 
 ## Where
-`CMiX.Core.Tests/Networking/SyncPeerTraceTests.cs:239`, `CMiX.Foundation/Networking/Workers/SnapshotCompactor.cs`
+`CMiX.Core.Tests/Networking/SyncPeerTraceTests.cs:239`, `CMiX.Foundation/Networking/Sync/Workers/SnapshotCompactor.cs`

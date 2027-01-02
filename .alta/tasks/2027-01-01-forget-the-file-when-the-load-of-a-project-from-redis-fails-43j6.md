@@ -9,7 +9,7 @@ summary: "Load from Engine empties the project, then loads the one of Redis. Whe
 ## Why
 
 - `Project.ApplySnapshot` (`CMiX.Core/Compositing/Project.cs:95`) clears the compositions first, then calls `FromModel`. When `FromModel` throws, the project is half loaded.
-- `MessageApplier.ApplySnapshot` (`CMiX.Foundation/Networking/MessageApplier.cs:148`) raises `SnapshotApplied` only after the load. So `SyncSetup.Pull` does not see the failed load, and it does not call `ClearPath`.
+- `MessageApplier.ApplySnapshot` (`CMiX.Foundation/Networking/Sync/MessageApplier.cs:148`) raises `SnapshotApplied` only after the load. So `SyncSetup.Pull` does not see the failed load, and it does not call `ClearPath`.
 - The project then keeps the path of the old file, and the next save writes the half project over it.
 - It was found by reading the code at `36aef6004`. No test shows it yet. That commit corrected the case of a pull that fails after the snapshot.
 
@@ -22,5 +22,5 @@ summary: "Load from Engine empties the project, then loads the one of Redis. Whe
 ## Where
 
 - `CMiX.Studio.Avalonia/Shell/Networking/SyncSetup.cs`
-- `CMiX.Foundation/Networking/MessageApplier.cs`
+- `CMiX.Foundation/Networking/Sync/MessageApplier.cs`
 - `CMiX.Studio.Avalonia.Tests`, the tests of `SyncSetup`
