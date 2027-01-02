@@ -760,6 +760,37 @@ public class RenderStepProcessorTests
         Assert.Equal([shown.ID], read);
     }
 
+    [Fact]
+    public void Stale_AnItemIsAddedToAStack_AReadInTheHandlerGivesTheNewList()
+    {
+        var group = AddComposition(0);
+        AddToStack(group, typeof(CheckerBoard));
+        Assert.Equal(2, processor.TargetCount);
+        var read = -1;
+        processor.Stale += () => read = processor.TargetCount;
+
+        AddToStack(group, typeof(CheckerBoard));
+
+        Assert.Equal(3, read);
+        Assert.Equal(3, processor.TargetCount);
+    }
+
+    [Fact]
+    public void Stale_AnItemIsMovedInAStack_AReadInTheHandlerGivesTheNewList()
+    {
+        var group = AddComposition(0);
+        var back = AddToStack(group, typeof(CheckerBoard));
+        var front = AddToStack(group, typeof(Noise));
+        _ = processor.GetSteps(1);
+        Guid[] read = null;
+        processor.Stale += () => read = processor.GetSteps(1)[^1].ItemIds.ToArray();
+
+        ((IStack)group).Stack.Edits.MoveItem(0, 1);
+
+        Assert.Equal([back.ID, front.ID], read);
+        Assert.Equal([back.ID, front.ID], processor.GetSteps(1)[^1].ItemIds);
+    }
+
     private List<RenderStep> FilterSteps(int output) =>
         processor.GetSteps(output).Where(step => step.Kind == RenderStepKind.Filter).ToList();
 

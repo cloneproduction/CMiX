@@ -329,4 +329,35 @@ public class ManagerDataTests
 
         Assert.Contains(nameof(ManagerData.SelectedIndex), raised);
     }
+
+    [Fact]
+    public void ItemsVersion_AnItemIsAddedMovedOrRemoved_Grows()
+    {
+        var (data, items) = WithItems(2);
+        var atStart = data.ItemsVersion;
+
+        data.Insert(2, new Item());
+        var afterAdd = data.ItemsVersion;
+        data.Move(0, 2);
+        var afterMove = data.ItemsVersion;
+        data.Remove(items[0]);
+
+        Assert.True(afterAdd > atStart);
+        Assert.True(afterMove > afterAdd);
+        Assert.True(data.ItemsVersion > afterMove);
+    }
+
+    [Fact]
+    public void ItemsVersion_InAListenerOfItems_IsTheNewVersionAlready()
+    {
+        var data = new ManagerData();
+        var before = data.ItemsVersion;
+        var versionInListener = before;
+        data.Items.CollectionChanged += (_, _) => versionInListener = data.ItemsVersion;
+
+        data.Insert(0, new Item());
+
+        Assert.True(versionInListener > before);
+        Assert.Equal(data.ItemsVersion, versionInListener);
+    }
 }

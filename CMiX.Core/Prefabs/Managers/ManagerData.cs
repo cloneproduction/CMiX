@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using CMiX.Foundation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -11,7 +12,16 @@ public class ManagerData : ObservableObject
 {
     public ManagerData()
     {
-        Items.CollectionChanged += (s, e) => OnPropertyChanged(nameof(SelectedIndex));
+        Items.CollectionChanged += OnItemsChanged;
+    }
+
+    // The count of the changes of Items. It changes before any other listener of Items runs, so a reader that keeps it knows that its copy of the items is old.
+    public int ItemsVersion { get; private set; }
+
+    private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
+    {
+        ItemsVersion++;
+        OnPropertyChanged(nameof(SelectedIndex));
     }
 
     private Guid _id = Guid.NewGuid();

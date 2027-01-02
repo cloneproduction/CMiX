@@ -290,10 +290,26 @@ public class VisibilityProcessorTests
     }
 
     [Fact]
+    public void Version_ARefresh_GrowsBeforeChangedIsRaised()
+    {
+        var (processor, project) = CreateProject();
+        var layers = Layers(AddComposition(project, 2));
+        var before = processor.Version;
+        var versionsAtChanged = new List<int>();
+        processor.Changed += () => versionsAtChanged.Add(processor.Version);
+
+        layers[0].Hidden.Value = true;
+
+        Assert.Equal([before + 1], versionsAtChanged);
+        Assert.Equal(before + 1, processor.Version);
+    }
+
+    [Fact]
     public void Hold_ManyItemsAdded_RaisesChangedOneTimeAtTheEnd()
     {
         var (processor, project) = CreateProject();
         var before = processor.VisibleIds;
+        var versionBefore = processor.Version;
         var idsAtChanged = new List<IReadOnlyList<Guid>>();
         processor.Changed += () => idsAtChanged.Add(processor.VisibleIds);
         List<IPrefab> layers;
@@ -312,6 +328,7 @@ public class VisibilityProcessorTests
 
         var ids = Assert.Single(idsAtChanged);
         Assert.Same(ids, processor.VisibleIds);
+        Assert.Equal(versionBefore + 1, processor.Version);
         Assert.Equal([layers[0].ID], ids.Intersect(layers.Select(layer => layer.ID)));
         Assert.Equal([false, false, true, true], layers.Select(layer => processor.IsMutedBySolo(layer.ID)));
     }

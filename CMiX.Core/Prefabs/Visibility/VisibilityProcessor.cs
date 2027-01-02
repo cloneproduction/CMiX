@@ -33,6 +33,9 @@ public class VisibilityProcessor
 
     public IReadOnlyList<Guid> VisibleIds { get; private set; } = [];
 
+    // The count of the refreshes. It changes before Changed is raised, so a reader that keeps it knows that its copy is old.
+    public int Version { get; private set; }
+
     // Raised after VisibleIds changed.
     public event Action Changed;
 
@@ -92,6 +95,7 @@ public class VisibilityProcessor
 
         UpdateMutedBySolo();
         VisibleIds = prefabs.Keys.Where(id => !IsHidden(id)).ToArray();
+        Version++;
         Changed?.Invoke();
     }
 
