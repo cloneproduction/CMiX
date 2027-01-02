@@ -4,8 +4,8 @@
 using System;
 using System.ComponentModel;
 using System.Linq;
-using CMiX.Core.Engine;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Visibility;
 using CMiX.Foundation.BaseControls;
 using CommunityToolkit.Mvvm.ComponentModel;
 

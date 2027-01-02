@@ -3,10 +3,10 @@
 
 using System.Text.Json;
 using CMiX.Core.Compositing;
-using CMiX.Core.Engine;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering;
+using CMiX.Core.Rendering.RenderSteps;
 using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

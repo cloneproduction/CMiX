@@ -2,6 +2,7 @@ using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Engine;
+using CMiX.Core.Engine.Machine;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Tempo;

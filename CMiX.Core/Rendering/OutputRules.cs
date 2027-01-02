@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
-using CMiX.Core.Engine;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Prefabs.Visibility;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 

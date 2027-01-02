@@ -4,10 +4,10 @@
 using System;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
-using CMiX.Core.Engine;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Prefabs.Visibility;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Undo;

@@ -3,8 +3,8 @@
 
 using System.Runtime.ExceptionServices;
 using CMiX.Core.Compositing;
-using CMiX.Core.Engine;
 using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs.Visibility;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;

@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
-using CMiX.Core.Engine;
+using CMiX.Core.Prefabs.Visibility;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Microsoft.Extensions.DependencyInjection;

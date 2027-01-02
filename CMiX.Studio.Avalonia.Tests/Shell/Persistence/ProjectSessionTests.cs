@@ -1,7 +1,7 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
-using CMiX.Core.Engine;
+using CMiX.Core.Prefabs.Visibility;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation.Networking;

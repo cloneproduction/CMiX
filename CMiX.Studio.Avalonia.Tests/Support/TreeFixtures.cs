@@ -1,9 +1,9 @@
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
-using CMiX.Core.Engine;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Visibility;
 using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
