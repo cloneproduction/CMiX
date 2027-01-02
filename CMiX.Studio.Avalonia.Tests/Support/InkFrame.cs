@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
@@ -29,7 +30,23 @@ internal sealed class InkFrame
     {
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
+        return Read(window.CaptureRenderedFrame());
+    }
+
+    // Runs only the jobs that draw, so a timer that is due does not change the window first. The renderer takes a change after the frame before it.
+    public static InkFrame CaptureWithNoTimer(TopLevel window)
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            Dispatcher.UIThread.RunJobs(DispatcherPriority.Render);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+        return Read(window.GetLastRenderedFrame());
+    }
+
+    private static InkFrame Read(WriteableBitmap? bitmap)
+    {
+        var frame = bitmap ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
         using var locked = frame.Lock();
         var pixels = new byte[locked.RowBytes * locked.Size.Height];
         Marshal.Copy(locked.Address, pixels, 0, pixels.Length);

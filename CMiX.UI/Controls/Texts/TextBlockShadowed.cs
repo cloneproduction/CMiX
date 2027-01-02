@@ -11,7 +11,7 @@ namespace CMiX.UI.Controls.Texts;
 // A TextBlock that draws its shadow under its letters.
 public class TextBlockShadowed : TextBlock
 {
-    private static readonly RenderOptions GreyEdges = new() { TextRenderingMode = TextRenderingMode.Antialias };
+    internal static readonly RenderOptions GreyEdges = new() { TextRenderingMode = TextRenderingMode.Antialias };
 
     // The clip of the control cuts the shadow under the lowest letters. So the control clips the letters and the shadow itself.
     static TextBlockShadowed() => ClipToBoundsProperty.OverrideDefaultValue<TextBlockShadowed>(false);

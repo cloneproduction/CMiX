@@ -32,7 +32,11 @@
         <ui:ListCard.ItemTemplate>
             <DataTemplate>
 
-                <ui:ContentControlNearView Content="{Binding}" IsOpen="{Binding IsExpanded}">
+                <ui:ContentControlNearView
+                    Content="{Binding}"
+                    IsOpen="{Binding IsExpanded}"
+                    Background="{Binding $parent[Modulation:ListCardModifier].PanelBackground}"
+                    ui:CardTitle.Text="{StudioPrefabs:ItemName}">
                     <ui:ContentControlNearView.ContentTemplate>
                         <DataTemplate>
 

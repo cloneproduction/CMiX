@@ -10,8 +10,11 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
+using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
@@ -20,6 +23,9 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Texts;
+using CMiX.UI.Positioning;
+using CMiX.UI.Themes;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 
@@ -114,7 +120,7 @@ public class PanelInspectorBarTests : IDisposable
         }
 
         var views = (scroller.Offset.Y - before) / scroller.Viewport.Height;
-        Assert.True(views > steps * viewsPerStep / 2, $"The drag moved the view by {views} view heights.");
+        Assert.True(views / viewsPerStep > steps / 2.0, $"The drag moved the view by {views} view heights.");
         return point;
     }
 
@@ -181,9 +187,13 @@ public class PanelInspectorBarTests : IDisposable
         var cards = Cards(scroller);
 
         PressAndDragFast(scroller);
+        var frame = InkFrame.CaptureWithNoTimer(WindowOf(scroller));
 
         Assert.Equal(cards, Cards(scroller));
         Assert.All(PlacesNearTheView(scroller), place => Assert.Null(place.Card));
+        var places = PlacesWithTheirHeaderInView(scroller);
+        Assert.NotEmpty(places);
+        Assert.All(places, place => Assert.True(ShowsATitle(frame, place)));
     }
 
     [AvaloniaFact]
@@ -348,5 +358,227 @@ public class PanelInspectorBarTests : IDisposable
 
         ScrollFarByCode(scroller);
         Assert.True(IsEveryCardNearTheViewIn(scroller));
+    }
+
+    private static double Token(string key) => (double)Application.Current!.FindResource(key)!;
+
+    private static int HeaderHeight => (int)Token("ControlHeightMD");
+
+    private static PixelPoint OriginOf(Visual part) => PixelPoint.FromPoint(part.TranslatePoint(default, (Visual)part.GetVisualRoot()!)!.Value, 1);
+
+    private static List<ContentControlNearView> PlacesWithTheirHeaderInView(ScrollViewer scroller) =>
+        PlacesNearTheView(scroller).Where(place => place.TranslatePoint(default, scroller)!.Value.Y is var top && top >= 0 && top + HeaderHeight <= scroller.Viewport.Height).ToList();
+
+    private static ContentControlNearView PlaceOf(ScrollViewer scroller, object item) => CardPlaces.PlacesIn(scroller).Single(place => place.Content == item);
+
+    private static Wave SecondFilter(PanelInspectorScreen screen) => (Wave)screen.Layer.TextureModifierManager.ManagerData.Items[1];
+
+    private static object AddTwoModulators(IModulatable item)
+    {
+        item.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
+        item.ModulatorManager.Edits.AddItem(typeof(LFOModulator));
+        TestServiceProviderFactory.Pump();
+        return item.ModulatorManager.ManagerData.Items[0];
+    }
+
+    // CardsOut drops a card in the same way. The place stays in view and makes no card until the view moves.
+    private static ContentControlNearView DropTheCardOf(ScrollViewer scroller, object item)
+    {
+        var place = PlaceOf(scroller, item);
+        place.BringIntoView();
+        TestServiceProviderFactory.Pump();
+        Assert.Contains(place, PlacesWithTheirHeaderInView(scroller));
+        place.DropCard();
+        place.InvalidateMeasure();
+        TestServiceProviderFactory.Pump();
+        Assert.Null(place.Card);
+        return place;
+    }
+
+    private static int Difference(InkFrame one, PixelPoint a, InkFrame other, PixelPoint b) =>
+        Enumerable.Range(0, 3).Max(channel => Math.Abs(one.Channel(a.X, a.Y, channel) - other.Channel(b.X, b.Y, channel)));
+
+    private static bool ShowsATitle(InkFrame frame, ContentControlNearView place)
+    {
+        var origin = OriginOf(place);
+        var row = new PixelPoint(origin.X, origin.Y + HeaderHeight / 2);
+        return Enumerable.Range(2, (int)place.Bounds.Width - 4).Any(x => Difference(frame, row + new PixelVector(x, 0), frame, row + new PixelVector(2, 0)) > 60);
+    }
+
+    // The area with the color of the pixel at 2, 2 of the place.
+    private static PixelRect BandOf(InkFrame frame, ContentControlNearView place)
+    {
+        var inside = OriginOf(place) + new PixelVector(2, 2);
+        return new PixelRect(inside - new PixelVector(Count(-1, 0), Count(0, -1)), inside + new PixelVector(Count(1, 0) + 1, Count(0, 1) + 1));
+
+        int Count(int x, int y) => Enumerable.Range(1, 1000).TakeWhile(i => Difference(frame, inside + new PixelVector(x * i, y * i), frame, inside) == 0).Count();
+    }
+
+    // Shows the card and compares its name, in the color of the title and with no shadow, with the title in the frame.
+    private static void AssertTitleIsTheNameOfTheCard(InkFrame titles, ContentControlNearView place)
+    {
+        var origin = OriginOf(place);
+        place.ShowNow();
+        var card = place.Card!;
+        Assert.False(card.IsSelected);
+        var name = card.GetVisualDescendants().OfType<TextBlockShadowed>().First(block => block.Name == "textDisplay");
+        name.Foreground = (IBrush)Application.Current!.FindResource("TextMutedBrush")!;
+        TextShadow.SetBrush(name, null);
+        var cards = InkFrame.Capture(WindowOf(place.FindAncestorOfType<ScrollViewer>()!));
+        Assert.Equal(origin, OriginOf(place));
+
+        var box = name.FindAncestorOfType<TextBoxEditable>()!;
+        var area = new PixelRect(OriginOf(box), new PixelSize((int)box.Bounds.Width, HeaderHeight - 2));
+        Assert.True(cards.Channel(area.X, origin.Y + 2, 0) == titles.Channel(area.X, origin.Y + 2, 0), "The bands have two colors.");
+        Assert.Null(titles.InkIn(cards, area.WithY(origin.Y + 1)));
+        Assert.True(ShowsATitle(titles, place));
+
+        var header = ((Visual)card.HeaderToggle!).GetVisualDescendants().OfType<BorderPositioned>().First(border => border.Name == "mainBorder");
+        Assert.Equal(new PixelRect(OriginOf(header), PixelSize.FromSize(header.Bounds.Size, 1)), BandOf(titles, place));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Filter", true)]
+    [InlineData("Filter", false)]
+    [InlineData("Modulator", true)]
+    [InlineData("Modulator", false)]
+    public void Title_OfAPlaceWithNoCard_IsWhereTheCardHasItsName(string kind, bool isOpen)
+    {
+        var screen = ShowFilters();
+        object item = SecondFilter(screen);
+        if (kind == "Modulator")
+            item = AddTwoModulators(SecondFilter(screen));
+        CardPlaces.MakeEveryOne(PlaceOf(screen.Scroller, SecondFilter(screen)));
+        var place = PlaceOf(screen.Scroller, item);
+        place.Card!.IsExpanded = isOpen;
+        AnimationFrames.RunUntil(() => place.Bounds.Height > HeaderHeight == isOpen);
+
+        DropTheCardOf(screen.Scroller, item);
+
+        Assert.Equal(isOpen, place.Bounds.Height > HeaderHeight);
+        AssertTitleIsTheNameOfTheCard(InkFrame.Capture(screen.Window), place);
+    }
+
+    [AvaloniaFact]
+    public void Rename_AnItemWithNoCard_ShowsTheNewName()
+    {
+        var screen = ShowFilters();
+        var place = DropTheCardOf(screen.Scroller, SecondFilter(screen));
+        InkFrame.Capture(screen.Window);
+
+        SecondFilter(screen).Name.Value = "Sky";
+        var frame = InkFrame.Capture(screen.Window);
+
+        Assert.Null(place.Card);
+        Assert.Equal("Sky", CardTitle.GetText(place));
+        AssertTitleIsTheNameOfTheCard(frame, place);
+    }
+
+    private static void ApplyTheme(string band, string title) =>
+        ThemeColors.Apply(Application.Current!.Resources, [KeyValuePair.Create("EntryRestBand", band), KeyValuePair.Create("TextMuted", title)]);
+
+    // The Studio applies the colors of the user at its start. Those brushes do not follow a later change.
+    [AvaloniaFact]
+    public void Title_TheColorsOfTheThemeChange_IsDrawnAgain()
+    {
+        var resources = Application.Current!.Resources;
+        var keys = resources.Keys.ToList();
+        try
+        {
+            ApplyTheme(band: "#FF400040", title: "#FF00FF00");
+            var screen = ShowFilters();
+            var place = DropTheCardOf(screen.Scroller, SecondFilter(screen));
+            Assert.Equal((0, 255), GreenOf(place));
+
+            ApplyTheme(band: "#FF008000", title: "#FFFF00FF");
+
+            Assert.Equal((128, 0), GreenOf(place));
+        }
+        finally
+        {
+            foreach (var key in resources.Keys.Except(keys).ToList())
+                resources.Remove(key);
+        }
+    }
+
+    // The green of the band, and of the title where it is the farthest from the band.
+    private static (int Band, int Title) GreenOf(ContentControlNearView place)
+    {
+        var frame = InkFrame.Capture((Window)place.GetVisualRoot()!);
+        var row = OriginOf(place) + new PixelVector(0, HeaderHeight / 2);
+        var band = frame.Channel(row.X + 2, row.Y, 1);
+        return (band, Enumerable.Range(2, (int)place.Bounds.Width - 4).Select(x => frame.Channel(row.X + x, row.Y, 1)).MaxBy(green => Math.Abs(green - band)));
+    }
+
+    [AvaloniaFact]
+    public void Title_TooLongForThePlace_IsCutAsOnTheCard()
+    {
+        var screen = ShowFilters();
+        SecondFilter(screen).Name.Value = new string('W', 100);
+        var place = DropTheCardOf(screen.Scroller, SecondFilter(screen));
+
+        AssertTitleIsTheNameOfTheCard(InkFrame.Capture(screen.Window), place);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(80)]
+    [InlineData(47)]
+    [InlineData(20)]
+    public void Title_InANarrowPlace_StaysInThePlace(double width)
+    {
+        var screen = ShowFilters();
+        SecondFilter(screen).Name.Value = string.Concat(Enumerable.Repeat("Long name ", 30));
+        PlaceOf(screen.Scroller, SecondFilter(screen)).Width = width;
+        TestServiceProviderFactory.Pump();
+        var place = DropTheCardOf(screen.Scroller, SecondFilter(screen));
+        var titles = InkFrame.Capture(screen.Window);
+        var band = new PixelRect(OriginOf(place), new PixelSize((int)width, HeaderHeight));
+
+        CardTitle.SetText(place, null);
+        var empty = InkFrame.Capture(screen.Window);
+
+        Assert.Null(place.Card);
+        Assert.Equal(band, titles.InkIn(empty, new PixelRect(PixelSize.FromSize(screen.Window.ClientSize, 1))));
+    }
+
+    [AvaloniaFact]
+    public void Title_TheCardComesAfterAFastDrag_IsNotUnderTheCard()
+    {
+        var scroller = ShowFilters().Scroller;
+        var window = WindowOf(scroller);
+        var point = PressAndDragFast(scroller);
+        var titles = InkFrame.CaptureWithNoTimer(window);
+        Assert.All(PlacesWithTheirHeaderInView(scroller), place => Assert.True(ShowsATitle(titles, place)));
+
+        new MeasuredInput(window).Release(point);
+        TestServiceProviderFactory.Pump();
+        Assert.True(IsEveryCardNearTheViewIn(scroller));
+        var cards = InkFrame.Capture(window);
+        foreach (var place in CardPlaces.PlacesIn(scroller))
+            CardTitle.SetText(place, null);
+
+        Assert.Null(cards.InkIn(InkFrame.Capture(window), new PixelRect(PixelSize.FromSize(window.ClientSize, 1))));
+    }
+
+    // The drag goes down and back up. The first card leaves the window and then goes, as when too many cards are out.
+    [AvaloniaFact]
+    public void Title_TheCardLeftAPlaceOfTheSameSize_ShowsAgain()
+    {
+        var scroller = ShowFilters().Scroller;
+        var place = CardPlaces.PlacesIn(scroller)[0];
+        var size = place.Bounds.Size;
+        InkFrame.Capture(WindowOf(scroller));
+
+        var point = PressAndDragFast(scroller);
+        Assert.NotNull(place.Card);
+        Assert.False(place.IsCardInTheWindow);
+        place.DropCard();
+        DragTheThumb(scroller, point, steps: 4, viewsPerStep: -1, pause: FastPause);
+        var frame = InkFrame.CaptureWithNoTimer(WindowOf(scroller));
+
+        Assert.Null(place.Card);
+        Assert.Equal(size, place.Bounds.Size);
+        Assert.Contains(place, PlacesWithTheirHeaderInView(scroller));
+        Assert.True(ShowsATitle(frame, place));
     }
 }

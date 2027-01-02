@@ -8,6 +8,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
@@ -34,6 +35,7 @@ public class ContentControlNearView : ContentControl
     public ContentControlNearView()
     {
         EffectiveViewportChanged += OnEffectiveViewportChanged;
+        ResourcesChanged += (_, _) => InvalidateVisual();
         stay = new CardStay(this, PostLeave, PostShow);
         show = new CardJob(ShowWhenNear);
         leave = new CardJob(LeaveWhenFar);
@@ -149,6 +151,12 @@ public class ContentControlNearView : ContentControl
         return finalSize;
     }
 
+    public override void Render(DrawingContext context)
+    {
+        if (!IsCardInTheWindow)
+            CardTitle.Draw(this, context);
+    }
+
     // Runs inside the layout pass, so a kept card and the card of a new item are in the same frame as the change that shows them.
     private void OnEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
     {
@@ -210,8 +218,7 @@ public class ContentControlNearView : ContentControl
         card = MakeCard();
         if (card is null)
         {
-            ownHeight = 0;
-            hasNoView = true;
+            (ownHeight, hasNoView) = (0, true);
             return;
         }
 

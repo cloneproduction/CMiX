@@ -189,6 +189,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A new list shows its places in the first frame, then each card near the view comes in a job of its own, so the keys and the mouse work between two cards.
   While the user drags the scroll bar faster than 3 view heights per second, a place makes no new card, and a card that is made already shows at once. The cards come when the drag is slower, still for 50 ms or released.
   Only a drag of the bar of the `ScrollViewer` around the cards counts (`ScrollBarDrag`): the wheel, the keys, a slider in a card and a scroll by code do not wait.
+  A place with no card in the window draws the band of the header and the name of its item (`CardTitle`). The name is at the same pixels as on the card, in `TextMutedBrush` and with no shadow.
   A card far from the view is not made, also not in idle moments. Its place has the last height of an open or a closed card of that type
   (`CardHeights`, on the `ScrollViewer` around the cards), else the middle of the known heights, else 300 for an open card and 24 for a closed one.
   While the cards come, the highest part in view stays in its place: the scroll follows it (`CardScrollPlace`). The scroll bar can change its size when a new height is known.
