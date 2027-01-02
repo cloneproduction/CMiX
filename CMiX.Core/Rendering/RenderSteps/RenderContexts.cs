@@ -95,7 +95,9 @@ internal sealed class RenderContexts
         && wornTargets.Count == other.wornTargets.Count
         && !wornTargets.Except(other.wornTargets).Any()
         && finalOutputs.SequenceEqual(other.finalOutputs)
-        && !finalTargets.Except(other.finalTargets).Any();
+        && !finalTargets.Except(other.finalTargets).Any()
+        && composables.Count == other.composables.Count
+        && !composables.Except(other.composables).Any();
 
     // False for a context with no step: it is no context of the list. Its number goes back when it is the last number.
     private bool End(ComposableBase composable, int context, int target)

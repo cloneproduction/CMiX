@@ -1178,6 +1178,24 @@ public class RenderStepProcessorTests
     }
 
     [Fact]
+    public void GetComposable_ThePreviewGoesToAGroupWithTheSameItems_GivesTheNewGroup()
+    {
+        processor.DrawsPreview = true;
+        var first = AddComposition(0);
+        var blur = AddToStack(first, typeof(Blur));
+        var texture = AddToStack(first, typeof(CheckerBoard));
+        var second = AddComposition(0);
+        ((IStack)second).Stack.Edits.AddExistingItem(blur);
+        ((IStack)second).Stack.Edits.AddExistingItem(texture);
+
+        project.PreviewItem.Value = first.ID;
+        Assert.Same(first, processor.GetComposable(processor.PreviewContext));
+
+        project.PreviewItem.Value = second.ID;
+        Assert.Same(second, processor.GetComposable(processor.PreviewContext));
+    }
+
+    [Fact]
     public void PreviewContext_AnEntity_RendersItsScene()
     {
         var wall = AddComposition(1);
