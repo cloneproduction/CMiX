@@ -79,7 +79,6 @@
             Padding="0"
             Background="Transparent"
             Theme="{StaticResource ScrollViewerPanel}"
-            VerticalScrollBarVisibility="Hidden"
             IsVisible="{Binding InspectedNode.InspectorContent, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 
             <!-- The one margin of every item. A view sets no outer margin. -->
