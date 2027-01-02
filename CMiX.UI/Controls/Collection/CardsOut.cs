@@ -6,7 +6,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.VisualTree;
 
@@ -23,7 +22,9 @@ internal sealed class CardsOut
 
     // The longest out is first.
     private readonly List<ContentControlNearView> places = [];
-    private bool trimIsPosted;
+    private readonly CardJob trim;
+
+    public CardsOut() => trim = new CardJob(Trim);
 
     // A place inside a card that is out of the window has only logical parents up to the ScrollViewer.
     // With no ScrollViewer around it, a place has a limit of its own.
@@ -48,11 +49,7 @@ internal sealed class CardsOut
     public void AddInAttach(ContentControlNearView place)
     {
         Enter(place);
-        if (trimIsPosted)
-            return;
-
-        trimIsPosted = true;
-        Dispatcher.UIThread.Post(TrimLater, DispatcherPriority.Background);
+        trim.Post();
     }
 
     public void Remove(ContentControlNearView place) => places.Remove(place);
@@ -81,12 +78,6 @@ internal sealed class CardsOut
         Remove(place);
         if (place.CardControl?.Parent is ItemsControlCards and ILogical { IsAttachedToLogicalTree: true })
             place.DropCard();
-    }
-
-    private void TrimLater()
-    {
-        trimIsPosted = false;
-        Trim();
     }
 
     // The places inside a card that goes leave the list too.

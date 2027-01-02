@@ -8,7 +8,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
@@ -19,6 +18,8 @@ namespace CMiX.UI.Controls.Collection;
 public class ContentControlNearView : ContentControl
 {
     private readonly CardStay stay;
+    private readonly CardJob show;
+    private readonly CardJob leave;
     private CardHeights heights = new();
     private CardsOut cardsOut = new();
     private Control? card;
@@ -27,8 +28,6 @@ public class ContentControlNearView : ContentControl
     private double? ownHeight;
     private bool hasNoView;
     private bool isInAShownList;
-    private bool showIsPosted;
-    private bool leaveIsPosted;
 
     static ContentControlNearView() => TemplateProperty.OverrideDefaultValue<ContentControlNearView>(null);
 
@@ -36,6 +35,8 @@ public class ContentControlNearView : ContentControl
     {
         EffectiveViewportChanged += OnEffectiveViewportChanged;
         stay = new CardStay(this, PostLeave);
+        show = new CardJob(ShowWhenNear);
+        leave = new CardJob(LeaveWhenFar);
     }
 
     public static readonly StyledProperty<bool> IsOpenProperty = AvaloniaProperty.Register<ContentControlNearView, bool>(nameof(IsOpen), true);
@@ -163,17 +164,13 @@ public class ContentControlNearView : ContentControl
     // Each card has a job of its own, so the keys and the mouse work between two cards.
     private void PostShow()
     {
-        if (showIsPosted || !CanShow)
-            return;
-
-        showIsPosted = true;
-        Dispatcher.UIThread.Post(ShowWhenNear, DispatcherPriority.Background);
+        if (CanShow)
+            show.Post();
     }
 
     // The first layout applies a change that waits, so the scroll follows only the change of this card.
     private void ShowWhenNear()
     {
-        showIsPosted = false;
         if (!CanShow)
             return;
 
@@ -232,16 +229,12 @@ public class ContentControlNearView : ContentControl
     // The job comes after the frame, so a card that comes at once gives its height first.
     private void PostLeave()
     {
-        if (leaveIsPosted || !IsCardInTheWindow || !stay.IsFarFromTheView)
-            return;
-
-        leaveIsPosted = true;
-        Dispatcher.UIThread.Post(LeaveWhenFar, DispatcherPriority.Background);
+        if (IsCardInTheWindow && stay.IsFarFromTheView)
+            leave.Post();
     }
 
     private void LeaveWhenFar()
     {
-        leaveIsPosted = false;
         if (!CanLeave)
             return;
 
