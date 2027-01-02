@@ -1,9 +1,15 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections;
 using System.Globalization;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.Utilities;
 using CMiX.UI.Language;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -101,6 +107,59 @@ public class UiTextTests
 
         var turkish = new TextTable([]) { Culture = CultureInfo.GetCultureInfo("tr") };
         WithTable(turkish, () => Assert.Equal("IŞIK DEĞERİ", UiText.ToUpper("Işık değeri")));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void MakeTextsThatNobodyKeeps(int count)
+    {
+        for (var i = 0; i < count; i++)
+            new TextBlock().Bind(TextBlock.TextProperty, UiText.Binding("Add"));
+    }
+
+    // The listeners that Avalonia holds for the application, alive or dead. Avalonia has no public count of them.
+    private static int ListenersOfTheApplication()
+    {
+        const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Instance;
+        var weakEvent = typeof(WeakEvents).GetField(nameof(WeakEvents.AvaloniaPropertyChanged))!.GetValue(null)!;
+        var subscriptions = weakEvent.GetType().GetField("_subscriptions", Hidden)!.GetValue(weakEvent)!;
+        object?[] found = [Application.Current, null];
+        if (!(bool)subscriptions.GetType().GetMethod("TryGetValue")!.Invoke(subscriptions, found)!)
+            return 0;
+
+        var list = found[1]!.GetType().GetField("_list", Hidden)!.GetValue(found[1])!;
+        if (list.GetType().GetField("_dic", Hidden)!.GetValue(list) is IDictionary many)
+            return many.Count;
+
+        return (int)list.GetType().GetField("_arrCount", Hidden)!.GetValue(list)!;
+    }
+
+    [AvaloniaFact]
+    public void Binding_ManyTextsThatAreGone_LeaveFewListenersOnTheApplication()
+    {
+        var most = 0;
+        for (var round = 0; round < 10; round++)
+        {
+            MakeTextsThatNobodyKeeps(UiText.BindingsPerCount);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            Dispatcher.UIThread.RunJobs();
+            most = Math.Max(most, ListenersOfTheApplication());
+        }
+
+        Assert.InRange(most, 1, 3 * UiText.BindingsPerCount);
+    }
+
+    [AvaloniaFact]
+    public void Binding_AfterManyOtherTexts_StillFollowsTheLanguage()
+    {
+        var kept = new TextBlock();
+        kept.Bind(TextBlock.TextProperty, UiText.Binding("Add"));
+        MakeTextsThatNobodyKeeps(2 * UiText.BindingsPerCount);
+        GC.Collect();
+        Dispatcher.UIThread.RunJobs();
+
+        WithTable(Chinese, () => Assert.Equal("添加", kept.Text));
     }
 
     // In Chinese the order is the order of the pinyin: bo, mo, zao. The code points give another order.

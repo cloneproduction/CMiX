@@ -39,11 +39,42 @@ public static class UiText
     }
 
     // For a control that makes its texts again on a change of the language. The binding is weak: it does not keep the control.
-    public static Binding TableBinding() => new("(ui:UiText.Table)", BindingMode.OneWay)
+    public static Binding TableBinding()
     {
-        Source = Application.Current,
-        TypeResolver = (_, _) => typeof(UiText)
-    };
+        CountBinding();
+        return new Binding("(ui:UiText.Table)", BindingMode.OneWay)
+        {
+            Source = Application.Current,
+            TypeResolver = (_, _) => typeof(UiText)
+        };
+    }
+
+    // Each binding leaves a listener on the application. Avalonia drops the listeners of the texts that are gone
+    // only when a property of the application changes, so a new count comes after this number of bindings.
+    internal const int BindingsPerCount = 1000;
+
+    private static readonly AttachedProperty<BindingCount?> BindingCountProperty =
+        AvaloniaProperty.RegisterAttached<Application, BindingCount?>("BindingCount", typeof(UiText));
+
+    private static void CountBinding()
+    {
+        if (Application.Current is not { } application || !application.CheckAccess())
+            return;
+
+        var count = application.GetValue(BindingCountProperty);
+        if (count is null || count.Value == BindingsPerCount)
+        {
+            count = new BindingCount();
+            application.SetValue(BindingCountProperty, count);
+        }
+
+        count.Value++;
+    }
+
+    private sealed class BindingCount
+    {
+        public int Value { get; set; }
+    }
 
     // Only the thread of the application can read its table. Another thread gets English.
     private static TextTable CurrentTable()
