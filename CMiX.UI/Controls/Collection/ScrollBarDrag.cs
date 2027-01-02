@@ -21,8 +21,8 @@ internal sealed class ScrollBarDrag
     private static readonly TimeSpan Rest = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan ShortestTime = TimeSpan.FromMilliseconds(4);
 
-    // In pixels of the bar. A move of the pointer to the side moves the bar by a part of a pixel.
-    private const double SmallestMove = 1;
+    // In view heights. A move of the pointer to the side also moves the view a little.
+    private const double SmallestMove = 0.05;
 
     private static readonly AttachedProperty<ScrollBarDrag?> InstanceProperty =
         AvaloniaProperty.RegisterAttached<ScrollBarDrag, ScrollViewer, ScrollBarDrag?>("Instance");
@@ -65,9 +65,6 @@ internal sealed class ScrollBarDrag
     // A slider in a card has a thumb too.
     private void OnDragDelta(object? sender, VectorEventArgs e)
     {
-        if (Math.Abs(e.Vector.Y) < SmallestMove)
-            return;
-
         if ((e.Source as Visual)?.FindAncestorOfType<ScrollBar>() is { } bar && bar.TemplatedParent == scroller)
             ReadMove();
     }
@@ -75,14 +72,19 @@ internal sealed class ScrollBarDrag
     // Also comes when the bar leaves the window during a drag.
     private void OnDragCompleted(object? sender, VectorEventArgs e) => Slow();
 
+    // Small moves add up until they are long enough to give a speed.
     private void ReadMove()
     {
-        var now = Stopwatch.GetTimestamp();
-        var time = Stopwatch.GetElapsedTime(movedAt, now);
-        if (time < ShortestTime || scroller!.Viewport.Height <= 0)
+        if (scroller!.Viewport.Height <= 0)
             return;
 
-        var speed = Math.Abs(scroller.Offset.Y - top) / scroller.Viewport.Height / time.TotalSeconds;
+        var now = Stopwatch.GetTimestamp();
+        var time = Stopwatch.GetElapsedTime(movedAt, now);
+        var move = Math.Abs(scroller.Offset.Y - top) / scroller.Viewport.Height;
+        if (time < ShortestTime || move < SmallestMove)
+            return;
+
+        var speed = move / time.TotalSeconds;
         (top, movedAt) = (scroller.Offset.Y, now);
         rest.Stop();
         if (speed <= FastViewsPerSecond)

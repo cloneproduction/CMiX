@@ -47,6 +47,15 @@ public class PanelInspectorBarTests : IDisposable
         return screen;
     }
 
+    // One pixel of the screen is less than a pixel of the layout, and the bar moves the view by less than 0.05 view heights for it.
+    private ScrollViewer ShowFiltersAtALargeScale()
+    {
+        var screen = ShowFilters();
+        TestWindows.SetScale(screen.Window, 1.5);
+        TestServiceProviderFactory.Pump();
+        return screen.Scroller;
+    }
+
     private static void AddFilters(Layer layer)
     {
         for (var i = 0; i < Filters; i++)
@@ -86,12 +95,17 @@ public class PanelInspectorBarTests : IDisposable
         TestServiceProviderFactory.Pump();
     }
 
+    private static double PixelsPerView(ScrollViewer scroller)
+    {
+        var track = TrackOf(scroller);
+        return scroller.Viewport.Height / (scroller.Extent.Height - scroller.Viewport.Height) * (track.Bounds.Height - track.Thumb!.Bounds.Height);
+    }
+
     // Moves the pressed bar. Gives the last point of the pointer.
     private static Point DragTheThumb(ScrollViewer scroller, Point point, int steps, double viewsPerStep, int pause)
     {
         var before = scroller.Offset.Y;
-        var track = TrackOf(scroller);
-        var pixelsPerView = scroller.Viewport.Height / (scroller.Extent.Height - scroller.Viewport.Height) * (track.Bounds.Height - track.Thumb!.Bounds.Height);
+        var pixelsPerView = PixelsPerView(scroller);
         for (var i = 0; i < steps; i++)
         {
             Wait(pause);
@@ -106,6 +120,29 @@ public class PanelInspectorBarTests : IDisposable
 
     // A step has to take longer than 300 ms to be slow.
     private static Point PressAndDragFast(ScrollViewer scroller) => DragTheThumb(scroller, PressTheThumb(scroller), steps: 4, viewsPerStep: 1, pause: FastPause);
+
+    // Each move is one pixel of the screen. Most of them run only a layout, so the drag is fast. The pumps keep the jobs of one pump short.
+    private static void PressAndDragFastInSmallMoves(ScrollViewer scroller)
+    {
+        const int steps = 100;
+        const double step = 1 / 1.5;
+        Assert.True(step / PixelsPerView(scroller) < 0.05);
+        var before = scroller.Offset.Y;
+        var point = PressTheThumb(scroller);
+        var input = new MeasuredInput(WindowOf(scroller));
+        var watch = Stopwatch.StartNew();
+        for (var i = 1; i <= steps; i++)
+        {
+            Wait(1);
+            input.Drag(point + new Point(0, i * step));
+            scroller.UpdateLayout();
+            if (i % 10 == 0)
+                TestServiceProviderFactory.Pump();
+        }
+
+        var speed = (scroller.Offset.Y - before) / scroller.Viewport.Height / watch.Elapsed.TotalSeconds;
+        Assert.True(speed > 3, $"The drag has a speed of {speed} view heights per second.");
+    }
 
     // Faster than a drag that is fast.
     private static void ScrollFarByCode(ScrollViewer scroller)
@@ -147,6 +184,29 @@ public class PanelInspectorBarTests : IDisposable
 
         Assert.Equal(cards, Cards(scroller));
         Assert.All(PlacesNearTheView(scroller), place => Assert.Null(place.Card));
+    }
+
+    [AvaloniaFact]
+    public void Drag_TheBarFastInSmallMoves_MakesNoCard()
+    {
+        var scroller = ShowFiltersAtALargeScale();
+        var cards = Cards(scroller);
+
+        PressAndDragFastInSmallMoves(scroller);
+
+        Assert.Equal(cards, Cards(scroller));
+        Assert.All(PlacesNearTheView(scroller), place => Assert.Null(place.Card));
+    }
+
+    [AvaloniaFact]
+    public async Task Drag_TheBarFastInSmallMovesThenRest_ShowsTheCards()
+    {
+        var scroller = ShowFiltersAtALargeScale();
+
+        PressAndDragFastInSmallMoves(scroller);
+        Assert.False(IsEveryCardNearTheViewIn(scroller));
+
+        Assert.True(await WaitForTheCards(scroller));
     }
 
     [AvaloniaFact]
