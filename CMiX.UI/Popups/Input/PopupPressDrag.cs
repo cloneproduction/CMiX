@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Input;
 
@@ -107,12 +108,7 @@ public static class PopupPressDrag
         if (PopupSessions.WindowOf(topLevel) is not { } window)
             return null;
 
-        if (window.GetValue(PressProperty) is { } press)
-            return press;
-
-        press = new PopupPress();
-        window.SetValue(PressProperty, press);
-        return press;
+        return window.GetOrMake(PressProperty, _ => new PopupPress());
     }
 
     private static void OnPressed(TopLevel root, PointerPressedEventArgs e) => PressOf(root)?.OnPressed(root, e);

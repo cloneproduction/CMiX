@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using CMiX.UI.Modes;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Values;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.KeyHints;
 
@@ -65,12 +66,7 @@ public sealed class KeyHintPointer
         if (PopupSessions.WindowOf(topLevel) is not { } found)
             return null;
 
-        if (found.GetValue(PointerProperty) is { } pointer)
-            return pointer;
-
-        pointer = new KeyHintPointer(found);
-        found.SetValue(PointerProperty, pointer);
-        return pointer;
+        return found.GetOrMake(PointerProperty, owner => new KeyHintPointer(owner));
     }
 
     // True while a temporary mode runs or a popup is open. A tooltip does not count.

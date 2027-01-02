@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using CMiX.UI.Popups.Placement;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Input;
 
@@ -77,12 +78,7 @@ internal sealed class PopupSessions
         if (WindowOf(topLevel) is not { } window)
             return null;
 
-        if (window.GetValue(SessionsProperty) is { } sessions)
-            return sessions;
-
-        sessions = new PopupSessions(window);
-        window.SetValue(SessionsProperty, sessions);
-        return sessions;
+        return window.GetOrMake(SessionsProperty, owner => new PopupSessions(owner));
     }
 
     // The session of an open popup. It is null for a popup that PopupAnchoring did not place.

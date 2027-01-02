@@ -67,12 +67,7 @@ public static class OutsideClick
         if (PopupSessions.WindowOf(topLevel) is not { } window)
             return null;
 
-        if (window.GetValue(InputProperty) is { } input)
-            return input;
-
-        input = new Input();
-        window.SetValue(InputProperty, input);
-        return input;
+        return window.GetOrMake(InputProperty, _ => new Input());
     }
 
     private static void OnPressed(TopLevel root, PointerPressedEventArgs e)

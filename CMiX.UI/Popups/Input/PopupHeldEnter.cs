@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Input;
 
@@ -48,12 +49,7 @@ internal sealed class PopupHeldEnter
         if (PopupSessions.WindowOf(TopLevel.GetTopLevel(control)) is not { } window)
             return null;
 
-        if (window.GetValue(HeldEnterProperty) is { } enter)
-            return enter;
-
-        enter = new PopupHeldEnter();
-        window.SetValue(HeldEnterProperty, enter);
-        return enter;
+        return window.GetOrMake(HeldEnterProperty, _ => new PopupHeldEnter());
     }
 
     private static void OnKeyDown(Control root, KeyEventArgs e)
