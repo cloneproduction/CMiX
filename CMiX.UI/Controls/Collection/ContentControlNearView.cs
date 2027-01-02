@@ -34,7 +34,7 @@ public class ContentControlNearView : ContentControl
     public ContentControlNearView()
     {
         EffectiveViewportChanged += OnEffectiveViewportChanged;
-        stay = new CardStay(this, PostLeave);
+        stay = new CardStay(this, PostLeave, PostShow);
         show = new CardJob(ShowWhenNear);
         leave = new CardJob(LeaveWhenFar);
     }
@@ -78,6 +78,7 @@ public class ContentControlNearView : ContentControl
     {
         heights = CardHeights.Around(this);
         heights.Changed += OnHeightsChanged;
+        stay.Start();
         isInAShownList = ListCard.IsInAShownList(this);
         base.OnAttachedToVisualTree(e);
     }
@@ -111,8 +112,7 @@ public class ContentControlNearView : ContentControl
 
     private void ForgetOwnHeight()
     {
-        ownHeight = null;
-        hasNoView = false;
+        (ownHeight, hasNoView) = (null, false);
         if (!IsCardInTheWindow)
             CardScrollPlace.KeepInThisLayout(this);
         InvalidateMeasure();
@@ -159,7 +159,7 @@ public class ContentControlNearView : ContentControl
         PostLeave();
     }
 
-    private bool CanShow => !IsCardInTheWindow && !hasNoView && Content is not null && stay.IsNearTheView;
+    private bool CanShow => !IsCardInTheWindow && !hasNoView && Content is not null && stay.IsNearTheView && (card is not null || !stay.IsBarFast);
 
     // Each card has a job of its own, so the keys and the mouse work between two cards.
     private void PostShow()
@@ -287,7 +287,6 @@ public class ContentControlNearView : ContentControl
         LogicalChildren.Remove(card);
         (card.Parent as ItemsControlCards)?.RemoveCard(card);
         dataOfCard?.Dispose();
-        dataOfCard = null;
-        card = null;
+        (card, dataOfCard) = (null, null);
     }
 }

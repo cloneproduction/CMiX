@@ -26,19 +26,26 @@ internal sealed class CardStay
     private readonly Control control;
     // Called when one of the uses ends.
     private readonly Action ended;
+    // Called when a fast drag of the scroll bar ends.
+    private readonly Action slowed;
+    private ScrollBarDrag? barDrag;
     private TopLevel? pressedWindow;
     private Popup? openPopup;
 
-    public CardStay(Control control, Action ended)
+    public CardStay(Control control, Action ended, Action slowed)
     {
         this.control = control;
         this.ended = ended;
+        this.slowed = slowed;
         control.AddHandler(InputElement.PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         control.PropertyChanged += OnPropertyChanged;
     }
 
     // The view, in the coordinates of the control. Null when it is not known, and empty when the control is in a closed card.
     public Rect? Viewport { get; set; }
+
+    // The user drags the scroll bar fast, so the view leaves a place before a new card is made.
+    public bool IsBarFast => barDrag is { IsFast: true };
 
     public bool IsNearTheView => IsWithin(Near);
 
@@ -56,10 +63,20 @@ internal sealed class CardStay
 
     public bool IsInUse() => control.IsKeyboardFocusWithin || pressedWindow is not null || HasAnOpenPopup();
 
+    // The control comes into the window.
+    public void Start()
+    {
+        barDrag = ScrollBarDrag.Around(control);
+        barDrag.Slowed += slowed;
+    }
+
     // The control leaves the window.
     public void Stop()
     {
         Viewport = null;
+        if (barDrag is not null)
+            barDrag.Slowed -= slowed;
+        barDrag = null;
         StopPress();
         StopPopup();
     }
