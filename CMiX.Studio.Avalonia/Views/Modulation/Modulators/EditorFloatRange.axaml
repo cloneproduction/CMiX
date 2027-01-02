@@ -23,6 +23,7 @@
             LeftValue="{Binding Minimum.Value}"
             LeftCaption="Min"
             LeftResetCommand="{Binding Minimum.ResetCommand}"
+            ResetAllCommand="{Binding ResetAllCommand}"
             RightCaption="Max"
             RightResetCommand="{Binding Maximum.ResetCommand}"
             RightValue="{Binding Maximum.Value}" />

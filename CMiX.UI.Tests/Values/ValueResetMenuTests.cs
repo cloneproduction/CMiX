@@ -189,7 +189,7 @@ public class ValueResetMenuTests
         Assert.Equal(["Reset", "-", "Copy", "Paste", "-", "Linear"], Entries(editor).Select(r => r.Header).ToArray());
     }
 
-    // Each value of a vector or of a range has a Reset menu. The vectors also have Reset All.
+    // Each value of a vector or of a range has a Reset menu. With a ResetAllCommand it also has Reset All.
 
     private class VectorModel : ObservableObject
     {
@@ -276,5 +276,25 @@ public class ValueResetMenuTests
 
         Run(drags[1], "Reset");
         Assert.Equal((1, 1), (left, right));
+    }
+
+    [AvaloniaFact]
+    public void RangeValue_WithResetAllCommand_HasResetAllOnEachSide()
+    {
+        var resetAllRuns = 0;
+        var range = new RangeValue
+        {
+            LeftResetCommand = new RelayCommand(() => { }),
+            RightResetCommand = new RelayCommand(() => { }),
+            ResetAllCommand = new RelayCommand(() => resetAllRuns++),
+        };
+        TestWindow.Show(range, 600, 400);
+        var drags = DragValuesOf(range);
+
+        Run(drags[0], "Reset All");
+        Assert.Equal(1, resetAllRuns);
+
+        Run(drags[1], "Reset All");
+        Assert.Equal(2, resetAllRuns);
     }
 }

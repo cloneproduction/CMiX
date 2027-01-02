@@ -66,6 +66,18 @@ public class EditorFloatRangeTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void ResetAllCommand_OfTheMinAndTheMax_IsTheCommandOfTheRange()
+    {
+        var modulator = NewModulator();
+        var editor = Show(modulator, "Bass");
+
+        var values = editor.GetVisualDescendants().OfType<DragValue>().ToList();
+
+        Assert.Equal(2, values.Count);
+        Assert.All(values, value => Assert.Same(modulator.Range.ResetAllCommand, value.ResetAllCommand));
+    }
+
+    [AvaloniaFact]
     public void Caption_WhenSet_ShowsTheCaption()
     {
         var editor = Show(NewModulator(), "Bass");

@@ -16,12 +16,14 @@
         <ui:DragValue
             Caption="{Binding LeftCaption, ElementName=rangeValue}"
             Theme="{StaticResource DragValueInlineCaption}"
+            ResetAllCommand="{Binding ResetAllCommand, ElementName=rangeValue}"
             ResetCommand="{Binding LeftResetCommand, ElementName=rangeValue}"
             Value="{Binding LeftValue, ElementName=rangeValue, Mode=TwoWay}" />
 
         <ui:DragValue
             Caption="{Binding RightCaption, ElementName=rangeValue}"
             Theme="{StaticResource DragValueInlineCaption}"
+            ResetAllCommand="{Binding ResetAllCommand, ElementName=rangeValue}"
             ResetCommand="{Binding RightResetCommand, ElementName=rangeValue}"
             Value="{Binding RightValue, ElementName=rangeValue, Mode=TwoWay}" />
 

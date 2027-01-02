@@ -251,7 +251,7 @@ Bind the `ResetCommand` of an editor to the `ResetCommand` of the value.
 `DragValueInteger` is a `DragValue` for whole numbers: its `Kind` is `NumberKind.Integer` and it
 steps by 1. It takes the same bindings as `DragValue`:
 `Value="{Binding Name.Value}"` and `ResetCommand="{Binding Name.ResetCommand}"`.
-An editor that is one part of a group (a vector) also takes a `ResetAllCommand`, and
+An editor that is one part of a group (a vector, a Min and a Max) also takes a `ResetAllCommand`, and
 its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 `DragValue` or a `DragValueInteger` in an AXAML file has no `Value` binding.
 

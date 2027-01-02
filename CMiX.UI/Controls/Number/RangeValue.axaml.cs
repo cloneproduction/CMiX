@@ -62,4 +62,12 @@ public partial class RangeValue : UserControl
         get => GetValue(RightResetCommandProperty);
         set => SetValue(RightResetCommandProperty, value);
     }
+
+    public static readonly StyledProperty<ICommand> ResetAllCommandProperty =
+        AvaloniaProperty.Register<RangeValue, ICommand>(nameof(ResetAllCommand));
+    public ICommand ResetAllCommand
+    {
+        get => GetValue(ResetAllCommandProperty);
+        set => SetValue(ResetAllCommandProperty, value);
+    }
 }
