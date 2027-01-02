@@ -71,91 +71,55 @@ internal static class PeerInfoFields
 
     public static PeerInfo Read(string peerId, HashEntry[] entries)
     {
-        var name = string.Empty;
-        var role = string.Empty;
-        var host = string.Empty;
-        var lastAppliedId = StreamPosition.Zero;
-        var protocol = 1;
-
+        var fields = new Dictionary<string, string>();
         foreach (var entry in entries)
-        {
-            switch ((string)entry.Name)
-            {
-                case Name:
-                    name = entry.Value;
-                    break;
-                case Role:
-                    role = entry.Value;
-                    break;
-                case Host:
-                    host = entry.Value;
-                    break;
-                case LastAppliedId:
-                    if (!StreamPosition.TryParse(entry.Value, out lastAppliedId))
-                        lastAppliedId = StreamPosition.Zero;
-                    break;
-                case SyncProtocol.Field:
-                    protocol = SyncProtocol.Parse(entry.Value);
-                    break;
-            }
-        }
+            fields[entry.Name] = entry.Value;
 
-        return new PeerInfo(peerId, name, role, host, lastAppliedId, protocol) { Report = ReportOf(entries) };
+        if (!StreamPosition.TryParse(TextOf(fields, LastAppliedId), out var lastAppliedId))
+            lastAppliedId = StreamPosition.Zero;
+
+        var protocol = 1;
+        if (fields.TryGetValue(SyncProtocol.Field, out var version))
+            protocol = SyncProtocol.Parse(version);
+
+        return new PeerInfo(peerId, TextOf(fields, Name), TextOf(fields, Role), TextOf(fields, Host), lastAppliedId, protocol)
+        {
+            Report = ReportOf(fields)
+        };
     }
 
     // Null when the peer wrote no field for the primary.
-    private static EngineReport ReportOf(HashEntry[] entries)
+    private static EngineReport ReportOf(Dictionary<string, string> fields)
     {
-        var report = new EngineReport();
-        var hasPrimary = false;
-
-        foreach (var entry in entries)
-        {
-            switch ((string)entry.Name)
-            {
-                case Primary:
-                    hasPrimary = true;
-                    report = report with { IsPrimary = (string)entry.Value == Yes };
-                    break;
-                case FramesPerSecond:
-                    report = report with { FramesPerSecond = DoubleOf(entry.Value) };
-                    break;
-                case SlowestFrame:
-                    report = report with { SlowestFrame = DoubleOf(entry.Value) };
-                    break;
-                case Gpu:
-                    report = report with { GpuPercent = DoubleOf(entry.Value) };
-                    break;
-                case VramUsed:
-                    report = report with { VramUsed = LongOf(entry.Value) };
-                    break;
-                case VramTotal:
-                    report = report with { VramTotal = LongOf(entry.Value) };
-                    break;
-                case Cpu:
-                    report = report with { CpuPercent = DoubleOf(entry.Value) };
-                    break;
-            }
-        }
-
-        if (!hasPrimary)
+        if (!fields.TryGetValue(Primary, out var primary))
             return null;
 
-        return report;
+        return new EngineReport
+        {
+            IsPrimary = primary == Yes,
+            FramesPerSecond = DoubleOf(fields, FramesPerSecond),
+            SlowestFrame = DoubleOf(fields, SlowestFrame),
+            GpuPercent = DoubleOf(fields, Gpu),
+            VramUsed = LongOf(fields, VramUsed),
+            VramTotal = LongOf(fields, VramTotal),
+            CpuPercent = DoubleOf(fields, Cpu)
+        };
     }
 
-    // Null for a text that is no finite number.
-    private static double? DoubleOf(string text)
+    private static string TextOf(Dictionary<string, string> fields, string name) => fields.GetValueOrDefault(name, string.Empty);
+
+    // Null for a missing field, and for a text that is no finite number.
+    private static double? DoubleOf(Dictionary<string, string> fields, string name)
     {
-        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
+        if (double.TryParse(TextOf(fields, name), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
             return number;
 
         return null;
     }
 
-    private static long? LongOf(string text)
+    private static long? LongOf(Dictionary<string, string> fields, string name)
     {
-        if (long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
+        if (long.TryParse(TextOf(fields, name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
             return number;
 
         return null;
