@@ -27,7 +27,8 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 
 ## 2. Check, before the owner reads it
 - Each member that a step changes or removes: `git grep -nw`. The plan names each caller and each test that breaks.
-- A table of cases: walk each row through the rules, in writing. The first step writes one test per row.
+- A table of cases: walk each row through the rules, in writing. Each row names its test in full:
+  `git grep` finds the one that exists, and the first step writes each other one.
 - Answer the review gate (`gates.md`). It gives an advice. Ask the owner for a yes or a no to the review, and wait for the answer.
 
 ## 3. Execute
@@ -43,8 +44,9 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 - Do not open the files of a step, and do not edit them while its agent runs. A subagent that finds a problem outside its step stops and asks.
 - Check every commit before the next step: the message, no trailer, only the files of the step, no em or en dash, comments in STE.
 - The first word of the report of a step is DONE or STOPPED. After STOPPED, correct the plan or split the step, and start a new agent. Do not send the same brief again.
-- End of a plan: once, only the suites that the changed files can break. Before a push: the same, for all
-  the files since the last push. Twice only when a test was flaky in this plan.
+- End of a plan: once, only the suites that the changed files can break, on the last commit.
+  When `git status` shows an edit of another session, run them in a scratch copy, with those files from the last commit.
+  Before a push: the same, for all the files since the last push. Twice only when a test was flaky in this plan.
   This rule wins over an older plan.
   - Only documents: the tests that read them, if the script names one.
   - Shader files: the three shader test classes (ShaderRuleTests, ShaderSwitchTests, PresetCoverageTests), no suite.
