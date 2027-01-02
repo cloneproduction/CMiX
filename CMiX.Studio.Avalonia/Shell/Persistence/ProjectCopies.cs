@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CMiX.Core.Persistence;
+using CMiX.Foundation.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
@@ -55,7 +56,7 @@ public sealed class ProjectCopies
         {
             return NewestCopyIn(Folder);
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             return null;
         }
@@ -68,7 +69,7 @@ public sealed class ProjectCopies
         {
             return !File.Exists(projectPath) || copy.SavedAt > File.GetLastWriteTime(projectPath);
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             return true;
         }

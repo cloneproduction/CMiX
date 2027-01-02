@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Linq;
 using Avalonia.Input;
 using Avalonia.Threading;
+using CMiX.Foundation.Persistence;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -96,7 +97,7 @@ public sealed class ShortcutTable : ObservableObject
         {
             map.Save();
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             SaveError = UiText.Format("The shortcuts are not saved: {0}", ex.Message);
         }

@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Core.Persistence;
 using CMiX.Foundation;
-using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.Foundation.Persistence;
 
 namespace CMiX.Studio.Avalonia.Shell.Projects;
 
@@ -52,7 +52,7 @@ public sealed class ProjectCardReader
         {
             return ProjectArchive.ReadPicture(path);
         }
-        catch (Exception ex) when (ex is InvalidDataException || JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (ex is InvalidDataException || FileErrors.IsFileError(ex))
         {
             return null;
         }

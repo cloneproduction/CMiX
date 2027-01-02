@@ -6,8 +6,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Enumeration;
 using System.Linq;
+using CMiX.Foundation.Persistence;
 using CMiX.Studio.Avalonia.Shell.Persistence;
-using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Shell.Projects;
 
@@ -21,7 +21,7 @@ public static class ProjectsFolderSearch
         {
             return ProjectsIn(folder).OrderByDescending(project => project.SavedAt).ToList();
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             return [];
         }
@@ -60,7 +60,7 @@ public static class ProjectsFolderSearch
         {
             return folder.LinkTarget is not null;
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             return true;
         }

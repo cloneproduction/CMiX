@@ -6,6 +6,7 @@ using System.IO;
 using System.Text.Json;
 using System.Threading;
 using CMiX.Core.Persistence;
+using CMiX.Foundation.Persistence;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
@@ -28,7 +29,7 @@ public static class JsonSettingsFile
         {
             return JsonSerializer.Deserialize<T>(ReadText(path), Options);
         }
-        catch (Exception ex) when (ex is JsonException || IsFileError(ex))
+        catch (Exception ex) when (ex is JsonException || FileErrors.IsFileError(ex))
         {
             return null;
         }
@@ -61,7 +62,4 @@ public static class JsonSettingsFile
     }
 
     public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
-
-    // True for the errors of a file that can not be read or written, for example a locked file or a bad path.
-    public static bool IsFileError(Exception ex) => ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException;
 }

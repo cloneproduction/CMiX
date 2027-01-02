@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Avalonia.Threading;
+using CMiX.Foundation.Persistence;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.UI.Language;
 
@@ -73,7 +74,7 @@ public sealed class SettingsSave
         {
             file.SaveCurrent();
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             LogFirstFailure(file, ex);
         }

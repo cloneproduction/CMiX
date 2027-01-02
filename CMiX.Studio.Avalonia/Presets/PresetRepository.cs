@@ -7,7 +7,7 @@ using System.Linq;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
 using CMiX.Foundation;
-using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.Foundation.Persistence;
 
 namespace CMiX.Studio.Avalonia.Presets;
 
@@ -54,7 +54,7 @@ public sealed class PresetRepository
         {
             files.Write(model, name);
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             return false;
         }
@@ -70,7 +70,7 @@ public sealed class PresetRepository
         {
             files.Remove(preset);
         }
-        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
+        catch (Exception ex) when (FileErrors.IsFileError(ex))
         {
             return false;
         }
